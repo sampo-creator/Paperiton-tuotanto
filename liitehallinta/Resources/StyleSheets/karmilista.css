@@ -1,0 +1,94 @@
+/* Karmilista.xsp - Style Sheet -suunnitteluelementti karmilista.css
+   Sivua käytetään tabletilla: kaikki painettavat kohteet ovat vähintään 52 px korkeita
+   ja niiden välissä on tilaa, jotta sormella ei osu viereiseen. */
+
+.km-page { padding-top: 10px; }
+.km-panel { border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 14px; }
+
+.km-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; padding: 12px 15px; }
+.km-title { font-size: 24px; font-weight: 600; color: #222; padding-bottom: 6px; }
+.km-user { margin-left: auto; font-size: 14px; color: #666; padding-bottom: 10px; }
+
+.km-field { display: flex; flex-direction: column; min-width: 220px; }
+.km-field label { font-size: 14px; font-weight: 600; color: #555; margin-bottom: 4px; }
+.km-field-btn { min-width: 0; }
+
+/* Kosketuskohteet: valikot ja painikkeet */
+.km-page select.form-control { height: 52px; font-size: 18px; padding: 8px 12px; }
+.km-page .btn { min-height: 52px; padding: 10px 20px; font-size: 18px; touch-action: manipulation; }
+.km-page select, .km-page input, .km-page label { touch-action: manipulation; }
+
+.km-filters {
+	display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+	background: #fafafa; border-bottom: 1px solid #e5e5e5;
+}
+/* Valintaruutu: koko laatikko on painettava */
+.km-check label {
+	display: inline-flex; align-items: center; min-height: 52px; margin: 0; padding: 0 16px;
+	border: 1px solid #ccc; border-radius: 6px; background: #fff;
+	font-size: 17px; font-weight: 400; cursor: pointer;
+}
+.km-check input[type=checkbox] { width: 26px; height: 26px; margin: 0 10px 0 0; flex: none; }
+.km-count { margin-left: auto; font-size: 18px; font-weight: 600; color: #333; padding-bottom: 12px; }
+
+.km-alert { margin: 10px 15px 0 15px; padding: 8px 12px; border-radius: 4px; background: #fdecea; color: #a12a1f; font-weight: 600; }
+
+.km-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.km-table { margin-bottom: 0; font-size: 17px; }
+.km-table thead th {
+	position: sticky; top: 0; z-index: 1;
+	background: #f3f4f6; color: #444; font-weight: 600; white-space: nowrap;
+	border-bottom: 1px solid #d9d9d9;
+}
+.km-table tbody td {
+	vertical-align: middle !important; padding-top: 12px; padding-bottom: 12px;
+	border-top: 1px solid #d5d9df;
+}
+.km-table .num { text-align: right; }
+.km-nowrap { white-space: nowrap; }
+
+/* Ryhmän otsikkorivi: karmityyppi, syvyys, kynnys */
+.km-table tbody tr.km-group td {
+	background: #2f4f6f; color: #fff; border-top: 14px solid #fff;
+	padding-top: 10px; padding-bottom: 10px;
+}
+.km-g-karmi { font-size: 22px; font-weight: 700; margin-right: 18px; }
+.km-g-syvyys { font-size: 22px; font-weight: 700; margin-right: 18px; color: #ffe08a; }
+.km-g-kynnys { font-size: 16px; margin-right: 18px; }
+.km-g-kpl { font-size: 16px; font-weight: 600; opacity: 0.85; }
+.km-table tbody tr.km-group-done td { background: #5b7a5b; }
+
+/* Joka toinen rivi eri värillä */
+.km-table tbody tr.km-alt td { background: #e9eef5; }
+.km-mitta { font-size: 28px; font-weight: 700; color: #111; white-space: nowrap; line-height: 1.1; }
+.km-kpl { font-size: 22px; font-weight: 600; }
+.km-c-action { width: 1%; white-space: nowrap; text-align: right; }
+.km-btn { min-width: 150px; }
+.km-page .km-btn { min-height: 60px; font-size: 20px; }
+.km-other { display: block; color: #2e7d32; font-size: 13px; margin-bottom: 4px; }
+
+/* Kuitattu rivi */
+.km-table tbody tr.km-row-done td { background: #f1f8f1; color: #777; }
+.km-table tbody tr.km-row-done.km-alt td { background: #e2f0e2; }
+.km-row-done .km-mitta { color: #777; font-weight: 600; }
+
+.km-done { color: #2e7d32; font-size: 14px; }
+.km-done-text { margin: 0 14px 0 6px; }
+
+.km-empty { padding: 24px 15px; text-align: center; color: #666; font-size: 16px; }
+
+/* Tabletti pystyssä */
+@media (max-width: 900px) {
+	.km-field { min-width: 0; flex: 1 1 200px; }
+	.km-field-btn { flex: 0 0 auto; }
+	.km-count { margin-left: 0; flex: 1 1 100%; padding-bottom: 0; }
+	.km-table { font-size: 15px; }
+	.km-table tbody td, .km-table thead th { padding-left: 6px; padding-right: 6px; }
+	.km-btn { min-width: 120px; }
+	.km-g-karmi, .km-g-syvyys { font-size: 19px; }
+}
+/* Puhelin: kentät allekkain */
+@media (max-width: 560px) {
+	.km-field { flex: 1 1 100%; }
+	.km-user { margin-left: 0; }
+}
