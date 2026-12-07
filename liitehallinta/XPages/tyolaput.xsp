@@ -270,6 +270,12 @@ viewScope.put("haettu_tilaussarja", tilaussarja);}]]></xp:this.action>
 							</xp:eventHandler>
 							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
 						</xp:button>
+						<!-- Luo tabletin työlaput (Tyolappu.xsp) valmiiksi valituille oville; jos mitään ei ole valittu, kaikille listan oville -->
+						<xp:button value="Tabletin työlaput" id="buttonTabletti" styleClass="btn btn-primary btn-sm" title="Luo tabletin työlaput valituille oville (tai kaikille, jos mitään ei ole valittu)">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Liitehallinta_uusi.tabletin_tyolaput(); } catch(e){ print(e); }}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
 						<xp:button value="Kansilehti" id="button16" styleClass="btn btn-default btn-sm">
 							<xp:eventHandler event="onclick" submit="true"
 							refreshMode="complete">

@@ -711,8 +711,17 @@ public static PdfPTable kokoonpanotiedot_taulukko(Ovi2 ovi, List<Tietokantaolio>
  * @return { PdfPTable taulukko, byte[] mittakuva_png }; kumpikin voi olla null
  */
 public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, boolean tee_mittakuva){
+	return kokoonpanotiedot_ja_mittakuva(ovi, lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, tee_mittakuva, hae_lasikootByOvimalliId());
+}
+
+/** Ovimallikohtaiset lasikoot ovimallin mukaan; haetaan kerran, kun k‰sitell‰‰n monta ovea per‰kk‰in. */
+public static HashMap<String, List<Tietokantaolio>> hae_lasikootByOvimalliId(){
+	return TietokantaKasittelyHelper.muodosta_listasta_map_valitulla_kenttanimella(Asetushallinta.hae_kaikki_ovimallikohtaiset_lasikoot(), "ovimalli");
+}
+
+/** Kuten yll‰, mutta lasikootByOvimalliId annetaan valmiina (hae_lasikootByOvimalliId()). */
+public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, boolean tee_mittakuva, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId){
 	byte[] mittakuva = null;
-	HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId = TietokantaKasittelyHelper.muodosta_listasta_map_valitulla_kenttanimella(Asetushallinta.hae_kaikki_ovimallikohtaiset_lasikoot(), "ovimalli");
 	boolean on_kiintea_levike = Oviluonti.on_kiintea_levike(ovi);
 	Image check_list = null;
 	PdfPTable table = null;

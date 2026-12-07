@@ -202,6 +202,12 @@ catch(e){
 								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
 							</xp:eventHandler>
 						</xp:button>
+						<!-- Luo tabletin työlaput (Tyolappu.xsp) valmiiksi valituille oville; jos mitään ei ole valittu, kaikille listan oville -->
+						<xp:button value="Tabletin työlaput" id="bTabletti" styleClass="btn btn-primary btn-sm" title="Luo tabletin työlaput valituille oville (tai kaikille, jos mitään ei ole valittu)">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tabletin_tyolaput(); } catch(e){ print(e); }}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
 						<xp:button value="Kansilehti" id="bKansi" styleClass="btn btn-default btn-sm">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kansilehtiPDF(); } catch(e){ print(e); }}]]></xp:this.action>

@@ -2410,4 +2410,9 @@ public class Liitehallinta_uusi extends Kayttoliittymamalli implements Serializa
 	public void log(String text) {
 		// System.out.println(this.getClass().getName() + ": " + text);
 	}
+
+	/** Luo tabletin tyolaput (Tyolappu.xsp) valmiiksi listan valituille oville. Ks. Tyolappu_luonti. */
+	public void tabletin_tyolaput() {
+		this.setVirheviesti(Tyolappu_luonti.luo(this.getSisalto().get(TIETOKANTALUOKKA.OVI)));
+	}
 }
