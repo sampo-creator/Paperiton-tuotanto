@@ -186,6 +186,16 @@ public class Tyolappu implements Serializable {
 		public String getUlkovari_avain() { return varin_avain(ulkovari); }
 		public String getSisavari_avain() { return varin_avain(sisavari); }
 		public List<String> getHuomiot() { return huomiot; }
+
+		/** "Kerrostaso-ovi lasiaukolla · 990 × 2090" */
+		public String getMalli_teksti() {
+			return rivi == null ? "" : rivi.ovimalli + " \u00b7 " + rivi.koko;
+		}
+
+		/** "Kätisyys: Oikea" tai "", jos kätisyyttä ei ole. */
+		public String getKatisyys_teksti() {
+			return rivi == null || "".equals(rivi.katisyys) ? "" : "K\u00e4tisyys: " + rivi.katisyys;
+		}
 		public List<Osio> getOsiot() { return osiot; }
 
 		/** Värilaatan tyyli; tyhjä väri näytetään harmaana ruudukkona. */

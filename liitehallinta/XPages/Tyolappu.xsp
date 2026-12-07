@@ -209,10 +209,10 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							<xp:text escape="true" styleClass="tl-kpl" value="#{javascript:Tyolappu.getAvattu().getRivi().getKpl() + ' kpl'}"></xp:text>
 						</div>
 						<div class="tl-model">
-							<xp:text escape="true" value="#{javascript:var o = Tyolappu.getAvattu(); return o.getRivi().getOvimalli() + ' · ' + o.getRivi().getKoko();}"></xp:text>
+							<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getMalli_teksti()}"></xp:text>
 						</div>
 						<div class="tl-hand">
-							<xp:text escape="true" value="#{javascript:var k = Tyolappu.getAvattu().getRivi().getKatisyys(); return ''.equals(k) ? '' : 'Kätisyys: ' + k;}"></xp:text>
+							<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
 						</div>
 
 						<div class="tl-colors">
@@ -251,18 +251,18 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 
 					<!-- Oikea sarake: lisätiedot ja työpisteen tiedot -->
 					<div class="tl-details">
-						<xp:repeat id="huomiot" var="h" rows="50" value="#{javascript:Tyolappu.getAvattu().getHuomiot()}">
-							<div class="tl-note"><xp:text escape="true" value="#{h}"></xp:text></div>
+						<xp:repeat id="huomiot" var="tl_huomio" rows="50" value="#{javascript:Tyolappu.getAvattu().getHuomiot()}">
+							<div class="tl-note"><xp:text escape="true" value="#{tl_huomio}"></xp:text></div>
 						</xp:repeat>
 
 						<div class="tl-sections">
-							<xp:repeat id="osiot" var="o" rows="100" value="#{javascript:Tyolappu.getAvattu().getOsiot()}">
+							<xp:repeat id="osiot" var="tl_osio" rows="100" value="#{javascript:Tyolappu.getAvattu().getOsiot()}">
 								<div class="tl-card tl-section">
-									<h2><xp:text escape="true" value="#{o.otsikko}"></xp:text></h2>
-									<xp:repeat id="kohdat" var="k" rows="200" value="#{o.kohdat}">
-										<div class="#{javascript:k.isOtsikollinen() ? 'tl-item' : 'tl-item tl-item-plain'}">
-											<xp:text escape="true" styleClass="tl-item-k" value="#{k.otsikko}" rendered="#{javascript:k.isOtsikollinen()}"></xp:text>
-											<xp:text escape="true" styleClass="tl-item-v" value="#{k.arvo}"></xp:text>
+									<h2><xp:text escape="true" value="#{tl_osio.otsikko}"></xp:text></h2>
+									<xp:repeat id="kohdat" var="tl_kohta" rows="200" value="#{tl_osio.kohdat}">
+										<div class="#{javascript:tl_kohta.isOtsikollinen() ? 'tl-item' : 'tl-item tl-item-plain'}">
+											<xp:text escape="true" styleClass="tl-item-k" value="#{tl_kohta.otsikko}" rendered="#{javascript:tl_kohta.isOtsikollinen()}"></xp:text>
+											<xp:text escape="true" styleClass="tl-item-v" value="#{tl_kohta.arvo}"></xp:text>
 										</div>
 									</xp:repeat>
 								</div>
