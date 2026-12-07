@@ -614,6 +614,56 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		}
 	}
 
+	/**
+	 * Keh‰tilaus valituista ovista. Ovijoukko on sama kuin yliluokan versiossa (valitut paneeli-,
+	 * ulko- ja sis‰ovet). Viikkohaulla tuloste ryhmitell‰‰n tilaussarjoittain ja tiedoston nimi
+	 * tulee viikosta (Liite_kehatilaus_viikko_EXCEL); haku tilausnumerolla (yksi sarja) tulostaa
+	 * vanhan keh‰tilauksen (Liite_kehatilaus_EXCEL2.tulosta) sellaisenaan.
+	 */
+	public void kehatilaus_EXCEL_uusi() {
+		try {
+			List<ENUMS.OVILUOKKA> sallitut_oviluokat = Arrays.asList(
+					ENUMS.OVILUOKKA.PANEELIOVI, ENUMS.OVILUOKKA.ULKO_OVI,
+					ENUMS.OVILUOKKA.SISAOVI);
+			List<Tietokantaolio> ovilista = this.getSisalto().get(TIETOKANTALUOKKA.OVI);
+			Vector<Ovi2> kehalliset_ovet = new Vector<Ovi2>();
+			for(int i = 0; i < ovilista.size(); ++i){
+				Ovi2 ovi = (Ovi2) ovilista.get(i);
+				if("Kyll\u00e4".equals(kentta(ovi, "valittu")) && sallitut_oviluokat.contains(ovi.getOviluokka())){
+					kehalliset_ovet.add(ovi);
+				}
+			}
+
+			if(kehalliset_ovet.size() > 0){
+				List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
+						TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
+						TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_KAIKKI,
+						TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+				List<Tietokantaolio> lasirakennetiedot_kaikki_uudet = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
+						TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
+						TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_YHDISTETTY,
+						TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+				if(!"".equals(this.haettu_viikko) && !"".equals(this.haettu_vuosi)){
+					//viikkohaku: tiedoston nimi viikosta ja sarjojen nimet otsikkoriveiksi
+					Liite_kehatilaus_viikko_EXCEL.tulosta(kehalliset_ovet, lasirakennetiedot_kaikki_uudet,
+							lasirakennetiedot_kaikki_vanhat, this.haettu_viikko, this.haettu_vuosi);
+				}
+				else{
+					//yksitt‰inen sarja (haku tilausnumerolla): vanha tuloste sellaisenaan
+					Collections.sort(kehalliset_ovet, Apufunktiot.Comparators.OVILAJITTELU_TILAUSNUMEROLLA2);
+					Liite_kehatilaus_EXCEL2.tulosta(kehalliset_ovet, lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat);
+				}
+				this.setVirheviesti("");
+			}
+			else{
+				this.setVirheviesti("Valitse ainakin yksi paneeliovi tai ulko-ovi, jossa on lasi!");
+			}
+		}
+		catch(Exception e){
+			e.printStackTrace();
+		}
+	}
+
 	// ------------------------------------------------------------------
 	// Apumetodit
 	// ------------------------------------------------------------------
