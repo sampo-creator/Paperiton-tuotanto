@@ -270,12 +270,24 @@ viewScope.put("haettu_tilaussarja", tilaussarja);}]]></xp:this.action>
 							</xp:eventHandler>
 							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
 						</xp:button>
-						<!-- Luo tabletin työlaput (Tyolappu.xsp) valmiiksi valituille oville; jos mitään ei ole valittu, kaikille listan oville -->
+						<!-- Luo tabletin työlaput (Tyolappu.xsp) valmiiksi valituille oville; jos mitään ei ole valittu, kaikille listan oville.
+						     Luonti tehdään pienissä erissä: jatka-painiketta (piilossa) painetaan automaattisesti, kunnes kaikki on tehty. -->
 						<xp:button value="Tabletin työlaput" id="buttonTabletti" styleClass="btn btn-primary btn-sm" title="Luo tabletin työlaput valituille oville (tai kaikille, jos mitään ei ole valittu)">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tabletinTila">
 								<xp:this.action><![CDATA[#{javascript:try{ Liitehallinta_uusi.tabletin_tyolaput(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.onComplete><![CDATA[var k = document.querySelector(".tabletti-kesken"); if(k){ setTimeout(function(){ document.querySelector(".tabletti-jatka").click(); }, 50); }]]></xp:this.onComplete>
 							</xp:eventHandler>
 						</xp:button>
+						<xp:button value="Jatka" id="buttonTablettiJatka" styleClass="tabletti-jatka" style="display:none">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tabletinTila">
+								<xp:this.action><![CDATA[#{javascript:try{ Liitehallinta_uusi.tabletin_tyolaput_jatka(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.onComplete><![CDATA[var k = document.querySelector(".tabletti-kesken"); if(k){ setTimeout(function(){ document.querySelector(".tabletti-jatka").click(); }, 50); }]]></xp:this.onComplete>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:panel id="tabletinTila" tagName="span" style="font-weight:bold; margin-left:8px;">
+							<xp:text escape="true" value="#{javascript:Liitehallinta_uusi.getTabletin_luonnin_viesti()}"></xp:text>
+							<xp:panel tagName="span" styleClass="tabletti-kesken" rendered="#{javascript:Liitehallinta_uusi.isTabletin_luonti_kesken()}"></xp:panel>
+						</xp:panel>
 						<xp:button value="Kansilehti" id="button16" styleClass="btn btn-default btn-sm">
 							<xp:eventHandler event="onclick" submit="true"
 							refreshMode="complete">

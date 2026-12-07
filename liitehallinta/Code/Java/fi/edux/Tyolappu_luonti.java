@@ -1,5 +1,6 @@
 package fi.edux;
 
+import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -36,7 +37,9 @@ import fi.sentatel.notesorm.Tietokantaolio;
  * Luo tabletin työlaput valmiiksi (Tyolappu.xsp).
  *
  * Kutsutaan Työlaput-sivuilta painikkeesta "Tabletin työlaput"
- * (Liitehallinta_uusi.tabletin_tyolaput, sama myös Tyolaput_viikko-sivulla).
+ * (Liitehallinta_uusi.tabletin_tyolaput ja tabletin_tyolaput_jatka, sama myös Tyolaput_viikko-sivulla).
+ * Luonti tehdään pienissä erissä: sivu kutsuu jatka-metodia uudelleen, kunnes kaikki ovet on käsitelty,
+ * ja näyttää edistymisen. Näin yksikään pyyntö ei kestä kauan eikä selain jää lataamaan.
  * Kaikki hidas työ tehdään täällä: oven tiedot luetaan samalla koodilla kuin kokoonpanoluettelon
  * PDF, mittakuva piirretään kuvaksi ja tulos tallennetaan dokumentteihin. Tabletti vain avaa ne.
  * Dokumenttien rakenne on kuvattu Tyolappu-luokan alussa.
@@ -53,14 +56,65 @@ public class Tyolappu_luonti {
 	private Tyolappu_luonti() {
 	}
 
-	/**
-	 * Luo työlaput listan valituille oville; jos yhtään ei ole valittu, kaikille listan oville.
-	 * @return viesti käyttäjälle
-	 */
-	public static String luo(List<Tietokantaolio> ovilista) {
+	/** Yhden pyynnön aikana käytettävä aika. Luonti jatkuu seuraavassa pyynnössä, kunnes kaikki on tehty. */
+	private static final long ERAN_KESTO_MS = 6000;
+	private static final long VALIMUISTI_MS = 10L * 60 * 1000;
+
+	// Isot näkymähaut pidetään muistissa erien välillä.
+	private static List<Tietokantaolio> lasirakenteet_uudet = null;
+	private static List<Tietokantaolio> lasirakenteet_vanhat = null;
+	private static HashMap<String, List<Tietokantaolio>> lasikoot = null;
+	private static HashMap<String, String[]> sarjatiedot = new HashMap<String, String[]>();
+	private static long valimuisti_luettu = 0;
+
+	/** Käynnissä olevan luonnin tila. Säilyy sivun beanissa pyyntöjen välillä. */
+	public static class Tila implements Serializable {
+		private static final long serialVersionUID = 1L;
+		Vector<String> jonossa = new Vector<String>();
+		int yhteensa;
+		int luotu;
+		int virheita;
+		String ensimmainen_virhe = "";
+		String aika = "";
+		boolean kaikki_listan_ovet;
 		long alku = System.currentTimeMillis();
-		List<Ovi2> valitut = new Vector<Ovi2>();
-		List<Ovi2> kaikki = new Vector<Ovi2>();
+		Vector<String> sarjat = new Vector<String>();
+		String keskeytys = "";
+
+		public boolean isKesken() { return jonossa.size() > 0 && "".equals(keskeytys); }
+
+		public String getViesti() {
+			if(yhteensa == 0){
+				return "Listalla ei ole ovia. Hae ensin ovet.";
+			}
+			if(!"".equals(keskeytys)){
+				return "Tabletin työlappujen luonti keskeytyi (" + luotu + " / " + yhteensa + " ovea ehdittiin luoda): " + keskeytys;
+			}
+			if(isKesken()){
+				return "Luodaan tabletin työlappuja: " + (luotu + virheita) + " / " + yhteensa + " ovea. Älä sulje sivua.";
+			}
+			long kesto = (System.currentTimeMillis() - alku) / 1000;
+			String viesti = "Tabletin työlaput luotu: " + luotu + (luotu == 1 ? " ovi, " : " ovea, ")
+					+ sarjat.size() + (sarjat.size() == 1 ? " sarja" : " sarjaa") + " (" + kesto + " s).";
+			if(kaikki_listan_ovet){
+				viesti += " Yhtään ovea ei ollut valittu, joten luotiin kaikille listan oville.";
+			}
+			if(virheita > 0){
+				viesti += " " + virheita + " ovea epäonnistui, ensimmäinen: " + ensimmainen_virhe;
+			}
+			return viesti;
+		}
+	}
+
+	/**
+	 * Aloittaa luonnin listan valituille oville; jos yhtään ei ole valittu, kaikille listan oville.
+	 * Ei vielä luo mitään: varsinainen työ tehdään jatka-kutsuilla pienissä erissä,
+	 * jotta sivu ei jää pitkäksi aikaa lataamaan.
+	 */
+	public static Tila aloita(List<Tietokantaolio> ovilista) {
+		Tila tila = new Tila();
+		Vector<String> valitut = new Vector<String>();
+		Vector<String> kaikki = new Vector<String>();
 		if(ovilista != null){
 			for(Tietokantaolio olio: ovilista){
 				if(!(olio instanceof Ovi2)){
@@ -70,43 +124,75 @@ public class Tyolappu_luonti {
 				if(ENUMS.OVILUOKKA.EI_TUNNISTETTU.equals(ovi.getOviluokka())){
 					continue;
 				}
-				kaikki.add(ovi);
+				kaikki.add(ovi.getFormID());
 				if(KYLLA.equals(kentta(ovi, "valittu"))){
-					valitut.add(ovi);
+					valitut.add(ovi.getFormID());
 				}
 			}
 		}
-		List<Ovi2> ovet = valitut.size() > 0 ? valitut : kaikki;
-		if(ovet.size() == 0){
-			return "Listalla ei ole ovia. Hae ensin ovet.";
-		}
+		tila.kaikki_listan_ovet = valitut.size() == 0;
+		tila.jonossa = valitut.size() > 0 ? valitut : kaikki;
+		tila.yhteensa = tila.jonossa.size();
+		tila.aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
+		return tila;
+	}
 
-		int luotu = 0;
-		int virheita = 0;
-		String ensimmainen_virhe = "";
+	private static synchronized void lataa_valimuisti() {
+		if(lasikoot != null && System.currentTimeMillis() - valimuisti_luettu < VALIMUISTI_MS){
+			return;
+		}
+		lasirakenteet_vanhat = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
+				TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
+				TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_KAIKKI,
+				TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+		lasirakenteet_uudet = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
+				TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
+				TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_YHDISTETTY,
+				TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+		lasikoot = Liite_kokoonpanoluettelo_PDF.hae_lasikootByOvimalliId();
+		sarjatiedot = new HashMap<String, String[]>();
+		valimuisti_luettu = System.currentTimeMillis();
+	}
+
+	/** Luo työlappuja noin ERAN_KESTO_MS ajan ja palaa. Kutsutaan uudelleen, kunnes tila.isKesken() on false. */
+	public static void jatka(Tila tila, List<Tietokantaolio> ovilista) {
+		if(tila == null || !tila.isKesken()){
+			return;
+		}
 		try {
-			// Nämä haetaan kerran koko joukolle (isoja näkymähakuja).
-			List<Tietokantaolio> lasirakenteet_vanhat = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
-					TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
-					TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_KAIKKI,
-					TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
-			List<Tietokantaolio> lasirakenteet_uudet = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
-					TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
-					TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_YHDISTETTY,
-					TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
-			HashMap<String, List<Tietokantaolio>> lasikoot = Liite_kokoonpanoluettelo_PDF.hae_lasikootByOvimalliId();
+			lataa_valimuisti();
+			HashMap<String, Ovi2> ovet_idlla = new HashMap<String, Ovi2>();
+			if(ovilista != null){
+				for(Tietokantaolio olio: ovilista){
+					if(olio instanceof Ovi2){
+						ovet_idlla.put(olio.getFormID(), (Ovi2) olio);
+					}
+				}
+			}
 			HashMap<String, String> varikoodit = new HashMap<String, String>();
+			long loppu = System.currentTimeMillis() + ERAN_KESTO_MS;
+			String aika = tila.aika;
 
 			Database db = new Basics().getDatabase();
-			String aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
-
 			// sarjaid -> sarjan uudet rivit; sarjaid -> nimi
 			LinkedHashMap<String, List<Rivi>> sarjoittain = new LinkedHashMap<String, List<Rivi>>();
 			HashMap<String, String> sarjojen_nimet = new HashMap<String, String>();
 			// vanha sarjaid -> ovet, jotka ovat siirtyneet toiseen sarjaan
 			HashMap<String, List<String>> siirtyneet = new HashMap<String, List<String>>();
 
-			for(Ovi2 ovi: ovet){
+			int kasitelty = 0;
+			while(tila.jonossa.size() > 0 && (kasitelty == 0 || System.currentTimeMillis() < loppu)){
+				String oviid = tila.jonossa.remove(0);
+				++kasitelty;
+				Ovi2 ovi = ovet_idlla.get(oviid);
+				if(ovi == null){
+					// lista on haettu uudelleen kesken luonnin
+					++tila.virheita;
+					if("".equals(tila.ensimmainen_virhe)){
+						tila.ensimmainen_virhe = "ovi ei ole enää listalla";
+					}
+					continue;
+				}
 				Document doc = null;
 				try {
 					Rivi rivi = muodosta_rivi(ovi);
@@ -135,13 +221,13 @@ public class Tyolappu_luonti {
 						sarjojen_nimet.put(rivi.tilaussarjaid, rivi.tilaussarja);
 					}
 					sarjan_rivit.add(rivi);
-					++luotu;
+					++tila.luotu;
 				}
 				catch(Throwable e){
 					e.printStackTrace();
-					++virheita;
-					if("".equals(ensimmainen_virhe)){
-						ensimmainen_virhe = kentta(ovi, "tilausnumero") + "/" + kentta(ovi, "merkki") + ": " + e;
+					++tila.virheita;
+					if("".equals(tila.ensimmainen_virhe)){
+						tila.ensimmainen_virhe = kentta(ovi, "tilausnumero") + "/" + kentta(ovi, "merkki") + ": " + e;
 					}
 				}
 				finally {
@@ -158,7 +244,14 @@ public class Tyolappu_luonti {
 			LinkedHashMap<String, LinkedHashMap<String, String>> viikoittain = new LinkedHashMap<String, LinkedHashMap<String, String>>();
 			for(java.util.Map.Entry<String, List<Rivi>> e: sarjoittain.entrySet()){
 				String sarjaid = e.getKey();
-				String[] viikko_ja_nimi = hae_sarjan_viikko_ja_nimi(sarjaid);
+				String[] viikko_ja_nimi = sarjatiedot.get(sarjaid);
+				if(viikko_ja_nimi == null){
+					viikko_ja_nimi = hae_sarjan_viikko_ja_nimi(sarjaid);
+					sarjatiedot.put(sarjaid, viikko_ja_nimi);
+				}
+				if(!tila.sarjat.contains(sarjaid)){
+					tila.sarjat.add(sarjaid);
+				}
 				String viikko = viikko_ja_nimi[0];
 				String nimi = sarjojen_nimet.get(sarjaid);
 				if(nimi == null || "".equals(nimi)){
@@ -183,20 +276,10 @@ public class Tyolappu_luonti {
 			}
 			tallenna_hakemisto(db, new Vector<String>(viikoittain.keySet()), null);
 
-			long sekunnit = (System.currentTimeMillis() - alku) / 1000;
-			String viesti = "Tabletin työlaput luotu: " + luotu + (luotu == 1 ? " ovi, " : " ovea, ")
-					+ sarjoittain.size() + (sarjoittain.size() == 1 ? " sarja" : " sarjaa") + " (" + sekunnit + " s).";
-			if(valitut.size() == 0){
-				viesti += " Yhtään ovea ei ollut valittu, joten luotiin kaikille listan oville.";
-			}
-			if(virheita > 0){
-				viesti += " " + virheita + " ovea epäonnistui, ensimmäinen: " + ensimmainen_virhe;
-			}
-			return viesti;
 		}
 		catch(Throwable e){
 			e.printStackTrace();
-			return "Tabletin työlappujen luonti epäonnistui (" + luotu + " ovea ehdittiin luoda): " + e;
+			tila.keskeytys = e.toString();
 		}
 	}
 

@@ -2412,7 +2412,25 @@ public class Liitehallinta_uusi extends Kayttoliittymamalli implements Serializa
 	}
 
 	/** Luo tabletin tyolaput (Tyolappu.xsp) valmiiksi listan valituille oville. Ks. Tyolappu_luonti. */
+	private Tyolappu_luonti.Tila tabletin_luonti;
+
+	/** Aloittaa luonnin. Itse tyo tehdaan tabletin_tyolaput_jatka-kutsuilla pienissa erissa. */
 	public void tabletin_tyolaput() {
-		this.setVirheviesti(Tyolappu_luonti.luo(this.getSisalto().get(TIETOKANTALUOKKA.OVI)));
+		this.setVirheviesti("");
+		this.tabletin_luonti = Tyolappu_luonti.aloita(this.getSisalto().get(TIETOKANTALUOKKA.OVI));
+	}
+
+	/** Luo seuraavan eran tyolappuja (muutama sekunti). Sivu kutsuu tata, kunnes isTabletin_luonti_kesken() on false. */
+	public void tabletin_tyolaput_jatka() {
+		Tyolappu_luonti.jatka(this.tabletin_luonti, this.getSisalto().get(TIETOKANTALUOKKA.OVI));
+	}
+
+	public boolean isTabletin_luonti_kesken() {
+		return this.tabletin_luonti != null && this.tabletin_luonti.isKesken();
+	}
+
+	/** Edistyminen tai lopputulos sivulla naytettavaksi; "" jos luontia ei ole aloitettu. */
+	public String getTabletin_luonnin_viesti() {
+		return this.tabletin_luonti == null ? "" : this.tabletin_luonti.getViesti();
 	}
 }
