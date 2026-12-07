@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:inputText id="inputText1"></xp:inputText>
+	<xp:button value="Kuittaa lähetysluettelosta" id="button1"></xp:button></xp:view>

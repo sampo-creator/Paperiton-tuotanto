@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="71a" sequence="10" unid="882CB2BBCE39B697C2258ABF005C5346">
+<created><datetime>20240210T184826,30+02</datetime></created>
+<modified><datetime dst="true">20260818T150309,68+03</datetime></modified>
+<revised><datetime>20250203T101551,47+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T150309,68+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T150309,68+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>maxtech_test_1.xsp</text></item>
+<item name="$Flags"><text>gC~4K</text></item>
+
+
+<item name="$FileNames" sign="true"><text>maxtech_test_1.xsp</text></item>
+
+<item name="$DesignerVersion"><text>8.5</text></item>
+
+
+
+</note>

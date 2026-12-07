@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C225862C00364D59'>
+<noteinfo noteid='58e' unid='4FFBB5017106EB4DC225885400250820' sequence='3'>
+<created><datetime dst='true'>20220601T094429,12+03</datetime></created>
+<modified><datetime dst='true'>20260818T145838,41+03</datetime></modified>
+<revised><datetime dst='true'>20220601T135451,50+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260818T145838,41+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260818T145838,41+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>hoylantyolista</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>hoylantyolista</text></item>
+<item name='id' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='materiaali' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='tyyppi' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='paksuus' summary='false'><number>0</number></item>
+<item name='leveys' summary='false'><number>0</number></item>
+<item name='pituus' summary='false'><number>0</number></item>
+<item name='valmiina' summary='false'><number>0</number></item>
+<item name='viikko' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='vuosi' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Luokka' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>luokka</text><text>vuosi</text><text
+>viikko</text><text>valmiina</text><text>pituus</text><text>leveys</text><text
+>paksuus</text><text>tyyppi</text><text>materiaali</text><text>id</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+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
+</rawitemdata></item></note>
+

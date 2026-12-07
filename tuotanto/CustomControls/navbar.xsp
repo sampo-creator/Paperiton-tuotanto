@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<div class="navbar navbar-default navbar-fixed-top" role="navigation">
+		<div class="navbar-header">
+			<button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+				<xp:text styleClass="sr-only" value="Toggle navigation" />
+				<xp:repeat value="#{3}">
+					<span class="icon-bar" />
+				</xp:repeat>
+			</button>
+			<xp:link styleClass="navbar-brand" value="/"
+				text="#{javascript:compositeData.title}" id="link1">
+			</xp:link>
+		</div>
+		      <div class="navbar-collapse collapse">
+            <ul class="nav navbar-nav">
+                <li>
+			 <xp:link value="/Kuormitus.xsp" text="Suunnittelu">
+			 	<i class="fa fa-sitemap fa-lg"
+			 		style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+                </li>
+			   <li>
+			 <xp:link value="/Seuranta.xsp" text="Tilauskanta">
+			 	<i class="fa fa-chart-line fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			  <!--  
+			   <li>
+			 <xp:link value="/Lakana.xsp" text="Tilanne">
+			 	<i class="fa fa-square fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			  
+			       <li>
+			 <xp:link value="/Tyopiste.xsp" text="Työpisteet">
+			 	<i class="fa fa-hard-hat fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[TUOTANTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			  -->
+			         <li>
+			 <xp:link value="/Tyopisteseuranta4.xsp" text="Päivittäisraportointi">
+			 	<i class="fa fa-chart-line fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			    <li>
+			 <xp:link value="/Reklamaatiot.xsp" text="Reklamaatiot">
+			 	<i class="fa fa-band-aid fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[TUOTANTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li><!--
+			  
+			    <li>
+			 <xp:link text="Päivitä työjono" id="link2">
+			 	<i class="fa fa-sync fa-lg"
+			 		style="margin-right: 3px;" />
+			 	<xp:eventHandler event="onclick" submit="true"
+			 		refreshMode="complete">
+			 		<xp:this.action><![CDATA[#{javascript:To.Hae();
+To.resetLakanapisteet();}]]></xp:this.action>
+			 	</xp:eventHandler></xp:link>
+			    </li>
+			    
+			        --><li>
+			 <xp:link value="/Kapasiteetit.xsp" text="Kapasiteetit">
+			 	<i class="fa fa-hourglass fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			 <!--  
+			        <li>
+			 <xp:link value="/kuittaukset.xsp" text="Kuittaukset">
+			 	<i class="fa fa-check fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			  -->
+			        <li>
+			         
+			 <xp:link value="/tavoitteet.xsp" text="Tavoitteet">
+			 	<i class="fa fa-chart-line fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			        <li>
+			         
+			 <xp:link value="/tulosteet.xsp" text="Tulosteet">
+			 	<i class="fa fa-print fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			  <!-- 
+			        <li>
+			         
+			 <xp:link value="/tyontekijat.xsp" text="Työntekijät">
+			 	<i class="fa fa-sitemap fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
+			  -->
+			  
+			        <li>
+			 <xp:link value="/pikakuittaus.xsp" text="Pikakuittaus">
+			 	<i class="fa fa-check-circle fa-lg"
+					style="margin-right: 3px;" />
+			 </xp:link>
+			  </li>
+			  
+			  
+			        <li>
+			 <xp:link value="/karmitarratulostus_viivakoodilla.xsp" text="Karmitarratulostus">
+			 	<i class="fa fa-print fa-lg"
+					style="margin-right: 3px;" />
+			 </xp:link>
+			  </li>
+			  
+			         <li>
+			 <xp:link text="Kemikaalirekisteri"
+			 	value="https://pronet.edux.fi/huoltorekisteri.nsf/Kemikaalit.xsp"
+			 	target="_blank">
+			 	<i class="fa fa-info fa-lg"
+			 		style="margin-right: 3px;" />
+			 </xp:link>
+			         </li>
+			  
+			        <li>
+			  <xp:link escape="true"
+
+                                                                                                                       id="link5" styleClass="btn btn-success btn-sm"
+
+                                                                                                            value="https://pronet.edux.fi/huoltorekisteri.nsf/Palaute2.xsp"
+
+                                                                                                                       target="_blank"
+
+                                                                                                                       style="color:rgb(255,0,0);font-weight:bold">
+
+                                                                                                                       <span
+
+                                                                                                                                  class="glyphicon glyphicon-wrench">
+
+                                                                                                                       </span>
+
+                                                                                                                       <xp:label id="label2"
+
+                                                                                                                                  style="color:rgb(255,255,255)">
+
+                                                                                                                                  <xp:this.value><![CDATA[#{javascript:"  Kriittinen huolto "}]]></xp:this.value>
+
+                                                                                                                       </xp:label>
+
+                                                                                                            <xp:this.text><![CDATA[#{javascript:"("+@Elements(@DbLookup("Huoltorekisteri.nsf","(palautteetbytila)","Kriittinen",1)) +")"}]]></xp:this.text>
+
+ 
+
+                                                                                                             </xp:link>
+			  </li>
+			  <li>
+			  <div class="pull-right">
+								<div class="btn-group">
+									<button type="button"
+										class="btn btn-default btn-lg dropdown-toggle"
+										data-toggle="dropdown">
+										Palautteet
+										<span class="caret"></span>
+									</button>
+									<ul class="dropdown-menu pull-right"
+										role="menu">
+										<li>
+											<a href="#">
+								<xp:link escape="true" styleClass="btn btn-success btn-sm" text="Uusi palaute" id="link2" value="http://pronet.edux.fi/palaute.nsf/Palaute.xsp" style="color:rgb(255,255,255)" target="_blank">
+				
+									</xp:link> 
+											</a>
+										</li>
+										<li>
+											<a href="#">
+								<xp:link escape="true" styleClass="btn btn-success btn-sm" text="Selaa palautteita" id="link3" value="http://pronet.edux.fi/palaute.nsf/Aloitussivu.xsp" style="color:rgb(255,255,255)" target="_blank">
+				
+									</xp:link> 
+											</a>
+										</li>
+										<li>
+											<a href="#">
+								<xp:link escape="true" styleClass="btn btn-success btn-sm" text="Läheltä piti- ilmoitus" id="link4" value="https://pronet.edux.fi/palaute.nsf/LP.xsp?action=newDocument" style="color:rgb(255,255,255)" target="_blank">
+				
+									</xp:link> 
+											</a>
+										</li>
+
+									</ul>
+								</div>
+							</div>
+			  
+			  </li>
+			<li>
+			 <xp:link text="Kirjaudu ulos" value="./?logout">
+			 <i class="fa fa-sign-out-alt fa-lg" />
+			 </xp:link>
+			
+			 </li>
+		
+			  
+
+			</ul>
+		</div>
+	</div>
+</xp:view>

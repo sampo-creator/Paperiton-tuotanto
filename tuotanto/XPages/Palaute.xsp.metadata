@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="352" sequence="22" unid="7790F12B04974DB2C22583C30045E7A2">
+<created><datetime>20190320T144332,82+02</datetime></created>
+<modified><datetime dst="true">20260818T145249,30+03</datetime></modified>
+<revised><datetime>20250203T101551,39+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145249,30+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145249,30+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4K</text></item>
+<item name="$TITLE"><text>Palaute.xsp</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>Palaute.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5</text></item>
+
+
+
+</note>

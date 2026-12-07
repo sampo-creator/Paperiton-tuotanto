@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xc:navbar
+		title="#{javascript:return 'Karmitarratulostus';}">
+	</xc:navbar>
+
+	<div class="row">
+		<div class="col-lg-1"></div>
+		<div class="col-lg-2">
+
+
+			<xp:inputText id="inputText14"
+				value="#{viewScope.viivakoodi}">
+				<xp:this.attrs>
+					<xp:attr name="placeholder"
+						value="Oven viivakoodi">
+					</xp:attr>
+
+					<xp:attr name="autofocus" value="autofocus">
+
+					</xp:attr>
+					<xp:attr name="autocomplete" value="off">
+					</xp:attr>
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText14").getValue();
+
+//getComponent("inputText14").setValue("");
+viewScope.viivakoodi = null;
+
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/liitehallinta_template.nsf/karmitarran_tulostus_viivakoodilla.xsp?viivakoodi=" + viivakoodi);
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_ohjaus.nsf/karmitarran_tulostus_viivakoodilla.xsp?viivakoodi=" + viivakoodi);
+
+}
+
+
+}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:inputText>
+		</div>
+	</div>
+
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:Toc.blankRefresh();}">
+	</xp:text>
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+			<![CDATA[
+                      XSP.addOnLoad(function(){
+                      setInterval(function(){
+                    XSP.partialRefreshPost("#{id:keepSessionAlive}", {});
+                      }, 600000)
+                      })]]>
+		</xp:this.value>
+	</xp:scriptBlock>
+
+</xp:view>

@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xc:navbar></xc:navbar>
+	<div class="row">
+		<div class="col-lg-2"></div>
+		<div class="col-lg-4">
+			<div class="panel panel-default">
+				<div class="panel-heading">Vakiotavoitteet</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-12">Työpiste</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:comboBox id="comboBox1"
+								value="#{Tavoitteet.uusi_tavoite.tyopisteid}">
+								<xp:selectItem itemLabel="Ei valittu"
+									itemValue="">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:Tavoitteet.getTyopistelista();}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial" refreshId="panel1">
+								</xp:eventHandler></xp:comboBox>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">Määrä</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:inputText id="inputText1"
+								value="#{Tavoitteet.uusi_tavoite.maara}">
+								<xp:this.converter>
+									<xp:convertNumber type="number"></xp:convertNumber>
+								</xp:this.converter>
+							</xp:inputText>
+						</div>
+					</div>
+					<xp:panel id="panel1">
+						<xp:panel id="panel2">
+							<xp:this.rendered><![CDATA[#{javascript:
+							var tpid1 = getComponent("comboBox1").getValue();
+							var kl1 = Toc.konelista(tpid1);
+							if(kl1.size() > 0){
+								Tavoitteet.getUusi_tavoite().setKone(kl1.get(0));
+								return true;
+							}
+							return false;
+							}]]></xp:this.rendered>
+								<div class="row">
+									<div class="col-lg-12">Kone</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:comboBox id="comboBox3"
+											value="#{Tavoitteet.uusi_tavoite.kone}">
+											<xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:var tpid1 = getComponent("comboBox1").getValue();
+return Toc.konelista(tpid1);}]]></xp:this.value>
+											</xp:selectItems>
+										</xp:comboBox>
+									</div>
+								</div>
+						</xp:panel>
+					</xp:panel>
+					<hr></hr>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:button
+								value="Tallenna uusi vakiotavoite" id="button1"
+								styleClass="btn btn-success">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									Tavoitteet.uusi_vakiotavoite();
+									Tavoitteet.tallenna_tavoitteet_raportointikantaan();
+									}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-footer">
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:repeat id="repeat1" rows="30"
+								var="tavoite"
+								value="#{javascript:return Tavoitteet.getTavoitteet();}">
+								<div class="row">
+									<div class="col-lg-8">
+										<xp:text escape="true"
+											id="computedField1"
+											value="#{javascript:return tavoite.getTiiviste(Tavoitteet.getTyopistemap());}">
+										</xp:text>
+									</div>
+									<div class="col-lg-4">
+										<xp:button value="Poista"
+											id="button2" styleClass="btn btn-danger">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:
+									tavoite.poista();
+									Tavoitteet.tayta_tavoitteet();
+									}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+									</div>
+								</div>
+							</xp:repeat>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					Poikkeustavoitteet
+					<xp:inputText id="inputText3"
+						styleClass="form-control" value="#{Tavoitteet.poikkeuspvm}"
+						type="date">
+						<xp:this.converter>
+							<xp:convertDateTime pattern="yyyy-MM-dd">
+							</xp:convertDateTime>
+						</xp:this.converter>
+						<xp:eventHandler event="onchange" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:
+									Tavoitteet.tayta_poikkeustavoitteet();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:inputText>
+				</div>
+				<div class="panel-body">
+
+					<div class="row">
+						<div class="col-lg-12">Työpiste</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:comboBox id="comboBox2"
+								value="#{Tavoitteet.uusi_poikkeustavoite.tyopisteid}">
+								<xp:selectItem itemLabel="Ei valittu"
+									itemValue="">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:Tavoitteet.getTyopistelista();}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial" refreshId="panel3">
+								</xp:eventHandler></xp:comboBox>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">Määrä</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:inputText id="inputText2"
+								value="#{Tavoitteet.uusi_poikkeustavoite.maara}">
+								<xp:this.converter>
+									<xp:convertNumber type="number"></xp:convertNumber>
+								</xp:this.converter>
+							</xp:inputText>
+						</div>
+					</div>
+					
+					<xp:panel id="panel3">
+						<xp:panel id="panel4">
+							<xp:this.rendered><![CDATA[#{javascript:
+							var tpid2 = getComponent("comboBox2").getValue();
+							var kl2 = Toc.konelista(tpid2);
+							if(kl2.size() > 0){
+								Tavoitteet.getUusi_poikkeustavoite().setKone(kl2.get(0));
+								return true;
+							}
+							return false;
+							}]]></xp:this.rendered>
+								<div class="row">
+									<div class="col-lg-12">Kone</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:comboBox id="comboBox4"
+											value="#{Tavoitteet.uusi_poikkeustavoite.kone}">
+											<xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:var tpid2 = getComponent("comboBox2").getValue();
+return Toc.konelista(tpid2);}]]></xp:this.value>
+											</xp:selectItems>
+										</xp:comboBox>
+									</div>
+								</div>
+						</xp:panel>
+					</xp:panel>
+					<hr></hr>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:button
+								value="Tallenna uusi poikkeustavoite" id="button3"
+								styleClass="btn btn-success">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									Tavoitteet.uusi_poikkeustavoite();
+									Tavoitteet.tallenna_tavoitteet_raportointikantaan();
+									}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-footer">
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:repeat id="repeat2" rows="30"
+								var="poikkeustavoite"
+								value="#{javascript:return Tavoitteet.getPoikkeustavoitteet();}">
+								<div class="row">
+									<div class="col-lg-8">
+										<xp:text escape="true"
+											id="computedField2"
+											value="#{javascript:return poikkeustavoite.getTiiviste2(Tavoitteet.getTyopistemap());}">
+										</xp:text>
+									</div>
+									<div class="col-lg-4">
+										<xp:button value="Poista"
+											id="button4" styleClass="btn btn-danger">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:
+									poikkeustavoite.poista();
+									Tavoitteet.tayta_poikkeustavoitteet();
+									}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+									</div>
+								</div>
+							</xp:repeat>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</xp:view>

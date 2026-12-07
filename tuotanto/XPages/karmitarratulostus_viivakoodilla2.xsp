@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:var viivakoodi = context.getUrlParameter("viivakoodi");
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/liitehallinta_template.nsf/karmitarran_tulostus_viivakoodilla.xsp?viivakoodi=" + viivakoodi);
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_ohjaus.nsf/karmitarran_tulostus_viivakoodilla.xsp?viivakoodi=" + viivakoodi);
+}}]]></xp:this.beforePageLoad></xp:view>

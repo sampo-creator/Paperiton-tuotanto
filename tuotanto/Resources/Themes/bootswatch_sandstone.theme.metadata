@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="2fa" sequence="5" unid="FEB975129F4A18E6C225832200244B28">
+<created><datetime dst="true">20181010T093625,36+03</datetime></created>
+<modified><datetime dst="true">20260818T145248,80+03</datetime></modified>
+<revised><datetime dst="true">20210627T183147,92+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145248,80+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145248,80+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~`</text></item>
+<item name="$TITLE" sign="true"><text>bootswatch_sandstone.theme</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>bootswatch_sandstone.theme</text></item></note>

@@ -1,0 +1,656 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.resources>
+		<xp:script src="bootstrap-datepicker/js/bootstrap-datepicker.min.js"
+			clientSide="true">
+		</xp:script>
+		<xp:styleSheet
+			href="bootstrap-datepicker/css/bootstrap-datepicker3.min.css">
+		</xp:styleSheet>
+		<!-- Google Charts -->
+		<xp:headTag tagName="script">
+			<xp:this.attributes>
+				<xp:parameter name="type" value="text/javascript" />
+				<xp:parameter name="src" value="https://www.gstatic.com/charts/loader.js" />
+			</xp:this.attributes>
+		</xp:headTag>
+	</xp:this.resources>
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+
+	<style type="text/css">
+		.rekl { --rekl-ink:#1f2933; --rekl-muted:#6b7480; --rekl-line:#e3e7ec; --rekl-accent:#2f6fb5; padding-bottom:40px; }
+		.rekl-bar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 16px; padding:14px 16px; margin:4px 0 16px;
+			background:#fff; border:1px solid #e3e7ec; border-radius:8px; }
+		.rekl-bar label.rekl-lbl { display:block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+			color:#6b7480; margin:0 0 4px; }
+		.rekl-bar .form-control { width:130px; }
+		.rekl-bar .rekl-quick .btn { margin-right:2px; }
+		.rekl-bar .rekl-spacer { flex:1 1 auto; }
+		.rekl-bar .checkbox { margin:0 0 6px; }
+		.rekl-bar .checkbox label { font-weight:normal; padding-left:4px; }
+
+		.rekl-tiles { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+		.rekl-tile { flex:1 1 170px; background:#fff; border:1px solid #e3e7ec; border-radius:8px; padding:12px 16px; }
+		.rekl-tile .t { font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#6b7480; }
+		.rekl-tile .v { font-size:28px; font-weight:600; line-height:1.2; color:#1f2933; font-variant-numeric:tabular-nums; }
+		.rekl-tile .s { font-size:12px; color:#6b7480; }
+
+		.rekl-grid { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+		.rekl-card { flex:1 1 420px; min-width:0; background:#fff; border:1px solid #e3e7ec; border-radius:8px; padding:12px 16px 8px; }
+		.rekl-card.wide { flex-basis:100%; }
+		.rekl-card h4 { margin:0 0 2px; font-size:15px; font-weight:600; color:#1f2933; }
+		.rekl-card .sub { font-size:12px; color:#6b7480; margin-bottom:6px; }
+		.rekl-chart { width:100%; min-height:120px; }
+
+		.rekl-empty { padding:40px 16px; text-align:center; color:#6b7480; background:#fff; border:1px dashed #cfd6de; border-radius:8px; margin-bottom:16px; }
+
+		.rekl-tablecard { background:#fff; border:1px solid #e3e7ec; border-radius:8px; overflow:hidden; }
+		.rekl-tablecard .head { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-bottom:1px solid #e3e7ec; }
+		.rekl-tablecard .head h4 { margin:0; font-size:15px; font-weight:600; }
+		.rekl-tablecard .head .cnt { color:#6b7480; font-size:13px; }
+		.rekl-scroll { overflow-x:auto; }
+		.rekl-table { margin:0; font-size:13px; }
+		.rekl-table > thead > tr > th { position:sticky; top:0; background:#f6f8fa; border-bottom:1px solid #e3e7ec; font-size:11px;
+			font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#6b7480; white-space:nowrap; padding:8px 10px; }
+		.rekl-table > tbody > tr > td { vertical-align:middle; padding:6px 10px; border-top:1px solid #eef1f4; }
+		.rekl-table > tbody > tr:hover > td { background:#f6f9fc; }
+		.rekl-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+		.rekl-table .nowrap { white-space:nowrap; }
+		.rekl-valmis:empty:before { content:"Avoin"; display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px;
+			font-weight:600; color:#8a5a00; background:#fff3d6; }
+		.rekl-hinta { width:90px; text-align:right; display:inline-block; transition:border-color .2s, box-shadow .2s; }
+		.rekl-hinta.rekl-ok { border-color:#2e9e5b; box-shadow:0 0 0 2px rgba(46,158,91,.25); }
+		.rekl-hinta.rekl-err { border-color:#c9302c; box-shadow:0 0 0 2px rgba(201,48,44,.25); }
+		.rekl-hintatila { font-size:11px; color:#c9302c; margin-left:6px; }
+		.rekl-pager { display:flex; align-items:center; justify-content:flex-end; gap:12px; padding:10px 16px; border-top:1px solid #e3e7ec; }
+		.rekl-pager .info { color:#6b7480; font-size:13px; font-variant-numeric:tabular-nums; }
+
+		.rekl-tile.rekl-click { cursor:pointer; }
+		.rekl-tile.rekl-click:hover { border-color:#2f6fb5; }
+		.rekl-tile.rekl-on { border-color:#2f6fb5; box-shadow:inset 0 0 0 1px #2f6fb5; background:#f3f8fd; }
+		.rekl-chips { margin:0 0 12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; }
+		.rekl-chips:empty { display:none; }
+		.rekl-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 6px 3px 10px; border-radius:14px;
+			background:#e8f1fb; border:1px solid #bcd3ee; color:#1f2933; }
+		.rekl-chip a { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; border-radius:9px;
+			color:#1f2933; text-decoration:none; }
+		.rekl-chip a:hover { background:#bcd3ee; }
+		.rekl-chips .lbl { color:#6b7480; }
+		.rekl-chart svg g[clip-path] rect { cursor:pointer; }
+
+		#reklWrap { position:relative; transition:opacity .15s; }
+		#reklWrap.rekl-busy { opacity:.45; pointer-events:none; }
+	</style>
+
+	<xc:navbar title="Reklamaatiot"></xc:navbar>
+
+	<div class="container-fluid rekl">
+
+		<!-- ============ SUODATTIMET ============ -->
+		<xp:panel id="suodattimet" styleClass="rekl-bar">
+			<div>
+				<label class="rekl-lbl">Alku</label>
+				<xp:inputText id="inputText17"
+					value="#{Reklamaatioraportti.alku}"
+					styleClass="form-control input-sm datepicker rekl-alku" autocomplete="off">
+					<xp:this.converter>
+						<xp:convertDateTime type="date" dateStyle="short"></xp:convertDateTime>
+					</xp:this.converter>
+					<xp:this.attrs>
+						<xp:attr name="placeholder" value="pp.kk.vvvv"></xp:attr>
+					</xp:this.attrs>
+				</xp:inputText>
+			</div>
+			<div>
+				<label class="rekl-lbl">Loppu</label>
+				<xp:inputText id="inputText1"
+					value="#{Reklamaatioraportti.loppu}"
+					styleClass="form-control input-sm datepicker rekl-loppu" autocomplete="off">
+					<xp:this.converter>
+						<xp:convertDateTime type="date" dateStyle="short"></xp:convertDateTime>
+					</xp:this.converter>
+					<xp:this.attrs>
+						<xp:attr name="placeholder" value="pp.kk.vvvv"></xp:attr>
+					</xp:this.attrs>
+				</xp:inputText>
+			</div>
+
+			<div class="rekl-quick">
+				<label class="rekl-lbl">Pikavalinta</label>
+				<button type="button" class="btn btn-default btn-sm" onclick="Rekl.range('vko')">Tämä vko</button>
+				<button type="button" class="btn btn-default btn-sm" onclick="Rekl.range('edvko')">Ed. vko</button>
+				<button type="button" class="btn btn-default btn-sm" onclick="Rekl.range('kk')">Tämä kk</button>
+				<button type="button" class="btn btn-default btn-sm" onclick="Rekl.range('edkk')">Ed. kk</button>
+				<button type="button" class="btn btn-default btn-sm" onclick="Rekl.range('vuosi')">Tämä vuosi</button>
+			</div>
+
+			<!-- Työpistevalinta: säilytetty ennallaan, edelleen piilossa (rendered=false) -->
+			<xp:comboBox id="comboBox2"
+				value="#{Reklamaatioraportti.tyopiste}" rendered="false">
+				<xp:selectItem itemLabel="Oma työpiste" itemValue=""></xp:selectItem>
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return Toc.tyopistevalintalista();}]]></xp:this.value>
+				</xp:selectItems>
+				<xp:eventHandler event="onchange" submit="true" refreshMode="complete"></xp:eventHandler>
+				<xp:selectItem itemLabel="Kokoonpano" itemValue="0491EF91074E55EEC22587430034A004"></xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano" itemValue="1A3AE1302CB5BCBAC22584D5002FD1DF"></xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano" itemValue="2A80D7ABD149E765C22584E90044A66C"></xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano" itemValue="63EB92D1491AD26AC225856500283794"></xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano" itemValue="C18A2D907D94C38DC22586110040E61B"></xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano" itemValue="C5FEEA072A8A8E2EC22584E900439980"></xp:selectItem>
+			</xp:comboBox>
+
+			<div>
+				<!-- Hae: käsittelee vain suodattimet ja päivittää vain tulosalueen (ei koko sivua) -->
+				<xp:button value="Hae" id="btnHae" styleClass="btn btn-primary btn-sm">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="partial" refreshId="tulokset"
+						execMode="partial" execId="suodattimet">
+						<xp:this.action><![CDATA[#{javascript:Reklamaatioraportti.Hae();
+var r = getComponent("repeat1");
+if (r != null) { r.setFirst(0); }}]]></xp:this.action>
+						<xp:this.onStart><![CDATA[Rekl.busy(true);]]></xp:this.onStart>
+						<xp:this.onComplete><![CDATA[Rekl.busy(false); Rekl.draw();]]></xp:this.onComplete>
+						<xp:this.onError><![CDATA[Rekl.busy(false);]]></xp:this.onError>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+
+			<div class="checkbox">
+				<!-- Painotus: lähettää vain valintaruudun ja päivittää tulosalueen -->
+				<xp:checkBox text="Painota kpl-määrällä" id="chkKpl"
+					value="#{Reklamaatioraportti.kpl_painotus}"
+					checkedValue="true" uncheckedValue="false">
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="partial" refreshId="tulokset"
+						execMode="partial" execId="chkKpl">
+						<xp:this.onStart><![CDATA[Rekl.busy(true);]]></xp:this.onStart>
+						<xp:this.onComplete><![CDATA[Rekl.busy(false); Rekl.draw();]]></xp:this.onComplete>
+						<xp:this.onError><![CDATA[Rekl.busy(false);]]></xp:this.onError>
+					</xp:eventHandler>
+				</xp:checkBox>
+			</div>
+
+			<div class="rekl-spacer"></div>
+
+			<div>
+				<!-- Excel: tiedoston lataus vaatii täyden lähetyksen, kuten ennenkin -->
+				<xp:button value="Excel" id="button6" styleClass="btn btn-default btn-sm">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:try{
+	Reklamaatioraportti.tulosta_raportti(To);
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+						<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+					</xp:eventHandler>
+					<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+				</xp:button>
+			</div>
+		</xp:panel>
+
+		<!-- Kaavion klikkaus: selain asettaa kentät ja painaa piilonappia -->
+		<xp:panel id="suodOhjaus" style="display:none">
+			<xp:inputHidden id="suodDim" value="#{viewScope.reklDim}"></xp:inputHidden>
+			<xp:inputHidden id="suodArvo" value="#{viewScope.reklArvo}"></xp:inputHidden>
+			<xp:button value="Suodata" id="btnSuod">
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="partial" refreshId="tulokset"
+					execMode="partial" execId="suodOhjaus">
+					<xp:this.action><![CDATA[#{javascript:Reklamaatioraportti.suodata(viewScope.reklDim, viewScope.reklArvo);
+var r = getComponent("repeat1");
+if (r != null) { r.setFirst(0); }}]]></xp:this.action>
+					<xp:this.onStart><![CDATA[Rekl.busy(true);]]></xp:this.onStart>
+					<xp:this.onComplete><![CDATA[Rekl.busy(false); Rekl.draw();]]></xp:this.onComplete>
+					<xp:this.onError><![CDATA[Rekl.busy(false);]]></xp:this.onError>
+				</xp:eventHandler>
+			</xp:button>
+		</xp:panel>
+
+		<!-- ============ TULOKSET (päivittyy Hae-napista) ============ -->
+		<div id="reklWrap">
+		<xp:panel id="tulokset">
+
+			<xp:messages id="virheet" styleClass="alert alert-danger"></xp:messages>
+
+			<!-- Näkyy vain, kun sivua ajetaan muualla kuin tuotannon kannassa (esim. templatessa) -->
+			<xp:panel id="testitila" styleClass="alert alert-warning"
+				rendered="#{javascript:Reklamaatioraportti.getDatakanta_info() != null}">
+				<b>Testitila:</b>
+				reklamaatiot luetaan tuotannon kannasta
+				<xp:text escape="true" value="#{javascript:Reklamaatioraportti.getDatakanta_info()}"></xp:text>.
+				Haettu
+				<xp:text escape="true" value="#{javascript:Reklamaatioraportti.getRivit().size()}"></xp:text>
+				riviä. Hintojen tallennus on pois käytöstä.
+			</xp:panel>
+			<xp:panel id="kantavirhe" styleClass="alert alert-danger"
+				rendered="#{javascript:Reklamaatioraportti.getDatakanta_virhe() != null}">
+				<xp:text escape="true" value="#{javascript:Reklamaatioraportti.getDatakanta_virhe()}"></xp:text>
+			</xp:panel>
+
+			<!-- Tunnusluvut ja kaaviot: lasketaan Reklamaatioraportti-luokassa (välimuistissa) -->
+			<xp:panel id="kaavioData" tagName="div" styleClass="rekl-data" style="display:none">
+				<xp:this.attrs>
+					<xp:attr name="data-rekl" value="#{javascript:Reklamaatioraportti.kaaviodata_json()}"></xp:attr>
+				</xp:this.attrs>
+			</xp:panel>
+
+			<!-- Aktiiviset kaaviosuodattimet -->
+			<div id="reklChips" class="rekl-chips"></div>
+
+			<!-- TUNNUSLUVUT -->
+			<div class="rekl-tiles" id="reklTiles">
+				<div class="rekl-tile">
+					<div class="t">Reklamaatioita</div>
+					<div class="v" id="kpiN">–</div>
+					<div class="s" id="kpiNSub">riviä aikavälillä</div>
+				</div>
+				<div class="rekl-tile">
+					<div class="t">Ovia yhteensä</div>
+					<div class="v" id="kpiKpl">–</div>
+					<div class="s">kpl</div>
+				</div>
+				<div class="rekl-tile">
+					<div class="t">Kustannus</div>
+					<div class="v" id="kpiHinta">–</div>
+					<div class="s">tallennetut hinnat yhteensä</div>
+				</div>
+				<div class="rekl-tile rekl-click" id="tileAvoimet" data-rekl-dim="avoimet" data-rekl-key="1" title="Näytä vain avoimet">
+					<div class="t">Avoimia</div>
+					<div class="v" id="kpiAvoimia">–</div>
+					<div class="s">ei kuitattu valmiiksi · klikkaa suodattaaksesi</div>
+				</div>
+				<div class="rekl-tile">
+					<div class="t">Keskimäärin viikossa</div>
+					<div class="v" id="kpiVko">–</div>
+					<div class="s" id="kpiVkoSub">&#160;</div>
+				</div>
+			</div>
+
+			<div class="rekl-empty" id="reklEmpty" style="display:none">
+				Ei reklamaatioita valitulla aikavälillä.
+			</div>
+
+			<!-- KAAVIOT -->
+			<div class="rekl-grid" id="reklCharts">
+				<div class="rekl-card wide">
+					<h4>Reklamaatiot viikoittain</h4>
+					<div class="sub rekl-unit"></div>
+					<div id="vko_chart_div" class="rekl-chart" style="height:240px;"></div>
+				</div>
+				<div class="rekl-card">
+					<h4>Syy</h4>
+					<div class="sub"><span class="rekl-unit"></span> · klikkaa palkkia suodattaaksesi</div>
+					<div id="syy_chart_div" class="rekl-chart"></div>
+				</div>
+				<div class="rekl-card">
+					<h4>Tarkentava syy</h4>
+					<div class="sub"><span class="rekl-unit"></span> · klikkaa palkkia suodattaaksesi</div>
+					<div id="syy2_chart_div" class="rekl-chart"></div>
+				</div>
+				<div class="rekl-card wide">
+					<h4>Palautettu pisteestä</h4>
+					<div class="sub"><span class="rekl-unit"></span> · klikkaa palkkia suodattaaksesi</div>
+					<div id="piste_chart_div" class="rekl-chart"></div>
+				</div>
+			</div>
+
+			<!-- TAULUKKO -->
+			<xp:panel id="taulu" styleClass="rekl-tablecard">
+				<div class="head">
+					<h4>Rivit</h4>
+					<span class="cnt">Hinta tallentuu automaattisesti, kun poistut kentästä</span>
+				</div>
+				<div class="rekl-scroll">
+				<table class="table rekl-table">
+					<thead>
+						<tr>
+							<th>Vko</th>
+							<th>Aika</th>
+							<th>Ovi</th>
+							<th class="num">Kpl</th>
+							<th>Palautettu pisteeseen</th>
+							<th>Palautettu pisteestä</th>
+							<th>Syy</th>
+							<th>Tarkentava syy</th>
+							<th>Kuitattu valmiiksi</th>
+							<th class="num">Hinta</th>
+						</tr>
+					</thead>
+					<tbody>
+						<xp:repeat id="repeat1" rows="50"
+							value="#{Reklamaatioraportti.naytettavat}" var="rivi">
+							<tr>
+								<td class="num">
+									<xp:text escape="true">
+										<xp:this.value><![CDATA[#{javascript:if (rivi.getPvm()!=null) {
+	return rivi.hae_viikko();
+}}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td class="nowrap">
+									<xp:text escape="true">
+										<xp:this.value><![CDATA[#{javascript:if (rivi.getPvm()!=null) {
+	return I18n.toString(rivi.getPvm(),"dd.MM.yyyy HH:mm");
+}}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td><xp:text escape="true" value="#{rivi.ovinumero}"></xp:text></td>
+								<td class="num"><xp:text escape="true" value="#{rivi.kpl}"></xp:text></td>
+								<td>
+									<xp:text escape="true" value="#{javascript:return Reklamaatioraportti.nimi_pisteeseen(rivi);}"></xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" value="#{javascript:return Reklamaatioraportti.nimi_pisteesta(rivi);}"></xp:text>
+								</td>
+								<td><xp:text escape="true" value="#{rivi.syy}"></xp:text></td>
+								<td><xp:text escape="true" value="#{rivi.syy2}"></xp:text></td>
+								<td class="nowrap">
+									<!-- tyhjä arvo näytetään CSS:llä "Avoin"-merkkinä -->
+									<xp:text escape="true" id="valmis" styleClass="rekl-valmis"
+										value="#{javascript:return rivi.hae_valmisaika();}">
+									</xp:text>
+								</td>
+								<td class="num nowrap">
+									<!-- Hinta: tallennus heti muutoksesta; palvelin käsittelee vain tämän yhden kentän -->
+									<xp:inputText id="hinta" value="#{rivi.hinta}"
+										styleClass="form-control input-sm rekl-hinta"
+										disabled="#{javascript:!Reklamaatioraportti.isHinta_muokattavissa()}">
+										<xp:this.converter>
+											<xp:convertNumber type="number"></xp:convertNumber>
+										</xp:this.converter>
+										<xp:eventHandler event="onchange" submit="true"
+											refreshMode="partial" refreshId="hintaTila"
+											execMode="partial" execId="hinta">
+											<xp:this.action><![CDATA[#{javascript:rivi.tallenna_hinta();}]]></xp:this.action>
+											<xp:this.onComplete><![CDATA[Rekl.saved('#{id:hinta}', '#{id:hintaTila}');]]></xp:this.onComplete>
+											<xp:this.onError><![CDATA[Rekl.saveError('#{id:hinta}');]]></xp:this.onError>
+										</xp:eventHandler>
+									</xp:inputText>
+									<xp:panel id="hintaTila" tagName="span" styleClass="rekl-hintatila">
+										<xp:message for="hinta" id="hintaVirhe"></xp:message>
+									</xp:panel>
+								</td>
+							</tr>
+						</xp:repeat>
+					</tbody>
+				</table>
+				</div>
+
+				<!-- Sivutus: 50 riviä kerrallaan, päivittää vain taulukon -->
+				<xp:panel id="sivutus" styleClass="rekl-pager">
+					<xp:text escape="true" styleClass="info">
+						<xp:this.value><![CDATA[#{javascript:var r = getComponent("repeat1");
+var c = r.getRowCount();
+if (c == 0) { return "0 riviä"; }
+var f = r.getFirst();
+return (f + 1) + "–" + Math.min(f + r.getRows(), c) + " / " + c;}]]></xp:this.value>
+					</xp:text>
+					<xp:button value="‹ Edellinen" id="btnEd" styleClass="btn btn-default btn-sm">
+						<xp:this.disabled><![CDATA[#{javascript:getComponent("repeat1").getFirst() <= 0}]]></xp:this.disabled>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="partial" refreshId="taulu"
+							execMode="partial" execId="sivutus">
+							<xp:this.action><![CDATA[#{javascript:var r = getComponent("repeat1");
+r.setFirst(Math.max(0, r.getFirst() - r.getRows()));}]]></xp:this.action>
+							<xp:this.onComplete><![CDATA[Rekl.toTable('#{id:taulu}');]]></xp:this.onComplete>
+						</xp:eventHandler>
+					</xp:button>
+					<xp:button value="Seuraava ›" id="btnSeur" styleClass="btn btn-default btn-sm">
+						<xp:this.disabled><![CDATA[#{javascript:var r = getComponent("repeat1");
+return r.getFirst() + r.getRows() >= r.getRowCount();}]]></xp:this.disabled>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="partial" refreshId="taulu"
+							execMode="partial" execId="sivutus">
+							<xp:this.action><![CDATA[#{javascript:var r = getComponent("repeat1");
+if (r.getFirst() + r.getRows() < r.getRowCount()) {
+	r.setFirst(r.getFirst() + r.getRows());
+}}]]></xp:this.action>
+							<xp:this.onComplete><![CDATA[Rekl.toTable('#{id:taulu}');]]></xp:this.onComplete>
+						</xp:eventHandler>
+					</xp:button>
+				</xp:panel>
+			</xp:panel>
+
+		</xp:panel>
+		</div>
+	</div>
+
+	<!-- ============ SELAINPUOLEN LOGIIKKA ============ -->
+	<xp:scriptBlock id="scriptRekl">
+		<xp:this.value><![CDATA[
+var Rekl = (function() {
+	var valmis = false, ajastin = null;
+	var VARI = '#2f6fb5', HAALEA = '#b9cfe8', VIIVA = '#e6e9ee', TEKSTI = '#5b6470', MUSTE = '#1f2933';
+
+	function lue(s) {
+		if (!s) { return null; }
+		try { return JSON.parse(s); } catch (e) { return null; }
+	}
+	function fmt(n, d) {
+		if (n === null || n === undefined || isNaN(n)) { return '–'; }
+		try { return Number(n).toLocaleString('fi-FI', {minimumFractionDigits: 0, maximumFractionDigits: d || 0}); }
+		catch (e) { return String(Math.round(n)); }
+	}
+	function esc(s) {
+		return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	}
+	function el(id) { return document.getElementById(id); }
+
+	// Lähettää suodattimen palvelimelle: sama arvo uudelleen = suodatin pois
+	function filter(dim, key) {
+		var d = el('#{id:suodDim}'), a = el('#{id:suodArvo}'), b = el('#{id:btnSuod}');
+		if (!d || !a || !b) { return; }
+		d.value = dim;
+		a.value = key || '';
+		b.click();
+	}
+
+	// Vaakapalkit; palvelin on jo järjestänyt ja niputtanut hännän "Muut"-riviksi (k = '')
+	function palkit(divId, rivit, dim, valittu, yks) {
+		var div = el(divId);
+		if (!div) { return; }
+		if (!rivit || !rivit.length) { div.style.height = '60px'; div.innerHTML = '<div class="sub">Ei dataa</div>'; return; }
+		var summa = 0;
+		for (var k = 0; k < rivit.length; k++) { summa += rivit[k].v; }
+
+		var dt = new google.visualization.DataTable();
+		dt.addColumn('string', 'Luokka');
+		dt.addColumn('number', yks);
+		dt.addColumn({type: 'string', role: 'style'});
+		dt.addColumn({type: 'string', role: 'annotation'});
+		for (var m = 0; m < rivit.length; m++) {
+			var r = rivit[m];
+			var vari = (!valittu || valittu === r.k) ? VARI : HAALEA;
+			dt.addRow([r.n === '' ? '(ei tietoa)' : r.n, r.v, 'color: ' + vari,
+				fmt(r.v) + '  (' + (summa ? Math.round(100 * r.v / summa) : 0) + ' %)']);
+		}
+		div.style.height = (rivit.length * 30 + 30) + 'px';
+		var chart = new google.visualization.BarChart(div);
+		google.visualization.events.addListener(chart, 'select', function() {
+			var s = chart.getSelection();
+			if (s && s.length && s[0].row !== null && s[0].row !== undefined) {
+				var avain = rivit[s[0].row].k;
+				if (avain !== '') { filter(dim, avain); }
+			}
+		});
+		chart.draw(dt, {
+			legend: 'none',
+			fontName: 'inherit',
+			bar: {groupWidth: '68%'},
+			chartArea: {left: 190, top: 6, right: 90, bottom: 24},
+			hAxis: {minValue: 0, gridlines: {color: VIIVA}, minorGridlines: {count: 0}, baselineColor: '#c9d0d8',
+				textStyle: {color: TEKSTI, fontSize: 11}, format: 'decimal'},
+			vAxis: {textStyle: {color: MUSTE, fontSize: 12}},
+			annotations: {alwaysOutside: true, textStyle: {color: TEKSTI, fontSize: 11, bold: false}, stem: {length: 4, color: 'transparent'}},
+			tooltip: {textStyle: {fontSize: 12}}
+		});
+	}
+
+	function viikot(divId, vk, yks) {
+		var div = el(divId);
+		if (!div) { return; }
+		if (!vk || !vk.length) { div.innerHTML = '<div class="sub">Ei dataa</div>'; return; }
+		var moniVuosi = vk[0].y !== vk[vk.length - 1].y;
+		var dt = new google.visualization.DataTable();
+		dt.addColumn('string', 'Viikko');
+		dt.addColumn('number', yks);
+		dt.addColumn({type: 'string', role: 'annotation'});
+		var nayta = vk.length <= 20;
+		for (var i = 0; i < vk.length; i++) {
+			var nimi = moniVuosi ? (vk[i].w + '/' + String(vk[i].y).slice(2)) : String(vk[i].w);
+			dt.addRow([nimi, vk[i].v, nayta ? fmt(vk[i].v) : null]);
+		}
+		new google.visualization.ColumnChart(div).draw(dt, {
+			legend: 'none',
+			colors: [VARI],
+			fontName: 'inherit',
+			bar: {groupWidth: vk.length > 30 ? '85%' : '62%'},
+			chartArea: {left: 46, top: 22, right: 12, bottom: 44},
+			vAxis: {minValue: 0, gridlines: {color: VIIVA}, minorGridlines: {count: 0}, baselineColor: '#c9d0d8',
+				textStyle: {color: TEKSTI, fontSize: 11}, format: 'decimal'},
+			hAxis: {title: moniVuosi ? 'Viikko / vuosi' : 'Viikko', titleTextStyle: {color: TEKSTI, fontSize: 11, italic: false},
+				textStyle: {color: TEKSTI, fontSize: 11}},
+			annotations: {alwaysOutside: true, textStyle: {color: TEKSTI, fontSize: 11, bold: false}, stem: {length: 4, color: 'transparent'}},
+			tooltip: {textStyle: {fontSize: 12}}
+		});
+	}
+
+	function merkit(sd) {
+		var c = el('reklChips');
+		if (!c) { return false; }
+		var h = '';
+		function yksi(otsikko, dim, o) {
+			if (o) {
+				h += '<span class="rekl-chip">' + otsikko + ': <b>' + esc(o.n) + '</b>' +
+					'<a href="#" title="Poista suodatin" data-rekl-dim="' + dim + '" data-rekl-key="">&#10005;</a></span>';
+			}
+		}
+		yksi('Syy', 'syy', sd.syy);
+		yksi('Tarkentava syy', 'syy2', sd.syy2);
+		yksi('Palautettu pisteestä', 'piste', sd.piste);
+		if (sd.avoimet) {
+			h += '<span class="rekl-chip"><b>Vain avoimet</b>' +
+				'<a href="#" title="Poista suodatin" data-rekl-dim="avoimet" data-rekl-key="">&#10005;</a></span>';
+		}
+		if (h !== '') {
+			h = '<span class="lbl">Suodatettu:</span>' + h +
+				'<a href="#" data-rekl-dim="kaikki" data-rekl-key="">Tyhjennä kaikki</a>';
+		}
+		c.innerHTML = h;
+		return h !== '';
+	}
+
+	function draw() {
+		var dEl = document.querySelector('.rekl-data');
+		var d = (dEl && lue(dEl.getAttribute('data-rekl'))) || {};
+		var sd = d.suod || {};
+		var kpl = !!d.painotus;
+		var yks = kpl ? 'kpl' : 'riviä';
+		var nv = (d.viikot || []).length;
+
+		var suodatettu = merkit(sd);
+
+		// Tunnusluvut
+		if (el('kpiN')) { el('kpiN').innerHTML = fmt(d.n); }
+		if (el('kpiNSub')) { el('kpiNSub').innerHTML = suodatettu ? ('riviä / ' + fmt(d.yhteensa) + ' aikavälillä') : 'riviä aikavälillä'; }
+		if (el('kpiKpl')) { el('kpiKpl').innerHTML = fmt(d.kpl); }
+		if (el('kpiHinta')) { el('kpiHinta').innerHTML = fmt(d.hinta) + ' €'; }
+		if (el('kpiAvoimia')) { el('kpiAvoimia').innerHTML = fmt(d.avoimia); }
+		if (el('tileAvoimet')) { el('tileAvoimet').className = 'rekl-tile rekl-click' + (sd.avoimet ? ' rekl-on' : ''); }
+		if (el('kpiVko')) { el('kpiVko').innerHTML = nv ? fmt((kpl ? d.kpl : d.n) / nv, 1) : '–'; }
+		if (el('kpiVkoSub')) { el('kpiVkoSub').innerHTML = nv ? (yks + ', ' + nv + ' viikolta') : '&#160;'; }
+
+		// Tyhjä tila (vain kun haku ei tuottanut yhtään riviä)
+		var tyhja = !d.yhteensa;
+		if (el('reklEmpty')) { el('reklEmpty').style.display = tyhja ? '' : 'none'; }
+		if (el('reklCharts')) { el('reklCharts').style.display = tyhja ? 'none' : ''; }
+		if (tyhja || !valmis) { return; }
+
+		var u = document.querySelectorAll('.rekl-unit');
+		for (var i = 0; i < u.length; i++) { u[i].innerHTML = kpl ? 'Ovien kappalemäärä' : 'Reklamaatiorivien määrä'; }
+
+		viikot('vko_chart_div', d.viikot || [], yks);
+		palkit('syy_chart_div', d.syy || [], 'syy', sd.syy ? sd.syy.k : null, yks);
+		palkit('syy2_chart_div', d.syy2 || [], 'syy2', sd.syy2 ? sd.syy2.k : null, yks);
+		palkit('piste_chart_div', d.pisteet || [], 'piste', sd.piste ? sd.piste.k : null, yks);
+	}
+
+	function busy(on) {
+		var w = el('reklWrap');
+		if (w) { w.className = on ? 'rekl-busy' : ''; }
+	}
+
+	function vilkuta(id, luokka) {
+		var i = el(id);
+		if (!i) { return; }
+		$(i).removeClass('rekl-ok rekl-err').addClass(luokka);
+		if (luokka === 'rekl-ok') { setTimeout(function() { $(i).removeClass('rekl-ok'); }, 1500); }
+	}
+	function saved(inputId, tilaId) {
+		var t = el(tilaId);
+		var virhe = t && $.trim($(t).text()).length > 0;
+		vilkuta(inputId, virhe ? 'rekl-err' : 'rekl-ok');
+	}
+	function saveError(inputId) { vilkuta(inputId, 'rekl-err'); }
+
+	function toTable(id) {
+		var t = el(id);
+		if (t && t.scrollIntoView) { t.scrollIntoView(true); }
+	}
+
+	// Pikavalinnat: asettaa päivämäärät ja hakee heti
+	function range(mika) {
+		var nyt = new Date();
+		var tanaan = new Date(nyt.getFullYear(), nyt.getMonth(), nyt.getDate());
+		var ma = new Date(tanaan); ma.setDate(ma.getDate() - (ma.getDay() + 6) % 7);
+		var a, b;
+		if (mika === 'vko') { a = ma; b = tanaan; }
+		else if (mika === 'edvko') { a = new Date(ma); a.setDate(a.getDate() - 7); b = new Date(ma); b.setDate(b.getDate() - 1); }
+		else if (mika === 'kk') { a = new Date(nyt.getFullYear(), nyt.getMonth(), 1); b = tanaan; }
+		else if (mika === 'edkk') { a = new Date(nyt.getFullYear(), nyt.getMonth() - 1, 1); b = new Date(nyt.getFullYear(), nyt.getMonth(), 0); }
+		else { a = new Date(nyt.getFullYear(), 0, 1); b = tanaan; }
+		$('.rekl-alku').datepicker('setDate', a);
+		$('.rekl-loppu').datepicker('setDate', b);
+		var h = el('#{id:btnHae}');
+		if (h) { h.click(); }
+	}
+
+	$(document).ready(function() {
+		$('.datepicker').datepicker({
+			format: "dd.mm.yyyy",
+			autoclose: true,
+			weekStart: 1,
+			language: "fi",
+			todayHighlight: true
+		});
+		// Enter päivämääräkentässä = Hae
+		$('.rekl-alku, .rekl-loppu').on('keydown', function(e) {
+			if (e.keyCode === 13) { e.preventDefault(); $(this).datepicker('hide').blur(); var h = el('#{id:btnHae}'); if (h) { h.click(); } }
+		});
+		// Suodatinmerkit ja Avoimia-laatikko (säilyy osittaispäivitysten yli)
+		$(document).on('click', '[data-rekl-dim]', function(e) {
+			e.preventDefault();
+			filter($(this).attr('data-rekl-dim'), $(this).attr('data-rekl-key'));
+		});
+		draw();
+		if (window.google && google.charts) {
+			google.charts.load('current', {packages: ['corechart'], language: 'fi'});
+			google.charts.setOnLoadCallback(function() { valmis = true; draw(); });
+		}
+		$(window).on('resize', function() {
+			clearTimeout(ajastin);
+			ajastin = setTimeout(draw, 200);
+		});
+	});
+
+	return {draw: draw, busy: busy, saved: saved, saveError: saveError, toTable: toTable, range: range, filter: filter};
+})();
+]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>

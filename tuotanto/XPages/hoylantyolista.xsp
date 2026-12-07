@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.hoylan_tyolista_valittu_viikko = "1";
+	Toc.setHoylan_tyolista(null);
+	}]]></xp:this.afterPageLoad>
+	<xc:navbar></xc:navbar>
+		<div class="col-lg-2">
+		</div>
+		
+		<div class="col-lg-10">
+	<div class="row">
+		<div class="col-lg-4">
+		<xp:link escape="true" text="Työohje" id="link1"
+			value="https://www.dropbox.com/s/7eqrt8yk5wzhtbm/H%C3%B6yl%C3%A4ys.pdf?dl=0"
+			target="_blank" style="font-weight:bold">
+		</xp:link>
+		</div>
+		<div class="col-lg-4">
+			<xp:comboBox id="comboBox1"
+				value="#{viewScope.hoylan_tyolista_valittu_viikko}">
+
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return Toc.viikkovalinta_hoylalle();}]]></xp:this.value>
+				</xp:selectItems>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Toc.setHoylan_tyolista(null);}]]></xp:this.action>
+				</xp:eventHandler></xp:comboBox>
+		</div>
+	</div>
+	
+		</div>
+	<!--
+	
+	<div class="row">
+		<xp:text escape="true" id="computedField13">
+			<xp:this.value><![CDATA[#{javascript:return "Ma";}]]></xp:this.value>
+		</xp:text>
+	</div>
+	<div class="row">
+		<div class="col-lg-1">
+			<xp:inputText id="inputText2"></xp:inputText>
+		</div>
+	</div>
+	
+	-->
+	
+	
+	<div class="row">
+	<div class="col-lg-2">
+		
+			<xp:repeat id="repeat3" rows="30" var="tyyppi2">
+				<xp:this.value><![CDATA[#{javascript:return ["muu"];}]]></xp:this.value>
+		<xp:repeat id="repeat4" rows="30" var="mt2"
+						value="#{javascript:return Toc.hae_hoylan_tyolista(tyyppi2,viewScope.hoylan_tyolista_valittu_viikko);}">
+						
+		<div class="col-lg-12">
+
+		<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-12">
+						<xp:text escape="true" id="computedField15">
+							<xp:this.value><![CDATA[#{javascript:return "Muut materiaalit (m)";}]]></xp:this.value>
+						</xp:text>
+						</div>
+						
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:button value="Tallenna" id="button2"
+								styleClass="btn btn-success btn-block">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action>
+
+									<xp:actionGroup>
+										<xp:confirm
+											message="Tallennetaanko muutokset?">
+										</xp:confirm>
+										<xp:executeScript
+											script="#{javascript:mt2.paivita2();}">
+										</xp:executeScript>
+									</xp:actionGroup>
+								</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+				</div>
+					</div>
+				<div class="panel-body">
+				<!--
+				
+					<div class="row">
+						<div class="col-lg-6">
+
+							<xp:text escape="true" id="computedField16"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Päivä";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-4">
+							<xp:text escape="true" id="computedField17"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Määrä (m)";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<hr></hr>
+					</div>
+					
+						--><div class="row">
+							
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField13">
+									<xp:this.value><![CDATA[#{javascript:return "Maanantai";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText2"
+									value="#{mt2.valmiina_maanantai}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div><div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField14">
+									<xp:this.value><![CDATA[#{javascript:return "Tiistai";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText3"
+									value="#{mt2.valmiina_tiistai}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div><div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField18">
+									<xp:this.value><![CDATA[#{javascript:return "Keskiviikko";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText4"
+									value="#{mt2.valmiina_keskiviikko}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div><div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField19">
+									<xp:this.value><![CDATA[#{javascript:return "Torstai";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText5"
+									value="#{mt2.valmiina_torstai}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div><div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField20">
+									<xp:this.value><![CDATA[#{javascript:return "Perjantai";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText6"
+									value="#{mt2.valmiina_perjantai}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div><div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField21">
+									<xp:this.value><![CDATA[#{javascript:return "Lauantai";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText7"
+									value="#{mt2.valmiina_lauantai}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div><div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField22">
+									<xp:this.value><![CDATA[#{javascript:return "Sunnuntai";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-12">
+								<xp:inputText id="inputText8"
+									value="#{mt2.valmiina_sunnuntai}">
+									<xp:this.converter>
+										<xp:convertNumber type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div>
+				</div>
+			</div>
+		</div>
+					</xp:repeat>
+	</xp:repeat>
+		</div>
+	
+		<div class="col-lg-10">
+		<div class="col-lg-4">
+		<xp:text escape="true" id="computedField12"
+			style="font-weight:bold">
+			<xp:this.value><![CDATA[#{javascript:return Toc.hoylan_valmiusaste2("oven runkopuu",viewScope.hoylan_tyolista_valittu_viikko);}]]></xp:this.value>
+		</xp:text>
+		<xp:text escape="false" id="computedField11">
+			<xp:this.value><![CDATA[#{javascript:var tag = "";
+var valmis = Toc.hoylan_valmiusaste("oven runkopuu",viewScope.hoylan_tyolista_valittu_viikko);
+tag = tag + "<div class=\"progress\">";
+tag = tag + "<div class=\"progress-bar\" role=\"progressbar\" aria-valuenow=\"" + valmis + "\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + valmis + "%;\">";
+tag = tag + "</div>";
+tag = tag + "</div>";
+
+return tag;}]]></xp:this.value>
+		</xp:text>
+
+		<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-3">
+						<xp:text escape="true" id="computedField10">
+							<xp:this.value><![CDATA[#{javascript:return "oven runkopuu";}]]></xp:this.value>
+						</xp:text>
+						</div>
+						<div class="col-lg-6">
+						</div>
+						<div class="col-lg-3">
+							<xp:button value="Tallenna" id="button1"
+								styleClass="btn btn-success btn-block">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action>
+
+									<xp:actionGroup>
+										<xp:confirm
+											message="Tallennetaanko muutokset?">
+										</xp:confirm>
+
+										<xp:executeScript>
+											<xp:this.script><![CDATA[#{javascript:Toc.paivita_hoylan_tyolista("oven runkopuu");}]]></xp:this.script>
+										</xp:executeScript>
+									</xp:actionGroup>
+								</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+					</div>
+					</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-6">
+
+							<xp:text escape="true" id="computedField2"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tyyppi";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField3"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Puitevahvuus";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField8"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Pituus (m)";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField9"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Valmiina";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<hr></hr>
+					</div>
+					<xp:repeat id="repeat1" rows="30" var="mt">
+						<xp:this.value><![CDATA[#{javascript:return Toc.hae_hoylan_tyolista("oven runkopuu",viewScope.hoylan_tyolista_valittu_viikko);}]]></xp:this.value>
+						<div class="row">
+							<div class="col-lg-6">
+								<xp:text escape="true"
+									id="computedField1">
+									<xp:this.value><![CDATA[#{javascript:return "Runkopuu (mänty)";
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField4">
+									<xp:this.value><![CDATA[#{javascript:return mt.getLeveys();
+
+}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField5"
+									value="#{javascript:return Math.ceil(mt.getPituus()/1000);}">
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:inputText id="inputText1"
+									value="#{mt.valmiina}">
+									<xp:this.converter>
+										<xp:convertNumber
+											type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+		<xp:text escape="true" id="computedField16"
+			style="font-weight:bold">
+			<xp:this.value><![CDATA[#{javascript:return Toc.hoylan_valmiusaste2("karmi",viewScope.hoylan_tyolista_valittu_viikko);}]]></xp:this.value>
+		</xp:text>
+		<xp:text escape="false" id="computedField17">
+			<xp:this.value><![CDATA[#{javascript:var tag = "";
+var valmis = Toc.hoylan_valmiusaste("karmi",viewScope.hoylan_tyolista_valittu_viikko);
+tag = tag + "<div class=\"progress\">";
+tag = tag + "<div class=\"progress-bar\" role=\"progressbar\" aria-valuenow=\"" + valmis + "\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + valmis + "%;\">";
+tag = tag + "</div>";
+tag = tag + "</div>";
+
+return tag;}]]></xp:this.value>
+		</xp:text>
+
+		<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-3">
+						<xp:text escape="true" id="computedField23">
+							<xp:this.value><![CDATA[#{javascript:return "karmi";}]]></xp:this.value>
+						</xp:text>
+						</div>
+						<div class="col-lg-6">
+						</div>
+						<div class="col-lg-3">
+							<xp:button value="Tallenna" id="button3"
+								styleClass="btn btn-success btn-block">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action>
+
+									<xp:actionGroup>
+										<xp:confirm
+											message="Tallennetaanko muutokset?">
+										</xp:confirm>
+
+										<xp:executeScript>
+											<xp:this.script><![CDATA[#{javascript:Toc.paivita_hoylan_tyolista("karmi");}]]></xp:this.script>
+										</xp:executeScript>
+									</xp:actionGroup>
+								</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+					</div>
+					</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-6">
+
+							<xp:text escape="true" id="computedField24"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tyyppi";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField27"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Karmisyvyys";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField28"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Valmiina";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<hr></hr>
+					</div>
+					<xp:repeat id="repeat2" rows="30" var="mt">
+						<xp:this.value><![CDATA[#{javascript:return Toc.hae_hoylan_tyolista("karmi",viewScope.hoylan_tyolista_valittu_viikko);}]]></xp:this.value>
+						<div class="row">
+							<div class="col-lg-6">
+								<xp:text escape="true"
+									id="computedField30"
+									value="#{javascript:return mt.getLuokka();}">
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField6">
+									<xp:this.value><![CDATA[#{javascript:return mt.getLeveys();
+
+}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField32"
+									value="#{javascript:return Math.ceil(mt.getPituus()/1000);}">
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:inputText id="inputText9"
+									value="#{mt.valmiina}">
+									<xp:this.converter>
+										<xp:convertNumber
+											type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+		<xp:text escape="true" id="computedField33"
+			style="font-weight:bold">
+			<xp:this.value><![CDATA[#{javascript:return Toc.hoylan_valmiusaste2("kynnys",viewScope.hoylan_tyolista_valittu_viikko);}]]></xp:this.value>
+		</xp:text>
+		<xp:text escape="false" id="computedField34">
+			<xp:this.value><![CDATA[#{javascript:var tag = "";
+var valmis = Toc.hoylan_valmiusaste("kynnys",viewScope.hoylan_tyolista_valittu_viikko);
+tag = tag + "<div class=\"progress\">";
+tag = tag + "<div class=\"progress-bar\" role=\"progressbar\" aria-valuenow=\"" + valmis + "\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + valmis + "%;\">";
+tag = tag + "</div>";
+tag = tag + "</div>";
+
+return tag;}]]></xp:this.value>
+		</xp:text>
+
+		<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-3">
+						<xp:text escape="true" id="computedField35">
+							<xp:this.value><![CDATA[#{javascript:return "kynnys";}]]></xp:this.value>
+						</xp:text>
+						</div>
+						<div class="col-lg-6">
+						</div>
+						<div class="col-lg-3">
+							<xp:button value="Tallenna" id="button4"
+								styleClass="btn btn-success btn-block">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action>
+
+									<xp:actionGroup>
+										<xp:confirm
+											message="Tallennetaanko muutokset?">
+										</xp:confirm>
+
+										<xp:executeScript>
+											<xp:this.script><![CDATA[#{javascript:Toc.paivita_hoylan_tyolista("kynnys");}]]></xp:this.script>
+										</xp:executeScript>
+									</xp:actionGroup>
+								</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+					</div>
+					</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-6">
+
+							<xp:text escape="true" id="computedField36"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tyyppi";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField37"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Karmisyvyys";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField39"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Pituus (m)";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField40"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Valmiina";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<hr></hr>
+					</div>
+					<xp:repeat id="repeat5" rows="30" var="mt">
+						<xp:this.value><![CDATA[#{javascript:return Toc.hae_hoylan_tyolista("kynnys",viewScope.hoylan_tyolista_valittu_viikko);}]]></xp:this.value>
+						<div class="row">
+							<div class="col-lg-6">
+								<xp:text escape="true"
+									id="computedField42"
+									value="#{javascript:return mt.getLuokka();}">
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField7">
+									<xp:this.value><![CDATA[#{javascript:return mt.getLeveys();
+
+}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField44"
+									value="#{javascript:return Math.ceil(mt.getPituus()/1000);}">
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:inputText id="inputText10"
+									value="#{mt.valmiina}">
+									<xp:this.converter>
+										<xp:convertNumber
+											type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+		</div>
+	</div>
+</xp:view>

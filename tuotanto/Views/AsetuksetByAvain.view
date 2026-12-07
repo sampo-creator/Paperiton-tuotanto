@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C225862C00364D59'>
+<noteinfo noteid='73a' unid='4FE74B714C77E8F0C2258C920036B3B3' sequence='1'>
+<created><datetime dst='true'>20250522T125729,47+03</datetime></created>
+<modified><datetime dst='true'>20260818T150317,17+03</datetime></modified>
+<revised><datetime dst='true'>20250522T125731,32+03</datetime></revised>
+<lastaccessed><datetime>20261207T102630,47+02</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260818T150317,17+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name
+>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>AsetuksetByAvain</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+cgAFAEIAPQAGAAUABAAIAA8ACQAEAEF2YWluQXJ2b0FzZXR1c0lESmFyamVzdHlzbnVtZXJvJENv
+bmZsaWN0JFJFRgAEAAQAAAAeAAUABABGb3JtAQAGAEFzZXR1cwoCBAAEAAMABwAMAAUACTNTNFMA
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+HQACAABECGYHAAAFAIBmAAUABABBdmFpbkFydm8=
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQAEAAUACAAAAFZDAwAFAAUAAAAAAFAAAQAACgABAAAAAAAAAAICAAAAVkMBAAQABAAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAABWQwAACAAIAAAAAADGAAEAAAoAAAAAAAAAAAACAgAAAFZDAAAPAA8A
+AAAAAFAAAQAACgAAAAAAAAAAAAICAAAAQXZhaW5BdmFpbkFydm9BcnZvQXNldHVzSURBc2V0dXNJ
+REphcmplc3R5c251bWVyb2phcmplc3R5c251bWVybyYAAQAAAAEBAAkBAAAKAQEOCgAAAQCtKwEA
+AQABAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAA
+AFdDAQEACQAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAP//AAAAAAAAAAAAAAAAAABXQwEBAAkAAAAA
+AAAAAAAAAAAAAAAAAAAEAAAAAAD//wAAAAAAAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAA
+AAAABAAAAAAA//8AAAAAAAAAAAAAAAAAAEIAAAAAAAEA////AAUA////AAEAAAAAAAAAAAAAAAAA
+AQD///8AAQD///8AAAABAAAAAAABAAAAAAABAAAAAAAAAAgAAAAAAAEA
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$SelQuery' sign='true'>
+<rawitemdata type='f'>
+gQYAAAAAif8SAAAAAAABAAYAQXNldHVz
+</rawitemdata></item>
+<item name='$Flags'><text>Yw</text></item></note>
+

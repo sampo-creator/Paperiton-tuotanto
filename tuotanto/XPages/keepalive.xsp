@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" rendered="false">
+	<xp:this.afterRenderResponse><![CDATA[#{javascript:
+		var res = facesContext.getExternalContext().getResponse();
+		res.setContentType("text/plain");
+		res.setHeader("Cache-Control", "no-store");
+		var w = res.getWriter();
+		w.write("OK");
+		w.close();
+		facesContext.responseComplete();
+	}]]></xp:this.afterRenderResponse>
+</xp:view>

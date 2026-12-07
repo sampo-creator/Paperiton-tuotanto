@@ -1,0 +1,16 @@
+.inner {
+  font-size: 13px;
+  font-color: #878787;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: #DDD;
+}
+
+.rotate {
+  transform:  translateX(-50%) translateY(-50%) rotate(-90deg);
+}
+
+#myTable tr td{
+	white-space: nowrap
+}

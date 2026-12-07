@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.viikon_tilanne_kokoonpano = Toc.viikon_tilanne("3E2A79F83412980EC22588590027119C");
+	viewScope.viikon_tilanne_oma = Toc.viikon_tilanne(viewScope.tyopisteid);
+	//viewScope.toimitusvarmuus = Toc.toimitusvarmuusprosentti_tanaan("3E2A79F83412980EC22588590027119C");
+	viewScope.rastimap = Toc.hae_rasti();
+	//print(rastimap);
+	}]]></xp:this.afterPageLoad>
+	<head>
+		<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js">
+		</script>
+
+	</head>
+	<xp:panel rendered="false">
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField5">
+					<xp:this.value><![CDATA[#{javascript:return "";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<xp:repeat id="repeat2" rows="30" var="rastikey">
+				<xp:this.value><![CDATA[#{javascript:return viewScope.get("rastimap").keySet();}]]></xp:this.value>
+				<div class="col-lg-2">
+					<xp:text escape="true" id="computedField6"
+						style="font-weight:bold">
+						<xp:this.value><![CDATA[#{javascript:return rastikey;}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</xp:repeat>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField4">
+					<xp:this.value><![CDATA[#{javascript:return "Rästi";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<xp:repeat id="repeat1" rows="30" var="rastikey">
+				<xp:this.value><![CDATA[#{javascript:return viewScope.get("rastimap").keySet();}]]></xp:this.value>
+				<div class="col-lg-2">
+					<xp:text escape="true" id="computedField3">
+						<xp:this.value><![CDATA[#{javascript:return viewScope.get("rastimap").get(rastikey);}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</xp:repeat>
+		</div>
+		<hr></hr>
+	</xp:panel>
+
+	<div class="row">
+		<xp:text escape="true" id="computedField1">
+			<xp:this.value><![CDATA[#{javascript:var rr = viewScope.viikon_tilanne_kokoonpano;
+if(rr != null){
+	return "Kokoonpanon viikon tilanne: " + Math.ceil(rr.getKuitattu()) + "/" + Math.ceil(rr.getTavoite());
+}}]]></xp:this.value>
+		</xp:text>
+
+		<xp:text escape="false" id="computedField11">
+			<xp:this.value><![CDATA[#{javascript:var tag = "";
+var rr = viewScope.viikon_tilanne_kokoonpano;
+if(rr != null){
+var valmis = Math.ceil(100*rr.getKuitattu()/rr.getTavoite());
+tag = tag + "<div class=\"progress\">";
+tag = tag + "<div class=\"progress-bar\" role=\"progressbar\" aria-valuenow=\"" + valmis + "\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + valmis + "%;\">";
+tag = tag + "</div>";
+tag = tag + "</div>";
+
+return tag;
+}}]]></xp:this.value>
+		</xp:text>
+
+	</div>
+	<!--  
+	<div class="row">
+		<xp:text escape="true" id="computedField3">
+			<xp:this.value><![CDATA[#{javascript:var tv = viewScope.toimitusvarmuus;
+if(tv != null){
+	return "Kokoonpanon toimitusvarmuus: " + Math.ceil(tv) + "%";
+}}]]></xp:this.value>
+		</xp:text>
+
+		<xp:text escape="false" id="computedField4">
+			<xp:this.value><![CDATA[#{javascript:var tag = "";
+var tv = viewScope.toimitusvarmuus;
+if(tv != null){
+var valmis = Math.ceil(tv/100);
+tag = tag + "<div class=\"progress\">";
+tag = tag + "<div class=\"progress-bar\" role=\"progressbar\" aria-valuenow=\"" + tv + "\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + tv + "%;\">";
+tag = tag + "</div>";
+tag = tag + "</div>";
+
+return tag;
+}}]]></xp:this.value>
+		</xp:text>
+
+	</div>
+	-->
+
+	<!--
+		<div class="row"> <xp:text escape="true" id="computedField3">
+		<xp:this.value><![CDATA[#{javascript:var rr =
+		viewScope.viikon_tilanne_oma; if(rr != null){ return "Oman työpisteen
+		viikon tilanne: " + Math.ceil(rr.getKuitattu()) + "/" +
+		Math.ceil(rr.getTavoite()); }}]]></xp:this.value> </xp:text> <xp:text
+		escape="false" id="computedField4">
+		<xp:this.value><![CDATA[#{javascript:var tag = ""; var rr =
+		viewScope.viikon_tilanne_oma; if(rr != null){ var valmis =
+		Math.ceil(100*rr.getKuitattu()/rr.getTavoite()); tag = tag + "<div
+		class=\"progress\">"; tag = tag + "<div class=\"progress-bar\"
+		role=\"progressbar\" aria-valuenow=\"" + valmis + "\"
+		aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + valmis +
+		"%;\">"; tag = tag + "</div>"; tag = tag + "</div>"; return tag;
+		}}]]></xp:this.value> </xp:text> </div>
+	-->
+
+	<div class="row">
+		<div class="col-lg-3">
+
+			<div id="div1"></div>
+		</div>
+		<div class="col-lg-3">
+
+			<div id="div2"></div>
+		</div>
+		<div class="col-lg-3">
+
+			<div id="div3"></div>
+		</div>
+		<div class="col-lg-3">
+
+			<div id="div4"></div>
+		</div>
+	</div>
+
+
+
+
+
+
+
+	<body>
+
+
+
+
+		<xp:text escape="false" id="computedField2">
+			<xp:this.value><![CDATA[#{javascript:
+			try{
+var tag  ="";
+			var paivamittarit = Toc.hae_mittarit(viewScope.viikkoraportti,viewScope.tyopisteid);
+for(var i = 0; i < paivamittarit.size(); ++i){
+	var paivamittari = paivamittarit.get(i);
+	var divcounter = i + 1;
+	
+	var tavoite = paivamittari.getTavoite()
+	var kuitattu = paivamittari.getKuitattu();
+	var lim = tavoite * 0.625;
+	var lim2 = tavoite * 0.25;
+	prosentti = kuitattu/tavoite*100;
+	var tyopisteen_nimi = paivamittari.getTyopisteen_nimi();
+	var tyopisteen_nimi2 = "";
+			var tyopistedata = "['" + tyopisteen_nimi + "', " + kuitattu + "]";
+			
+			tag = tag + "<script type=\"text/javascript\">";
+			tag = tag + "google.charts.load('current', {'packages':['gauge']});";
+			tag = tag + "google.charts.setOnLoadCallback(drawChart);";
+			
+			tag = tag + "function drawChart() {";
+			
+			
+			tag = tag + "var data = google.visualization.arrayToDataTable([";
+			
+			tag = tag + "['Label', 'Value'],";
+			
+			tag = tag + tyopistedata;
+			tag = tag + "]);";
+	
+			tag = tag + "var options = {";
+			tag = tag + "width: 140, height: 140,";
+			
+			tag = tag + "greenFrom: " + lim + ", greenTo: " + tavoite + ",";
+			//tag = tag + "redFrom: 0, redTo: " + lim + ",";
+			tag = tag + "yellowFrom:" + lim2 + ", yellowTo: " + lim + ",";
+			tag = tag + "min: 0, max: " + tavoite + ",";
+			tag = tag + "minorTicks: 15";
+			
+			tag = tag + "};";
+			tag = tag + "var element = document.getElementById('div\" + divcounter + \"');";
+			tag = tag + "var chart = new google.visualization.Gauge(document.getElementById('div" + divcounter + "'));";
+			
+			tag = tag + "chart.draw(data, options);";
+			tag = tag + "}";
+			tag = tag + "</script>";
+			}
+		}	
+			catch(e){
+				print(e);
+			}
+			return tag;
+}
+
+]]></xp:this.value>
+		</xp:text>
+		<xp:panel rendered="false">
+
+			<div class="row">
+				<div class="col-lg-12">
+					Tehty ilman kuittausta (kpl)
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-lg-6">
+					<xp:inputText id="inputText1"
+						defaultValue="#{javascript:return Toc.hae_manuaalimaara(viewScope.tyopisteid);}">
+						<xp:this.converter>
+							<xp:convertNumber type="number"
+								integerOnly="true">
+							</xp:convertNumber>
+						</xp:this.converter>
+					</xp:inputText>
+				</div>
+				<div class="col-lg-6">
+					<xp:button value="Tallenna" id="button1"
+						styleClass="btn btn-block btn-success">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:
+						var maara = getComponent("inputText1").getValue();
+						Toc.syota_manuaalimaara(maara, viewScope.tyopisteid);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+			</div>
+		</xp:panel>
+
+
+		<xp:panel>
+			<xp:this.rendered><![CDATA[#{javascript:
+
+//cnc-heloitus
+if("117ACFED7AA7EA0CC22584D5002EF93B".equals(viewScope.tyopisteid)||("163393AC50E16BB5C22584D500301BDE".equals(viewScope.tyopisteid))){
+	return true;
+}
+return false;
+
+
+}]]></xp:this.rendered>
+			<div class="row">
+				<div class="col-lg-12">
+					Tehty ilman kuittausta
+					<xp:text escape="true" id="computedField7"
+						value="#{javascript:return Toc.hae_manuaalimaara(viewScope.tyopisteid);}"
+						style="margin-left:3.0px;margin-right:3.0px;font-weight:bold">
+						<xp:this.converter>
+							<xp:convertNumber type="number"
+								integerOnly="true">
+							</xp:convertNumber>
+						</xp:this.converter>
+					</xp:text>
+					(kpl)
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-lg-6">
+
+					<xp:inputText id="inputText2">
+						<xp:this.attrs>
+							<xp:attr name="placeholder"
+								value="lisää kuitattavien määrä">
+							</xp:attr>
+						</xp:this.attrs>
+						<xp:this.converter>
+							<xp:convertNumber type="number"
+								integerOnly="true">
+							</xp:convertNumber>
+						</xp:this.converter>
+					</xp:inputText>
+				</div>
+				<div class="col-lg-6">
+					<xp:button value="Lisää" id="button2"
+						styleClass="btn btn-block btn-success">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:var maara1 = getComponent("inputText2").getValue();
+var maara2 = getComponent("computedField7").getValue();
+var maara = maara1+maara2
+Toc.syota_manuaalimaara(maara, viewScope.tyopisteid);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+			</div>
+		</xp:panel>
+
+	</body>
+</xp:view>

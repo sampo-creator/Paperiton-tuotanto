@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="432" sequence="2" unid="B43E95D843A69D7DC225863800476233">
+<created><datetime>20201208T145941,95+02</datetime></created>
+<modified><datetime dst="true">20260818T145250,76+03</datetime></modified>
+<revised><datetime dst="true">20210627T183148,84+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145250,76+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145250,76+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>datepicker.css</text></item>
+<item name="$Flags"><text>34C=Q</text></item>
+<item name="$FlagsExt" sign="true"><text>D</text></item>
+<item name="$FileModDT" sign="true"><datetime dst="true">20140916T140626,00+03</datetime></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>datepicker.css</text></item></note>

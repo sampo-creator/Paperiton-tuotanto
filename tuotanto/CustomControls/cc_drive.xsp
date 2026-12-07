@@ -1,0 +1,663 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+	<div class="container-fluid">
+		<header>
+
+			<xp:div style="padding-left:30.0px">
+
+				<xc:cc_viikot></xc:cc_viikot>
+
+
+			</xp:div>
+			<div class="row btn-info">
+				<div class="col-lg-2">
+					<xp:table
+						style="font-weight:bold;border-style:dotted;border-width:thin">
+
+						<xp:tr>
+							<!--  
+								<xp:td style="width:120px" align="center">
+								<xp:div id="div56">
+								<xp:this.styleClass><![CDATA[#{javascript:return "bg-warning";
+								}]]></xp:this.styleClass>
+								
+								
+								<xp:label value="Tilausvahvistus"
+								id="label15" style="color:rgb(0,0,0);font-weight:bold">
+								</xp:label>
+								</xp:div>
+								</xp:td>
+								<xp:td style="width:120px" align="center">
+								<xp:div id="div55">
+								<xp:this.styleClass><![CDATA[#{javascript:return "bg-info";
+								}]]></xp:this.styleClass>
+								
+								
+								<xp:label value="Tuotannossa"
+								id="label14" style="color:rgb(0,0,0);font-weight:bold">
+								</xp:label>
+								</xp:div>
+								</xp:td>
+								<xp:td style="width:120px" align="center">
+								<xp:div id="div57">
+								<xp:this.styleClass><![CDATA[#{javascript:return "bg-danger";
+								}]]></xp:this.styleClass>
+								
+								
+								<xp:label value="Valmis"
+								id="label16" style="color:rgb(0,0,0);font-weight:bold">
+								</xp:label>
+								</xp:div>
+								</xp:td>
+								<xp:td style="width:120.0px"
+								align="center">
+								<xp:div id="div54">
+								<xp:this.styleClass><![CDATA[#{javascript:return "bg-success";
+								}]]></xp:this.styleClass>
+								
+								
+								
+								<xp:label value="Toimitettu"
+								id="label13" style="color:rgb(0,0,0);font-weight:bold">
+								</xp:label>
+								</xp:div>
+								</xp:td>
+								
+								
+								<xp:td style="width:120px" align="center">
+								<xp:this.styleClass><![CDATA[#{javascript:return "btn-warning";
+								}]]></xp:this.styleClass>
+								
+								
+								Reklamaatiot
+								</xp:td>
+								<xp:td style="width:120px" align="center">
+								<xp:this.styleClass><![CDATA[#{javascript:return "btn-danger";
+								}]]></xp:this.styleClass>
+								
+								Kiire
+								</xp:td>
+							-->
+							<xp:td></xp:td>
+						</xp:tr>
+					</xp:table>
+
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="Tila" id="label4"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="HDF" id="label7"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="POA" id="label6"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="Paneeli" id="label5"
+						style="font-weight:bold">
+					</xp:label>
+
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="Muut" id="label8"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="Toimitusviikko" id="label3"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="Tuotantoviikko" id="label1"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-1">
+					<xp:label value="Kokoonpanotyopiste" id="label2"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+				<div class="col-lg-2">
+					<xp:label value="Materiaalitilaus" id="label13"
+						style="font-weight:bold">
+					</xp:label>
+				</div>
+			</div>
+		</header>
+		<!--
+		<xp:repeat id="repeat2" rows="5000" var="tilausid">
+
+
+			<xp:this.value><![CDATA[#{javascript://return ["9B78E279E413734EC225806C0043CEB0"];
+//var dbname = new Array("", "edux/ovihallinta.nsf");
+//return @DbColumn(dbname,"drivekohteet3",1);
+return viewScope.tilausidlista;
+}]]></xp:this.value>
+			<xp:text escape="true" id="computedField9"
+				value="#{javascript:return tilausid;}" rendered="false">
+			</xp:text>
+			  -->
+			<xp:repeat id="repeat1" rows="5000"
+				var="tilauksen_tiedot">
+				<xp:this.value><![CDATA[#{javascript:
+			
+			//return Tilauskanta.ovet_rakenteittain(tilausid,view3);
+			//return viewScope.get("ovet_rakenteittain2").get(tilausid);
+			//return viewScope.get("suodatettu_data").get(tilausid);
+				return Tilauskanta.ovilista(viewScope.get("suodatettu_data"));
+			}]]></xp:this.value>
+
+
+				<xp:this.rendered><![CDATA[#{javascript:return true;
+//return Tilauskanta.nayta_tilaussarja(viewScope.get("suodatettu_data").get(tilausid),viewScope.hakusana);}]]></xp:this.rendered>
+				<xp:div
+					style="border-color:rgb(128,128,128);border-style:dotted;border-width:thin">
+					<xp:this.styleClass><![CDATA[#{javascript:
+return "bg-default";
+}]]></xp:this.styleClass>
+
+					<xp:this.rendered><![CDATA[#{javascript:/*
+if (viewScope.viikko==null) {
+viewScope.viikko="7";
+}
+var s=viewScope.viikko;
+
+if (viewScope.maa==null) {
+viewScope.maa="Kaikki";
+}
+var d=viewScope.maa;
+if (s.equals(tilauksen_tiedot.getToimitusviikko())&& d=="Kaikki") {
+return true;
+}
+*/
+return true;
+
+
+}]]></xp:this.rendered>
+					<xp:div styleClass="row">
+						<div class="col-lg-2">
+
+							<xp:button value="!" id="button3"
+								styleClass="btn btn-danger btn-sm"
+								style="color:rgb(0,0,0);margin-left:10.0px">
+								<xp:this.rendered><![CDATA[#{javascript:return "Kyllä".equals(tilauksen_tiedot.getKiireellinen());}]]></xp:this.rendered>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Tilauskanta.merkkaa_sarja_kiireelliseksi(tilauksen_tiedot);
+if ("Kyllä".equals(tilauksen_tiedot.getKiireellinen())) {
+	tilauksen_tiedot.setKiireellinen("");
+}
+else{
+	tilauksen_tiedot.setKiireellinen("Kyllä");
+}}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+
+
+							<xp:button value="!" id="button4"
+								styleClass="btn btn-default btn-sm"
+								style="margin-left:10.0px">
+								<xp:this.rendered><![CDATA[#{javascript:return !"Kyllä".equals(tilauksen_tiedot.getKiireellinen());}]]></xp:this.rendered>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Tilauskanta.merkkaa_sarja_kiireelliseksi(tilauksen_tiedot);
+if ("Kyllä".equals(tilauksen_tiedot.getKiireellinen())) {
+	tilauksen_tiedot.setKiireellinen("");
+}
+else{
+	tilauksen_tiedot.setKiireellinen("Kyllä");
+}}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:div id="button2"
+								styleClass="btn btn-link" style="color:rgb(0,0,0)">
+								<xp:this.rendered><![CDATA[#{javascript:return !"Kyllä".equals(tilauksen_tiedot.getKiireellinen());}]]></xp:this.rendered>
+								<xp:text escape="true"
+									id="computedField19"
+									value="#{javascript:return tilauksen_tiedot.getSarjan_nimi();}">
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="partial" refreshId="sisaltopanel">
+									<xp:this.action><![CDATA[#{javascript:tilauksen_tiedot.nayta_sisalto();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:div>
+
+							<xp:div id="div1" styleClass="btn btn-link"
+								style="color:rgb(255,0,0);font-weight:bold">
+								<xp:this.rendered><![CDATA[#{javascript:return "Kyllä".equals(tilauksen_tiedot.getKiireellinen());}]]></xp:this.rendered>
+								<xp:text escape="true"
+									id="computedField20"
+									value="#{javascript:return tilauksen_tiedot.getSarjan_nimi();}">
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="partial" refreshId="sisaltopanel">
+									<xp:this.action><![CDATA[#{javascript:tilauksen_tiedot.nayta_sisalto();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:div>
+							<xp:panel id="sisaltopanel">
+								<xp:repeat id="repeat3" rows="30"
+									rendered="#{javascript:return tilauksen_tiedot.isNayta_sisalto();}"
+									var="tilausnro"
+									value="#{javascript:return Tilauskanta.hae_tilaussisalto(tilauksen_tiedot);}">
+									<div styleClass="row">
+										<div class="col-lg-0"></div>
+										<div class="col-lg-12">
+											<xp:text escape="true"
+												id="computedField6"
+												value="#{javascript:return tilausnro;}">
+											</xp:text>
+										</div>
+									</div>
+								</xp:repeat>
+							</xp:panel>
+						</div>
+
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField8"
+								style="font-weight:bold;color:rgb(255,0,0)">
+								<xp:this.rendered><![CDATA[#{javascript:return Tilauskanta.hae_tila(tilauksen_tiedot).contains("Tilausvahvistus");}]]></xp:this.rendered>
+								<xp:this.value><![CDATA[#{javascript:return "Odottaa tuotantoon siirtoa";}]]></xp:this.value>
+							</xp:text>
+							  
+							<xp:text escape="true" id="computedField7"
+								style="color:rgb(0,0,0)">
+								<xp:this.rendered><![CDATA[#{javascript:return !Tilauskanta.hae_tila(tilauksen_tiedot).contains("Tilausvahvistus");}]]></xp:this.rendered>
+								<xp:this.value><![CDATA[#{javascript:return "Tuotannossa";}]]></xp:this.value>
+							</xp:text>
+						</div>
+
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField11"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().hdf_koottu_lavoitettu();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().hdf_koottu();
+var d=tilauksen_tiedot.getTilaussisalto().hdf_koottu_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().hdf_koottu();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+							<xp:label value="/" id="label9">
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().hdf_koottu();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:label>
+
+							<xp:text escape="true" id="computedField1"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().hdf_koottu();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().hdf_koottu();
+var d=tilauksen_tiedot.getTilaussisalto().hdf_koottu_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().hdf_koottu();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+						</div>
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField12"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().getPoa_lavoitettu();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPoa();
+var d=tilauksen_tiedot.getTilaussisalto().getPoa_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPoa();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+							<xp:label value="/" id="label10">
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPoa();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:label>
+							<xp:text escape="true" id="computedField4"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().getPoa();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPoa();
+var d=tilauksen_tiedot.getTilaussisalto().getPoa_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPoa();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+						</div>
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField13"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().getPaneeli_lavoitettu();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPaneeli();
+var d=tilauksen_tiedot.getTilaussisalto().getPaneeli_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPaneeli();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+							<xp:label value="/" id="label11">
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPaneeli();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:label>
+							<xp:text escape="true" id="computedField3"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().getPaneeli();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPaneeli();
+var d=tilauksen_tiedot.getTilaussisalto().getPaneeli_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+
+
+
+
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getPaneeli();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+						</div>
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField14"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().getMuut_lavoitettu();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getMuut();
+var d=tilauksen_tiedot.getTilaussisalto().getMuut_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getMuut();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+							<xp:label value="/" id="label12">
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getMuut();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:label>
+							<xp:text escape="true" id="computedField2"
+								value="#{javascript:return tilauksen_tiedot.getTilaussisalto().getMuut();}"
+								style="font-weight:bold">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+								<xp:this.styleClass><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getMuut();
+var d=tilauksen_tiedot.getTilaussisalto().getMuut_lavoitettu();
+
+if (s==d && s!="")  {
+return "text-success";
+}
+
+else if (s>10) {
+return "text-danger";
+}
+}]]></xp:this.styleClass>
+								<xp:this.rendered><![CDATA[#{javascript:var s=tilauksen_tiedot.getTilaussisalto().getMuut();
+
+return !("0".equals(s));}]]></xp:this.rendered>
+							</xp:text>
+						</div>
+
+						<div class="col-lg-1">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:text escape="true" id="computedField9">
+										<xp:this.value><![CDATA[#{javascript:return tilauksen_tiedot.getToimitusviikko();}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+							<xp:repeat id="repeat2" rows="30"
+								var="luvattuviikko"
+								value="#{javascript:return tilauksen_tiedot.getLuvatut_viikot();}">
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:text escape="true"
+											id="computedField10"
+											style="color:rgb(255,0,0);font-weight:bold;font-size:9pt">
+											<xp:this.value><![CDATA[#{javascript:return luvattuviikko;}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox1"
+								value="#{tilauksen_tiedot.tuotantoviikkovalinta}">
+								<xp:this.disabled><![CDATA[#{javascript:if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return false;
+}
+else if(Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus")){
+	return false;
+}
+return true;
+}]]></xp:this.disabled>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Tilauskanta.hae_tuotantoviikkovalintalista();}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:selectItem itemLabel="Muu aika"></xp:selectItem>
+
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action>
+										<xp:executeScript>
+											<xp:this.script><![CDATA[#{javascript:	
+var siirtopaivat_lkm = Tilauskanta.merkkaa_toivottu_tuotantoviikko(tilauksen_tiedot);
+//viewScope.get("ovet_rakenteittain2").get(tilauksen_tiedot.getTilaussarjaid()).setTuotantoviikko(tilauksen_tiedot.getTuotantoviikko());
+//print(tilauksen_tiedot.getTilaussarjaid());
+//print(viewScope.get("ovet_rakenteittain2").get(tilauksen_tiedot.getTilaussarjaid()).getTuotantoviikko());
+Tilauskanta.getTilaussarjatByTilaussarjaid().get(tilauksen_tiedot.getTilaussarjaid()).setLukittu_tuotantoviikko(tilauksen_tiedot.getTuotantoviikko());
+Tilauskanta.getTilaussarjatByTilaussarjaid().get(tilauksen_tiedot.getTilaussarjaid()).setLukittu_tuotantovuosi(tilauksen_tiedot.getTuotantovuosi());
+Tilauskanta.siirraSarja(tilauksen_tiedot.getTilaussarjaid(),siirtopaivat_lkm);
+									}]]></xp:this.script>
+										</xp:executeScript>
+									</xp:this.action>
+								</xp:eventHandler>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox2"
+								value="#{tilauksen_tiedot.kokoonpanotyopiste}">
+								<xp:selectItem itemLabel="Ei ohjausta"
+									itemValue="">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Paneeliovet"
+									itemValue="Kokoonpano paneeliovet">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Levyovet"
+									itemValue="Kokoonpano levyovet">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Levyovet CIMEC"
+									itemValue="Kokoonpano levyovet CIMEC">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="POA-ovet"
+									itemValue="Kokoonpano POA-ovet">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Tilauskanta.merkkaa_kokoonpanotyopiste(tilauksen_tiedot);}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-2">
+							<xp:div id="button1">
+								<xp:text escape="true"
+									id="computedField5">
+									<xp:this.value><![CDATA[#{javascript:if(Tilauskanta.materaalit_tilattu(tilauksen_tiedot)){
+	return Tilauskanta.materiaalien_tilausaika(tilauksen_tiedot);
+}
+else{
+	return "Kuittaa";
+}}]]></xp:this.value>
+								</xp:text>
+								<xp:this.styleClass><![CDATA[#{javascript:if(Tilauskanta.materaalit_tilattu(tilauksen_tiedot)){
+	return "btn btn-success btn-block";
+}
+return "btn btn-default btn-block";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Tilauskanta.merkkaa_materiaalitilaus(tilauksen_tiedot);}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:div>
+						</div>
+
+
+					</xp:div>
+				</xp:div>
+
+
+
+			</xp:repeat>
+			<!--
+		</xp:repeat>
+		-->
+		<xp:div styleClass="row">
+			<div class="col-lg-3">
+
+			</div>
+			<div class="col-lg-1">
+
+
+				<xp:text escape="true" id="computedField15"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("tilastot").get("HDF");}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+			<div class="col-lg-1">
+				<xp:text escape="true" id="computedField16"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("tilastot").get("POA");}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+			<div class="col-lg-1">
+				<xp:text escape="true" id="computedField17"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("tilastot").get("Paneeli");}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+			<div class="col-lg-1">
+				<xp:text escape="true" id="computedField18"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("tilastot").get("Muut");}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+		</xp:div>
+		<br></br>
+	</div>
+</xp:view>

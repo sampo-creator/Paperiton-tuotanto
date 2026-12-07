@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Custom Control: cc_lavalappu_ohje
+  Lavalapun tulostusohje pakkaamolle. Avautuva/suljettava paneeli.
+
+  Käyttö (tuotannon_template.nsf):
+    1. Designer: Custom Controls -> New Custom Control -> nimi "cc_lavalappu_ohje"
+    2. Liitä tämä lähdekoodi Source-välilehdelle
+    3. Lisää sivulle:  <xc:cc_lavalappu_ohje></xc:cc_lavalappu_ohje>
+
+  Näkyvyys: sama rooli kuin tulostusnapeilla. Kun napit avataan pakkaajille,
+  vaihda rooli tähän samalla (esim. [SENTATEL] -> [LAVALAPPU]).
+-->
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:panel id="lavalappuOhje">
+		<xp:this.rendered><![CDATA[#{javascript:
+			return database.queryAccessRoles(session.getEffectiveUserName()).contains("[LAVALAPPU]");
+		}]]></xp:this.rendered>
+
+		<style type="text/css"><![CDATA[
+			.llo { border: 1px solid #d8dbe0; border-radius: 6px; background: #fff; margin: 10px 0 14px 0; }
+			.llo summary { cursor: pointer; padding: 10px 14px; font-weight: bold; font-size: 15px; background: #f4f6f9; border-radius: 6px; list-style: none; }
+			.llo summary::-webkit-details-marker { display: none; }
+			.llo summary:before { content: "+"; display: inline-block; width: 18px; font-weight: bold; color: #1a5fb4; }
+			.llo[open] summary:before { content: "-"; }
+			.llo[open] summary { border-bottom: 1px solid #d8dbe0; border-radius: 6px 6px 0 0; }
+			.llo-sisalto { padding: 6px 18px 14px 18px; font-size: 14px; line-height: 1.5; }
+			.llo-sisalto h4 { font-size: 14px; font-weight: bold; margin: 14px 0 4px 0; color: #1a5fb4; }
+			.llo-sisalto ol, .llo-sisalto ul { margin: 0 0 4px 0; padding-left: 22px; }
+			.llo-sisalto li { margin-bottom: 3px; }
+			.llo-vihje { background: #fff8e1; border-left: 4px solid #f0b400; padding: 6px 10px; margin-top: 10px; }
+			.llo-ok { color: #1e7b34; font-weight: bold; }
+			.llo-ero { color: #b35c00; font-weight: bold; }
+		]]></style>
+
+		<details class="llo">
+			<summary>Lavalapun tulostus - ohje</summary>
+			<div class="llo-sisalto">
+
+				<h4>1. Kuittaa lava</h4>
+				<ol>
+					<li>Lue ovien viivakoodit, valitse lavaleveys ja lavatyyppi kuten ennenkin.</li>
+					<li>Paina&#160;<b>Tallenna</b>. Lava ilmestyy alas listaan&#160;<b>Viimeisimmät lavat</b>.</li>
+				</ol>
+
+				<h4>2. Avaa lavalappu</h4>
+				<ul>
+					<li>Tällä sivulla: paina lavan rivillä nappia&#160;<b>Lavalappu</b>.</li>
+					<li>Lavatiedot-sivulla: paina&#160;<b>Tulosta lavalappu</b>&#160;tai lavanumeron vieressä olevaa tulostinkuvaketta.</li>
+				</ul>
+				Lappu aukeaa uuteen välilehteen. Jos lavan riveillä ei ole litteroita, tuloste aukeaa suoraan.
+
+				<h4>3. Valitse litterat (jos rivillä on litteroita)</h4>
+				<ul>
+					<li>Valmiiksi on ruksattu litterat, joita ei ole vielä merkitty muille lavoille. Yleensä ne ovat oikein.</li>
+					<li>Jos rivin ovet on jaettu usealle lavalle, ruksaa vain ne litterat, jotka ovat&#160;<b>tällä</b>&#160;lavalla.</li>
+					<li><i>Muilla lavoilla</i>&#160;-teksti kertoo, mitkä litterat on jo tulostettu toisen lavan lappuun.</li>
+					<li>Laskuri näyttää valittujen määrän:&#160;<span class="llo-ok">vihreä</span>&#160;= täsmää lavan ovimäärään,&#160;<span class="llo-ero">oranssi</span>&#160;= ei täsmää, tarkista valinnat.</li>
+					<li>Paina&#160;<b>Tulosta lavalappu</b>.</li>
+				</ul>
+
+				<h4>4. Tulosta</h4>
+				<ol>
+					<li>Lappu aukeaa PDF-muodossa. Paina&#160;<b>Ctrl + P</b>&#160;tai PDF-näkymän tulostinkuvaketta.</li>
+					<li>Valitse pakkaamon tulostin ja tulosta.</li>
+				</ol>
+
+				<h4>5. Kiinnitä lappu</h4>
+				<ul>
+					
+					<li>Painele tarra koko alaltaan kiinni muoviin. Paperilappu laitetaan muovitaskuun.</li>
+					<li>Viivakoodi ei saa jäädä muovin taitteeseen tai teipin alle.</li>
+				</ul>
+
+				<h4>Uusintatulostus ja muutokset</h4>
+				<ul>
+					<li>Lapun voi tulostaa uudelleen samasta napista. Litteravalinnat muistetaan.</li>
+					<li>Jos muutat lavaa (ovia, mittoja, lisätietoja),&#160;<b>tallenna lava ensin</b>&#160;ja tulosta lappu vasta sitten.
+						Muuten lappuun tulevat vanhat tiedot.</li>
+				</ul>
+
+				<div class="llo-vihje">
+					<b>Ongelmia?</b><br></br>
+					Lappu ei aukea: salli selaimessa ponnahdusikkunat sivustolle pronet.edux.fi.<br></br>
+					Lapussa väärät tiedot: tallenna lava ja tulosta uudelleen.<br></br>
+					
+				</div>
+			</div>
+		</details>
+	</xp:panel>
+</xp:view>

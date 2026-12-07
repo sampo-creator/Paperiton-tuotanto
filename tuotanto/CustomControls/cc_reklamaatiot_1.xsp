@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+
+
+	<div class="row">
+		<div class="col-lg-6">
+			<xp:inputText id="inputText2"
+				value="#{sessionScope.reklamaatiohakusana_tyopistesivulla}">
+			<xp:this.attrs>
+				<xp:attr name="placeholder" value="tilausnumero tai viivakoodi"></xp:attr>
+			</xp:this.attrs></xp:inputText>
+		</div>
+		<div class="col-lg-6">
+			<xp:button value="Hae palautuksia" id="button1"
+				styleClass="btn btn-block btn-success">
+			<xp:eventHandler event="onclick" submit="true"
+				refreshMode="complete">
+			</xp:eventHandler></xp:button>
+		</div>
+	</div>
+	<hr></hr>
+				<xp:repeat id="repeat1" rows="30" var="rekku">
+					<xp:this.value><![CDATA[#{javascript:return Toc.reklamaatiolista(viewScope.tyopisteid, sessionScope.reklamaatiohakusana_tyopistesivulla);}]]></xp:this.value>
+					<div class="row">
+						<div class="col-sm-12">
+							<div
+								class="panel panel-default panel-body">
+								<span class="text-muted pull-right">
+									Reklamaatio
+									<xp:label value="#{rekku.pvm}"
+										id="label9" style="margin-left:5.0px">
+									</xp:label>
+									<xp:label
+										value="#{rekku.palauttaja}" id="label10"
+										style="margin-left:5.0px">
+									</xp:label>
+								</span>
+								<xp:label value="#{rekku.ovinumero}"
+									id="label7" style="font-weight:bold;margin-left:5.0px">
+								</xp:label>
+								<xp:label id="label11"
+									style="font-weight:bold;margin-left:5.0px">
+									<xp:this.value><![CDATA[#{javascript:return rekku.getKpl().toFixed(0) + " kpl";}]]></xp:this.value>
+								</xp:label>
+								<xp:label id="label2"
+									style="font-weight:bold;margin-left:5.0px"
+									value="#{javascript:return rekku.getParioven_puoli();}">
+
+									<xp:this.rendered><![CDATA[#{javascript:return !"Ei tiedossa".equals(rekku.getParioven_puoli());}]]></xp:this.rendered>
+								</xp:label>
+
+								<br></br>
+								
+								<xp:label value="#{rekku.sarjan_nimi}"
+									id="label1" style="margin-left:5.0px">
+								</xp:label>
+								<br></br>
+								<xp:link escape="true"
+									text="Tulosta kokoonpanoluettelo" id="link1"
+									style="margin-left:5px">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:var redirect_url = "https://pronet.edux.fi/liitehallinta_template.nsf/kokoonpanolapun_tulostus_oviidlla.xsp?oviid=" + rekku.getOviid();
+facesContext.getExternalContext().redirect(redirect_url);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:link>
+								<hr></hr>
+								<div class="row">
+									<div class="col-sm-6">
+										<xp:text escape="true"
+											id="computedField16" style="font-weight:bold">
+											<xp:this.value><![CDATA[#{javascript:return "Vaadittavat kuittaukset:";}]]></xp:this.value>
+										</xp:text>
+										<xp:repeat id="repeat10"
+											rows="30"
+											value="#{javascript:return rekku.kuittauslista(Toc);}"
+											var="rekkukuittaus">
+											<xp:text escape="true"
+												id="computedField14"
+												value="#{javascript:return rekkukuittaus;}">
+											</xp:text>
+											<br />
+										</xp:repeat>
+									</div>
+									<div class="col-sm-6">
+										<xp:panel
+											id="rekkukommenttipanel">
+											<div class="row">
+												<div class="col-sm-6">
+													<xp:inputTextarea
+														id="inputText1">
+														<xp:this.attrs>
+															<xp:attr
+																name="placeholder" value="kommentti">
+															</xp:attr>
+														</xp:this.attrs>
+													</xp:inputTextarea>
+												</div>
+												<div class="col-sm-6">
+													<xp:button
+														value="Tallenna kommentti" id="button18"
+														styleClass="btn btn-sm btn-success">
+
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="partial"
+															refreshId="rekkukommenttipanel">
+															<xp:this.action>
+
+																<xp:actionGroup>
+																	<xp:confirm
+																		message="Tallennetaanko kommentti?">
+																	</xp:confirm>
+																	<xp:executeScript>
+																		<xp:this.script><![CDATA[#{javascript:var reklamaatiokommentti = getComponent("inputText1").value;
+										rekku.lisaa_kommentti(reklamaatiokommentti, Toc,viewScope.tyopisteid);
+										getComponent("inputText1").setValue("");
+										}]]></xp:this.script>
+																	</xp:executeScript>
+																</xp:actionGroup>
+															</xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+												</div>
+											</div>
+											<hr></hr>
+											<xp:repeat id="repeat11"
+												rows="30" value="#{javascript:return rekku.getKommentit();}"
+												var="rekkukommentti">
+												<div class="row">
+													<div
+														class="col-sm-12">
+														<xp:text
+															escape="true" id="computedField15"
+															value="#{rekkukommentti}">
+														</xp:text>
+													</div>
+												</div>
+											</xp:repeat>
+										</xp:panel>
+									</div>
+								</div>
+								<hr></hr>
+								<xp:label value="#{rekku.syy}"
+									id="label5">
+								</xp:label>
+								<xp:button value="Valmis" id="button14"
+									styleClass="btn-primary btn-sm" style="margin-left:7.0px">
+									
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action>
+
+										<xp:actionGroup>
+											<xp:confirm
+												message="Oletko varma?">
+											</xp:confirm>
+
+											<xp:executeScript>
+												<xp:this.script><![CDATA[#{javascript:
+												rekku.kuittaa(viewScope.tyopisteid,Toc);
+												//print('hei')
+												Toc.tallenna_kuittaus_lokiin_reklamaatio(rekku);								}]]></xp:this.script>
+											</xp:executeScript>
+										</xp:actionGroup>
+									</xp:this.action></xp:eventHandler></xp:button>
+							</div>
+						</div>
+					</div>
+				</xp:repeat>
+
+
+</xp:view>

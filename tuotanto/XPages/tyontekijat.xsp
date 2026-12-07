@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.resources>
+		<xp:script
+			src="bootstrap-datepicker/js/bootstrap-datepicker.min.js"
+			clientSide="true">
+		</xp:script>
+		<xp:styleSheet
+			href="bootstrap-datepicker/css/bootstrap-datepicker3.min.css">
+		</xp:styleSheet>
+	</xp:this.resources>
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+
+	<xp:this.data>
+		<xp:dominoView var="view1" viewName="tyontekijalista"
+			
+sortColumn="#{javascript:sessionScope.sort}" sortOrder="#{javascript:sessionScope.sort_order}"
+>
+		</xp:dominoView>
+	</xp:this.data>
+	<xc:navbar title="Työntekijät"></xc:navbar>
+	<xp:text escape="true" id="computedField4" value="#{javascript:return database.getFilePath();}" rendered="false">
+		
+	</xp:text>
+	<div class="col-lg-3">
+	</div>
+	<div class="col-lg-6">
+
+
+
+				<div class="table-responsive">
+				<xp:dataTable id="dataTable1"  value="#{view1}"
+					var="trivi"
+						styleClass="table table-bordered" rows="100">
+						<xp:this.facets>
+							<xp:pager partialRefresh="true"
+								xp:key="footer" id="pager" for="dataTable1" panelPosition="left"
+								styleClass="bootstrapPager">
+								<xp:pagerControl type="Previous"
+									id="pagerControl1" styleClass="bootstrapPagerPrevious">
+									<xp:this.value><![CDATA[«]]></xp:this.value>
+								</xp:pagerControl>
+								<xp:pagerControl type="Group"
+									id="pagerControl2" styleClass="bootstrapPagerMiddle">
+								</xp:pagerControl>
+								<xp:pagerControl type="Next"
+									id="pagerControl3" styleClass="bootstrapPagerNext">
+									<xp:this.value><![CDATA[»]]></xp:this.value>
+								</xp:pagerControl>
+							</xp:pager>
+						</xp:this.facets>
+						<xp:column id="column1">
+							<xp:this.facets>
+								<xp:span xp:key="header">
+									<xp:button value="Sukunimi"
+										id="button4" styleClass="btn btn-link">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="partial" refreshId="dataTable1">
+										<xp:this.action><![CDATA[#{javascript:sessionScope.sort="sukunimi"
+
+
+if ("descending".equals(sessionScope.sort_order)) {
+return sessionScope.sort_order="ascending";
+} else {
+return sessionScope.sort_order="descending";
+}}]]></xp:this.action>
+									</xp:eventHandler></xp:button>
+								</xp:span>
+								
+							</xp:this.facets>
+							<xp:text escape="true" id="computedField3"
+								value="#{trivi.sukunimi}">
+							</xp:text>
+							</xp:column> 
+						<xp:column id="column2">
+							<xp:this.facets>
+								<xp:span xp:key="header">
+									<xp:button value="Etunimi"
+										id="button2" styleClass="btn btn-link">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="partial" refreshId="dataTable1">
+										<xp:this.action><![CDATA[#{javascript:sessionScope.sort="etunimi"
+
+
+if ("descending".equals(sessionScope.sort_order)) {
+return sessionScope.sort_order="ascending";
+} else {
+return sessionScope.sort_order="descending";
+}}]]></xp:this.action>
+									</xp:eventHandler></xp:button>
+								</xp:span>
+							</xp:this.facets>
+							<xp:text escape="true" id="computedField1"
+								value="#{trivi.etunimi}">
+							</xp:text>
+							</xp:column> 
+						<xp:column id="column4" rendered="false">
+							<xp:this.facets>
+								<xp:span xp:key="header">
+									<xp:button value="Vuoro"
+										id="button3" styleClass="btn btn-link">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="partial" refreshId="dataTable1">
+											<xp:this.action><![CDATA[#{javascript:sessionScope.sort="vuoro"
+
+
+if ("descending".equals(sessionScope.sort_order)) {
+return sessionScope.sort_order="ascending";
+} else {
+return sessionScope.sort_order="descending";
+}}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+								</xp:span>
+							</xp:this.facets>
+							<xp:text escape="true" id="computedField2"
+								value="#{trivi.vuoro}">
+							</xp:text>
+						</xp:column>
+						<xp:column id="column3">
+							
+							<xp:this.facets>
+								<xp:span xp:key="header">
+						
+						</xp:span>
+						</xp:this.facets>
+						
+							<xp:link escape="true" id="link1"
+								style="font-family:Arial;font-size:9pt" text="Muokkaa">
+
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete" id="eventHandler1">
+									<xp:this.action>
+
+										<xp:actionGroup>
+
+
+
+											<xp:openPage
+												name="/tyontekija.xsp" target="editDocument"
+												documentId="#{trivi.id}">
+
+											</xp:openPage>
+										</xp:actionGroup>
+									</xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:link>
+						</xp:column> 
+						<xp:column id="column5">
+							
+							<xp:this.facets>
+								<xp:span xp:key="header"><xp:button value="Uusi" id="button1"
+							styleClass="btn btn-primary btn-sm">
+							
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:var newdoc = database.createDocument();
+newdoc.replaceItemValue("form","Tyontekija");
+newdoc.replaceItemValue("rooli","tuotanto");
+newdoc.replaceItemValue("vuoro","Aamu");
+newdoc.computeWithForm(false,false);
+newdoc.save();
+//var newpersonurl = "/" + database.getFileName() + "/tyontekija.xsp?action=editDocument&documentId=" + newdoc.getUniversalID();
+//facesContext.getExternalContext().redirect(newpersonurl);
+context.redirectToPage("/tyontekija.xsp?action=editDocument&documentId=" + newdoc.getUniversalID());}]]></xp:this.action>
+						</xp:eventHandler></xp:button>
+							</xp:span>
+							</xp:this.facets>
+								<xp:button value="Poista" id="button5"
+									styleClass="btn btn-danger btn-sm">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:trivi.getDocument().replaceItemValue("form","poisto");
+trivi.getDocument().save();
+view1.refresh();}]]></xp:this.action>
+								</xp:eventHandler></xp:button>
+						</xp:column>
+				</xp:dataTable>
+				</div>
+	</div>
+
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value><![CDATA[$(document).ready(function() {
+	$('.datepicker').datepicker({
+		format: "dd.mm.yyyy",
+		autoclose: true,
+		weekStart: 1,
+		daysOfWeekDisabled: [0,6],
+    	language: "fi",
+		todayHighlight: true
+	});
+});]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>

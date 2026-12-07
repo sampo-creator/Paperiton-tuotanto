@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.resources>
+		<xp:script src="bootstrap-datepicker/js/bootstrap-datepicker.min.js"
+			clientSide="true">
+		</xp:script>
+		<xp:styleSheet
+			href="bootstrap-datepicker/css/bootstrap-datepicker3.min.css">
+		</xp:styleSheet>
+		</xp:this.resources>
+	<!-- Modal content-->
+	<div id="myModal" class="modal fade" role="dialog">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+		  <div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+    <h3 id="myModalLabel"><xp:text escape="true"
+											id="computedField1" value="#{To.aktiivinenvaihe.era}"
+					rendered="#{javascript:return (To.getAktiivinenvaihe()!=null);}">
+										</xp:text></h3>
+  </div>
+	
+				<xp:div styleClass="modal-body"
+					rendered="#{javascript:return (To.getAktiivinenvaihe()!=null);}">
+					
+					
+					
+						<div class="row">
+						
+								<div class="col-lg-4">
+								Uusi aikataulu
+								</div>
+						</div>
+					
+						<div class="row">
+					
+					<div class="col-lg-3">
+					<xp:inputText id="inputText17"
+						value="#{To.aktiivinenvaihe.tmpvahvistettu}"
+						rendered="#{javascript:return To.getAktiivinenvaihe()!=null;}"
+						styleClass="datepicker" autocomplete="off">
+						<xp:this.converter>
+							<xp:convertDateTime type="date"
+								dateStyle="short">
+							</xp:convertDateTime>
+						</xp:this.converter>
+						<xp:this.attrs>
+							<xp:attr name="placeholder"
+								value="pp.kk.vvvv">
+							</xp:attr>
+						</xp:this.attrs>
+					</xp:inputText>
+
+					</div>
+					<div class="col-lg-1">
+					<xp:button value="OK" id="button3"
+								styleClass="btn-success">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:To.paivitavaihemuutos();}]]></xp:this.action>
+								</xp:eventHandler>
+					</xp:button>
+					</div>
+					</div>	
+					<hr></hr>
+					
+					<div class="row">
+						<div class="col-lg-12">
+							
+							<button type="button"
+								class="btn btn-default" data-dismiss="modal">
+								Peruuta
+							</button>
+						
+						</div>
+
+					</div>
+
+				</xp:div>
+			</div>
+		</div>
+	</div>
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value><![CDATA[$(document).ready(function() {
+	$('.datepicker').datepicker({
+		format: "dd.mm.yyyy",
+		autoclose: true,
+		weekStart: 1,
+		daysOfWeekDisabled: [0,6],
+    	language: "fi",
+		todayHighlight: true
+	});
+});]]></xp:this.value>
+	</xp:scriptBlock>
+
+</xp:view>

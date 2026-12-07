@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1fe1e" sequence="30" unid="BD2A1E7DF915F096C2258EAD0036425E">
+<created><datetime>20261112T115239,34+02</datetime></created>
+<modified><datetime>20261119T122611,48+02</datetime></modified>
+<revised><datetime>20261119T122611,47+02</datetime></revised>
+<lastaccessed><datetime>20261119T122611,48+02</datetime></lastaccessed>
+<addedtofile><datetime>20261112T115239,36+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4K</text></item>
+<item name="$TITLE"><text>Paivakuormitus.xsp</text></item>
+
+
+
+
+<item name="$FileNames" sign="true"><text>Paivakuormitus.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+
+
+</note>

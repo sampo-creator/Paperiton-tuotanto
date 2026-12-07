@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="426" sequence="15" unid="17EE2F6F9414F0F2C2258639003F46E9">
+<created><datetime>20201209T133109,21+02</datetime></created>
+<modified><datetime dst="true">20260818T145250,70+03</datetime></modified>
+<revised><datetime>20250203T101556,47+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145250,70+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145250,70+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Kommentti.java</text></item>
+
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Kommentti.java</text></item>
+
+</note>

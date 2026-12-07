@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C225862C00364D59'>
+<noteinfo noteid='6be' unid='4E6093CCB504797FC225886F003B73F2' sequence='3'>
+<created><datetime dst='true'>20220628T134923,06+03</datetime></created>
+<modified><datetime dst='true'>20260818T150200,06+03</datetime></modified>
+<revised><datetime dst='true'>20220628T135223,54+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260818T150200,06+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260818T150200,06+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>tilauskuittaus</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>tilauskuittaus</text></item>
+<item name='TilausID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='merkki' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='tilausnumero' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='tilausUNID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='id' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='on_paivitetty_pronettiin' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>on_paivitetty_pronettiin</text><text
+>id</text><text>tilausUNID</text><text>tilausnumero</text><text>merkki</text><text
+>tilausid</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+gQKC/1oAAQAAAAAAAAAAAKAFAACgBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAABAAAAAJSHAAAAAAAAAAAAAAAAAQAAAAQAAACDBAEAhf8IAAEAAArdBgAAiv/+/1AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AHgAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAIr/PACKAAAFADACAAAAAAAAAgEAAAoAAAAAAAAAABgAAAAAAG9u
+X3BhaXZpdGV0dHlfcHJvbmV0dGlpbmIOAQCEAAAAAAAAAAAA3gYAAIr/hf8IAAEAAArdBgAAiv/+
+/1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AHgAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIr/LACKAAAFADACAAAAAAAAAgEAAAoAAAAAAAAAAAgAAAAA
+AHRpbGF1c2lkYg4BAIQAAAAAAAAAAADeBgAAiv+F/wgAAQAACt0GAACK//7/UAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAiv8qAIoAAAUAMAIAAAAAAAACAQAACgAAAAAAAAAABgAAAAAAbWVya2tpYg4BAIQA
+AAAAAAAAAADeBgAAiv+F/wgAAQAACt0GAACK//7/UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAHgAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiv8wAIoA
+AAUAMAIAAAAAAAACAQAACgAAAAAAAAAADAAAAAAAdGlsYXVzbnVtZXJvYg4BAIQAAAAAAAAAAADe
+BgAAiv+F/wgAAQAACt0GAACK//7/UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AHgAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiv8uAIoAAAUAMAIAAAAA
+AAACAQAACgAAAAAAAAAACgAAAAAAdGlsYXVzVU5JRGIOAQCEAAAAAAAAAAAA3gYAAIr/hf8IAAEA
+AArdBgAAiv/+/1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AHgAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIr/PgCKAAAFADACAAAAAAAAAgEAAAoYAAAA
+AAAAAAIAAAAAABgAAAAKAJAAVgEDAAcADAAFAAkwUzBFAGlkYg4BAIQAAAAAAAAAAADeBgAAiv+F
+/wgAAQAACg==
+</rawitemdata></item></note>
+

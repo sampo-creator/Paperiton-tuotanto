@@ -1,0 +1,1044 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+	<xp:this.data>
+		<xp:dominoView var="view3" viewName="(ovetbyTilausID)"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf">
+		</xp:dominoView>
+		<xp:dominoDocument var="document1" formName="Rasti"></xp:dominoDocument>
+		<xp:dominoView var="view5" viewName="(rastit)"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf"></xp:dominoView>
+	</xp:this.data>
+	<xp:this.data>
+		<xp:dominoView var="view4" viewName="drivekohteet2"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf">
+		</xp:dominoView>
+	</xp:this.data>
+	<xp:this.resources>
+		<xp:script src="https://www.gstatic.com/charts/loader.js"
+			clientSide="true">
+		</xp:script>
+	</xp:this.resources>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var t1 = Tilauskanta.get_nano_time();
+	var dbname = new Array("", "edux/ovihallinta.nsf");
+	viewScope.nakyma = "vuosi";
+	viewScope.rakenne = "Kaikki";
+	viewScope.nayta_tarkka_tilanne = false;
+	var t2 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t2,t1,"t2");
+	var datapaketit = Tilauskanta.ovet_rakenteittain2(view3,view4);
+	var t3 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t3,t1,"t3");
+	viewScope.ovet_rakenteittain2 = datapaketit.get(0); 
+	var t4 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t4,t1,"t4");
+	Tilauskanta.tallenna_viikon_kuormitustilanne(viewScope.ovet_rakenteittain2);
+	var t5 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t5,t1,"t5");
+	viewScope.ovet_rakenteittain_totals = datapaketit.get(1);
+	var t6 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t6,t1,"t6");
+	viewScope.viikko2 = Tilauskanta.tarkista_viikko2(viewScope.viikko2);
+	var t7 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t7,t1,"t7");
+	viewScope.rastitilastot = Tilauskanta.hae_tilastot(viewScope.ovet_rakenteittain2,"rasti");
+	var t8 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t8,t1,"t8");
+	Tilauskanta.tallenna_rastitilastot(viewScope.rastitilastot);
+	var t9 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t9,t1,"t9");
+	Tilauskanta.laske_toimitusvarmuusprosentti();
+	var t10 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t10,t1,"t10");
+	Tilauskanta.laske_sairauspoissaoloprosentti();
+	var t11 = Tilauskanta.get_nano_time();
+//	Tilauskanta.print_elapsed_time(t11,t1,"t11");
+	//print(viewScope.rastitilastot);
+	}]]></xp:this.afterPageLoad>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () {
+
+    if (localStorage.getItem("kuormitussivu") != null) {
+        $(window).scrollTop(localStorage.getItem("kuormitussivu"));
+    }
+
+    $(window).on("scroll", function() {
+        localStorage.setItem("kuormitussivu", $(window).scrollTop());
+    });
+
+  });
+</script>
+
+	<xc:navbar></xc:navbar>
+
+	<xp:panel>
+		<xp:this.rendered><![CDATA[#{javascript:
+	if("taulukko1".equals(viewScope.nakyma)){
+	    viewScope.taulukko1 = Tilauskanta.kuormitus_vs_kapasiteetti(viewScope.ovet_rakenteittain2,viewScope.rakenne);
+	    
+	    //print(viewScope.get("taulukko1"));
+		return true;
+	}
+	else{
+		return false;
+	}
+	}]]></xp:this.rendered>
+
+
+		<div class="row">
+			<div class="col-lg-4">
+			</div>
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox5" value="#{viewScope.nakyma}">
+					<xp:selectItem itemLabel="Viikkojen tasapainotus"
+						itemValue="vuosi">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Päivien tasapainotus"
+						itemValue="viikko">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Kuormitus vs kapasiteetti- taulukko"
+						itemValue="taulukko1">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Rästi"
+						itemValue="rasti">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox6" value="#{viewScope.rakenne}">
+					<xp:selectItem itemLabel="Kaikki ovityypit"
+						itemValue="Kaikki">
+					</xp:selectItem>
+					<!--
+					<xp:selectItem itemLabel="HDF- Norja" itemValue="hdf- norja">
+					</xp:selectItem>
+					  -->
+					<xp:selectItem itemLabel="HDF" itemValue="hdf">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="POA" itemValue="poa">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Paneeli" itemValue="paneeli">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Muut" itemValue="muut">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+		</div>
+		<hr></hr>
+		<div class="row">
+			<div class="col-lg-4">
+			</div>
+			<div class="col-lg-4">
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						Kuormitus ja kapasiteetti viikoittain
+					</div>
+					<div class="panel-body">
+						<div class="row">
+							<div class="col-lg-2">Viikko
+			</div>
+							<div class="col-lg-2">Kuormitus
+			</div>
+							<div class="col-lg-2">Kapasiteetti
+			</div>
+							<div class="col-lg-2">Kapasiteettia jäljellä
+			</div>
+						</div>
+						<hr></hr>
+						<xp:repeat id="repeat4" rows="30"
+							value="#{javascript:return Tilauskanta.hae_viikkolista_kuvaajaan3();}"
+							var="tuotantoviikko3">
+							<div class="row">
+								<div class="col-lg-2">
+									<xp:text escape="true" id="computedField6"
+										value="#{javascript:return tuotantoviikko3;}">
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true" id="computedField17">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("taulukko1").get(tuotantoviikko3).get("kuormitus");}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true" id="computedField18">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("taulukko1").get(tuotantoviikko3).get("kapasiteetti");}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField19">
+										<xp:this.value><![CDATA[#{javascript:
+										return viewScope.get("taulukko1").get(tuotantoviikko3).get("kapasiteetti")
+										-
+										viewScope.get("taulukko1").get(tuotantoviikko3).get("kuormitus");
+										}]]></xp:this.value>
+										<xp:this.converter>
+											<xp:convertNumber
+												type="number" integerOnly="true">
+											</xp:convertNumber>
+										</xp:this.converter>
+									</xp:text>
+								</div>
+							</div>
+						</xp:repeat>
+					</div>
+				</div>
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						Aihiotilanne
+					</div>
+					<div class="panel-body">
+						<div class="row">
+							<div class="col-lg-4">Työpiste
+			</div>
+							<div class="col-lg-2">Kpl
+			</div>
+						</div>
+						<hr></hr>
+						<xp:repeat id="repeat6" rows="30"
+							value="#{javascript:return Tilauskanta.aihiotilanne();}"
+							var="tyopiste">
+							<div class="row">
+								<div class="col-lg-4">
+									<xp:text escape="true" id="computedField21"
+										value="#{javascript:return tyopiste.getNimi();}">
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField22">
+										<xp:this.value><![CDATA[#{javascript:return tyopiste.getAihiotilanne();}]]></xp:this.value>
+										<xp:this.converter>
+											<xp:convertNumber
+												type="number" integerOnly="true">
+											</xp:convertNumber>
+										</xp:this.converter>
+									</xp:text>
+								</div>
+							</div>
+						</xp:repeat>
+					</div>
+				</div>
+			</div>
+		</div>
+		<hr></hr>
+	</xp:panel>
+	<xp:panel>
+		<xp:this.rendered><![CDATA[#{javascript:
+	viewScope.viikko = Tilauskanta.tarkista_viikko(viewScope.viikko);
+	//viewScope.suodatettu_data = Tilauskanta.suodata_ovet(viewScope.ovet_rakenteittain2,viewScope.viikko,viewScope.rakenne);
+	if("viikko".equals(viewScope.nakyma)){
+		if(viewScope.nayta_tarkka_tilanne){
+			viewScope.viikon_data = Tilauskanta.hae_viikon_tilaussarjat(Tilauskanta,viewScope.ovet_rakenteittain2,viewScope.viikko,viewScope.rakenne,true);
+		}
+		else{
+			viewScope.viikon_data = Tilauskanta.hae_viikon_tilaussarjat(viewScope.ovet_rakenteittain2,viewScope.viikko,viewScope.rakenne);
+		}
+		return true;
+	}
+	else{
+		return false;
+	}
+	}]]></xp:this.rendered>
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox2" value="#{viewScope.nakyma}">
+					<xp:selectItem itemLabel="Viikkojen tasapainotus"
+						itemValue="vuosi">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Päivien tasapainotus"
+						itemValue="viikko">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Kuormitus vs kapasiteetti- taulukko"
+						itemValue="taulukko1">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Rästi"
+						itemValue="rasti">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox4" value="#{viewScope.rakenne}">
+					<xp:selectItem itemLabel="Kaikki ovityypit"
+						itemValue="Kaikki">
+					</xp:selectItem>
+					<!--
+					<xp:selectItem itemLabel="HDF- Norja" itemValue="hdf- norja">
+					</xp:selectItem>
+					  -->
+					<xp:selectItem itemLabel="HDF" itemValue="hdf">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="POA" itemValue="poa">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Paneeli" itemValue="paneeli">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Muut" itemValue="muut">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:button value="Piilota tarkat tiedot" id="button7"
+					styleClass="btn btn-block" rendered="#{javascript:return viewScope.nayta_tarkka_tilanne;}">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:viewScope.nayta_tarkka_tilanne = !viewScope.nayta_tarkka_tilanne;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Näytä tarkat tiedot" id="button8"
+					styleClass="btn btn-block" rendered="#{javascript:return !viewScope.nayta_tarkka_tilanne;}">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:viewScope.nayta_tarkka_tilanne = !viewScope.nayta_tarkka_tilanne;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+		<hr></hr>
+
+		<div class="row">
+			<div class="col-lg-3"></div>
+			<div class="col-lg-6">
+
+				<div id="chart_div3" style="width: 900px; height: 300px;"></div>
+				<xp:text escape="false" id="computedField1">
+					<xp:this.value><![CDATA[#{javascript:var tag = '<script>';
+					
+	tag+= "google.charts.load('current', {'packages':['corechart']});";
+    tag+= "google.charts.setOnLoadCallback(drawVisualization);";
+
+    tag+= "function drawVisualization() {";
+        // Some raw data (not necessarily accurate)";
+    tag+=  "var data = google.visualization.arrayToDataTable([";
+    
+    tag+=  "['Kuukausi', 'HDF- Norja', 'HDF', 'POA', 'Paneeli', 'Muut'],";
+    var viikkolista_kuvaajaan = Tilauskanta.hae_viikkolista_kuvaajaan2();
+    var yhteissumma3 = 0;
+    for(var i = 0; i  < viikkolista_kuvaajaan.size(); ++i){
+    
+    	//var vko = viikkolista_kuvaajaan.get(i);
+    	var paivalista = ["ma","ti","ke","to","pe"];
+    	for(var j = 0; j < paivalista.length; ++j){
+    		var pv = paivalista[j]; 
+			var tilastoviikko2 = Tilauskanta.suodata_ovet3(viewScope.ovet_rakenteittain2,viewScope.viikko,pv,viewScope.rakenne);
+			var viikkotilastot2 = Tilauskanta.hae_tilastot(tilastoviikko2);
+	    
+	    	tag+= "['";
+	    	tag+=pv;
+	    	tag+= "'";
+			for(var avain in viikkotilastot2.keySet()) {
+	    		tag += ",";
+	    		tag += viikkotilastot2.get(avain);
+	    		yhteissumma3 += viikkotilastot2.get(avain);
+	    	}
+	    	tag+= "],";
+    	}
+    }
+    tag+=  "]);";
+
+    tag+=  "var options = {";
+    tag+=  "title : 'Viikon kuormitus (yhteensä " + yhteissumma3 + " ovea)',";
+    tag+=  "vAxis: {title: 'Kpl'},";
+    tag+=  "hAxis: {title: ''},";
+    tag+=  "seriesType: 'bars',";
+    tag+=  "series: {5: {type: 'line'}}";
+    tag+=  "};";
+
+    tag+=  "var chart = new google.visualization.ComboChart(document.getElementById('chart_div3'));";
+    tag+=  "chart.draw(data, options);";
+    tag+=  "}";
+					
+    tag+= '</script>';
+
+return tag;}]]></xp:this.value>
+				</xp:text>
+			</div>
+		</div>
+
+		<div class="row" style="margin-bottom:15px;padding-left:30.0px;">
+			<div class="col-lg-12">
+				<xc:cc_viikot></xc:cc_viikot>
+			</div>
+		</div>
+		<xp:div style="padding-left:30.0px;padding-bottom:30.0px">
+			<div class="row">
+				<div class="col-lg-1">
+				</div>
+				<xp:repeat id="repeat2" rows="30" var="paiva" indexVar="paivaindeksi">
+					<xp:this.value><![CDATA[#{javascript:return ["ma","ti","ke","to","pe"];}]]></xp:this.value>
+					<div class="col-lg-2"
+						style="margin-right:0px;padding-right:0px;margin-left:0px;padding-left:0px;">
+						<div class="panel panel-default"
+							style="margin-right:0px;padding-right:0px;margin-left:0px;padding-left:0px;">
+							<div class="panel-heading">
+
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:text escape="true" id="computedField2"
+											style="padding-left:10.0px;font-weight:bold">
+											<xp:this.value><![CDATA[#{javascript:if(paivaindeksi == 0){
+	return "Ma";
+}
+if(paivaindeksi == 1){
+	return "Ti";
+}
+if(paivaindeksi == 2){
+	return "Ke";
+}
+if(paivaindeksi == 3){
+	return "To";
+}
+if(paivaindeksi == 4){
+	return "Pe";
+}}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</div>
+							</div>
+							<div class="panel-body">
+
+								<xp:repeat id="repeat1" rows="30" var="tsw">
+									<xp:this.value><![CDATA[#{javascript:return viewScope.get("viikon_data").get(paiva);}]]></xp:this.value>
+									<div class="row">
+										<div class="col-lg-6">
+											<xp:button value="#{javascript:return tsw.getSarjan_nimi();}"
+												id="button1" styleClass="btn btn-link" style="color:rgb(0,0,0)">
+												<xp:eventHandler event="onclick" submit="true"
+													refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:viewScope.valittu_sarja = tsw.getTilaussarjaid();}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+										</div>
+										<div class="col-lg-6">
+											<!--
+												<xp:radioGroup id="radioGroup1" value="#{tsw.tuotantopaiva}"
+												disabled="#{javascript:return
+												tsw.isTuotantoviikko_lukittu();}"> <xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:return
+												["ma","ti","ke","to","pe"];}]]></xp:this.value>
+												</xp:selectItems> <xp:eventHandler event="onchange"
+												submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:Tilauskanta.siirra_sarja_paivalle(tsw,getComponent("radioGroup1").getValue());}]]></xp:this.action>
+												</xp:eventHandler> </xp:radioGroup>
+											-->
+											<xp:repeat id="repeat3" rows="30" var="tuotantopv">
+												<xp:this.value><![CDATA[#{javascript:return ["ma","ti","ke","to","pe"];}]]></xp:this.value>
+												<xp:this.rendered><![CDATA[#{javascript:if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+}
+else if(Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus")){
+	return true;
+}}]]></xp:this.rendered>
+												<xp:div id="button4"
+													style="margin-top:10px;margin-left:1px ;font-size:8px">
+													<xp:this.styleClass><![CDATA[#{javascript:if(Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus")){
+	return "btn btn-danger btn-xs";
+}
+else{
+	return "btn btn-default btn-xs";
+}}]]></xp:this.styleClass>
+													<xp:text escape="true" id="computedField3"
+														value="#{javascript:return tuotantopv;}">
+													</xp:text>
+													<xp:eventHandler event="onclick" submit="true"
+														refreshMode="complete" id="eventHandler3">
+
+														<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+
+														<xp:this.action><![CDATA[#{javascript:
+												var paivasiirto2_lkm = Tilauskanta.siirra_sarja_paivalle(tsw,tuotantopv);
+												viewScope.get("ovet_rakenteittain2").get(tsw.getTilaussarjaid()).setTuotantopaiva(tuotantopv);
+												//print(viewScope.get("ovet_rakenteittain2").get(tsw.getTilaussarjaid()).getTuotantopaiva());
+												Tilauskanta.siirraSarja(tsw.getTilaussarjaid(),paivasiirto2_lkm);
+												}]]></xp:this.action>
+													</xp:eventHandler>
+
+												</xp:div>
+											</xp:repeat>
+										</div>
+									</div>
+
+									<xp:panel
+										rendered="#{javascript:return viewScope.nayta_tarkka_tilanne;}">
+										<div class="row">
+											<div class="col-lg-1">
+											</div>
+											<div class="col-lg-2">
+												<xp:text escape="true" id="computedField7">
+													<xp:this.value><![CDATA[#{javascript:return "Lasit";}]]></xp:this.value>
+												</xp:text>
+											</div>
+											<div class="col-lg-2">
+												<xp:text escape="true" id="computedField8">
+													<xp:this.value><![CDATA[#{javascript:return "Kehät";}]]></xp:this.value>
+												</xp:text>
+											</div>
+											<div class="col-lg-2">
+												<xp:text escape="true" id="computedField11">
+													<xp:this.value><![CDATA[#{javascript:return "Karmit";}]]></xp:this.value>
+												</xp:text>
+											</div>
+											<div class="col-lg-2">
+												<xp:text escape="true" id="computedField13">
+													<xp:this.value><![CDATA[#{javascript:return "Alumiinit";}]]></xp:this.value>
+												</xp:text>
+											</div>
+											<div class="col-lg-2">
+												<xp:text escape="true" id="computedField15">
+													<xp:this.value><![CDATA[#{javascript:return "Katkonta";}]]></xp:this.value>
+												</xp:text>
+											</div>
+										</div>
+										<xp:repeat id="repeat5" rows="1" var="sisaltorivi"
+											value="#{javascript:return tsw.getRivit();}">
+											<div class="row">
+												<div class="col-lg-1"></div>
+												<div class="col-lg-2">
+													<xp:span styleClass="fa fa-circle">
+														<xp:this.title><![CDATA[#{javascript:
+return sisaltorivi.getKommentti_lasit();}]]></xp:this.title>
+														<xp:this.style><![CDATA[#{javascript:
+var vari =  sisaltorivi.getVastaanotto_lasit();
+return "color:" + vari+";";}]]></xp:this.style>
+
+														<xp:this.rendered><![CDATA[#{javascript:if(!"".equals(sisaltorivi.getVastaanotto_lasit())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+														<div class="row">
+															<xp:text escape="true" id="computedField14"
+																style="font-size:9pt">
+																<xp:this.value><![CDATA[#{javascript:return sisaltorivi.getLisakommentti_lasit();}]]></xp:this.value>
+															</xp:text>
+														</div>
+													</xp:span>
+												</div>
+												<div class="col-lg-2">
+													<xp:span styleClass="fa fa-circle">
+														<xp:this.title><![CDATA[#{javascript:
+return sisaltorivi.getKommentti_kehat();}]]></xp:this.title>
+														<xp:this.style><![CDATA[#{javascript:
+var vari =  sisaltorivi.getVastaanotto_kehat();
+return "color:" + vari+";";}]]></xp:this.style>
+														<xp:this.rendered><![CDATA[#{javascript:if(!"".equals(sisaltorivi.getVastaanotto_kehat())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+														<div class="row">
+															<xp:text escape="true" id="computedField9" style="font-size:9pt">
+																<xp:this.value><![CDATA[#{javascript:return sisaltorivi.getLisakommentti_kehat();}]]></xp:this.value>
+															</xp:text>
+														</div>
+													</xp:span>
+												</div>
+												<div class="col-lg-2">
+													<xp:span styleClass="fa fa-circle">
+														<xp:this.title><![CDATA[#{javascript:
+return sisaltorivi.getKommentti_karmit();}]]></xp:this.title>
+														<xp:this.style><![CDATA[#{javascript:
+var vari =  sisaltorivi.getVastaanotto_karmit();
+return "color:" + vari+";";}]]></xp:this.style>
+														<xp:this.rendered><![CDATA[#{javascript:if(!"".equals(sisaltorivi.getVastaanotto_karmit())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+														<div class="row">
+															<xp:text escape="true" id="computedField10"
+																style="font-size:9pt">
+																<xp:this.value><![CDATA[#{javascript:return sisaltorivi.getLisakommentti_karmit();}]]></xp:this.value>
+															</xp:text>
+														</div>
+													</xp:span>
+												</div>
+												<div class="col-lg-2">
+													<xp:span styleClass="fa fa-circle">
+														<xp:this.title><![CDATA[#{javascript:
+return sisaltorivi.getKommentti_alumiinit();}]]></xp:this.title>
+														<xp:this.style><![CDATA[#{javascript:
+var vari =  sisaltorivi.getVastaanotto_alumiinit();
+return "color:" + vari+";";}]]></xp:this.style>
+														<xp:this.rendered><![CDATA[#{javascript:if(!"".equals(sisaltorivi.getVastaanotto_alumiinit())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+														<div class="row">
+															<xp:text escape="true" id="computedField12"
+																style="font-size:9pt">
+																<xp:this.value><![CDATA[#{javascript:return sisaltorivi.getLisakommentti_alumiinit();}]]></xp:this.value>
+															</xp:text>
+														</div>
+													</xp:span>
+												</div>
+												<div class="col-lg-2">
+													<xp:span styleClass="fa fa-circle">
+														<xp:this.title><![CDATA[#{javascript:
+return sisaltorivi.getKommentti_katkonta();}]]></xp:this.title>
+														<xp:this.style><![CDATA[#{javascript:
+var vari =  sisaltorivi.getKatkonta();
+return "color:" + vari+";";}]]></xp:this.style>
+														<xp:this.rendered><![CDATA[#{javascript:if(!"".equals(sisaltorivi.getKatkonta())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+														<div class="row">
+															<xp:text escape="true" id="computedField20"
+																style="font-size:9pt">
+																<xp:this.value><![CDATA[#{javascript:return sisaltorivi.getLisakommentti_katkonta();}]]></xp:this.value>
+															</xp:text>
+														</div>
+													</xp:span>
+												</div>
+											</div>
+										</xp:repeat>
+										<hr></hr>
+									</xp:panel>
+								</xp:repeat>
+							</div>
+						</div>
+					</div>
+				</xp:repeat>
+			</div>
+			<div class="row" style="margin-top:15px;">
+				<div class="col-lg-12">
+					<xc:cc_viikot></xc:cc_viikot>
+				</div>
+			</div>
+		</xp:div>
+	</xp:panel>
+
+	<xp:panel>
+		<xp:this.rendered><![CDATA[#{javascript:
+	viewScope.viikko = Tilauskanta.tarkista_viikko(viewScope.viikko);
+	if("rasti".equals(viewScope.nakyma)){
+		viewScope.suodatettu_data = Tilauskanta.suodata_ovet_rasti(viewScope.ovet_rakenteittain2,viewScope.viikko,viewScope.rakenne);
+		viewScope.tilausidlista = Tilauskanta.hae_tilausidlista(viewScope.suodatettu_data);
+		//viewScope.kapasiteetit = Tilauskanta.hae_kapasiteetti(viewScope.viikko);
+		viewScope.tilastot = Tilauskanta.hae_tilastot(viewScope.suodatettu_data);
+		return true;
+	}
+	else{
+		return false;
+	}
+	}]]></xp:this.rendered>
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox7" value="#{viewScope.nakyma}">
+					<xp:selectItem itemLabel="Viikkojen tasapainotus"
+						itemValue="vuosi">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Päivien tasapainotus"
+						itemValue="viikko">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Kuormitus vs kapasiteetti- taulukko"
+						itemValue="taulukko1">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Rästi"
+						itemValue="rasti">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox8" value="#{viewScope.rakenne}">
+					<xp:selectItem itemLabel="Kaikki ovityypit"
+						itemValue="Kaikki">
+					</xp:selectItem>
+					<!--
+					<xp:selectItem itemLabel="HDF- Norja" itemValue="hdf- norja">
+					</xp:selectItem>
+					  -->
+					<xp:selectItem itemLabel="HDF" itemValue="hdf">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="POA" itemValue="poa">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Paneeli" itemValue="paneeli">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Muut" itemValue="muut">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:inputText id="inputText2" value="#{viewScope.hakusana}">
+					<xp:this.attrs>
+						<xp:attr name="placeholder" value="Tilaussarja tai tilausnumero">
+						</xp:attr>
+					</xp:this.attrs>
+				</xp:inputText>
+				<xp:text escape="true" id="computedField23">
+					<xp:this.value><![CDATA[#{javascript:return Tilauskanta.hae_sarjaa(viewScope.get("ovet_rakenteittain2"),viewScope.hakusana);}]]></xp:this.value>
+				</xp:text>
+			</div>
+			  
+			<div class="col-lg-2">
+				<xp:button value="Hae" id="button9" styleClass="btn btn-block">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<!--
+			<div class="col-lg-2">
+				<xp:button value="Siirrä viikon tilaukset tuotantoon" id="button10"
+					styleClass="btn btn-block">
+					<xp:this.disabled><![CDATA[#{javascript:return !context.getUser().getRoles().contains('[JOHTO]');}]]></xp:this.disabled><xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action>
+
+							<xp:actionGroup>
+								<xp:confirm message="Siirretäänkö viikon tilaukset tuotantoon?">
+								</xp:confirm>
+
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+Tilauskanta.siirra_viikon_tilaukset_tuotantoon(viewScope.suodatettu_data);
+context.reloadPage();
+}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<div class="col-lg-2">
+				<xp:button id="button11" styleClass="btn btn-block">
+					<xp:this.value><![CDATA[#{javascript:return "Tallenna työlista";}]]></xp:this.value>
+					<xp:this.disabled><![CDATA[#{javascript:return !context.getUser().getRoles().contains('[JOHTO]');}]]></xp:this.disabled><xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:Tilauskanta.muodosta_tyolistat(viewScope.ovet_rakenteittain2,false);}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>-->
+		</div>
+		<hr></hr>
+		<div class="row">
+			<div class="col-lg-3">
+			</div>
+			<div class="col-lg-6">
+
+				<div id="chart_div4" style="width: 900px; height: 300px;"></div>
+				<xp:text escape="false" id="computedField24">
+					<xp:this.value><![CDATA[#{javascript:var tag = '<script>';
+
+	tag+= "google.charts.load('current', {'packages':['corechart']});";
+    tag+= "google.charts.setOnLoadCallback(drawVisualization);";
+
+    tag+= "function drawVisualization() {";
+        // Some raw data (not necessarily accurate)";
+    tag+=  "var data = google.visualization.arrayToDataTable([";
+    
+	if("Kaikki".equals(viewScope.rakenne) || "hdf".equals(viewScope.rakenne)){
+    	tag+=  "['Kuukausi', 'HDF- Norja', 'HDF', 'POA', 'Paneeli', 'Muut', 'Yhteensä'],";
+	}
+	else{
+    	tag+=  "['Kuukausi', 'HDF- Norja', 'HDF', 'POA', 'Paneeli', 'Muut'],";
+	}
+    var viikkolista_kuvaajaan4 = Tilauskanta.hae_viikkolista_kuvaajaan_rasti();
+    for(var i = 0; i  < viikkolista_kuvaajaan4.size(); ++i){
+    	var vkojavuosi4 = viikkolista_kuvaajaan4.get(i);
+    	var vko4 = vkojavuosi4.substring(0,vkojavuosi4.indexOf("/"));
+    	var vuosi4 = vkojavuosi4.substring(vkojavuosi4.indexOf("/")+1,vkojavuosi4.length());
+		var tilastoviikko4 = Tilauskanta.suodata_ovet_rasti(viewScope.ovet_rakenteittain2,vko4,viewScope.rakenne);
+		var viikkotilastot4 = Tilauskanta.hae_tilastot(tilastoviikko4);
+    
+    	tag+= "['";
+    	tag+=vko4;
+    	tag+= "'";
+    	yhteissumma4 = 0;
+		for(var avain in viikkotilastot4.keySet()) {
+    		tag += ",";
+    		tag += viikkotilastot4.get(avain);
+    		yhteissumma4 += viikkotilastot4.get(avain);
+    	}
+		if("Kaikki".equals(viewScope.rakenne) || "hdf".equals(viewScope.rakenne)){
+    		tag += "," + yhteissumma4;
+    	}
+    	tag+= "],";
+    }
+    tag+=  "]);";
+
+    tag+=  "var options = {";
+    tag+=  "title : 'Rästissä olevat tilaussarjat (toimitusviikko)',";
+    tag+=  "vAxis: {title: 'Kpl'},";
+    tag+=  "hAxis: {title: 'Toimitusviikko'},";
+    tag+=  "seriesType: 'bars',";
+    tag+=  "series: {5: {type: 'line'}}";
+    tag+=  "};";
+
+    tag+=  "var chart = new google.visualization.ComboChart(document.getElementById('chart_div4'));";
+    tag+=  "chart.draw(data, options);";
+    tag+=  "}";
+    tag+= '</script>';
+
+return tag;}]]></xp:this.value>
+				</xp:text>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-lg-12">
+
+				<xp:panel>
+					<xp:this.rendered><![CDATA[#{javascript:viewScope.nayta!="Kyllä";}]]></xp:this.rendered>
+					<xp:div></xp:div>
+					<xc:cc_drive_rasti></xc:cc_drive_rasti>
+					<xp:div style="padding-left:30.0px;padding-bottom:30.0px">
+						<xc:cc_viikot></xc:cc_viikot>
+					</xp:div>
+				</xp:panel>
+
+			</div>
+		</div>
+	</xp:panel>
+
+	<xp:panel>
+		<xp:this.rendered><![CDATA[#{javascript:
+	viewScope.viikko = Tilauskanta.tarkista_viikko(viewScope.viikko);
+	if("vuosi".equals(viewScope.nakyma)){
+		viewScope.suodatettu_data = Tilauskanta.suodata_ovet2(viewScope.ovet_rakenteittain2,viewScope.viikko,viewScope.rakenne);
+		viewScope.tilausidlista = Tilauskanta.hae_tilausidlista(viewScope.suodatettu_data);
+		//viewScope.kapasiteetit = Tilauskanta.hae_kapasiteetti(viewScope.viikko);
+		viewScope.tilastot = Tilauskanta.hae_tilastot(viewScope.suodatettu_data);
+		return true;
+	}
+	else{
+		return false;
+	}
+	}]]></xp:this.rendered>
+
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox1" value="#{viewScope.nakyma}">
+					<xp:selectItem itemLabel="Viikkojen tasapainotus"
+						itemValue="vuosi">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Päivien tasapainotus"
+						itemValue="viikko">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Kuormitus vs kapasiteetti- taulukko"
+						itemValue="taulukko1">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Rästi"
+						itemValue="rasti">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:comboBox id="comboBox3" value="#{viewScope.rakenne}">
+					<xp:selectItem itemLabel="Kaikki ovityypit"
+						itemValue="Kaikki">
+					</xp:selectItem>
+					<!--
+					<xp:selectItem itemLabel="HDF- Norja" itemValue="hdf- norja">
+					</xp:selectItem>
+					  -->
+					<xp:selectItem itemLabel="HDF" itemValue="hdf">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="POA" itemValue="poa">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Paneeli" itemValue="paneeli">
+					</xp:selectItem>
+					<xp:selectItem itemLabel="Muut" itemValue="muut">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:comboBox>
+			</div>
+			<div class="col-lg-2">
+				<xp:inputText id="inputText1" value="#{viewScope.hakusana}">
+					<xp:this.attrs>
+						<xp:attr name="placeholder" value="Tilaussarja tai tilausnumero">
+						</xp:attr>
+					</xp:this.attrs>
+				</xp:inputText>
+				<xp:text escape="true" id="computedField5">
+					<xp:this.value><![CDATA[#{javascript:return Tilauskanta.hae_sarjaa(viewScope.get("ovet_rakenteittain2"),viewScope.hakusana);}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="col-lg-1">
+				<xp:button value="Hae" id="button6" styleClass="btn btn-block">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<div class="col-lg-1">
+				<xp:link escape="true" text="Kuormitustaulu" id="link1"
+					value="https://pronet.edux.fi/edux/kuormitusseuranta.nsf/Kuormitustaulu.xsp"
+					target="_blank" styleClass="btn btn-block btn-primary">
+				</xp:link>
+			</div>
+			<div class="col-lg-2">
+				<xp:button value="Siirrä viikon tilaukset tuotantoon" id="button3"
+					styleClass="btn btn-block">
+					<xp:this.disabled><![CDATA[#{javascript:return !context.getUser().getRoles().contains('[JOHTO]');}]]></xp:this.disabled><xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action>
+
+							<xp:actionGroup>
+								<xp:confirm message="Siirretäänkö viikon tilaukset tuotantoon?">
+								</xp:confirm>
+
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+Tilauskanta.siirra_viikon_tilaukset_tuotantoon(viewScope.suodatettu_data);
+context.reloadPage();
+}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<div class="col-lg-2">
+				<xp:button id="button5" styleClass="btn btn-block">
+					<xp:this.value><![CDATA[#{javascript:return "Tallenna työlista";}]]></xp:this.value>
+					<xp:this.disabled><![CDATA[#{javascript:return !context.getUser().getRoles().contains('[JOHTO]');}]]></xp:this.disabled><xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:Tilauskanta.muodosta_tyolistat(viewScope.ovet_rakenteittain2,false);}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+		<hr></hr>
+		<div class="row">
+			<div class="col-lg-5">
+
+			</div>
+			<div class="col-lg-3">
+				<xp:text escape="true" id="computedField4">
+					<xp:this.value><![CDATA[#{javascript:return "Työlistat tallennettu " + Tilauskanta.hae_tyolistan_viimeisin_tallennusaika();}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:button value="Tyhjennä tilaussarjojen tiedot" id="button2"
+					styleClass="btn btn-block" rendered="false">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm message="Tyhjennetäänkö kaikki kuormitustoiveet varmasti?">
+								</xp:confirm>
+								<xp:executeScript
+									script="#{javascript:Tilauskanta.tyhjenna_tilaussarjat();}">
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-lg-3">
+			</div>
+			<div class="col-lg-6">
+
+
+				<div id="chart_div2" style="width: 900px; height: 300px;"></div>
+				<xp:text escape="false" id="computedField16">
+					<xp:this.value><![CDATA[#{javascript:var tag = '<script>';
+
+	tag+= "google.charts.load('current', {'packages':['corechart']});";
+    tag+= "google.charts.setOnLoadCallback(drawVisualization);";
+
+    tag+= "function drawVisualization() {";
+        // Some raw data (not necessarily accurate)";
+    tag+=  "var data = google.visualization.arrayToDataTable([";
+    
+	if("Kaikki".equals(viewScope.rakenne) || "hdf".equals(viewScope.rakenne)){
+		tag+=  "['Kuukausi', 'HDF- Norja', 'HDF', 'POA', 'Paneeli', 'Muut', 'Yhteensä', 'Kapasiteetti'],";
+    }
+	else{
+		tag+=  "['Kuukausi', 'HDF- Norja', 'HDF', 'POA', 'Paneeli', 'Muut', 'Kapasiteetti'],";
+    }
+    var viikkolista_kuvaajaan2 = Tilauskanta.hae_viikkolista_kuvaajaan();
+    for(var i = 0; i  < viikkolista_kuvaajaan2.size(); ++i){
+	    var vkojavuosi2 = viikkolista_kuvaajaan2.get(i);
+    	var vko2 = vkojavuosi2.substring(0,vkojavuosi2.indexOf("/"));
+    	var vuosi2 = vkojavuosi2.substring(vkojavuosi2.indexOf("/")+1,vkojavuosi2.length());
+    	//print(vko2+"-"+vuosi2);
+    	var kapasiteetit = Tilauskanta.hae_kapasiteetti(vko2,vuosi2);
+    	var kapasiteetti = kapasiteetit.get(viewScope.rakenne);
+    	//print(kapasiteetit);
+		var tilastoviikko2 = Tilauskanta.suodata_ovet2(viewScope.ovet_rakenteittain2,vko2,viewScope.rakenne);
+		var viikkotilastot2 = Tilauskanta.hae_tilastot(tilastoviikko2);
+    	tag+= "['";
+    	tag+=vko2;
+    	tag+= "'";
+		var yhteissumma2 = 0;
+	    for(var avain in viikkotilastot2.keySet()) {
+    		tag += ",";
+    		tag += viikkotilastot2.get(avain);
+    		yhteissumma2 += viikkotilastot2.get(avain);
+    	}
+		if("Kaikki".equals(viewScope.rakenne) || "hdf".equals(viewScope.rakenne)){
+    		tag += "," + yhteissumma2;
+    	}
+    	tag += "," + kapasiteetti;
+    	tag+= "],";
+    }
+    tag+=  "]);";
+
+    tag+=  "var options = {";
+    tag+=  "title : 'Tuotannossa olevat tilaussarjat (tuotantoviikko) yhteensä " + yhteissumma2 + " ovea',";
+    tag+=  "vAxis: {title: 'Kpl'},";
+    tag+=  "hAxis: {title: 'Tuotantoviikko'},";
+    tag+=  "seriesType: 'bars',";
+    tag+=  "series: {5: {type: 'line'},6: {type: 'line'}}";
+    tag+=  "};";
+
+    tag+=  "var chart = new google.visualization.ComboChart(document.getElementById('chart_div2'));";
+    tag+=  "chart.draw(data, options);";
+    tag+=  "}";
+    tag+= '</script>';
+
+return tag;}]]></xp:this.value>
+				</xp:text>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-lg-12">
+
+				<xp:panel>
+					<xp:this.rendered><![CDATA[#{javascript:viewScope.nayta!="Kyllä";}]]></xp:this.rendered>
+					<xp:div></xp:div>
+					<xc:cc_drive></xc:cc_drive>
+					<xp:div style="padding-left:30.0px;padding-bottom:30.0px">
+						<xc:cc_viikot></xc:cc_viikot>
+					</xp:div>
+				</xp:panel>
+
+			</div>
+		</div>
+
+	</xp:panel>
+
+</xp:view>

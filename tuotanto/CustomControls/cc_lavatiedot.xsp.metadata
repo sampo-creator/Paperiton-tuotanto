@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="52a" sequence="299" unid="0988BCA4B1DC106BC2258959003F2A55">
+<created><datetime>20230217T132956,05+02</datetime></created>
+<modified><datetime>20261028T102915,32+02</datetime></modified>
+<revised><datetime>20261028T102915,31+02</datetime></revised>
+<lastaccessed><datetime>20261028T102915,32+02</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145551,59+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4;</text></item>
+<item name="$TITLE"><text>cc_lavatiedot.xsp</text></item>
+
+
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+
+
+<item name="$FileNames" sign="true"><text>cc_lavatiedot.xsp</text></item>
+
+
+
+
+
+</note>

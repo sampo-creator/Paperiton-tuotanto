@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.tyopisteid = context.getUrlParameter("tyopiste");
+	viewScope.konelista = Toc.konelista(viewScope.tyopisteid);
+	
+	}]]></xp:this.afterPageLoad>
+	<div class="row">
+		<div class="col-lg-1">
+		</div>
+		<div class="col-lg-10">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField7">
+								<xp:this.value><![CDATA[#{javascript:
+return Toc.tyopistenimi(viewScope.tyopisteid);
+}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-6">
+						</div>
+						<div class="col-lg-2">
+						<xp:inputText id="inputText1" styleClass="form-control"
+							value="#{viewScope.date}" type="date">
+							<xp:this.converter>
+								<xp:convertDateTime pattern="yyyy-MM-dd">
+								</xp:convertDateTime>
+							</xp:this.converter>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler></xp:inputText>
+						</div>
+						<div class="col-lg-2">
+							<xp:button value="Sulje" id="button1"
+								styleClass="btn btn-primary btn-block">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:if(sessionScope.tarkka_loki_paluusivu == null){
+	context.redirectToPage("pikakuittaus");
+}
+facesContext.getExternalContext().redirect(sessionScope.tarkka_loki_paluusivu);}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+						<div class="row">
+							<div class="col-lg-2">
+						<xp:text escape="true" id="computedField22"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Aika";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField21"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Kone";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-2">
+						<xp:text escape="true" id="computedField20"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Ovitunniste";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-2">
+						<xp:text escape="true" id="computedField19"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Tilaussarja";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-3">
+						<xp:text escape="true" id="computedField16"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Merkki";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField12"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Päivää myöhässä";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField8"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Kpl";}]]></xp:this.value>
+						</xp:text>
+							</div>
+						</div>
+						<hr></hr>
+						<xp:repeat id="repeat1" var="lokirivi"
+							rows="1000">
+							<xp:this.value><![CDATA[#{javascript:
+							return Toc.hae_kuittausloki_date(viewScope.tyopisteid,getComponent("inputText1").getValue());}]]></xp:this.value>
+							
+							
+							<div class="row">
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField2">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi.getAika_string();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField6">
+										<xp:this.value><![CDATA[#{javascript:if(lokirivi.getKone() != null && !"null".equals(lokirivi.getKone())){
+	return lokirivi.getKone();
+}
+return "";
+
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField4">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi.getOvitunniste();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField1">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi.getTilaussarjan_nimi();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-3">
+									<xp:text escape="true"
+										id="computedField5">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi.getMerkki();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField9">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi.paivia_myohassa();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField3">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi.getKpl();
+									
+									}]]></xp:this.value>
+										<xp:this.converter>
+											<xp:convertNumber
+												type="number" integerOnly="true">
+											</xp:convertNumber>
+										</xp:this.converter>
+									</xp:text>
+								</div>
+							</div>
+						</xp:repeat>
+						  
+				</div>
+			</div>
+			
+			
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField23">
+								<xp:this.value><![CDATA[#{javascript:
+return Toc.tyopistenimi(viewScope.tyopisteid) + ", PALAUTUKSET";
+}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-6">
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+						<div class="row">
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField24"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Alkuperäinen läpimenoaika";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField34"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Aika";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField25"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Palautettu vaiheesta";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-2">
+						<xp:text escape="true" id="computedField31"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Tyyppi";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField26"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Ovitunniste";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField27"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Tilaussarja";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-2">
+						<xp:text escape="true" id="computedField28"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Merkki";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-2">
+						<xp:text escape="true" id="computedField29"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Palautuksen syy";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField30"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Kpl";}]]></xp:this.value>
+						</xp:text>
+							</div>
+						</div>
+						<hr></hr>
+						<xp:repeat id="repeat2" var="lokirivi2"
+							rows="1000">
+							<xp:this.value><![CDATA[#{javascript:
+							return Toc.hae_kuittausloki_date_reklamaatio(viewScope.tyopisteid,getComponent("inputText1").getValue());}]]></xp:this.value>
+							
+							
+							<div class="row">
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField10">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getAlkup_lapimenopaiva();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField33">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getAika_string();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField11">
+										<xp:this.value><![CDATA[#{javascript:
+return lokirivi2.getPalautettu_vaiheesta();
+
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField32">
+										<xp:this.value><![CDATA[#{javascript:if("-".equals(lokirivi2.getKone())){
+	return "Palautuskuittaus";
+}
+if("@".equals(lokirivi2.getKone())){
+	return "Palautus";
+}
+//return lokirivi2.getPalautettu_date();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField13">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getOvitunniste();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField14">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getTilaussarjan_nimi();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField15">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getMerkki();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true"
+										id="computedField17">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getPalautuksen_syy();
+									
+									}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true"
+										id="computedField18">
+										<xp:this.value><![CDATA[#{javascript:return lokirivi2.getKpl();
+									
+									}]]></xp:this.value>
+										<xp:this.converter>
+											<xp:convertNumber
+												type="number" integerOnly="true">
+											</xp:convertNumber>
+										</xp:this.converter>
+									</xp:text>
+								</div>
+							</div>
+						</xp:repeat>
+					</div>
+				</div>
+		</div>
+	</div>
+
+</xp:view>

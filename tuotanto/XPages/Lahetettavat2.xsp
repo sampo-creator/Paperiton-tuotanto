@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+    <xp:this.data>
+        <xp:dominoView var="view1" viewName="lavatbytilausnumerolahetyslupa2"></xp:dominoView>
+        <xp:dominoView var="view3" viewName="lavatbytilausnumerolahetyslupa3"></xp:dominoView>
+    </xp:this.data>
+
+    <!-- beforePageLoad rakentaa initial groupedData:t -->
+    <xp:this.beforePageLoad>
+        <![CDATA[
+            #{javascript:
+                // Funktio uudelleenrakentamiseen (käytetään myös eventHandlerissa)
+                var buildGrouped = function(v) {
+                    var entries = v.getAllEntries();
+                    var grouped = {};
+                    var entry = entries.getFirstEntry();
+                    while (entry != null) {
+                        var cols = entry.getColumnValues();
+                        var tilaus = cols.get(1);
+                        var lava   = cols.get(2);
+                        if (lava != null) lava = lava.replace(/(?i)lava\s*/g, "").trim();
+                        if (tilaus != null && tilaus != "") {
+                            if (!grouped[tilaus]) grouped[tilaus] = [];
+                            grouped[tilaus].push(lava);
+                        }
+                        var nextEntry = entries.getNextEntry(entry);
+                        try { entry.recycle(); } catch(e) {}
+                        entry = nextEntry;
+                    }
+                    var list = [];
+                    for (var key in grouped) {
+                        var lavat = grouped[key];
+                        lavat.sort(function(a,b){
+                            var na = parseInt(a,10), nb = parseInt(b,10);
+                            if (isNaN(na) || isNaN(nb)) return a.localeCompare(b);
+                            return na-nb;
+                        });
+                        list.push({tilaus:key, lavat:lavat.join(", ")});
+                    }
+                    return list;
+                };
+
+                try {
+                    viewScope.put("groupedData", buildGrouped(view1));
+                } catch(e) { viewScope.put("groupedData", []); }
+
+                try {
+                    viewScope.put("groupedData3", buildGrouped(view3));
+                } catch(e) { viewScope.put("groupedData3", []); }
+            }
+        ]]>
+    </xp:this.beforePageLoad>
+
+    <xp:div styleClass="container">
+
+        <xp:label value="Näkymä 1" id="hdr1" style="font-size:18pt;font-weight:bold" />
+        <xp:panel id="panel1">
+            <xp:repeat id="repeat1" var="trivi" value="#{viewScope.groupedData}">
+                <!-- Painike joka päivittää kaikki saman tilausnumeron dokumentit (view1) -->
+                <xp:button value="Merkitse kaikki lavat lähetetyiksi" id="btn1">
+                    <xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="panel1">
+                        <xp:this.action>
+                            <![CDATA[
+                                #{javascript:
+                                    try {
+                                        var tilaus = trivi.tilaus;
+                                        var db = session.getCurrentDatabase();
+                                        var v = db.getView("lavatbytilausnumerolahetyslupa2");
+                                        var docs = v.getAllDocumentsByKey(tilaus, true);
+                                        var doc = docs.getFirstDocument();
+                                        while (doc != null) {
+                                            doc.replaceItemValue("lahetyslupa", "tallennettu");
+                                            doc.save();
+                                            var nextDoc = docs.getNextDocument(doc);
+                                            try { doc.recycle(); } catch(e) {}
+                                            doc = nextDoc;
+                                        }
+                                        try { docs.recycle(); } catch(e) {}
+                                        try { v.recycle(); } catch(e) {}
+
+                                        // RAKENNA GROUPED DATA UUDELLEEN (viewScope)
+                                        // (käytetään samaa build-funktiota kuin beforePageLoad)
+                                        var buildGrouped_inner = function(vv) {
+                                            var entries = vv.getAllEntries();
+                                            var grouped = {};
+                                            var entry = entries.getFirstEntry();
+                                            while (entry != null) {
+                                                var cols = entry.getColumnValues();
+                                                var til = cols.get(1);
+                                                var lav = cols.get(2);
+                                                if (lav != null) lav = lav.replace(/(?i)lava\s*/g, "").trim();
+                                                if (til != null && til != "") {
+                                                    if (!grouped[til]) grouped[til] = [];
+                                                    grouped[til].push(lav);
+                                                }
+                                                var nextEntry = entries.getNextEntry(entry);
+                                                try { entry.recycle(); } catch(e) {}
+                                                entry = nextEntry;
+                                            }
+                                            var list = [];
+                                            for (var key in grouped) {
+                                                var lavat = grouped[key];
+                                                lavat.sort(function(a,b){
+                                                    var na = parseInt(a,10), nb = parseInt(b,10);
+                                                    if (isNaN(na) || isNaN(nb)) return a.localeCompare(b);
+                                                    return na-nb;
+                                                });
+                                                list.push({tilaus:key, lavat:lavat.join(", ")});
+                                            }
+                                            return list;
+                                        };
+
+                                        // Päivitä vain view1:n data (panel1)
+                                        viewScope.put("groupedData", buildGrouped_inner(view1));
+
+                                        facesContext.addMessage("", new javax.faces.application.FacesMessage("Merkattu lähetetyksi: " + tilaus));
+                                    } catch(e) {
+                                        facesContext.addMessage("", new javax.faces.application.FacesMessage("Virhe: " + e.toString()));
+                                    }
+                                }
+                            ]]>
+                        </xp:this.action>
+                    </xp:eventHandler>
+                </xp:button>
+
+                <!-- Näytä tilaus ja lavat -->
+                <xp:div styleClass="btn btn-lg btn-success btn-block" style="margin:8px 0;">
+                    <xp:text value="#{trivi.tilaus}" style="font-size:16px;font-weight:bold" />
+                    <xp:br />
+                    <xp:text value="#{trivi.lavat}" />
+                </xp:div>
+            </xp:repeat>
+        </xp:panel>
+
+        <xp:br />
+
+        <xp:label value="Näkymä 3" id="hdr3" style="font-size:18pt;font-weight:bold" />
+        <xp:panel id="panel2">
+            <xp:repeat id="repeat2" var="krivi" value="#{viewScope.groupedData3}">
+                <xp:button value="Merkitse kaikki lavat lähetetyiksi (view3)" id="btn3">
+                    <xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="panel2">
+                        <xp:this.action>
+                            <![CDATA[
+                                #{javascript:
+                                    try {
+                                        var tilaus = krivi.tilaus;
+                                        var db = session.getCurrentDatabase();
+                                        var v = db.getView("lavatbytilausnumerolahetyslupa3");
+                                        var docs = v.getAllDocumentsByKey(tilaus, true);
+                                        var doc = docs.getFirstDocument();
+                                        while (doc != null) {
+                                            doc.replaceItemValue("lahetyslupa", "tallennettu");
+                                            doc.save();
+                                            var nextDoc = docs.getNextDocument(doc);
+                                            try { doc.recycle(); } catch(e) {}
+                                            doc = nextDoc;
+                                        }
+                                        try { docs.recycle(); } catch(e) {}
+                                        try { v.recycle(); } catch(e) {}
+
+                                        // Päivitä view3-data
+                                        var buildGrouped_inner = function(vv) {
+                                            var entries = vv.getAllEntries();
+                                            var grouped = {};
+                                            var entry = entries.getFirstEntry();
+                                            while (entry != null) {
+                                                var cols = entry.getColumnValues();
+                                                var til = cols.get(1);
+                                                var lav = cols.get(2);
+                                                if (lav != null) lav = lav.replace(/(?i)lava\s*/g, "").trim();
+                                                if (til != null && til != "") {
+                                                    if (!grouped[til]) grouped[til] = [];
+                                                    grouped[til].push(lav);
+                                                }
+                                                var nextEntry = entries.getNextEntry(entry);
+                                                try { entry.recycle(); } catch(e) {}
+                                                entry = nextEntry;
+                                            }
+                                            var list = [];
+                                            for (var key in grouped) {
+                                                var lavat = grouped[key];
+                                                lavat.sort(function(a,b){
+                                                    var na = parseInt(a,10), nb = parseInt(b,10);
+                                                    if (isNaN(na) || isNaN(nb)) return a.localeCompare(b);
+                                                    return na-nb;
+                                                });
+                                                list.push({tilaus:key, lavat:lavat.join(", ")});
+                                            }
+                                            return list;
+                                        };
+
+                                        viewScope.put("groupedData3", buildGrouped_inner(view3));
+
+                                        facesContext.addMessage("", new javax.faces.application.FacesMessage("Merkattu lähetetyksi: " + tilaus));
+                                    } catch(e) {
+                                        facesContext.addMessage("", new javax.faces.application.FacesMessage("Virhe: " + e.toString()));
+                                    }
+                                }
+                            ]]>
+                        </xp:this.action>
+                    </xp:eventHandler>
+                </xp:button>
+
+                <xp:div styleClass="btn btn-lg btn-info btn-block" style="margin:8px 0;">
+                    <xp:text value="#{krivi.tilaus}" style="font-size:16px;font-weight:bold" />
+                    <xp:br />
+                    <xp:text value="#{krivi.lavat}" />
+                </xp:div>
+            </xp:repeat>
+        </xp:panel>
+
+    </xp:div>
+</xp:view>

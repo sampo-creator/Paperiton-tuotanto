@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<div class="row">
+							<div class="col-lg-4">
+								<xp:link escape="true" id="link4">
+									<xp:this.text><![CDATA[#{javascript:return "Työlista " + Toc.hae_pvm();}]]></xp:this.text>
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:Toc.tayta_tilaussarjat();
+										context.reloadPage();
+										}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:link>
+							</div>
+							<div class="col-lg-4">
+								<xp:text escape="true" id="computedField2" value="#{javascript:return Toc.tyopistenimi(viewScope.tyopisteid);}">
+								</xp:text>
+							</div>
+							<div class="col-lg-4">
+							
+											<xp:link escape="true"
+												style="font-weight:bold;color:rgb(0,0,255);text-decoration:underline;font-style:italic">
+												<xp:this.text><![CDATA[#{javascript:return "Lokihistoria";}]]></xp:this.text>
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:sessionScope.tarkka_loki_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/loki.xsp?tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/loki.xsp?tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:link>
+							</div>
+						</div>
+					</div>
+					<div class="panel-body">
+					
+						<div class="row">
+							<div class="col-lg-6">
+								<xp:inputText id="inputText1">
+									<xp:this.attrs>
+										<xp:attr name="placeholder"
+											value="tilaussarja, viivakoodi tai tilausnumero">
+										</xp:attr>
+									</xp:this.attrs></xp:inputText>
+							</div>
+							<div class="col-lg-2">
+								<xp:button id="b1"
+									value="Hae"
+									styleClass="btn btn-block btn-primary">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="partial" refreshId="repeat4"></xp:eventHandler></xp:button>
+							</div>
+							<div class="col-lg-4">
+								<xp:repeat id="repeat4" rows="30"
+									var="haettu_sarja">
+
+									<xp:this.value><![CDATA[#{javascript:var haettava_tilausnumero = getComponent("inputText1").getValue();
+viewScope.haetut_sarjat = Toc.hae_sarja_tilausnumerolla(haettava_tilausnumero);
+return viewScope.haetut_sarjat;}]]></xp:this.value>
+									<div class="row">
+										<xp:link escape="true"
+											style="color:rgb(0,0,0);font-style:italic;text-decoration:underline">
+											<xp:this.text><![CDATA[#{javascript:return haettu_sarja.substring(0,haettu_sarja.indexOf("|"));}]]></xp:this.text>
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+var haetun_sarjan_id = haettu_sarja.substring(haettu_sarja.indexOf("|")+1,haettu_sarja.length());
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + haetun_sarjan_id + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + haetun_sarjan_id + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+									</div>
+								</xp:repeat>
+							</div>
+						</div>
+						<hr></hr>
+						<xp:text escape="true" id="computedField9" rendered="false">
+							<xp:this.value><![CDATA[#{javascript:return "Työlista saadaan tähän näkyviin ensi viikon aikana.";}]]></xp:this.value>
+						</xp:text>
+						
+						<div class="row">
+							<div class="col-lg-0">
+							</div>
+							<div class="col-lg-4">
+								<xp:text escape="true"
+									id="computedField6" style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return "Päivän työlista";}]]></xp:this.value>
+								</xp:text>
+							<xp:comboBox id="comboBox1" value="#{viewScope.pvm}">
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Toc.paivavalintalista(viewScope.get("tyolistat"));}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:sessionScope.put(viewScope.tyopisteid + "viivakoodikuittauspvm",viewScope.pvm);}]]></xp:this.action>
+								</xp:eventHandler></xp:comboBox>
+							</div>
+							<div class="col-lg-4">
+								<xp:text escape="true"
+									id="computedField3" style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return "Tänään tehdyt";}]]></xp:this.value>
+								</xp:text>
+								<xp:comboBox id="comboBox2">
+									<xp:selectItem
+										itemLabel="Oma työpiste" itemValue="">
+									</xp:selectItem>
+									<xp:selectItems>
+										<xp:this.value><![CDATA[#{javascript:return Toc.tyopistevalintalista();}]]></xp:this.value>
+									</xp:selectItems>
+
+									<xp:eventHandler event="onchange"
+										submit="true" refreshMode="complete">
+									</xp:eventHandler>
+								</xp:comboBox>
+							</div>
+							<div class="col-lg-4">
+								<xp:text escape="true"
+									id="computedField7" style="font-weight:bold;color:rgb(128,0,128)">
+									<xp:this.value><![CDATA[#{javascript:return "Bestglass, tänään tehdyt tilaukset";}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+						<hr></hr>
+						<div class="row">
+							<div class="col-lg-0">
+								<xp:repeat id="repeat2" rows="100"
+									var="sarjatieto1" rendered="false">
+									<xp:this.value><![CDATA[#{javascript:
+									var rastipaiva = Toc.rastipaiva(viewScope.tyolistat);
+									return viewScope.get("tyolistat").get(rastipaiva);
+									}]]></xp:this.value>
+									<div class="row">
+										<div class="col-lg-12">
+											<!--  
+												<xp:text escape="true"
+												id="computedField6"
+												value="#{javascript:return sarjatieto1.getSarjan_nimi().substring(0,sarjatieto1.getSarjan_nimi().indexOf('('));}"
+												rendered="#{javascript:return !sarjatieto1.isKiireellinen();}"
+												style="font-weight:bold">
+												</xp:text>
+											-->
+											<!--  
+												<xp:text escape="true"
+												id="computedField7"
+												value="#{javascript:return sarjatieto1.getSarjan_nimi().substring(0,sarjatieto1.getSarjan_nimi().indexOf('('));}"
+												rendered="#{javascript:return sarjatieto1.isKiireellinen();}"
+												style="font-weight:bold;color:rgb(255,0,0)">
+												</xp:text>
+											-->
+											<xp:link escape="true"
+												text="#{javascript:return sarjatieto1.getSarjan_nimi().substring(0,sarjatieto1.getSarjan_nimi().indexOf('('));}"
+												rendered="#{javascript:return !sarjatieto1.isKiireellinen();}"
+												style="font-weight:bold;color:rgb(0,0,0)" id="link1">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:
+sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto1.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto1.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:link>
+											<xp:link escape="true"
+												text="#{javascript:return sarjatieto1.getSarjan_nimi().substring(0,sarjatieto1.getSarjan_nimi().indexOf('('));}"
+												rendered="#{javascript:return sarjatieto1.isKiireellinen();}"
+												style="font-weight:bold;color:rgb(255,0,0)">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto1.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto1.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:link>
+											<xp:text escape="true"
+												id="computedField16"
+												value="#{javascript:return sarjatieto1.getSarjan_nimi().substring(sarjatieto1.getSarjan_nimi().indexOf('('),sarjatieto1.getSarjan_nimi().indexOf(')')+1);}">
+											</xp:text>
+										</div>
+									</div>
+								</xp:repeat>
+							</div>
+							<div class="col-lg-4">
+							<xp:text escape="true" id="computedField1"
+								rendered="false">
+								<xp:this.value><![CDATA[#{javascript:return viewScope.get("tyolistat");}]]></xp:this.value>
+							</xp:text>
+							
+							<xp:text escape="true"
+									id="computedField12" style="font-weight:bold" rendered="false">
+									<xp:this.value><![CDATA[#{javascript:return "Tänään";}]]></xp:this.value>
+								</xp:text>
+							<xp:repeat id="repeat3" rows="100"
+								var="sarjatieto2"
+								value="#{javascript:return Toc.hae_tyolista_paivamaaralla(viewScope.pvm,viewScope.tyolistat);}"
+								indexVar="tyolistaindeksi1" first="0">
+								<xp:panel>
+									<xp:this.rendered><![CDATA[#{javascript:if(sarjatieto2.isEdellinen_priorisoitu()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+									<hr></hr>
+								</xp:panel>
+
+								<div class="row">
+									<div class="col-lg-12">
+
+										<xp:link escape="true"
+											text="#{javascript:return sarjatieto2.getSarjan_nimi().substring(0,sarjatieto2.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return !sarjatieto2.isKiireellinen();}"
+											style="font-weight:bold;color:rgb(0,0,0)">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto2.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto2.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										<xp:link escape="true"
+											text="#{javascript:return sarjatieto2.getSarjan_nimi().substring(0,sarjatieto2.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return sarjatieto2.isKiireellinen();}"
+											style="font-weight:bold;color:rgb(255,0,0)">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto2.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto2.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										<!--  
+											<xp:text escape="true"
+											id="computedField3"
+											value="#{javascript:return sarjatieto2.getSarjan_nimi().substring(0,sarjatieto2.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return !sarjatieto2.isKiireellinen();}"
+											style="font-weight:bold">
+											</xp:text>
+											<xp:text escape="true"
+											id="computedField4"
+											value="#{javascript:return sarjatieto2.getSarjan_nimi().substring(0,sarjatieto2.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return sarjatieto2.isKiireellinen();}"
+											style="font-weight:bold;color:rgb(255,0,0)">
+											</xp:text>
+										-->
+										<xp:text escape="true"
+											id="computedField5"
+											value="#{javascript:return sarjatieto2.getSarjan_nimi().substring(sarjatieto2.getSarjan_nimi().indexOf('('),sarjatieto2.getSarjan_nimi().indexOf(')')+1);}">
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+							<hr></hr>
+							<xp:text escape="true" id="computedField10"
+								value="#{javascript:return Toc.hae_tyolista_paivamaaralla2_otsikko(viewScope.pvm,viewScope.tyolistat);}">
+							</xp:text>
+							<xp:repeat id="repeat6" rows="100"
+								var="sarjatieto3"
+								value="#{javascript:return Toc.hae_tyolista_paivamaaralla2(viewScope.pvm,viewScope.tyolistat);}"
+								indexVar="tyolistaindeksi1" first="0">
+								<xp:panel>
+									<xp:this.rendered><![CDATA[#{javascript:if(sarjatieto3.isEdellinen_priorisoitu()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+									<hr></hr>
+								</xp:panel>
+
+								<div class="row">
+									<div class="col-lg-12">
+
+										<xp:link escape="true"
+											text="#{javascript:return sarjatieto3.getSarjan_nimi().substring(0,sarjatieto3.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return !sarjatieto3.isKiireellinen();}"
+											style="font-weight:bold;color:rgb(0,0,0)">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto3.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto3.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										<xp:link escape="true"
+											text="#{javascript:return sarjatieto3.getSarjan_nimi().substring(0,sarjatieto3.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return sarjatieto3.isKiireellinen();}"
+											style="font-weight:bold;color:rgb(255,0,0)">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto3.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + sarjatieto3.getSarjan_id() + "&tyopiste=" + viewScope.tyopisteid);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										<!--  
+											<xp:text escape="true"
+											id="computedField3"
+											value="#{javascript:return sarjatieto2.getSarjan_nimi().substring(0,sarjatieto2.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return !sarjatieto2.isKiireellinen();}"
+											style="font-weight:bold">
+											</xp:text>
+											<xp:text escape="true"
+											id="computedField4"
+											value="#{javascript:return sarjatieto2.getSarjan_nimi().substring(0,sarjatieto2.getSarjan_nimi().indexOf('('));}"
+											rendered="#{javascript:return sarjatieto2.isKiireellinen();}"
+											style="font-weight:bold;color:rgb(255,0,0)">
+											</xp:text>
+										-->
+										<xp:text escape="true"
+											id="computedField8"
+											value="#{javascript:return sarjatieto3.getSarjan_nimi().substring(sarjatieto3.getSarjan_nimi().indexOf('('),sarjatieto3.getSarjan_nimi().indexOf(')')+1);}">
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+							
+							</div>
+							<div class="col-lg-4">
+							<xp:repeat id="repeat1" rows="30"
+								var="lokirivi">
+								<xp:this.value><![CDATA[#{javascript:
+						var seurattava_tyopiste = viewScope.tyopisteid;
+						if(getComponent("comboBox2").getValue() != null && !"".equals(getComponent("comboBox2").getValue())){
+							seurattava_tyopiste = getComponent("comboBox2").getValue();
+							return Toc.hae_paivaraportti(seurattava_tyopiste);
+						}
+						else{
+							return Toc.hae_paivaraportti_viikkoraportista(viewScope.viikkoraportti);
+						}
+						}]]></xp:this.value>
+								<div class="row">
+									<div class="col-lg-12">
+
+
+										<xp:link escape="true"
+											style="font-weight:bold;color:rgb(0,0,0)" id="link2">
+											<xp:this.text><![CDATA[#{javascript:
+return lokirivi.getTilaussarjan_nimi();}]]></xp:this.text>
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:
+sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+
+						var seurattava_tyopiste = viewScope.tyopisteid;
+						if(getComponent("comboBox2").getValue() != null && !"".equals(getComponent("comboBox2").getValue())){
+							seurattava_tyopiste = getComponent("comboBox2").getValue();
+						}
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + lokirivi.getTilaussarjaid() + "&tyopiste=" + seurattava_tyopiste);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + lokirivi.getTilaussarjaid() + "&tyopiste=" + seurattava_tyopiste);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										<xp:text escape="true"
+											id="computedField4">
+											<xp:this.value><![CDATA[#{javascript:return " (" + lokirivi.getKpl() +")";}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+
+							<hr></hr>
+							
+							<xp:text escape="true" id="computedField13"
+								rendered="#{javascript:return Toc.nayta_edellisen_tyopisteen_tyot(viewScope.tyopisteid);}">
+								<xp:this.value><![CDATA[#{javascript:return "Edellisellä työpisteellä tänään tehdyt ovet (" + viewScope.edellisen_tyopisteen_toiden_maara + " aihiota)";}]]></xp:this.value>
+							</xp:text>
+							<xp:repeat id="repeat7" rows="30"
+								var="lokirivi2" rendered="true">
+								<xp:this.value><![CDATA[#{javascript:
+						return viewScope.edellisen_tyopisteen_tyot;
+						}]]></xp:this.value>
+								<div class="row">
+									<div class="col-lg-12">
+
+
+										<xp:link escape="true"
+											style="font-weight:bold;color:rgb(0,0,0)" id="link5">
+											<xp:this.text><![CDATA[#{javascript:
+return lokirivi2.getTilaussarjan_nimi();}]]></xp:this.text>
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:
+sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + lokirivi2.getTilaussarjaid() + "&tyopiste=" + lokirivi2.getTilaussarjaid());
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + lokirivi2.getTilaussarjaid() + "&tyopiste=" + lokirivi2.getTilaussarjaid());
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										<xp:text escape="true"
+											id="computedField11">
+											<xp:this.value><![CDATA[#{javascript:return " (" + lokirivi2.getKpl() +")";}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+
+							</div>
+							<div class="col-lg-4">
+								<xp:repeat id="repeat5" rows="30"
+									var="bestglass_rivi"
+									value="#{javascript:return Toc.bestglass_valmiit();}">
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:link escape="true"
+											style="font-weight:bold;color:rgb(128,0,128)" id="link3">
+											<xp:this.text><![CDATA[#{javascript:return bestglass_rivi.substring(0,bestglass_rivi.indexOf("|"));}]]></xp:this.text>
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:
+sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+
+						var seurattava_tyopiste = viewScope.tyopisteid;
+						var tsid_best = bestglass_rivi.substring(bestglass_rivi.indexOf("|")+1,bestglass_rivi.length);
+						if(getComponent("comboBox2").getValue() != null && !"".equals(getComponent("comboBox2").getValue())){
+							seurattava_tyopiste = getComponent("comboBox2").getValue();
+						}
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + tsid_best + "&tyopiste=" + seurattava_tyopiste);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + tsid_best + "&tyopiste=" + seurattava_tyopiste);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+									</div>
+									</div>
+								</xp:repeat>
+							</div>
+						</div>
+					</div>
+				</div>
+</xp:view>

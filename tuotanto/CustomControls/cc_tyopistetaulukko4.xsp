@@ -1,0 +1,613 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<div class="row">
+		<div class="col-lg-1">
+		</div>
+		<div class="col-lg-10">
+
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:label value="#{javascript:compositeData.otsikko}"
+								id="label1" styleClass="h5">
+							</xp:label>
+						</div>
+						<div class="col-lg-3 text-center">
+							<ul class="pagination">
+								<li>
+									<xp:link escape="true" id="link4" text=" ">
+										<xp:eventHandler event="onclick" submit="true"
+											refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Tyopisteseuranta3.miinusviikko()}]]></xp:this.action>
+										</xp:eventHandler>
+										<span aria-hidden="true">&#171;</span>
+									</xp:link>
+								</li>
+								<li class="active">
+									<xp:link escape="true"
+										text="#{javascript:Tyopisteseuranta3.getValittuvko();}" id="link7">
+										<xp:eventHandler event="onclick" submit="true"
+											refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Tyopisteseuranta3.resetviikko();}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:link>
+								</li>
+								<li>
+									<xp:link escape="true" id="link5" text=" ">
+
+										<xp:eventHandler event="onclick" submit="true"
+											refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Tyopisteseuranta3.plusviikko()}]]></xp:this.action>
+										</xp:eventHandler>
+										<span aria-hidden="true">&#187;</span>
+									</xp:link>
+								</li>
+							</ul>
+						</div>
+						<xp:repeat id="repeat3" rows="30" indexVar="ryhmanumero"
+							first="1">
+							<xp:this.value><![CDATA[#{javascript:return [1,2,3,4,5];}]]></xp:this.value>
+							<div class="col-lg-1">
+								<xp:button id="button1" styleClass="btn btn-default">
+									<xp:this.rendered><![CDATA[#{javascript:var ryhmanimi = "ryhma" + ryhmanumero;
+	if(ryhmanimi.equals(Tyopisteseuranta3.getTyopisteryhma())){
+		return true;
+	}
+	return false;}]]></xp:this.rendered>
+									<xp:this.value><![CDATA[#{javascript:
+if(ryhmanumero == 1){
+	return "Vastaanotto";
+}
+if(ryhmanumero == 2){
+	return "Ryhmä 1";
+}
+if(ryhmanumero == 3){
+	return "Ryhmä 2";
+}
+if(ryhmanumero == 4){
+	return "Ryhmä 3";
+}
+return "Ei ryhmänimeä";}]]></xp:this.value>
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:Tyopisteseuranta3.valitse_tyopisteryhma("ryhma" + ryhmanumero);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+								<xp:button id="button2" styleClass="btn btn-link">
+									<xp:this.rendered><![CDATA[#{javascript:var ryhmanimi = "ryhma" + ryhmanumero;
+	if(!ryhmanimi.equals(Tyopisteseuranta3.getTyopisteryhma())){
+		return true;
+	}
+	return false;}]]></xp:this.rendered>
+									<xp:this.value><![CDATA[#{javascript:
+if(ryhmanumero == 1){
+	return "Vastaanotto";
+}
+if(ryhmanumero == 2){
+	return "Ryhmä 1";
+}
+if(ryhmanumero == 3){
+	return "Ryhmä 2";
+}
+if(ryhmanumero == 4){
+	return "Ryhmä 3";
+}
+return "Ei ryhmänimeä";}]]></xp:this.value>
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:Tyopisteseuranta3.valitse_tyopisteryhma("ryhma" + ryhmanumero);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</div>
+						</xp:repeat>
+					</div>
+
+
+				</div>
+				<div class="panel-body">
+
+					<table class="table table-striped table-condensed">
+						<tr>
+							<th>
+								Ryhmä:
+								<xp:link escape="true" id="link2" text="Poista suodatus">
+									<xp:this.rendered><![CDATA[#{javascript:return  (!Tyopisteseuranta3.getFilters().isEmpty()); //(!"".equals(Tyopisteseuranta3.getFilter()));}]]></xp:this.rendered>
+
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:
+										Tyopisteseuranta3.setFilters(null);
+										Tyopisteseuranta3.setTyopisteryhma(null);
+										}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:link>
+							</th>
+							<xp:repeat id="repeat1" rows="60"
+								value="#{javascript:return Tyopisteseuranta3.getOtsikot();}"
+								var="ots">
+								<th>
+									<xp:text escape="true" id="computedField5" value="#{javascript:return ots;}">
+									</xp:text>
+								</th>
+							</xp:repeat>
+
+						</tr>
+						<xp:repeat rows="60" var="krivi" disableOutputTag="true"
+							value="#{javascript:Tyopisteseuranta3.getViikot2().entrySet()}">
+							<tr>
+								<td>
+									<xp:link escape="true"
+										text="#{javascript:krivi.getKey();}" id="link3"
+										style="color:rgb(0,0,0)">
+										<xp:text escape="false"
+											id="computedField3">
+											<xp:this.value><![CDATA[#{javascript:if (Tyopisteseuranta3.getFilters().contains(krivi.getKey())) {
+//if(Tyopisteseuranta3.tarkista_suodatus(krivi.getKey())){
+return "<i class=\"fa fa-star fa-lg\" style=\"margin-right: 3px;\"></i>";
+							
+} else {
+return "<i class=\"fa fa-star-o fa-lg\" style=\"margin-right: 3px;\"></i>";
+}}]]></xp:this.value>
+										</xp:text>
+
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Tyopisteseuranta3.lisaasuodatus(krivi.getKey());
+}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:link>
+
+								</td>
+								<xp:repeat id="repeat2" rows="60"
+									value="#{javascript:krivi.getValue().entrySet()}" var="solu"
+									indexVar="soluindex">
+									<td>
+										<xp:text escape="true" id="computedField7"
+											style="font-weight:bold;color:rgb(255,0,0)">
+											<xp:this.converter>
+												<xp:convertNumber type="number"
+													integerOnly="true">
+												</xp:convertNumber>
+											</xp:this.converter>
+											<xp:this.value><![CDATA[#{javascript:return solu.getValue().getKuitattu() + "/" + solu.getValue().getTavoite();}]]></xp:this.value>
+											<xp:this.rendered><![CDATA[#{javascript:var valmisprosentti = solu.getValue().getKuitattu() / solu.getValue().getTavoite();
+if(solu.getValue().getTavoite() < 1 && solu.getValue().getKuitattu() < 1){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+										</xp:text>
+										<xp:text escape="true" id="computedField2"
+											style="color:rgb(0,128,0);font-weight:bold">
+											<xp:this.converter>
+												<xp:convertNumber type="number"
+													integerOnly="true">
+												</xp:convertNumber>
+											</xp:this.converter>
+											<xp:this.value><![CDATA[#{javascript:return solu.getValue().getKuitattu() + "/" + solu.getValue().getTavoite();}]]></xp:this.value>
+											<xp:this.rendered><![CDATA[#{javascript:var valmisprosentti = solu.getValue().getKuitattu() / solu.getValue().getTavoite();
+if(valmisprosentti >= 0.95){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+										</xp:text>
+										<xp:text escape="true" id="computedField4"
+											style="font-weight:bold;color:rgb(252,186,3)">
+											<xp:this.converter>
+												<xp:convertNumber type="number"
+													integerOnly="true">
+												</xp:convertNumber>
+											</xp:this.converter>
+											<xp:this.value><![CDATA[#{javascript:return solu.getValue().getKuitattu() + "/" + solu.getValue().getTavoite();}]]></xp:this.value>
+											<xp:this.rendered><![CDATA[#{javascript:var valmisprosentti = solu.getValue().getKuitattu() / solu.getValue().getTavoite();
+if(valmisprosentti >= 0.8 && valmisprosentti < 0.95){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+										</xp:text>
+										<xp:text escape="true" id="computedField6"
+											style="font-weight:bold;color:rgb(255,0,0)">
+											<xp:this.converter>
+												<xp:convertNumber type="number"
+													integerOnly="true">
+												</xp:convertNumber>
+											</xp:this.converter>
+											<xp:this.value><![CDATA[#{javascript:return solu.getValue().getKuitattu() + "/" + solu.getValue().getTavoite();}]]></xp:this.value>
+											<xp:this.rendered><![CDATA[#{javascript:var valmisprosentti = solu.getValue().getKuitattu() / solu.getValue().getTavoite();
+if(valmisprosentti < 0.8){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+										</xp:text>
+										<xp:text escape="true" id="computedField8" style="margin-left:10.0px"
+											rendered="false">
+											<xp:this.value><![CDATA[#{javascript:return "Rästissä " + solu.getValue().getRastissa();}]]></xp:this.value>
+										</xp:text>
+									</td>
+								</xp:repeat>
+
+							</tr>
+						</xp:repeat>
+					</table>
+
+				</div>
+			</div>
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-1">
+							Yksikköaikalaskenta (kokoonpano)
+
+							</div>
+						<div class="col-lg-1">
+							<xp:button value="Tallenna" id="button4"
+								styleClass="btn btn-success btn-block">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									
+									Tyopisteseuranta3.tallenna_tunnit();
+									Tyopisteseuranta3.tallenna_tunnit_raportointikantaan();
+Tyopisteseuranta3.alusta();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<xp:repeat id="repeat4" rows="30" var="tyopisteid"
+						value="#{javascript:return Tyopisteseuranta3.getTuntimap().keySet();}">
+						<div class="row">
+							<div class="col-lg-1"></div>
+							<xp:repeat id="repeat6" rows="30" var="paiva">
+								<xp:this.value><![CDATA[#{javascript:return ["", "Ma","Ti","Ke","To","Pe","La","Su"];}]]></xp:this.value>
+								<div class="col-lg-1">
+									<xp:text escape="true" id="computedField9" value="#{javascript:return paiva;}">
+									</xp:text>
+								</div>
+							</xp:repeat>
+							<div class="col-lg-1">Viikon summa</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-2">
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText4" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Aamu (h)";}]]></xp:this.value>
+										</xp:inputText>
+
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText5" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Ilta (h)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText6" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Yö (h)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+																											<div class="row">
+									<div class="col-lg-12">
+										<xp:link escape="false" id="link10" target="_blank"
+											title="Avaa erittely uuteen välilehteen"
+											style="display:block;text-decoration:none;">
+											<xp:this.value><![CDATA[#{javascript:
+var vko = Tyopisteseuranta3.getValittuvko(); // esim. "2026/40"
+var osat = vko.split("/");
+var cal = java.util.Calendar.getInstance(java.util.Locale.GERMANY);
+cal.setFirstDayOfWeek(java.util.Calendar.MONDAY);
+cal.setMinimalDaysInFirstWeek(4);
+cal.set(java.util.Calendar.YEAR, parseInt(osat[0]));
+cal.set(java.util.Calendar.WEEK_OF_YEAR, parseInt(osat[1]));
+cal.set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.MONDAY);
+var sdf = new java.text.SimpleDateFormat("dd.MM.yyyy");
+var alku = sdf.format(cal.getTime());
+cal.add(java.util.Calendar.DATE, 6);
+var loppu = sdf.format(cal.getTime());
+return "muuttunnit.xsp?alku=" + alku + "&loppu=" + loppu;}]]></xp:this.value>
+											<xp:inputText id="inputText18" disabled="true"
+												style="pointer-events:none;color:rgb(51,122,183);text-decoration:underline;">
+												<xp:this.value><![CDATA[#{javascript:return "Muut/ylityö (h)";}]]></xp:this.value>
+											</xp:inputText>
+										</xp:link>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText8" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Summa (h)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+								<hr></hr>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText13" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Kokoonpano kaksilehtiset (kpl)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText15" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Kokoonpano muut ovet (kpl)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText10" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Kokoonpano yhteensä (kpl)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+									<hr></hr>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:inputText id="inputText12" disabled="true">
+											<xp:this.value><![CDATA[#{javascript:return "Yksikköaika (h/kpl)";}]]></xp:this.value>
+										</xp:inputText>
+									</div>
+								</div>
+							</div>
+							<xp:repeat id="repeat5" rows="30" var="tunnit"
+								value="#{javascript:return Tyopisteseuranta3.getTuntimap().get(tyopisteid);}">
+								<div class="col-lg-1">
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText1" value="#{tunnit.aamuvuoro}" disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber type="number">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText2" value="#{tunnit.iltavuoro}" disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber type="number">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText3" value="#{tunnit.yovuoro}" disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber type="number">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText19" value="#{tunnit.muutunnit}" disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber type="number">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText7"
+												value="#{javascript:return tunnit.hae_tuntisumma();}" disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber type="number">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<hr></hr>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText14" value="#{tunnit.kaksilehtiset}">
+												<xp:this.converter>
+													<xp:convertNumber
+														type="number" integerOnly="true">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText
+												id="inputText16"
+												value="#{javascript:return tunnit.hae_kplsumma();}"
+												disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber
+														type="number" integerOnly="true">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText11"
+												value="#{javascript:return tunnit.hae_kplsumma() + tunnit.getKaksilehtiset();}" disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber
+														type="number" integerOnly="true">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+									<hr></hr>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputText id="inputText9"
+												value="#{javascript:return tunnit.formatoi_yksikkoaika();}"
+												disabled="true">
+												<xp:this.converter>
+													<xp:convertNumber type="number">
+													</xp:convertNumber>
+												</xp:this.converter>
+											</xp:inputText>
+										</div>
+									</div>
+								</div>
+							</xp:repeat>
+								<div class="col-lg-1">
+									<xp:repeat id="repeat7" rows="30"
+										var="tuntisumma"
+										value="#{javascript:return Tyopisteseuranta3.laske_tuntisummat();}"
+										indexVar="tuntisummaindeksi">
+										<div class="row">
+											<div class="col-lg-12">
+												<xp:inputText
+													id="inputText17" value="#{javascript:return tuntisumma;}"
+													disabled="true">
+												</xp:inputText>
+											</div>
+										</div>
+										<xp:panel>
+											<xp:this.rendered><![CDATA[#{javascript:
+if(tuntisummaindeksi == 4){
+	return true;
+}
+if(tuntisummaindeksi == 7){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+											<hr></hr>
+										</xp:panel>
+									</xp:repeat>
+								</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-1">
+		</div>
+
+	</div>
+	<div class="row">
+		<div class="col-lg-1">
+		</div>
+		<div class="col-lg-10">
+			<div id="tuotanto_div">
+			</div>
+			<xp:text escape="false" id="computedField1">
+				<xp:this.value><![CDATA[#{javascript:var tag = '<script>';
+tag+= "google.charts.load('current', {'packages':['corechart']});";
+tag+= "google.charts.setOnLoadCallback(drawAnnotations);";
+tag+= "function drawAnnotations() {";
+tag+= "var data = google.visualization.arrayToDataTable([";
+tag+= "['Solu','Tavoite'";
+	 for(var avain in Tyopisteseuranta3.getViikot2().keySet()) {
+		 if (!Tyopisteseuranta3.getFilters().isEmpty()) {
+			if (Tyopisteseuranta3.getFilters().contains(avain)) {
+				 tag+= ",'" + avain+"', { type:'string', role: 'tooltip','p': {'html': true}}";
+				 
+			}
+		} else {
+		 tag+= ",'" + avain+"',{ type:'string', role: 'tooltip','p': {'html': true}}";
+	 	}
+	 }
+	tag+= " ],"; 
+	
+	
+	var otsikkolista = Tyopisteseuranta3.getOtsikot();
+	for(var index = 0; index < otsikkolista.size(); ++index){
+		var viikko = otsikkolista.get(index);
+		tag+= "['" +viikko+ "',";
+	 	
+		var tavoiteyht = 0;
+		for(var avain in Tyopisteseuranta3.getViikot2().keySet()) {
+			var t = 0;
+			 if (!Tyopisteseuranta3.getFilters().isEmpty()) {
+				if (Tyopisteseuranta3.getFilters().contains(avain)) {
+					t = parseInt(Tyopisteseuranta3.getViikot2().get(avain).get(viikko).getTavoite());
+				}
+			} else {
+				t = parseInt(Tyopisteseuranta3.getViikot2().get(avain).get(viikko).getTavoite());
+			}
+	 	
+	 		tavoiteyht+=t;
+	 	}
+	 	tag+= tavoiteyht;
+	 	
+		for(var avain in Tyopisteseuranta3.getViikot2().keySet()) {
+		 if (!Tyopisteseuranta3.getFilters().isEmpty()) {
+			if (Tyopisteseuranta3.getFilters().contains(avain)) {
+				var d = parseInt(Tyopisteseuranta3.getViikot2().get(avain).get(viikko).getKuitattu());
+	 			tag+= "," + d +",'" + Tyopisteseuranta3.getViikot2().get(avain).get(viikko).getTooltip() +"'";
+			}
+		} else {
+	 		var d = parseInt(Tyopisteseuranta3.getViikot2().get(avain).get(viikko).getKuitattu());
+	 		tag+= "," + d +",'" + Tyopisteseuranta3.getViikot2().get(avain).get(viikko).getTooltip() +"'";
+	 		}
+	 	}
+	 	//tag = tag + "'']";
+	 	tag += "]";
+		if(index < otsikkolista.size()-1){
+		tag+= ",";
+		}
+	
+	}
+	
+
+tag+= "]);";
+
+tag+= "var options = {";
+tag+= "width: 1600";
+tag+= ",height: 800";
+tag+= ",legend: { position: 'top'";
+tag+= ",maxLines: 3 }";
+tag+= ",tooltip: {isHtml: true}";
+tag+= ",seriesType: 'bars'";
+tag+= ",bar: { groupWidth: '75%' }"
+tag+= ",isStacked: true";
+tag+= ",series: {0: {type: 'line'}";
+	var si = 0;
+ for(var avain in Tyopisteseuranta3.getViikot2().keySet()) {
+ 	si++;
+ 		var vari = Tyopisteseuranta3.vari(avain);
+ 		if (!"".equals(vari)) {
+		 if (!Tyopisteseuranta3.getFilters().isEmpty()) {
+			if (Tyopisteseuranta3.getFilters().contains(avain)) {
+				 tag+= "," + si+": { color:'"+ vari + "'}";
+				 
+			}
+		} else {
+			 tag+= "," + si+": { color:'"+ vari + "'}";
+	 	}
+	 	}
+	 }
+
+tag+= "}";
+
+tag+= "};";
+
+tag+= "var element = dojo.byId('tuotanto_div');";
+tag+= "var chart = new google.visualization.ComboChart(element);";
+tag+= "chart.draw(data, options);";
+tag+= "}";
+
+
+tag+= '</script>';
+
+return tag;}]]></xp:this.value>
+			</xp:text>
+		</div>
+	</div>
+
+</xp:view>

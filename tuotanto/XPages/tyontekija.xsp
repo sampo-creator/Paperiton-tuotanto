@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:this.data>
+		<xp:dominoDocument var="document1" formName="Tyontekija"
+			action="editDocument">
+		</xp:dominoDocument>
+	</xp:this.data>
+	<div class="row">
+		<div class="col-lg-3">
+		</div>
+		<div class="col-lg-6">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-6">
+							Työntekijän tiedot
+						</div>
+						<div class="col-lg-3">
+							<xp:button value="Tallenna ja sulje" id="button1"
+								styleClass="btn btn-default btn-success">
+								
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action>
+
+									<xp:actionGroup>
+										<xp:executeScript
+											script="#{javascript:document1.save();}">
+										</xp:executeScript>
+										<xp:openPage
+											name="/tyontekijat.xsp">
+										</xp:openPage>
+									</xp:actionGroup>
+								</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+						<div class="col-lg-3">
+							<xp:button value="Sulje" id="button2"
+								styleClass="btn btn-default btn-default">
+								<xp:eventHandler event="onclick" submit="true"
+									refreshMode="complete">
+									<xp:this.action>
+										<xp:openPage name="/tyontekijat.xsp" target="newDocument">
+										</xp:openPage>
+									</xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-12">
+							Sukunimi
+							<xp:inputText id="inputText1" value="#{document1.sukunimi}"></xp:inputText>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							Etunimi
+							<xp:inputText id="inputText2" value="#{document1.etunimi}"></xp:inputText>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							Vuoro
+							<xp:comboBox id="comboBox1"
+								value="#{document1.vuoro}">
+								<xp:selectItem itemLabel="Aamu"
+									itemValue="Aamu">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Ilta" itemValue="Ilta"></xp:selectItem>
+								<xp:selectItem itemLabel="Yö" itemValue="Yö"></xp:selectItem>
+							</xp:comboBox>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</xp:view>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:button value="Label" id="button1">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:
+			Maxtech.call();
+			Maxtech.tuotannon_henkilot();
+			}]]></xp:this.action>
+		</xp:eventHandler></xp:button>
+		
+		
+	<xp:text escape="true" id="computedField1"
+		value="#{javascript:return Maxtech.ReadTimeEvent2();}"
+		rendered="false">
+	</xp:text>
+
+	<xp:text escape="true" id="computedField2"
+		value="#{javascript:return Maxtech.WorkTaskID();}" rendered="false">
+	</xp:text>
+	<xp:repeat id="repeat1" rows="1000" var="rivi"
+		value="#{javascript:return Maxtech.ReadTimeEvent();}">
+		<div class="row">
+			<xp:text escape="true" id="computedField3"
+				value="#{javascript:rivi}">
+			</xp:text>
+		</div>
+	</xp:repeat>
+
+</xp:view>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+			<div class="col-lg-2">
+			</div>
+			<div class="col-lg-8">
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField5"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return "Lastname";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField6"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return "Firstname";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField7"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return "IsWorkTimeRunning";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField8"
+					style="font-weight:bold">
+					<xp:this.value><![CDATA[#{javascript:return "Active";}]]></xp:this.value>
+				</xp:text>
+			</div>
+		</div>
+		<hr></hr>
+		<xp:repeat id="repeat1" rows="3000"
+			value="#{javascript:Maxtech.hae_tehtaalla_olevat_nyt();}"
+			var="rivi">
+			
+				<xp:div>
+					<xp:this.styleClass><![CDATA[#{javascript:
+
+
+if ("true".equals(rivi.getIsWorkTimeRunning())){
+return "btn btn-success";
+}
+if ("false".equals(rivi.getIsWorkTimeRunning())){
+return "btn btn-default";
+}}]]></xp:this.styleClass>
+
+				
+						<xp:text escape="true" id="computedField2"
+							value="#{javascript:rivi.firstName}">
+						</xp:text>
+						<xp:text escape="true" id="computedField1"
+							value="#{javascript:rivi.lastName}" style="margin-left:5.0px">
+						</xp:text>
+
+						<xp:text escape="true" id="computedField3"
+							value="#{javascript:rivi.isWorkTimeRunning}" rendered="false">
+						</xp:text>
+
+
+						<xp:text escape="true" id="computedField4"
+							value="#{javascript:rivi.active}" rendered="false">
+						</xp:text>
+					
+
+
+				</xp:div>
+
+
+
+
+		
+		</xp:repeat>
+			</div>
+</xp:view>

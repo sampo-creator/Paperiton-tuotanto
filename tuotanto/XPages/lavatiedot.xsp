@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	var til_nro = context.getUrlParameter("tilausnumero");
+	var lavaid = context.getUrlParameter("lavaid");
+	var tilausid = context.getUrlParameter("tilausid");
+	print("tilausid: " + tilausid);
+	print("til_nro: "  + til_nro)
+	if(Lavakuittaukset2.getTilausnumero() == null){
+		Lavakuittaukset2.alusta(til_nro,lavaid);
+	}}]]></xp:this.beforePageLoad>
+	<xc:navbar title="#{javascript:return 'Lavakuittaus';}">
+	</xc:navbar>
+
+	<div class="row">
+		<div class="col-lg-1">
+		</div>
+		<div class="col-lg-2">
+			<xp:button value="Takaisin" id="button9">
+				<xp:this.rendered><![CDATA[#{javascript:if(context.getUrlParameter("tilausid") != ""){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+				
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var redirect_url = "https://pronet.edux.fi/edux/ovihallinta.nsf/Toimitustiedot.xsp?action=editDocument&documentId=" + context.getUrlParameter("tilausid");
+facesContext.getExternalContext().redirect(redirect_url);}]]></xp:this.action>
+				</xp:eventHandler></xp:button>
+			<xp:button value="Takaisin" id="button1">
+				<xp:this.rendered><![CDATA[#{javascript:if(context.getUrlParameter("tilausid") == ""){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action>
+						<xp:openPage name="/lavakuittaus.xsp"></xp:openPage>
+					</xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+			<xp:text escape="true" id="computedField11"
+				value="#{javascript:return Lavakuittaukset2.getValittu_lavaid();}"
+				rendered="false">
+			</xp:text>
+		</div>
+	</div>
+	
+	<xc:cc_lavatiedot></xc:cc_lavatiedot>
+	
+</xp:view>

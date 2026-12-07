@@ -1,0 +1,534 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Paivien tasapainotus, puhelinversio (11/2026).
+		Sama tieto ja samat toiminnot kuin sivulla Paivakuormitus.xsp, mutta yksi paiva kerrallaan
+		ja isot painikkeet. Kayttaa samaa luokkaa fi.edux.Paivakuormitus, joten muutokset nakyvat
+		heti myos tyopoytasivulla. Navbaria ja cc_viikot-valintaa ei kayteta.
+	-->
+
+	<xp:this.resources>
+		<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+	<xp:this.data>
+		<xp:dominoView var="view3" viewName="(ovetbyTilausID)"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf">
+		</xp:dominoView>
+		<xp:dominoView var="view4" viewName="drivekohteet2"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf">
+		</xp:dominoView>
+	</xp:this.data>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.rakenne = "Kaikki";
+	viewScope.nayta_tarkka_tilanne = false;
+	var datapaketit = Tilauskanta.ovet_rakenteittain2(view3,view4);
+	viewScope.ovet_rakenteittain2 = datapaketit.get(0);
+	viewScope.ovet_rakenteittain_totals = datapaketit.get(1);
+	viewScope.pk_jarjestykset = new java.util.HashMap();
+	viewScope.pk_kasin = new java.util.HashMap();
+	fi.edux.Paivakuormitus.lue_sarjatiedot(viewScope.pk_jarjestykset,viewScope.pk_kasin);
+	viewScope.pk_norjat = new java.util.HashMap();
+	viewScope.pk_sakot = new java.util.HashMap();
+	viewScope.pk_lupaukset = new java.util.HashMap();
+	viewScope.pk_siirtoviikot = new java.util.HashMap();
+	// naytettava paiva: tama viikonpaiva, viikonloppuna maanantai
+	var paivat = ["ma","ti","ke","to","pe"];
+	var vp = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 2;
+	viewScope.pkm_paiva = (vp >= 0 && vp < 5) ? paivat[vp] : "ma";
+	viewScope.pkm_nayta_viikko = false;
+	viewScope.pkm_nayta_toiminnot = false;
+	}]]></xp:this.afterPageLoad>
+
+	<style type="text/css">
+		body { background: #eef0ec; }
+		.pkm { max-width: 640px; margin: 0 auto; padding: 0 8px 40px 8px; font-size: 16px; color: #17221c; }
+		.pkm * { box-sizing: border-box; }
+		.pkm-yla { position: sticky; top: 0; z-index: 50; background: #17221c; color: #fff; margin: 0 -8px 10px -8px; padding: 10px 12px; }
+		.pkm-otsikko { font-size: 17px; font-weight: 600; overflow: hidden; margin-bottom: 8px; }
+		.pkm-otsikko a { float: right; color: #c9d4cd; font-size: 13px; font-weight: 400; line-height: 24px; }
+		.pkm-rivi { display: flex; align-items: center; }
+		.pkm-nuoli { flex: none; background: #2a3a31; color: #fff; width: 46px; height: 44px; line-height: 42px; border-radius: 8px; font-size: 24px; text-align: center; cursor: pointer; -webkit-user-select: none; user-select: none; }
+		.pkm-viikko { flex: 1; text-align: center; font-size: 20px; font-weight: 700; }
+		.pkm-rakenne { flex: none; width: 130px; height: 44px; margin-left: 8px; border-radius: 8px; border: 0; padding: 0 8px; font-size: 15px; color: #17221c; background: #fff; }
+		.pkm-viesti { background: #fff8e1; border: 1px solid #f0d58a; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; }
+		.pkm-tabit { display: flex; margin-bottom: 10px; background: #fff; border: 1px solid #d5dad3; border-radius: 10px; overflow: hidden; }
+		.pkm-tab { flex: 1; text-align: center; padding: 8px 0 6px 0; cursor: pointer; border-right: 1px solid #d5dad3; -webkit-user-select: none; user-select: none; }
+		.pkm-tab:last-child { border-right: 0; }
+		.pkm-tab b { display: block; font-size: 17px; }
+		.pkm-tab span { font-size: 12px; color: #66736b; }
+		.pkm-tab.pkm-on { background: #17221c; color: #fff; }
+		.pkm-tab.pkm-on span { color: #9fb0a6; }
+		/* xp:repeat tulostaa lastensa ymparille oman div-elementin. Ilman tata se rikkoo
+		   rivin asettelun, koska rivin osat eivat ole enaa rivin suoria lapsia. */
+		.pkm-tabit > :not([class]), .pkm-napit > :not([class]) { display: contents; }
+		/* sivulla ei ole navbaria, joten teeman navbarille varaama tyhja tila pois */
+		body { padding-top: 0 !important; margin-top: 0 !important; }
+		.pkm-laatikko { background: #fff; border: 1px solid #d5dad3; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+		.pkm-laatikko-otsikko { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #66736b; font-weight: 700; margin-bottom: 8px; overflow: hidden; }
+		.pkm-laatikko-otsikko a { float: right; letter-spacing: 0; text-transform: none; font-weight: 400; font-size: 14px; }
+		.pkm-kortti { background: #fff; border: 1px solid #c9cfc8; border-radius: 10px; padding: 8px 10px 10px 6px; margin-bottom: 10px; }
+		.pkm-kortti.pkm-sakko { border: 2px solid #7d3c98; background: #f6ecfa; }
+		.pkm-kortti.pkm-rasti { border: 2px solid #d9534f; background: #fdeeee; }
+		.pkm-nimirivi { display: flex; align-items: center; }
+		.pk-kahva { flex: none; cursor: grab; color: #8a94a0; font-size: 22px; letter-spacing: -3px; padding: 8px 14px 8px 6px; -webkit-user-select: none; user-select: none; touch-action: none; }
+		.pk-haamu { opacity: 0.35; }
+		.pkm-nro { flex: none; font-weight: 700; color: #66736b; margin-right: 6px; }
+		.pkm-nimi { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; }
+		.pkm-merkki { display: block; font-size: 13px; font-weight: 700; padding: 2px 0 2px 8px; }
+		.pkm-merkki.pkm-m-sakko { color: #6c3483; }
+		.pkm-merkki.pkm-m-rasti { color: #b52b27; }
+		.pk-lupaus { display: block; font-size: 13px; padding: 2px 0 2px 8px; }
+		.pk-lupaus a { color: #1f5f99; font-weight: bold; }
+		.pk-lupaus a.pk-lupaus-tyhja { color: #8a94a0; font-weight: normal; }
+		.pk-lupaus a.pk-lupaus-ylittyy { color: #b52b27; }
+		.pkm-napit { display: flex; align-items: center; flex-wrap: wrap; margin-top: 8px; padding-left: 6px; }
+		.pkm-nappi { flex: none; min-width: 42px; height: 40px; line-height: 38px; text-align: center; border: 1px solid #c9cfc8; border-radius: 8px; background: #fff; font-weight: 700; font-size: 14px; margin: 0 4px 4px 0; padding: 0 8px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+		.pkm-nappi.pkm-on { background: #17221c; border-color: #17221c; color: #fff; }
+		.pkm-nappi.pkm-vahvistus { border-color: #d9534f; color: #b52b27; }
+		.pkm-nappi.pkm-on.pkm-vahvistus { background: #b52b27; color: #fff; }
+		.pkm-vali { flex: none; width: 10px; }
+		.pkm-vko { flex: none; width: 96px !important; display: inline-block; height: 40px; border: 1px solid #c9cfc8; border-radius: 8px; background: #fff; font-size: 14px; padding: 0 6px; margin: 0 0 4px 0; }
+		.pkm-iso { display: block; width: 100%; height: 46px; border-radius: 8px; border: 1px solid #17221c; background: #fff; color: #17221c; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+		.pkm-iso[disabled] { border-color: #c9cfc8; color: #a9b3ac; }
+		.pkm-tyhja { text-align: center; color: #66736b; padding: 30px 10px; }
+		.pk-lista { min-height: 40px; }
+		.pk-tyoskentelee { display: none; position: fixed; top: 70px; left: 50%; margin-left: -130px; width: 260px; z-index: 2000; background: #17221c; color: #fff; font-size: 20px; font-weight: bold; text-align: center; padding: 12px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); border: 2px solid #6fcf97; }
+		.pk-lupauslomake { position: fixed; top: 10px; left: 2%; width: 96%; max-height: 92%; overflow-y: auto; z-index: 1500; background: #fff; border: 2px solid #1f5f99; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.35); padding: 14px; }
+		.pk-lupauslomake h4 { margin: 0 0 4px 0; font-weight: bold; }
+		.pk-lupauslomake p { margin: 0 0 12px 0; color: #66717d; font-size: 13px; }
+		.pk-lupausrivi { display: flex; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid #e3e7ea; }
+		.pk-lupausrivi .pk-l-tilaus { flex: none; width: 100%; margin-bottom: 6px; }
+		.pk-lupausrivi .pk-l-tilaus b { display: inline; margin-right: 8px; }
+		.pk-lupausrivi .pk-l-tilaus span { font-size: 13px; color: #66717d; }
+		.pk-lupausrivi input { flex: 1; min-width: 0; height: 44px; margin-right: 8px; font-size: 16px; }
+		.pk-lupausrivi input.pk-l-klo { flex: none; width: 110px; }
+		.pk-lupausrivi a { flex: none; font-size: 14px; }
+		.pk-lupausvirhe { background: #fdf1f0; border-left: 4px solid #d9534f; color: #a02622; font-weight: bold; padding: 7px 10px; margin-bottom: 10px; }
+		.pk-lupausnapit { margin-top: 14px; text-align: right; }
+		.pk-lupausnapit .btn { height: 44px; min-width: 110px; }
+		.pk-palkki { overflow: hidden; margin-bottom: 5px; font-size: 9pt; font-weight: normal; text-transform: none; color: #333; }
+		.pk-nimi { float: left; font-weight: bold; }
+		.pk-luku { float: right; }
+		.pk-ura { clear: both; height: 9px; background: #e3e6ea; border-radius: 5px; overflow: hidden; }
+		.pk-taytto { height: 9px; border-radius: 5px; background: #5cb85c; }
+		.pk-taynna .pk-taytto { background: #f0ad4e; }
+		.pk-yli .pk-taytto { background: #d9534f; }
+		.pk-yli .pk-luku { color: #b52b27; font-weight: bold; }
+		.pk-tyhja .pk-nimi, .pk-tyhja .pk-luku { color: #9aa3ad; }
+		.pk-yhteensa { font-size: 9pt; font-weight: bold; text-transform: none; color: #333; border-top: 1px solid #ddd; padding-top: 3px; margin-top: 6px; }
+		.pk-paiva { padding: 8px 10px 0px 10px; }
+		.pk-viikko { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; margin-bottom: 15px; }
+		.pk-viikko-otsikko { font-size: 12pt; font-weight: bold; margin-bottom: 10px; }
+		.pk-viikko .pk-palkki { font-size: 10pt; margin-bottom: 8px; }
+		.pk-viikko .pk-ura, .pk-viikko .pk-taytto { height: 14px; border-radius: 7px; }
+		.pk-selite { font-size: 8pt; color: #666; margin-top: 8px; }
+		.pk-selite span { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin: 0px 4px 0px 12px; }
+		.pk-selite span:first-child { margin-left: 0px; }
+		.pk-selite-ok { background: #5cb85c; }
+		.pk-selite-taynna { background: #f0ad4e; }
+		.pk-selite-yli { background: #d9534f; }
+		.pk-palkki { font-size: 13px; }
+		.pk-ura, .pk-taytto { height: 11px; }
+		.pk-paiva { padding: 0; }
+		.pk-viikko { border: 0; padding: 0; margin: 0; }
+		.pk-viikko-otsikko { display: none; }
+	</style>
+
+	<script type="text/javascript">window.__pkDefine = window.define; window.define = undefined;</script>
+	<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+	<script type="text/javascript">window.define = window.__pkDefine;</script>
+
+	<xp:scriptBlock id="raahauskoodi">
+		<xp:this.value><![CDATA[
+function pkAlustaRaahaus(){
+	if(typeof Sortable === "undefined"){
+		return;
+	}
+	var lista = document.querySelector(".pk-lista");
+	var kortti = lista ? lista.querySelector(".pk-kortti") : null;
+	if(!kortti){
+		return;
+	}
+	var sailio = kortti.parentNode;
+	if(sailio.pkRaahaus){
+		return;
+	}
+	sailio.pkRaahaus = true;
+	new Sortable(sailio, {
+		handle: ".pk-kahva",
+		draggable: ".pk-kortti",
+		animation: 150,
+		ghostClass: "pk-haamu",
+		onEnd: pkPudotettu
+	});
+}
+function pkPudotettu(evt){
+	if(evt.oldIndex === evt.newIndex){
+		return;
+	}
+	var seuraava = evt.item.nextElementSibling;
+	while(seuraava && !(seuraava.className && seuraava.className.indexOf("pk-kortti") >= 0)){
+		seuraava = seuraava.nextElementSibling;
+	}
+	// muoto: sarjaid|paiva|sen sarjan id, jonka edelle pudotettiin
+	var paiva = document.querySelector(".pk-lista").getAttribute("data-paiva");
+	document.getElementById("#{id:dd_siirto}").value = evt.item.getAttribute("data-id") + "|" + paiva + "|" + (seuraava ? seuraava.getAttribute("data-id") : "");
+	XSP.allowSubmit();
+	document.getElementById("#{id:dd_nappi}").click();
+}
+function pkTyoskentelee(paalla){
+	var el = document.getElementById("pk_tyoskentelee");
+	if(el){
+		el.style.display = paalla ? "block" : "none";
+	}
+}
+function pkVirhe(){
+	pkTyoskentelee(false);
+	alert("Tallennus ei onnistunut tai kesti liian kauan. Lataa sivu uudelleen ja tarkista tilanne.");
+}
+XSP.addOnLoad(pkAlustaRaahaus);
+]]></xp:this.value>
+	</xp:scriptBlock>
+
+	<div id="pk_tyoskentelee" class="pk-tyoskentelee">Tallennetaan...</div>
+
+	<xp:panel id="paivapaneeli" styleClass="pkm">
+		<xp:this.rendered><![CDATA[#{javascript:
+	viewScope.viikko = Tilauskanta.tarkista_viikko(viewScope.viikko);
+	fi.edux.Paivakuormitus.tayta_norjat(Tilauskanta,viewScope.pk_norjat,viewScope.ovet_rakenteittain2,viewScope.viikko);
+	fi.edux.Paivakuormitus.tayta_sakot(Tilauskanta,viewScope.pk_jarjestykset,viewScope.pk_sakot,viewScope.ovet_rakenteittain2,viewScope.viikko);
+	fi.edux.Paivakuormitus.tayta_lupaukset(Tilauskanta,viewScope.pk_lupaukset,viewScope.ovet_rakenteittain2,viewScope.viikko);
+	viewScope.viikon_data = fi.edux.Paivakuormitus.viikon_sarjat(viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.viikko,viewScope.rakenne);
+	viewScope.jarjestysnumerot = fi.edux.Paivakuormitus.jarjestysnumerot(viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.viikko);
+	return true;
+	}]]></xp:this.rendered>
+
+		<!-- Luvattu toimitus: muokkauslomake avautuu sarjan kortin Luvattu-linkista -->
+		<xp:div styleClass="pk-lupauslomake">
+			<xp:this.rendered><![CDATA[#{javascript:return viewScope.pk_lupausrivit != null;}]]></xp:this.rendered>
+			<h4>
+				<xp:text escape="true" value="#{javascript:return 'Luvattu toimitus – ' + viewScope.pk_lupaus_sarjan_nimi;}"></xp:text>
+			</h4>
+			<p>Merkitse tilaukselle päivä, jolle olet sen luvannut. Kellonaika on vapaaehtoinen. Tyhjä päivä poistaa lupauksen.</p>
+			<xp:text escape="true" styleClass="pk-lupausvirhe" tagName="div" value="#{viewScope.pk_lupausviesti}">
+				<xp:this.rendered><![CDATA[#{javascript:return viewScope.pk_lupausviesti != null && !"".equals("" + viewScope.pk_lupausviesti);}]]></xp:this.rendered>
+			</xp:text>
+			<xp:text escape="true" styleClass="pk-lupausvirhe" tagName="div"
+				value="Kehityskanta: lupaus tallentuu silti tuotannon tilaukselle (ovihallinta).">
+				<xp:this.rendered><![CDATA[#{javascript:return database.getFilePath().indexOf("template") > 0;}]]></xp:this.rendered>
+			</xp:text>
+			<xp:text escape="true" value="Sarjalta ei löytynyt tilauksia.">
+				<xp:this.rendered><![CDATA[#{javascript:return viewScope.pk_lupausrivit.size() == 0;}]]></xp:this.rendered>
+			</xp:text>
+			<xp:repeat id="lupausrepeat" rows="100" var="lupaus" value="#{viewScope.pk_lupausrivit}">
+				<div class="pk-lupausrivi">
+					<span class="pk-l-tilaus">
+						<b><xp:text escape="true" value="#{javascript:return 'Tilaus ' + lupaus.getTilausnumero();}"></xp:text></b>
+						<xp:text escape="true" value="#{javascript:return lupaus.getMerkki();}"></xp:text>
+					</span>
+					<xp:inputText id="lupaus_pvm" value="#{lupaus.pvm}" type="date" styleClass="form-control"></xp:inputText>
+					<xp:inputText id="lupaus_klo" value="#{lupaus.klo}" type="time" styleClass="form-control pk-l-klo"></xp:inputText>
+					<xp:link escape="true" id="lupaus_tyhjenna" text="Tyhjennä">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:lupaus.tyhjenna();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:link>
+				</div>
+			</xp:repeat>
+			<div class="pk-lupausnapit">
+				<xp:button id="lupaus_peruuta" value="Peruuta" styleClass="btn btn-default">
+					<xp:eventHandler event="onclick" submit="true" immediate="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:viewScope.pk_lupausrivit = null;
+viewScope.pk_lupausviesti = "";}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button id="lupaus_tallenna" value="Tallenna" styleClass="btn btn-primary" style="margin-left:8px">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:var viesti = fi.edux.Paivakuormitus.tallenna_lupaukset(viewScope.pk_lupausrivit);
+if("".equals("" + viesti)){
+	viewScope.pk_lupausrivit = null;
+	viewScope.pk_lupausviesti = "";
+}
+else{
+	viewScope.pk_lupausviesti = viesti;
+}
+// kortit lukevat lupaukset uudestaan
+viewScope.pk_lupaukset = new java.util.HashMap();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</xp:div>
+
+
+		<!-- Raahauksen tallennus: selain kirjoittaa siirron piilokenttaan ja painaa piilonappia -->
+		<xp:inputHidden id="dd_siirto" value="#{viewScope.pk_dd_siirto}"></xp:inputHidden>
+		<xp:button id="dd_nappi" value="tallenna siirto" style="display:none">
+			<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+				<xp:this.action><![CDATA[#{javascript:var siirto = viewScope.pk_dd_siirto;
+viewScope.pk_dd_siirto = "";
+if(siirto != null && !"".equals("" + siirto)){
+	var osat = ("" + siirto).split("|");
+	var tsw = viewScope.ovet_rakenteittain2.get(osat[0]);
+	if(tsw != null){
+		var saa_vaihtaa = context.getUser().getRoles().contains('[JOHTO]') || Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus");
+		viewScope.jakoviesti = fi.edux.Paivakuormitus.siirra_raahattu(Tilauskanta,viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.pk_kasin,viewScope.viikko,osat[0],osat.length > 1 ? osat[1] : "",osat.length > 2 ? osat[2] : "",saa_vaihtaa);
+	}
+}}]]></xp:this.action>
+			</xp:eventHandler>
+		</xp:button>
+
+		<!-- ================= YLAPALKKI: viikko ja ovityyppi ================= -->
+		<div class="pkm-yla">
+			<div class="pkm-otsikko">
+				<a href="Paivakuormitus.xsp">Työpöytäversio</a>
+				Päivien tasapainotus
+			</div>
+			<div class="pkm-rivi">
+				<xp:div id="pkm_t1" styleClass="pkm-nuoli" title="Edellinen viikko">
+					‹
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:viewScope.viikko = fi.edux.Paivakuormitus.viereinen_viikko(viewScope.ovet_rakenteittain2,viewScope.viikko,-1);
+viewScope.jakoviesti = "";}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:div>
+				<xp:text escape="true" styleClass="pkm-viikko" tagName="div" value="#{javascript:return 'Viikko ' + viewScope.viikko;}"></xp:text>
+				<xp:div id="pkm_t2" styleClass="pkm-nuoli" title="Seuraava viikko">
+					›
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:viewScope.viikko = fi.edux.Paivakuormitus.viereinen_viikko(viewScope.ovet_rakenteittain2,viewScope.viikko,1);
+viewScope.jakoviesti = "";}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:div>
+				<xp:comboBox id="rakennevalinta" value="#{viewScope.rakenne}" styleClass="pkm-rakenne">
+					<xp:selectItem itemLabel="Kaikki" itemValue="Kaikki"></xp:selectItem>
+					<xp:selectItem itemLabel="HDF" itemValue="hdf"></xp:selectItem>
+					<xp:selectItem itemLabel="POA" itemValue="poa"></xp:selectItem>
+					<xp:selectItem itemLabel="Paneeli" itemValue="paneeli"></xp:selectItem>
+					<xp:selectItem itemLabel="Muut" itemValue="muut"></xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();"></xp:eventHandler>
+				</xp:comboBox>
+			</div>
+		</div>
+
+		<xp:text escape="true" styleClass="pkm-viesti" tagName="div" value="#{viewScope.jakoviesti}">
+			<xp:this.rendered><![CDATA[#{javascript:return viewScope.jakoviesti != null && !"".equals("" + viewScope.jakoviesti);}]]></xp:this.rendered>
+		</xp:text>
+
+		<!-- ================= PAIVAN VALINTA ================= -->
+		<div class="pkm-tabit">
+			<xp:repeat id="paivatabit" rows="5" var="paiva" value="#{javascript:return ['ma','ti','ke','to','pe'];}">
+				<xp:div id="pkm_t3">
+					<xp:this.styleClass><![CDATA[#{javascript:return ("" + paiva) == ("" + viewScope.pkm_paiva) ? "pkm-tab pkm-on" : "pkm-tab";}]]></xp:this.styleClass>
+					<b><xp:text escape="true" value="#{javascript:return paiva.substring(0,1).toUpperCase() + paiva.substring(1);}"></xp:text></b>
+					<xp:text escape="true" value="#{javascript:return viewScope.viikon_data.get(paiva).size() + ' sarjaa';}"></xp:text>
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:viewScope.pkm_paiva = paiva;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:div>
+			</xp:repeat>
+		</div>
+
+		<!-- ================= KUORMITUS ================= -->
+		<div class="pkm-laatikko">
+			<div class="pkm-laatikko-otsikko">
+				<xp:link escape="true" id="viikkolinkki">
+					<xp:this.text><![CDATA[#{javascript:return viewScope.pkm_nayta_viikko ? "Näytä päivä" : "Näytä koko viikko";}]]></xp:this.text>
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:viewScope.pkm_nayta_viikko = !viewScope.pkm_nayta_viikko;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:link>
+				<xp:text escape="true">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.pkm_nayta_viikko ? "Viikon kuormitus ja kapasiteetti" : "Päivän kuormitus ja kapasiteetti";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<xp:panel rendered="#{javascript:return !viewScope.pkm_nayta_viikko;}">
+				<div class="pk-paiva">
+					<xp:text escape="false" id="paivakuorma">
+						<xp:this.value><![CDATA[#{javascript:return fi.edux.Paivakuormitus.paivan_kuormitus_html(viewScope.ovet_rakenteittain2,viewScope.pk_norjat,viewScope.viikko,viewScope.pkm_paiva);}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</xp:panel>
+			<xp:panel rendered="#{javascript:return viewScope.pkm_nayta_viikko;}">
+				<div class="pk-viikko">
+					<xp:text escape="false" id="viikkokuorma">
+						<xp:this.value><![CDATA[#{javascript:return fi.edux.Paivakuormitus.viikon_kuormitus_html(viewScope.ovet_rakenteittain2,viewScope.pk_norjat,viewScope.viikko);}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</xp:panel>
+		</div>
+
+		<!-- ================= PAIVAN SARJAT ================= -->
+		<xp:div styleClass="pk-lista">
+			<xp:this.attrs>
+				<xp:attr name="data-paiva" value="#{viewScope.pkm_paiva}"></xp:attr>
+			</xp:this.attrs>
+			<xp:repeat id="repeat1" rows="200" var="tsw">
+				<xp:this.value><![CDATA[#{javascript:return viewScope.viikon_data.get(viewScope.pkm_paiva);}]]></xp:this.value>
+				<xp:div>
+					<xp:this.styleClass><![CDATA[#{javascript:if(fi.edux.Paivakuormitus.on_sakkosarja(viewScope.pk_jarjestykset,tsw)){
+	return "pk-kortti pkm-kortti pkm-sakko";
+}
+if(fi.edux.Paivakuormitus.on_rastissa(tsw)){
+	return "pk-kortti pkm-kortti pkm-rasti";
+}
+return "pk-kortti pkm-kortti";}]]></xp:this.styleClass>
+					<xp:this.attrs>
+						<xp:attr name="data-id" value="#{javascript:return tsw.getTilaussarjaid();}"></xp:attr>
+					</xp:this.attrs>
+					<div class="pkm-nimirivi">
+						<span class="pk-kahva" title="Raahaa eri kohtaan">⋮⋮</span>
+						<xp:text escape="true" styleClass="pkm-nro">
+							<xp:this.value><![CDATA[#{javascript:var nro = viewScope.jarjestysnumerot.get(tsw.getTilaussarjaid());
+return nro == null ? "" : nro + ".";}]]></xp:this.value>
+						</xp:text>
+						<xp:text escape="true" styleClass="pkm-nimi" value="#{javascript:return tsw.getSarjan_nimi();}"></xp:text>
+					</div>
+					<xp:text escape="true" styleClass="pkm-merkki pkm-m-sakko">
+						<xp:this.rendered><![CDATA[#{javascript:return fi.edux.Paivakuormitus.on_sakkosarja(viewScope.pk_jarjestykset,tsw);}]]></xp:this.rendered>
+						<xp:this.value><![CDATA[#{javascript:var teksti = viewScope.pk_sakot.get(tsw.getTilaussarjaid());
+return (teksti == null || "".equals("" + teksti)) ? "SAKKO" : teksti;}]]></xp:this.value>
+					</xp:text>
+					<xp:text escape="true" styleClass="pkm-merkki pkm-m-rasti">
+						<xp:this.rendered><![CDATA[#{javascript:return fi.edux.Paivakuormitus.on_rastissa(tsw);}]]></xp:this.rendered>
+						<xp:this.value><![CDATA[#{javascript:return "RÄSTI, toimitusviikko " + tsw.getToimitusviikko() + "/" + tsw.getToimitusvuosi();}]]></xp:this.value>
+					</xp:text>
+					<span class="pk-lupaus">
+						<xp:link escape="true" id="lupauslinkki">
+							<xp:this.styleClass><![CDATA[#{javascript:if("".equals("" + fi.edux.Paivakuormitus.lupausteksti(viewScope.pk_lupaukset,tsw))){
+	return "pk-lupaus-tyhja";
+}
+return fi.edux.Paivakuormitus.lupaus_ylittyy(viewScope.pk_lupaukset,tsw) ? "pk-lupaus-ylittyy" : "";}]]></xp:this.styleClass>
+							<xp:this.text><![CDATA[#{javascript:var teksti = "" + fi.edux.Paivakuormitus.lupausteksti(viewScope.pk_lupaukset,tsw);
+if("".equals(teksti)){
+	return "+ luvattu toimitus";
+}
+if(fi.edux.Paivakuormitus.lupaus_ylittyy(viewScope.pk_lupaukset,tsw)){
+	teksti += " – TUOTANTOPÄIVÄ ON LUPAUKSEN JÄLKEEN";
+}
+return teksti;}]]></xp:this.text>
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+								<xp:this.action><![CDATA[#{javascript:viewScope.pk_lupaus_sarjan_nimi = tsw.getSarjan_nimi();
+viewScope.pk_lupausviesti = "";
+viewScope.pk_lupausrivit = fi.edux.Paivakuormitus.sarjan_lupaukset(Tilauskanta,tsw);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:link>
+					</span>
+					<div class="pkm-napit">
+						<xp:div id="pkm_t4" styleClass="pkm-nappi" title="Aikaisemmaksi">
+							▲
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+								<xp:this.action><![CDATA[#{javascript:fi.edux.Paivakuormitus.siirra_sarja_ylos(viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.viikko,viewScope.rakenne,tsw);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:div>
+						<xp:div id="pkm_t5" styleClass="pkm-nappi" title="Myöhemmäksi">
+							▼
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+								<xp:this.action><![CDATA[#{javascript:fi.edux.Paivakuormitus.siirra_sarja_alas(viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.viikko,viewScope.rakenne,tsw);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:div>
+						<span class="pkm-vali"></span>
+						<!-- paivan vaihto: samat ehdot kuin tyopoytasivulla -->
+						<xp:repeat id="paivanapit" rows="5" var="tuotantopv" value="#{javascript:return ['ma','ti','ke','to','pe'];}">
+							<xp:this.rendered><![CDATA[#{javascript:return context.getUser().getRoles().contains('[JOHTO]') || Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus");}]]></xp:this.rendered>
+							<xp:div id="pkm_t6">
+								<xp:this.styleClass><![CDATA[#{javascript:var luokka = "pkm-nappi";
+if(("" + tuotantopv) == ("" + tsw.getTuotantopaiva())){
+	luokka += " pkm-on";
+}
+if(Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus")){
+	luokka += " pkm-vahvistus";
+}
+return luokka;}]]></xp:this.styleClass>
+								<xp:text escape="true" value="#{javascript:return tuotantopv;}"></xp:text>
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+									<xp:this.action><![CDATA[#{javascript:if(("" + tuotantopv) != ("" + tsw.getTuotantopaiva())){
+	var paivasiirto_lkm = Tilauskanta.siirra_sarja_paivalle(tsw,tuotantopv);
+	viewScope.ovet_rakenteittain2.get(tsw.getTilaussarjaid()).setTuotantopaiva(tuotantopv);
+	fi.edux.Paivakuormitus.paiva_vaihdettu_kasin(viewScope.pk_jarjestykset,viewScope.pk_kasin,tsw);
+	Tilauskanta.siirraSarja(tsw.getTilaussarjaid(),paivasiirto_lkm);
+	viewScope.jakoviesti = tsw.getSarjan_nimi() + " siirretty päivälle " + tuotantopv + ".";
+}}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:div>
+						</xp:repeat>
+						<span class="pkm-vali"></span>
+						<xp:comboBox id="viikkosiirto" title="Siirrä toiselle viikolle" styleClass="pkm-vko"
+							value="#{viewScope.pk_siirtoviikot[tsw.tilaussarjaid]}">
+							<xp:this.rendered><![CDATA[#{javascript:return context.getUser().getRoles().contains('[JOHTO]') || Tilauskanta.hae_tila(tsw).contains("Tilausvahvistus");}]]></xp:this.rendered>
+							<xp:selectItem itemLabel="Vko" itemValue=""></xp:selectItem>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Tilauskanta.hae_tuotantoviikkovalintalista();}]]></xp:this.value>
+							</xp:selectItems>
+							<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+								<xp:this.action><![CDATA[#{javascript:var uusi_viikko = viewScope.pk_siirtoviikot.get(tsw.getTilaussarjaid());
+viewScope.pk_siirtoviikot.clear();
+fi.edux.Paivakuormitus.vaihda_tuotantoviikko(Tilauskanta,viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,tsw,uusi_viikko);
+viewScope.jakoviesti = tsw.getSarjan_nimi() + " siirretty viikolle " + uusi_viikko + ".";}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:comboBox>
+					</div>
+				</xp:div>
+			</xp:repeat>
+		</xp:div>
+		<xp:text escape="true" styleClass="pkm-tyhja" tagName="div" value="Ei sarjoja tälle päivälle.">
+			<xp:this.rendered><![CDATA[#{javascript:return viewScope.viikon_data.get(viewScope.pkm_paiva).size() == 0;}]]></xp:this.rendered>
+		</xp:text>
+
+		<!-- ================= VIIKON TOIMINNOT ================= -->
+		<div class="pkm-laatikko">
+			<div class="pkm-laatikko-otsikko">
+				<xp:link escape="true" id="toimintolinkki">
+					<xp:this.text><![CDATA[#{javascript:return viewScope.pkm_nayta_toiminnot ? "Piilota" : "Näytä";}]]></xp:this.text>
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:viewScope.pkm_nayta_toiminnot = !viewScope.pkm_nayta_toiminnot;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:link>
+				Viikon toiminnot
+			</div>
+			<xp:panel rendered="#{javascript:return viewScope.pkm_nayta_toiminnot;}">
+				<xp:button value="Jaa viikon sarjat päiville" id="jakonappi" styleClass="pkm-iso">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm message="Jaetaanko viikon sarjat päiville sarjan nimen ja päiväkapasiteetin mukaan? Käsin siirrettyihin sarjoihin ei kosketa."></xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:viewScope.jakoviesti = fi.edux.Paivakuormitus.jaa_viikko_paiville(Tilauskanta,viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.pk_norjat,viewScope.pk_kasin,viewScope.viikko);}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Peru jako" id="perunappi" styleClass="pkm-iso">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm message="Perutaanko viikon automaattijako? Sarjat palautetaan päiville ja järjestykseen, joissa ne olivat ennen jakoa."></xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:viewScope.jakoviesti = fi.edux.Paivakuormitus.peru_jako(Tilauskanta,viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset,viewScope.viikko);}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Tallenna työlista" id="tyolistanappi" styleClass="pkm-iso">
+					<xp:this.disabled><![CDATA[#{javascript:return !context.getUser().getRoles().contains('[JOHTO]');}]]></xp:this.disabled>
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="paivapaneeli" onStart="pkTyoskentelee(true);" onComplete="pkTyoskentelee(false); pkAlustaRaahaus();" onError="pkVirhe();">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm message="Tallennetaanko työlistat työpisteille tässä järjestyksessä?"></xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:fi.edux.Paivakuormitus.muodosta_tyolistat(Tilauskanta,viewScope.ovet_rakenteittain2,viewScope.pk_jarjestykset);
+viewScope.jakoviesti = "Työlistat tallennettu.";}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:text escape="true" style="font-size:13px;color:#66736b">
+					<xp:this.value><![CDATA[#{javascript:return "Työlistat tallennettu " + Tilauskanta.hae_tyolistan_viimeisin_tallennusaika();}]]></xp:this.value>
+				</xp:text>
+			</xp:panel>
+		</div>
+	</xp:panel>
+</xp:view>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="622" sequence="352" unid="3C4A7096AA399A24C225883D0028AE4E">
+<created><datetime dst="true">20220509T102420,62+03</datetime></created>
+<modified><datetime>20261111T131512,61+02</datetime></modified>
+<revised><datetime>20261111T131512,60+02</datetime></revised>
+<lastaccessed><datetime>20261111T131512,61+02</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145956,76+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4;</text></item>
+<item name="$TITLE"><text>cc_tyolista.xsp</text></item>
+
+
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+
+
+
+<item name="$FileNames" sign="true"><text>cc_tyolista.xsp</text></item></note>

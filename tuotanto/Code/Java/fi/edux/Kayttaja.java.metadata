@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="37e" sequence="18" unid="7ABD21DC5982663AC22584D50025871D">
+<created><datetime>20191219T084954,21+02</datetime></created>
+<modified><datetime dst="true">20260818T145249,61+03</datetime></modified>
+<revised><datetime>20250203T101556,49+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145249,61+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145249,61+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Kayttaja.java</text></item>
+
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Kayttaja.java</text></item>
+
+</note>

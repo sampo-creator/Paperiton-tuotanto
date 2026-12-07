@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+<div class="row">
+<div class="col-lg-2">
+Solu
+</div>
+<div class="col-lg-2">
+Viikko
+</div>
+<div class="col-lg-2">
+Työpiste
+</div>
+</div>
+<div class="row">
+<div class="col-lg-2">
+<xp:comboBox id="comboBox1" value="#{To.valittupolku}">
+		<xp:selectItems>
+			<xp:this.value><![CDATA[#{javascript:To.getPolkulista()}]]></xp:this.value>
+		</xp:selectItems>
+		<xp:selectItem itemLabel="Valitse"></xp:selectItem>
+		<xp:eventHandler event="onchange" submit="true"
+			refreshMode="partial" refreshId="polkudiv">
+		</xp:eventHandler></xp:comboBox>
+</div>
+<div class="col-lg-2">
+<xp:comboBox id="comboBox2"  value="#{To.valittuvko}">
+		<xp:selectItems>
+			<xp:this.value><![CDATA[#{javascript:To.getSuodatus_vko()}]]></xp:this.value>
+		</xp:selectItems>
+		<xp:selectItem itemLabel="Valitse"></xp:selectItem>
+	
+		<xp:eventHandler event="onchange" submit="true"
+			refreshMode="partial" refreshId="polkudiv">
+		</xp:eventHandler></xp:comboBox>
+</div>
+<div class="col-lg-2">
+	<xp:comboBox id="comboBox3"  value="#{To.valittupiste}">
+		<xp:selectItems>
+			<xp:this.value><![CDATA[#{javascript:To.getSuodatus_tyopiste()}]]></xp:this.value>
+		</xp:selectItems>
+		<xp:selectItem itemLabel="Valitse"></xp:selectItem>
+	
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="partial" refreshId="polkudiv">
+		</xp:eventHandler></xp:comboBox>
+</div>
+</div>
+<div class="row">
+<div class="col-lg-2">
+<xp:button value="Hae" id="button2">
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:To.Hae();}]]></xp:this.action>
+				</xp:eventHandler></xp:button>
+</div>
+</div>
+		
+		
+		
+			
+			<xp:div id="polkudiv">
+
+		
+		<table class="table table-condensed">
+		<tr>
+		<th>
+		Toimituserä
+		</th>
+		<th>
+		Vaihe
+		</th>
+		<th>
+		Toimitus tehtaalta
+		</th>
+		<th>
+		Kesto
+		</th>
+		<th>
+		Kuittaus
+		</th>
+		</tr>
+		<xp:repeat id="repeat1" rows="30"
+			value="#{javascript:To.suodatettu();}" var="tyo">
+			<tr>
+			<td>
+				<xp:label value="#{tyo.era}" id="label1"></xp:label>
+			</td>
+				<td>
+					<xp:label
+						value="#{javascript:To.haeTehtavanimi(tyo.getTuotantopolkuid(),tyo.getTuotantostepid());}"
+						id="label5">
+					</xp:label>
+				</td>
+				<td>
+					<xp:label value="#{tyo.deadline}" id="label2"></xp:label>
+				</td>
+				<td>
+					<xp:label
+						value="#{javascript:tyo.getKesto().toFixed(1);}" id="label3">
+					</xp:label>
+				</td>
+				<td>
+					<xp:button value="OK" id="button1"
+						rendered="#{javascript:return (tyo.getKuitattu()==null);}">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:tyo.Kuittaa();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+					<xp:label value="#{tyo.kuitattu}" id="label4"></xp:label>
+				</td>
+			</tr>
+
+		</xp:repeat>
+		
+		
+		</table>
+		
+		
+		
+		
+
+	</xp:div>
+
+
+</xp:view>

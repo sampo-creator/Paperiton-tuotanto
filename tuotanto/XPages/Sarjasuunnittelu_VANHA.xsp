@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		} 
+		
+To.tallenna_tyolista(true);
+Toc.tyhjenna_kuittausloki();
+		}]]></xp:this.beforePageLoad>
+	<xc:navbar title="Edux tuotanto"></xc:navbar>
+	<div class="row">
+		<div class="col-lg-1"></div>
+		<div class="col-lg-2">
+			<div class="row">
+				<div clas="col">
+					<xp:comboBox id="comboBox3" value="#{To.valittupiste}">
+						<xp:this.rendered><![CDATA[#{javascript:return (viewScope.naytapiste!=null || "Valitse".equals(To.getValittupiste())) }]]></xp:this.rendered>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:To.getSuodatus_tyopiste()}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:selectItem itemLabel="Valitse työpiste"
+							itemValue="Valitse">
+						</xp:selectItem>
+
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="partial" refreshId="polkudiv">
+						</xp:eventHandler>
+					</xp:comboBox>
+					<xp:link escape="true" text="" id="link6" styleClass="btn btn-md btn-default">
+						<xp:this.rendered><![CDATA[#{javascript:return viewScope.naytapiste==null && (!"Valitse".equals(To.getValittupiste()));}]]></xp:this.rendered>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.naytapiste="1";}]]></xp:this.action>
+						</xp:eventHandler>
+						<i class="fa fa-cogs fa-lg"></i>
+					</xp:link>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-1">
+			<xp:link escape="true" text="" id="link4" styleClass="btn btn-md btn-default">
+				<xp:this.rendered><![CDATA[#{javascript:return viewScope.naytapiste!=null || ("Valitse".equals(To.getValittupiste()));}]]></xp:this.rendered>
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kayttaja.setValittupiste(To.getValittupiste());
+Kayttaja.Tallenna();
+viewScope.naytapiste = null;}]]></xp:this.action>
+				</xp:eventHandler>
+
+				<i class="fa fa-save fa-lg"></i>
+			</xp:link>
+
+		</div>
+		<div class="col-lg-3 text-center">
+			<ul class="pagination">
+				<li>
+					<xp:link escape="true" id="link2" text=" ">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.miinusviikko()}]]></xp:this.action>
+						</xp:eventHandler>
+						<span aria-hidden="true">&#171;</span>
+					</xp:link>
+				</li>
+				<li class="active">
+					<xp:link escape="true" text="#{javascript:To.getValittuvko();}"
+						id="link7">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.resetviikko();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:link>
+				</li>
+				<li>
+					<xp:link escape="true" id="link3" text=" ">
+
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.plusviikko()}]]></xp:this.action>
+						</xp:eventHandler>
+						<span aria-hidden="true">&#187;</span>
+					</xp:link>
+				</li>
+			</ul>
+		</div>
+		<div class="col-lg-3">
+		</div>
+		<div class="col-lg-3">
+		</div>
+		<div class="col-lg-2">
+		<div class="row">
+			<div class="col-lg-12">
+					<xp:text escape="true" id="computedField6">
+						<xp:this.value><![CDATA[#{javascript:return "Suunnitelma lähetetty tuotantoon " + To.hae_tyolistan_viimeisin_tallennusaika();}]]></xp:this.value>
+					</xp:text>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-lg-12">
+					<xp:button value="Lähetä suunnitelma tuotantoon"
+						id="button2" styleClass="btn btn-block">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.tallenna_tyolista(false);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+			</div>
+						</div>
+		<div class="row">
+		<div class="col-lg-12">
+			<xp:button value="Työt, joille voi tilata lasit" id="button6"
+								styleClass="btn btn-block btn-primary">
+								<xp:eventHandler event="onclick" submit="true"
+									refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{
+				To.tyot_joille_voi_tilata_lasit();
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+								<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;">
+								</span>
+							</xp:button>
+		</div>
+		</div>
+		</div>
+
+	</div>
+
+	<xp:div id="polkudiv">
+		<div class="row">
+			<div class="col-lg-1"></div>
+			<div class="col-lg-9">
+				<div class="row">
+					<xp:repeat id="repeat2" rows="100"
+						value="#{javascript:To.sarjaviikkolista().entrySet()}" var="paiva">
+						<div class="col-lg-2">
+
+							<ul class="list-group">
+
+								<xp:text escape="false" id="computedField4">
+									<xp:this.value><![CDATA[#{javascript:var txt = "<li class=\"list-group-item";
+var lisatyyli=" active";
+var pvyht = To.ovetyht(paiva.getValue());
+var otsikko = paiva.getKey() + "<br /> ";
+otsikko+=pvyht.toFixed(0) + " kpl";
+
+return txt + lisatyyli + "\">" + otsikko;
+
+
+}]]></xp:this.value>
+								</xp:text>
+
+								<xp:text escape="false" id="computedField2">
+									<xp:this.value><![CDATA[#{javascript:return "</li>";}]]></xp:this.value>
+								</xp:text>
+								<xp:repeat id="repeat3" rows="300" value="#{paiva.value}"
+									var="tyoera" indexVar="tidx">
+									<li class="list-group-item">
+										<div class="row">
+											<div class="col-sm-12">
+											<xp:text escape="true"
+												id="computedField1"
+												style="font-weight:bold;color:rgb(255,0,0)">
+												<xp:this.value><![CDATA[#{javascript:"Vahvistamaton deadline!"}]]></xp:this.value>
+												<xp:this.rendered><![CDATA[#{javascript:if("vahvistamaton" == tyoera.getTila()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+											</xp:text>
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-sm-12">
+												<xp:label id="label4" styleClass="small"
+													value="#{javascript:return tyoera.getJarjestys();}" rendered="false">
+
+												</xp:label>
+												  
+												<xp:panel>
+													<xp:this.rendered><![CDATA[#{javascript:if(!"vahvistamaton".equals(tyoera.getTila())){
+	return true;
+}
+return false;}]]></xp:this.rendered>				
+													<xp:div id="div1">
+														<xp:this.styleClass><![CDATA[#{javascript:if("Kyllä".equals(tyoera.getKiireellinen())){
+	return "btn btn-danger";
+}
+return "btn btn-default";}]]></xp:this.styleClass>
+														<xp:text
+															escape="true" id="computedField5">
+															<xp:this.value><![CDATA[#{javascript:if("Kyllä".equals(tyoera.getKiireellinen())){
+	return "Kiireellinen";
+}
+return "Kiireetön";}]]></xp:this.value>
+														</xp:text>
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:if("Kyllä".equals(tyoera.getKiireellinen())){
+	To.merkkaa_kiireelliseksi("",tyoera);
+}
+else{
+	To.merkkaa_kiireelliseksi("Kyllä",tyoera);
+}}]]></xp:this.action>
+														</xp:eventHandler>
+														</xp:div>
+ 
+													<!-- 
+													<xp:button
+														id="button2" value="Ei kiireellinen">
+														<xp:this.rendered><![CDATA[#{javascript:return !"Kyllä".equals(tyoera.getKiireellinen());}]]></xp:this.rendered>
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:tyoera.merkkaa_kiireelliseksi();
+															tyoera.setKiireellinen("Kyllä");
+															}]]></xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+													<xp:button
+														id="button3" value="Kiireellinen"
+														styleClass="btn btn-danger">
+														<xp:this.rendered><![CDATA[#{javascript:return "Kyllä".equals(tyoera.getKiireellinen());}]]></xp:this.rendered>
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:tyoera.merkkaa_kiireelliseksi();
+															tyoera.setKiireellinen("");
+															}]]></xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+													  -->  
+												</xp:panel>
+												</div>
+												
+										</div>
+										<div class="row">
+											<div class="col-sm-12">
+												<h4>
+													<xp:label id="label1">
+														<xp:this.value><![CDATA[#{javascript:var tsid = tyoera.getSarjaid();
+return To.sarjaotsikko(tsid);}]]></xp:this.value>
+													</xp:label>
+													<br />
+													<xp:label id="label2" styleClass="small"
+														value="#{javascript:return tyoera.getKuvaus();}">
+
+													</xp:label>
+													<br />
+
+													<xp:label id="label3" styleClass="small">
+														<xp:this.value><![CDATA[#{javascript:var ovikpl = tyoera.getOvia().toFixed(0);
+return ovikpl + " kpl";}]]></xp:this.value>
+														<xp:eventHandler event="onclick" submit="true"
+															refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:if (tyoera.isNaytaerittely()) {
+tyoera.setNaytaerittely(false);
+} else {
+tyoera.setNaytaerittely(true);
+}}]]></xp:this.action>
+														</xp:eventHandler>
+													</xp:label>
+													<xp:section id="section1" initClosed="true"
+														header="Tuotteet">
+														<div class="small">
+															<xp:repeat id="repeat1" rows="30"
+																value="#{javascript:tyoera.getTuotteet().entrySet();}"
+																var="tuote">
+
+																<xp:label value="#{tuote.value.tilausnumero}"
+																	id="label5">
+																</xp:label>
+																<xp:label value="#{tuote.value.merkki}" id="label7"
+																	style="padding-left:5.0px;padding-right:5.0px">
+																</xp:label>
+																<xp:label id="label6">
+																	<xp:this.value><![CDATA[#{javascript:var t = tuote.getValue();
+if (t!=null){
+
+return " " + t.getRakenne() + " " + t.getVari();
+
+}}]]></xp:this.value>
+																</xp:label>
+																<br />
+															</xp:repeat>
+														</div>
+													</xp:section>
+
+												</h4>
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-sm-12">
+												<div class="btn-group btn-group-justified">
+													<xp:link escape="true" text="" id="link5"
+														styleClass="btn btn-primary">
+														<xp:eventHandler event="onclick" submit="true"
+															refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:To.siirraSarja(tyoera.getSarjaid(),-1);
+															
+													tyoera.setTila("vahvistettu");
+															}]]></xp:this.action>
+														</xp:eventHandler>
+														<i class="fa fa-arrow-left fa-lg">
+														</i>
+													</xp:link>
+
+													<xp:link escape="true" text="" id="link8"
+														styleClass="btn btn-primary text-center">
+														<xp:eventHandler event="onclick" submit="true"
+															refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:To.nostaSarja(tyoera.getSarjaid(),paiva.getValue());}]]></xp:this.action>
+														</xp:eventHandler>
+														<i class="fa fa-arrow-up fa-lg">
+														</i>
+													</xp:link>
+
+
+													<xp:link escape="true" text="" id="link1"
+														styleClass="btn btn-primary">
+														<xp:eventHandler event="onclick" submit="true"
+															refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:
+															To.siirraSarja(tyoera.getSarjaid(),1);
+															
+													tyoera.setTila("vahvistettu");
+															}]]></xp:this.action>
+														</xp:eventHandler>
+														<i class="fa fa-arrow-right fa-lg">
+														</i>
+													</xp:link>
+												</div>
+											</div>
+
+										</div>
+										<xp:panel>
+
+
+											<div class="row">
+												<div clas="col-sm-12">
+													Siirrä monta päivää
+				</div>
+											</div>
+											<div class="row">
+												<div clas="col-sm-12">
+													<xp:inputText id="inputText17"
+														value="#{tyoera.siirra_monta_paivaa}">
+														<xp:this.converter>
+															<xp:convertNumber type="number"
+																integerOnly="true">
+															</xp:convertNumber>
+														</xp:this.converter>
+													</xp:inputText>
+												</div>
+											</div>
+											<div class="row">
+												<div class="col-sm-12">
+													<xp:button value="Siirrä" id="button1"
+														styleClass="btn btn-block">
+													
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:
+													To.siirraSarja_monta_paivaa(tyoera);
+													tyoera.setTila("vahvistettu");
+													}]]></xp:this.action>
+												</xp:eventHandler></xp:button>
+						</div>
+										</div>
+									</xp:panel>
+									</li>
+								
+								</xp:repeat>
+									
+							</ul>
+						</div>
+					</xp:repeat>
+				</div>
+
+			</div>
+			<div class="col-lg-2">
+				<div class="panel panel-info">
+					<div class="panel-body">
+					<xc:kuormachart></xc:kuormachart>
+
+					<xp:text escape="true" id="computedField3">
+							<xp:this.value><![CDATA[#{javascript:var vp = To.getValittupiste();
+var tp = To.getTyopisteet().get(vp);
+var txt = "Viikkokuorma " + To.getViikkokuorma().toFixed(0);
+if (tp!=null) {
+	//var pvk = tp.getPvkapasiteetti()*5;
+	var pvk = To.viikkokapasiteetti(To.getValittupiste(),To.getValittuvko());
+	txt+=" / " + pvk.toFixed(1) + " h";
+}
+
+return txt;}]]></xp:this.value>
+						</xp:text>
+					</div>
+				</div>
+			</div>
+		</div>
+	</xp:div>
+	<xc:cc_dlgvaihe id="ohitus" rendered="false"></xc:cc_dlgvaihe>
+</xp:view>

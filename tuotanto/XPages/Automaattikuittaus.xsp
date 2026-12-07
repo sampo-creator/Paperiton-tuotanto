@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+         xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+		if (sessionScope.viimeisimmat_kuittaukset == null) {
+			sessionScope.viimeisimmat_kuittaukset = [];
+		}
+		if (sessionScope.kuittaus_ok_maara == null) {
+			sessionScope.kuittaus_ok_maara = 0;
+		}
+		if (sessionScope.kuittaus_virhe_maara == null) {
+			sessionScope.kuittaus_virhe_maara = 0;
+		}
+	}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+		viewScope.tyopisteid = context.getUrlParameter("tyopisteid");
+		viewScope.tyyppi     = context.getUrlParameter("tyyppi");
+	}]]></xp:this.afterPageLoad>
+
+	<!-- Inline styles – no external CSS needed -->
+	<xp:this.resources>
+		<xp:styleSheet>
+			<xp:this.contents><![CDATA[
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f4f2; color: #1a1a1a; }
+
+.page-wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* Header */
+.top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.top-bar h1 { font-size: 22px; font-weight: 600; color: #111; }
+.clock { font-size: 15px; color: #666; font-variant-numeric: tabular-nums; font-family: monospace; }
+
+/* Scan card */
+.scan-card { background: #fff; border: 1px solid #e0e0dc; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+.scan-label { font-size: 13px; color: #888; margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.scan-input { width: 100%; font-size: 26px; font-family: monospace; padding: 12px 16px; border: 2px solid #d0d0ca; border-radius: 8px; background: #fafaf8; color: #111; outline: none; letter-spacing: 3px; }
+.scan-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+/* Status badge */
+.status-row { margin-top: 14px; min-height: 36px; display: flex; align-items: center; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+.badge-idle  { background: #f0f0ec; color: #555; }
+.badge-ok    { background: #d1fae5; color: #065f46; }
+.badge-err   { background: #fee2e2; color: #991b1b; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+/* Counters */
+.counter-row { display: flex; gap: 12px; margin-bottom: 16px; }
+.counter { flex: 1; background: #fff; border: 1px solid #e0e0dc; border-radius: 10px; padding: 14px 16px; text-align: center; }
+.counter-num { font-size: 32px; font-weight: 600; line-height: 1; }
+.counter-lbl { font-size: 12px; color: #888; margin-top: 4px; }
+.c-tot { color: #111; }
+.c-ok  { color: #059669; }
+.c-err { color: #dc2626; }
+
+/* Log card */
+.log-card { background: #fff; border: 1px solid #e0e0dc; border-radius: 12px; padding: 20px; }
+.log-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.log-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; }
+.clear-btn { font-size: 12px; color: #888; background: none; border: none; cursor: pointer; padding: 3px 8px; border-radius: 6px; }
+.clear-btn:hover { background: #f0f0ec; color: #333; }
+.log-list { display: flex; flex-direction: column; gap: 6px; max-height: 480px; overflow-y: auto; }
+.log-entry { display: flex; align-items: baseline; gap: 12px; padding: 12px 14px; border-radius: 8px; font-size: 19px; line-height: 1.4; }
+.log-ok  { background: #f0fdf4; color: #14532d; }
+.log-err { background: #fff1f2; color: #881337; }
+.log-time { font-size: 15px; font-family: monospace; opacity: 0.65; white-space: nowrap; flex-shrink: 0; }
+.log-code { font-family: monospace; font-weight: 600; }
+.log-msg  { flex: 1; }
+.empty-state { text-align: center; padding: 32px 0; color: #aaa; font-size: 17px; }
+
+/* Keep-alive placeholder hidden */
+.hidden { display: none; }
+			]]></xp:this.contents>
+		</xp:styleSheet>
+	</xp:this.resources>
+
+	<div class="page-wrap">
+
+		<!-- Header -->
+		<div class="top-bar">
+			<h1>
+				<xp:text escape="true" id="stationTitle">
+					<xp:this.value><![CDATA[#{javascript:
+						var n = Toc.tyopistenimi(viewScope.tyopisteid);
+						return (n != null && n != "") ? n : "Viivakoodikuittaus";
+					}]]></xp:this.value>
+				</xp:text>
+			</h1>
+			<span class="clock" id="clock">--:--:--</span>
+		</div>
+
+		<xp:panel id="mainPanel">
+
+			<!-- Scan input card -->
+			<div class="scan-card">
+				<div class="scan-label">Skannaa oven viivakoodi</div>
+
+				<xp:inputText id="barcodeInput" styleClass="scan-input">
+					<xp:this.attrs>
+						<xp:attr name="placeholder" value="▎" />
+						<xp:attr name="autocomplete" value="off" />
+						<xp:attr name="autofocus" value="autofocus" />
+					</xp:this.attrs>
+					<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+						<xp:this.script><![CDATA[
+							document.getElementById('statusRow').innerHTML =
+								'<span class="badge badge-idle"><span class="dot"></span>Kuitataan…</span>';
+						]]></xp:this.script>
+						<xp:this.action><![CDATA[#{javascript:
+							var koodi = getComponent("barcodeInput").getValue();
+							if (koodi != null && !"".equals(koodi.trim())) {
+								var viesti = Toc.kuittaa_yksi_ovi_viivakoodilla(
+									koodi.trim(),
+									viewScope.tyopisteid,
+									viewScope.tyyppi
+								);
+								var aika = Toc.hae_aika();
+								var ok = (viesti != null && !viesti.toLowerCase().contains("virhe")
+									&& !viesti.toLowerCase().contains("ei löydy")
+									&& !viesti.toLowerCase().contains("epäonnistui"));
+								if (ok) {
+									sessionScope.kuittaus_ok_maara = sessionScope.kuittaus_ok_maara + 1;
+									sessionScope.viimeisin_tila = "ok";
+									sessionScope.viimeisin_viesti = viesti;
+								} else {
+									sessionScope.kuittaus_virhe_maara = sessionScope.kuittaus_virhe_maara + 1;
+									sessionScope.viimeisin_tila = "virhe";
+									sessionScope.viimeisin_viesti = viesti;
+								}
+								sessionScope.viimeisimmat_kuittaukset.unshift(
+									aika + "|" + koodi.trim() + "|" + (ok ? "ok" : "virhe") + "|" + viesti
+								);
+							}
+							getComponent("barcodeInput").setValue("");
+						}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:inputText>
+
+				<!-- Status badge -->
+				<div class="status-row" id="statusRow">
+					<xp:text escape="false" id="statusBadge">
+						<xp:this.value><![CDATA[#{javascript:
+							var tila = sessionScope.viimeisin_tila;
+							var viesti = sessionScope.viimeisin_viesti;
+							if (tila == null) {
+								return '<span class="badge badge-idle"><span class="dot"></span>Odottaa skannausta</span>';
+							} else if ("ok".equals(tila)) {
+								return '<span class="badge badge-ok"><span class="dot"></span>' + viesti + '</span>';
+							} else {
+								return '<span class="badge badge-err"><span class="dot"></span>' + viesti + '</span>';
+							}
+						}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</div>
+
+			<!-- Counters -->
+			<div class="counter-row">
+				<div class="counter">
+					<div class="counter-num c-tot">
+						<xp:text escape="true" id="cntTotal">
+							<xp:this.value><![CDATA[#{javascript:
+								return sessionScope.kuittaus_ok_maara + sessionScope.kuittaus_virhe_maara;
+							}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="counter-lbl">Yhteensä</div>
+				</div>
+				<div class="counter">
+					<div class="counter-num c-ok">
+						<xp:text escape="true" id="cntOk" value="#{sessionScope.kuittaus_ok_maara}" />
+					</div>
+					<div class="counter-lbl">Onnistuneet</div>
+				</div>
+				<div class="counter">
+					<div class="counter-num c-err">
+						<xp:text escape="true" id="cntErr" value="#{sessionScope.kuittaus_virhe_maara}" />
+					</div>
+					<div class="counter-lbl">Epäonnistuneet</div>
+				</div>
+			</div>
+
+			<!-- Log -->
+			<div class="log-card">
+				<div class="log-header">
+					<span class="log-title">Kuittausloki</span>
+					<xp:button value="Tyhjennä loki" id="clearBtn" styleClass="clear-btn">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:
+								sessionScope.viimeisimmat_kuittaukset = [];
+								sessionScope.kuittaus_ok_maara   = 0;
+								sessionScope.kuittaus_virhe_maara = 0;
+								sessionScope.viimeisin_tila   = null;
+								sessionScope.viimeisin_viesti = null;
+							}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<div class="log-list">
+					<xp:text escape="false" id="emptyMsg">
+						<xp:this.rendered><![CDATA[#{javascript:
+							return sessionScope.viimeisimmat_kuittaukset == null
+								|| sessionScope.viimeisimmat_kuittaukset.size() == 0;
+						}]]></xp:this.rendered>
+						<xp:this.value><![CDATA[#{javascript:
+							return '<div class="empty-state">Ei vielä kuittauksia</div>';
+						}]]></xp:this.value>
+					</xp:text>
+
+					<xp:repeat id="logRepeat" rows="100" var="lokirivi">
+						<xp:this.value><![CDATA[#{javascript:
+							return sessionScope.viimeisimmat_kuittaukset;
+						}]]></xp:this.value>
+						<xp:text escape="false" id="logRow">
+							<xp:this.value><![CDATA[#{javascript:
+								// Format: "HH:MM:SS|KOODI|ok/virhe|viesti"
+								var osat = lokirivi.split("\\|");
+								var aika  = osat.length > 0 ? osat[0] : "";
+								var koodi = osat.length > 1 ? osat[1] : "";
+								var tila  = osat.length > 2 ? osat[2] : "virhe";
+								var msg   = osat.length > 3 ? osat[3] : "";
+								var cls   = "ok".equals(tila) ? "log-ok" : "log-err";
+								var ikoni = "ok".equals(tila) ? "✓" : "✗";
+								return '<div class="log-entry ' + cls + '">'
+									+ '<span class="log-time">' + aika + '</span>'
+									+ '<span class="log-msg"><span class="log-code">' + koodi + '</span>'
+									+ ' — ' + ikoni + ' ' + msg + '</span>'
+									+ '</div>';
+							}]]></xp:this.value>
+						</xp:text>
+					</xp:repeat>
+				</div>
+			</div>
+
+		</xp:panel><!-- /mainPanel -->
+
+	</div><!-- /page-wrap -->
+
+	<!-- Clock script -->
+	<xp:scriptBlock id="clockScript">
+		<xp:this.value><![CDATA[
+			function padZ(n){ return n < 10 ? '0'+n : n; }
+			function tickClock(){
+				var d = new Date();
+				var el = document.getElementById('clock');
+				if(el) el.textContent = padZ(d.getHours())+':'+padZ(d.getMinutes())+':'+padZ(d.getSeconds());
+			}
+			tickClock();
+			setInterval(tickClock, 1000);
+
+			// Re-focus barcode input after every page load
+			XSP.addOnLoad(function(){
+				var inp = document.querySelector('.scan-input');
+				if(inp){ inp.focus(); }
+			});
+		]]></xp:this.value>
+	</xp:scriptBlock>
+
+	<!-- Session keep-alive (every 10 min) -->
+	<xp:text id="keepAlive" styleClass="hidden" escape="true"
+		value="#{javascript:Toc.blankRefresh();}">
+	</xp:text>
+	<xp:scriptBlock id="keepAliveScript">
+		<xp:this.value><![CDATA[
+			XSP.addOnLoad(function(){
+				setInterval(function(){
+					XSP.partialRefreshPost("#{id:keepAlive}", {});
+				}, 600000);
+			});
+		]]></xp:this.value>
+	</xp:scriptBlock>
+
+</xp:view>

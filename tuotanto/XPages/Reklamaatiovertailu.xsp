@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+	<div style="padding:20px;">
+		<h4>Valmistusmäärät vs. reklamaatiot (vertailuversio)</h4>
+		<p>
+			<xp:text escape="true" id="computedField2">
+				<xp:this.value><![CDATA[#{javascript:
+var sdf = new java.text.SimpleDateFormat("dd.MM.yyyy");
+var cal = java.util.Calendar.getInstance(java.util.Locale.GERMANY);
+cal.setFirstDayOfWeek(java.util.Calendar.MONDAY);
+cal.setMinimalDaysInFirstWeek(4);
+var alkustr = context.getUrlParameter("alku");
+if (alkustr != null && !"".equals(alkustr)) {
+	cal.setTime(sdf.parse(alkustr));
+}
+cal.set(java.util.Calendar.DAY_OF_WEEK, java.util.Calendar.MONDAY);
+viewScope.put("vrt_maanantai", cal.getTime());
+var loppu = java.util.Calendar.getInstance();
+loppu.setTime(cal.getTime());
+loppu.add(java.util.Calendar.DATE, 6);
+return "Viikko " + cal.get(java.util.Calendar.WEEK_OF_YEAR) + ": "
+	+ sdf.format(cal.getTime()) + " - " + sdf.format(loppu.getTime());}]]></xp:this.value>
+			</xp:text>
+		</p>
+		<p>
+			<xp:link escape="true" id="linkEd" text="&#171; Edellinen viikko"
+				style="margin-right:20px;">
+				<xp:this.value><![CDATA[#{javascript:
+var sdf = new java.text.SimpleDateFormat("dd.MM.yyyy");
+var cal = java.util.Calendar.getInstance();
+cal.setTime(viewScope.get("vrt_maanantai"));
+cal.add(java.util.Calendar.DATE, -7);
+return "reklamaatiovertailu.xsp?alku=" + sdf.format(cal.getTime());}]]></xp:this.value>
+			</xp:link>
+			<xp:link escape="true" id="linkSeur" text="Seuraava viikko &#187;">
+				<xp:this.value><![CDATA[#{javascript:
+var sdf = new java.text.SimpleDateFormat("dd.MM.yyyy");
+var cal = java.util.Calendar.getInstance();
+cal.setTime(viewScope.get("vrt_maanantai"));
+cal.add(java.util.Calendar.DATE, 7);
+return "reklamaatiovertailu.xsp?alku=" + sdf.format(cal.getTime());}]]></xp:this.value>
+			</xp:link>
+		</p>
+		<table class="table table-striped table-condensed">
+			<xp:repeat id="repeat1" rows="200" var="rivi" indexVar="rivinro">
+				<xp:this.value><![CDATA[#{javascript:
+return fi.edux.Reklamaatiovertailu.hae_viikkovertailu(Toc, viewScope.get("vrt_maanantai"));}]]></xp:this.value>
+				<tr>
+					<xp:repeat id="repeat2" rows="20" var="solu" indexVar="solunro">
+						<xp:this.value><![CDATA[#{javascript:return rivi;}]]></xp:this.value>
+						<td>
+							<xp:text escape="true" id="computedField1"
+								value="#{javascript:return solu;}">
+								<xp:this.style><![CDATA[#{javascript:
+var tyyli = "";
+if (rivinro == 0) {
+	tyyli = "font-weight:bold;";
+}
+if ("YHTEENSÄ".equals(rivi.get(0)) ) {
+	tyyli = "font-weight:bold;border-top:2px solid #333;";
+}
+// Punainen korostus soluille, joissa reklamaatioita
+if (rivinro > 0 && solunro > 0 && solu.indexOf("/") > -1) {
+	var rekl = solu.substring(solu.indexOf("/") + 1, solu.length()).trim();
+	if (!"0".equals(rekl)) {
+		tyyli += "color:rgb(200,0,0);font-weight:bold;";
+	}
+}
+return tyyli;}]]></xp:this.style>
+							</xp:text>
+						</td>
+					</xp:repeat>
+				</tr>
+			</xp:repeat>
+		</table>
+		<p style="color:#777;font-size:90%;">
+			Solun muoto: normaalit kuittaukset / reklamaatiokuittaukset.
+			Punaisella merkityissä soluissa on reklamaatioita. Sivu on
+			lukeva vertailu eikä muuta mitään.
+		</p>
+	</div>
+</xp:view>

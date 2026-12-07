@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<div class="row">
+		<div class="btn-group">
+			<xp:repeat id="repeat1" rows="100" var="viikkonumero">
+
+				<xp:this.value><![CDATA[#{javascript:var viikkonumerot = [];
+for(var i = 1; i < 54; ++i){
+	viikkonumerot.push(i.toString());
+}
+return viikkonumerot;}]]></xp:this.value>
+				<xp:div id="div4">
+					<xp:this.styleClass><![CDATA[#{javascript:if (viewScope.viikko==viikkonumero) {
+return "btn btn-primary btn-sm";
+} else {
+	if(Tilauskanta.viikolla_tilausvahvistuksia(viewScope.ovet_rakenteittain2,viikkonumero)){
+		return "btn btn-danger btn-sm";
+	}
+	else{
+		return "btn btn-default btn-sm";
+	}
+}}]]></xp:this.styleClass>
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete" refreshId="repeat2">
+						<xp:this.action><![CDATA[#{javascript:viewScope.viikko=viikkonumero}]]></xp:this.action>
+					</xp:eventHandler>
+					<xp:text escape="true" id="computedField1"
+						value="#{javascript:return viikkonumero;}">
+					</xp:text>
+
+				</xp:div>
+			</xp:repeat>
+		</div>
+	</div>
+</xp:view>

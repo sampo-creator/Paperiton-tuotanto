@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1fdb6" sequence="7" unid="6408A293D81F723FC2258E87003E673B">
+<created><datetime dst="true">20261005T142136,59+03</datetime></created>
+<modified><datetime dst="true">20261005T142148,28+03</datetime></modified>
+<revised><datetime dst="true">20261005T142148,27+03</datetime></revised>
+<lastaccessed><datetime dst="true">20261005T142148,28+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20261005T142136,60+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Reklamaatiovertailu.java</text></item>
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Reklamaatiovertailu.java</text></item>
+
+</note>

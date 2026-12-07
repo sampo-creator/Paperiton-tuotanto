@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="filter" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="726" sequence="2" unid="AB6E0087A89304F0C2258AC10024CA35">
+<created><datetime>20240212T084150,61+02</datetime></created>
+<modified><datetime dst="true">20260818T150309,92+03</datetime></modified>
+<revised><datetime>20240212T084153,56+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T150309,92+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T150309,92+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE" sign="true"><text>Kello</text></item>
+<item name="$Flags"><text>h534Q</text></item>
+<item name="$PublicAccess" sign="true"><text>1</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+</note>
