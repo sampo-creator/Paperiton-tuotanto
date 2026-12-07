@@ -1,0 +1,97 @@
+/* Tyolappu.xsp - Style Sheet -suunnitteluelementti tyolappu.css
+   Paperiton työlappu 15" tabletille vaakaan. Painettavat kohteet vähintään 52 px korkeita,
+   tärkeät tiedot isolla, jotta ne näkyvät käsivarren mitan päästä. */
+
+.tl-page { background: #eef0f3; min-height: 100vh; font-size: 16px; color: #16181d; margin: 0 -15px; }
+.tl-page .btn, .tl-page select, .tl-page input, .tl-page label, .tl-page a { touch-action: manipulation; }
+
+/* Yläpalkki */
+.tl-header { display: flex; align-items: center; gap: 20px; background: #16181d; color: #fff; padding: 10px 20px; }
+.tl-station { display: flex; flex-direction: column; min-width: 170px; }
+.tl-station-label { font-size: 12px; color: #b8bec9; text-transform: uppercase; letter-spacing: 0.06em; }
+.tl-station-name { font-size: 22px; font-weight: 700; }
+.tl-week { flex: 1; max-width: 360px; }
+.tl-week select.form-control { height: 48px; font-size: 18px; }
+.tl-user { margin-left: auto; font-size: 15px; color: #d6dae1; }
+
+.tl-content { padding: 14px 20px 20px; }
+.tl-alert { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: #fdecea; color: #a12a1f; font-weight: 600; font-size: 17px; }
+
+.tl-card { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+.tl-card-title { display: block; font-size: 14px; font-weight: 700; color: #1f5fbf; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+
+.tl-btn { min-height: 52px; padding: 10px 20px; font-size: 18px; font-weight: 600; border-radius: 10px; }
+.tl-btn-block { display: block; width: 100%; margin-top: 10px; }
+.tl-btn-big { min-height: 64px; padding: 14px 24px; font-size: 19px; display: inline-flex; align-items: center; }
+
+/* ---------- Jono ---------- */
+.tl-queue { display: flex; gap: 16px; align-items: flex-start; }
+.tl-side { width: 330px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.tl-scan { width: 100%; height: 60px; font-size: 22px; padding: 0 14px; border: 2px solid #1f5fbf; border-radius: 10px; }
+.tl-side select.form-control { height: 52px; font-size: 18px; }
+.tl-check { margin-top: 10px; }
+.tl-check label { display: flex; align-items: center; min-height: 52px; margin: 0; padding: 0 14px; border: 1px solid #c5cad2; border-radius: 10px; font-size: 17px; font-weight: 400; cursor: pointer; }
+.tl-check input[type=checkbox] { width: 26px; height: 26px; margin: 0 10px 0 0; flex: none; }
+
+.tl-list { flex: 1; min-width: 0; padding-top: 10px; }
+.tl-count { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.tl-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tl-table { width: 100%; border-collapse: collapse; font-size: 18px; }
+.tl-table th { position: sticky; top: 0; background: #fff; text-align: left; font-size: 13px; font-weight: 700; color: #5d6470; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 8px; border-bottom: 2px solid #eceef1; white-space: nowrap; }
+.tl-table td { padding: 8px; border-bottom: 1px solid #eceef1; vertical-align: middle; height: 64px; }
+.tl-table .num { text-align: right; }
+.tl-nowrap { white-space: nowrap; }
+.tl-merkki { font-weight: 800; font-size: 20px; }
+.tl-open { display: inline-flex; align-items: center; min-height: 52px; min-width: 90px; padding: 0 12px; border: 2px solid #1f5fbf; border-radius: 10px; color: #1f5fbf; text-decoration: none; }
+.tl-open:hover, .tl-open:focus { background: #dce8fa; text-decoration: none; }
+.tl-c-action { text-align: right; white-space: nowrap; }
+.tl-row-done td { background: #f1f8f3; color: #4a505c; }
+.tl-done { display: inline-flex; align-items: center; gap: 10px; color: #14552b; font-weight: 600; }
+.tl-done-text { font-size: 15px; }
+.tl-empty { padding: 30px; text-align: center; font-size: 20px; color: #14552b; font-weight: 600; }
+
+/* ---------- Työlappu ---------- */
+.tl-door-main { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 110px; }
+.tl-ident { width: 360px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.tl-ident-top { display: flex; justify-content: space-between; align-items: baseline; }
+.tl-big-merkki { font-size: 38px; font-weight: 800; letter-spacing: -0.01em; }
+.tl-kpl { font-size: 19px; font-weight: 600; color: #4a505c; }
+.tl-model { font-size: 18px; color: #2c3038; }
+.tl-hand { font-size: 18px; font-weight: 700; }
+
+.tl-colors { display: flex; flex-direction: column; gap: 10px; background: #f4f5f7; border-radius: 10px; padding: 12px; }
+.tl-color { display: flex; gap: 12px; align-items: center; }
+.tl-swatch { width: 64px; height: 64px; border-radius: 8px; border: 1px solid #8a909a; flex: none; }
+.tl-color-label { font-size: 13px; color: #5d6470; text-transform: uppercase; letter-spacing: 0.05em; }
+.tl-color-name { display: block; font-size: 19px; font-weight: 700; }
+.tl-color-key { display: block; font-size: 12px; color: #6b717c; }
+
+.tl-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.tl-facts span { display: block; font-size: 13px; color: #5d6470; }
+.tl-facts > div { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.tl-fact-wide { grid-column: span 2; }
+
+.tl-details { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.tl-note { background: #fff4cc; border: 2px solid #e0b400; border-radius: 12px; padding: 12px 16px; font-size: 20px; font-weight: 700; color: #4a3700; }
+.tl-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.tl-section h2 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #1f5fbf; text-transform: uppercase; letter-spacing: 0.05em; }
+.tl-item { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #eceef1; }
+.tl-item:last-child { border-bottom: none; }
+.tl-item-k { font-size: 16px; color: #4a505c; }
+.tl-item-v { font-size: 20px; font-weight: 700; text-align: right; }
+.tl-item-plain .tl-item-v { text-align: left; }
+
+/* Alapalkki pysyy näytön alareunassa */
+.tl-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: #fff; border-top: 1px solid #d9dde3; }
+.tl-spacer { flex: 1; }
+.tl-btn-done { min-height: 72px; min-width: 340px; font-size: 24px; font-weight: 800; color: #fff; background: #1e7a3e; border: none; border-radius: 14px; }
+.tl-btn-done:hover, .tl-btn-done:focus { background: #17652f; color: #fff; }
+.tl-done-box { display: flex; align-items: center; gap: 14px; }
+.tl-done-big { min-height: 64px; display: flex; align-items: center; padding: 0 20px; border-radius: 14px; background: #ddf1e3; color: #14552b; font-size: 19px; font-weight: 800; }
+
+/* Kapeampi näyttö: sarakkeet allekkain */
+@media (max-width: 1100px) {
+	.tl-queue, .tl-door-main { flex-direction: column; }
+	.tl-side, .tl-ident { width: 100%; }
+	.tl-sections { grid-template-columns: minmax(0, 1fr); }
+}
