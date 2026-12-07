@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" createForm="false"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+	<xp:this.resources>
+		<!-- temporary redefine define.amd object  (Dojo AMD loader) -->
+		<xp:script clientSide="true" type="text/javascript">
+			<xp:this.contents><![CDATA[${javascript:"if (typeof define === 'function' && define.amd) {if(define.amd.vendor =='dojotoolkit.org'){define._amd = define.amd;delete define.amd;}}";}]]></xp:this.contents>
+		</xp:script>
+
+		<xp:script clientSide="true"
+			src="https://cdnjs.cloudflare.com/ajax/libs/dropbox.js/4.0.30/Dropbox-sdk.min.js">
+		</xp:script>
+
+		<!-- restore define.amd object (Dojo AMD loader) -->
+		<xp:script clientSide="true">
+			<xp:this.contents><![CDATA[${javascript:"if (typeof define === 'function' && define._amd) {define.amd = define._amd; delete define._amd;}"}]]></xp:this.contents>
+		</xp:script>
+	</xp:this.resources>
+	<style>
+		body { overflow: hidden; padding-top: 3px; padding-bottom: 3px;
+		padding-right: 3px; padding-left: 3px; } #canvas { margin: auto;
+		display: block; }
+	</style>
+
+	<div class="panel panel-default">
+
+		<div class="panel-heading">
+			<div class="row">
+				<div class="col-xs-6">
+					<xp:div rendered="#{javascript:return true;}">
+						<div styleClass="custom-file">
+
+							<input type="file" class="custom-file-input"
+								id="imageLoader" name="imageLoader">
+							</input>
+
+						</div>
+					</xp:div>
+				</div>
+				<div class="col-xs-6">
+					<xp:div rendered="#{javascript:return true}">
+						<div>
+							<xp:button
+								styleClass="btn btn-lg btn-block btn-primary"
+								onclick="uploadFile()" id="button1">
+								Tallenna
+							</xp:button>
+						</div>
+					</xp:div>
+				</div>
+			</div>
+		</div>
+		<div class="panel-body">
+			<div class="pt-3 pb-3 row d-flex justify-content-center">
+				<canvas id="canvas" width="450" height="300"></canvas>
+			</div>
+		</div>
+		<div class="panel-footer">
+
+		</div>
+	</div>
+
+	<script>
+		function uploadFile() { try { // access tokens migrated to
+		accesstoken.js
+
+		ACCESS_TOKEN =
+		"DROPBOX_TOKEN_POISTETTU";
+
+		// alert("fetching dropbox"); var dbx = new
+		Dropbox.Dropbox({accessToken: ACCESS_TOKEN}); // var dbx = new
+		Dropbox({ accessToken: ACCESS_TOKEN }); // alert("fetched
+		dropbox: " + dbx); canvas = document.getElementById("canvas");
+		//Get data from canvas var imageSringData =
+		canvas.toDataURL('image/png'); //Convert it to an arraybuffer
+		var imageData = _base64ToArrayBuffer(imageSringData); //
+		alert("starting upload: " + imageData); dbx.filesUpload({ path:
+		'/' + Date.now() + ".png", contents: imageData })
+		.then(function(response) { // alert("starting upload2"); // var
+		results = document.getElementById('results'); //
+		results.appendChild(document.createTextNode('File uploaded!'));
+		console.log(response.name); alert("Kuva tallennettu");
+		location.reload(); }) .catch(function(error) {
+		console.error(error); // alert("starting error"); });
+
+
+		return false; } catch(err) { console.error(err); alert("error: "
+		+ err); } }
+
+
+		function _base64ToArrayBuffer(base64) { base64 =
+		base64.split('data:image/png;base64,').join(''); var
+		binary_string = window.atob(base64), len = binary_string.length,
+		bytes = new Uint8Array(len), i;
+
+		for (i = 0; i &lt; len; i++) { bytes[i] =
+		binary_string.charCodeAt(i); } return bytes.buffer; }
+
+		function prepareImg() { var canvas =
+		document.getElementById('canvas');
+		document.getElementById('inp_img').value = canvas.toDataURL(); }
+
+
+
+
+
+	</script>
+
+
+	<script>
+		//Canvas var canvas = document.getElementById('canvas'); var ctx
+		= canvas.getContext('2d');
+
+
+
+		// Create an image element var img =
+		document.createElement('IMG');
+
+		// When the image is loaded, draw it img.onload = function () {
+		ctx.drawImage(img, 0, 0, img.width, img.height, // source
+		rectangle 0, 0, canvas.width, canvas.height); // destination
+		rectangle }
+
+		// Specify the src to load the image //img.src =
+		"https://www.dropbox.com/s/0vlsjtjpew22yn2/advice%20%281%29.png?dl=0";
+		//img.src =
+		"https://cdn.pixabay.com/photo/2019/07/30/17/38/koala-4373467_1280.jpg";
+
+		//Variables var canvasx = $(canvas).offset().left; var canvasy =
+		$(canvas).offset().top; var last_mousex = last_mousey = 0; var
+		mousex = mousey = 0; var mousedown = false; var tooltype =
+		'draw';
+
+		//Mousedown $(canvas).on('mousedown', function(e) { last_mousex
+		= mousex = parseInt(e.clientX-canvasx); last_mousey = mousey =
+		parseInt(e.clientY-canvasy); mousedown = true; });
+
+		//Mouseup $(canvas).on('mouseup', function(e) { mousedown =
+		false; });
+
+		//Mousemove $(canvas).on('mousemove', function(e) { mousex =
+		parseInt(e.clientX-canvasx); mousey =
+		parseInt(e.clientY-canvasy); if(mousedown) { ctx.beginPath();
+		if(tooltype=='draw') { ctx.globalCompositeOperation =
+		'source-over'; ctx.strokeStyle = 'black'; ctx.lineWidth = 3; }
+		else { ctx.globalCompositeOperation = 'destination-out';
+		ctx.lineWidth = 10; } ctx.moveTo(last_mousex,last_mousey);
+		ctx.lineTo(mousex,mousey); ctx.lineJoin = ctx.lineCap = 'round';
+		ctx.stroke(); } last_mousex = mousex; last_mousey = mousey;
+		//Output $('#output').html('current: '+mousex+', '+mousey+'
+		<br />
+		last: '+last_mousex+', '+last_mousey+'
+		<br />
+		mousedown: '+mousedown); });
+
+		//Use draw|erase use_tool = function(tool) { tooltype = tool;
+		//update }
+
+		download_img = function(el) { // get image URI from canvas
+		object var imageURI = canvas.toDataURL("image/jpg"); el.href =
+		imageURI; };
+
+
+	</script>
+
+	<script>
+
+		var canvas = document.getElementById('canvas'); // Set up touch
+		events for mobile, etc canvas.addEventListener("touchstart",
+		function (e) { mousePos = getTouchPos(canvas, e); var touch =
+		e.touches[0]; var mouseEvent = new MouseEvent("mousedown", {
+		clientX: touch.clientX, clientY: touch.clientY });
+		canvas.dispatchEvent(mouseEvent); }, false);
+		canvas.addEventListener("touchend", function (e) { var
+		mouseEvent = new MouseEvent("mouseup", {});
+		canvas.dispatchEvent(mouseEvent); }, false);
+		canvas.addEventListener("touchmove", function (e) { var touch =
+		e.touches[0]; var mouseEvent = new MouseEvent("mousemove", {
+		clientX: touch.clientX, clientY: touch.clientY });
+		canvas.dispatchEvent(mouseEvent); }, false);
+
+		// Get the position of a touch relative to the canvas function
+		getTouchPos(canvasDom, touchEvent) { var rect =
+		canvasDom.getBoundingClientRect(); return { x:
+		touchEvent.touches[0].clientX - rect.left, y:
+		touchEvent.touches[0].clientY - rect.top }; }
+
+	</script>
+
+
+	<script>
+		var imageLoader = document.getElementById('imageLoader');
+		imageLoader.addEventListener('change', handleImage, false); var
+		canvas = document.getElementById('canvas'); var ctx =
+		canvas.getContext('2d');
+
+
+		function handleImage(e){ var reader = new FileReader();
+		reader.onload = function(event){ var img = new Image();
+		img.onload = function(){ // canvas.width = img.width; //
+		canvas.height = img.height; //var angle = 90; // angle = (angle
+		+ 90) % 360; // img.className = "rotate" + angle;
+		ctx.drawImage(img,0,0,canvas.width-60,canvas.height-50); }
+		img.src = event.target.result; }
+		reader.readAsDataURL(e.target.files[0]); }
+
+
+	</script>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+</xp:view>

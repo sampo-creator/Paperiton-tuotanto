@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='1336' unid='4ABC56021FFD2895C2258EC2002B9D5D' sequence='2'>
+<created><datetime>20261203T095623,33+02</datetime></created>
+<modified><datetime>20261203T095655,03+02</datetime></modified>
+<revised><datetime>20261203T095655,02+02</datetime></revised>
+<lastaccessed><datetime>20261203T095655,03+02</datetime></lastaccessed>
+<addedtofile><datetime>20261203T095624,51+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>Kehasaannot</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+XgAFACgAIwADAAwACQAEAGtlaGF0aWVkb3RpZCRDb25mbGljdCRSRUYABAAEAAAAIgAFAAQARm9y
+bQEACgBLZWhhc2FhbnRvCgIEAAQAAwAHAA4ACAAJTDFTNFM1Uw==
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+GQABAABEAGYAAAAMAGtlaGF0aWVkb3RpZA==
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQABAAEACAAAAFZDAQAMAAEAAAAAAFAAAQAACgAAAAAAAAAAAAICAAAAa2VoYXRpZWRvdGlkIyYA
+AQAAAAEBAAkBAAAKAQEOCgAAAQCtKwEAAQABAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAEIAAAAAAAEA////AAUA////AAEAAAAAAAAAAAAAAAAA
+AQD///8AAQD///8AAAABAAAAAAABAAAAAAABAAAAAAAAAAgAAAAAAAEA
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$Flags'><text>Yw</text></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item></note>
+

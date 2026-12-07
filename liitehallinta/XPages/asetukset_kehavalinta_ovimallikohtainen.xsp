@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.put("edit", false);
+viewScope.valittu_ovirakenne = "BE3EE67765B64443C2258282003B80DF";
+viewScope.onko_turvalasi = "Ei";}]]></xp:this.afterPageLoad>
+
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+	
+	<div class="col-lg-1">
+	</div>
+	<div class="col-lg-10"><div class="panel panel-default"><div class="panel-heading">
+	<div class="row"><div class="col-md-4">Valoaukkokohtaiset kehävalintasäännöt
+					</div>
+					  
+					<div class="col-md-2">
+					
+						<div class="row">
+							<div class="col-md-12">
+								Valittu ovirakenne
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<xp:comboBox
+									value="#{viewScope.valittu_ovirakenne}"
+									id="comboBox9">
+
+									<xp:selectItem
+										itemLabel="Ei valittu">
+									</xp:selectItem>
+									<xp:selectItems>
+										<xp:this.value><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().getValintalistat().get("ovirakenteet");}]]></xp:this.value>
+									</xp:selectItems>
+									<xp:eventHandler
+										event="onchange" submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:Edux.getKeha_asetushallinta().setNaytettavat_asetukset(null);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:comboBox>
+							</div>
+						</div>
+					</div>
+	
+					<div class="col-md-2">
+					  
+						<div class="row">
+							<div class="col-md-12">
+								Lasityyppi
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+									<xp:comboBox
+										value="#{viewScope.onko_turvalasi}" id="comboBox7"
+										defaultValue="Ei">
+
+
+										<xp:selectItem
+											itemLabel="Tavallinen lasi" itemValue="Ei">
+										</xp:selectItem>
+										<xp:selectItem
+											itemLabel="Turvalasi" itemValue="Kyllä">
+										</xp:selectItem>
+										<xp:eventHandler
+											event="onchange" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Edux.getKeha_asetushallinta().setNaytettavat_asetukset(null);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:comboBox>
+							</div>
+						</div>
+						
+					</div>
+	<!--  
+					<div class="col-md-2">
+					  
+						<div class="row">
+							<div class="col-md-12">
+								Avautumissuunta
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+									<xp:comboBox
+										value="#{viewScope.avautumissuunta}" id="comboBox8"
+										defaultValue="">
+
+
+										<xp:selectItem
+											itemLabel="Ulos" itemValue="">
+										</xp:selectItem>
+										<xp:selectItem
+											itemLabel="Sisään" itemValue="sisään">
+										</xp:selectItem>
+										<xp:eventHandler
+											event="onchange" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Edux.getKeha_asetushallinta().setNaytettavat_asetukset(null);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:comboBox>
+							</div>
+						</div>
+						
+					</div>
+					
+	-->
+					<div class="col-md-2">
+						<xp:button value="Tallenna" id="button2" styleClass="btn btn-block btn-success" rendered="false">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().tallenna_ovimallikohtaiset_kehavalinta_asetukset(viewScope.valittu_ovirakenne, viewScope.onko_turvalasi, viewScope.avautumissuunta);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+
+
+			</div>
+
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="table-responsive">
+							<table class="table table-condensed">
+								<tr>
+									<th>Valoaukko</th>
+									<th>
+										<xp:comboBox
+											value="#{viewScope.valittu_ovirakenne}" id="comboBox19"
+											rendered="false">
+
+
+											<xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().getValintalistat().get("ovirakenteet");}]]></xp:this.value>
+											</xp:selectItems>
+											<xp:eventHandler
+												event="onchange" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:Edux.getKeha_asetushallinta().setNaytettavat_asetukset(null);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:comboBox>
+									</th>
+									<th>
+												<xp:comboBox
+													value="#{viewScope.onko_turvalasi}" id="comboBox6"
+													defaultValue="Ei" rendered="false">
+
+
+													<xp:selectItem
+														itemLabel="Tavallinen lasi" itemValue="Ei">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Turvalasi" itemValue="Kyllä">
+													</xp:selectItem>
+													<xp:eventHandler
+														event="onchange" submit="true" refreshMode="complete">
+													</xp:eventHandler>
+												</xp:comboBox>
+									</th>
+									<td>
+ <xp:text escape="true" id="computedField1">
+ 	<xp:this.value><![CDATA[#{javascript:return "Sisäkehä (yleinen sääntö: " + Edux.getKeha_asetushallinta().hae_yleinen_kehasaanto(viewScope.valittu_ovirakenne, viewScope.onko_turvalasi, "sisa") + ")";
+		}]]></xp:this.value>
+ </xp:text>
+									</td>
+									<td>
+ <xp:text escape="true" id="computedField2">
+ 	<xp:this.value><![CDATA[#{javascript:return "Ulkokehä (yleinen sääntö: " + Edux.getKeha_asetushallinta().hae_yleinen_kehasaanto(viewScope.valittu_ovirakenne, viewScope.onko_turvalasi, "ulko") + ")";
+		}]]></xp:this.value>
+ </xp:text>
+									</td>
+								</tr>
+								<xp:repeat id="repeat2" rows="1000"
+									var="asetus"
+									value="#{javascript:return Edux.getKeha_asetushallinta().getNaytettavat_ovimallin_kehavalinta_asetukset(viewScope.valittu_ovirakenne, viewScope.onko_turvalasi, viewScope.avautumissuunta);}">
+									<xp:panel id="valoaukkopanel">
+										<tr>
+											<td>
+												<xp:comboBox
+													value="#{asetus.dokumentin_kentat.ovimalli.stringValue}"
+													id="comboBox2" readonly="true">
+
+													<xp:selectItem
+														itemLabel="Ei valittu">
+													</xp:selectItem>
+													<xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().getValintalistat().get("valoaukkovalinta");}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+											</td>
+											<td>
+												<xp:comboBox
+													value="#{viewScope.valittu_ovirakenne}" id="comboBox4"
+													rendered="false">
+
+													<xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().getValintalistat().get("ovirakenteet");}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+											</td>
+											<td>
+												<xp:comboBox
+													value="#{viewScope.onko_turvalasi}" id="comboBox5"
+													defaultValue="Ei" rendered="false">
+
+
+													<xp:selectItem
+														itemLabel="Tavallinen lasi" itemValue="Ei">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Turvalasi" itemValue="Kyllä">
+													</xp:selectItem>
+												</xp:comboBox>
+											</td>
+											<td>
+												<xp:comboBox
+													id="comboBox1"
+													value="#{asetus.dokumenttiin_kuulumattomat_kentat.sisakeha.stringValue}">
+
+													<xp:selectItem
+														itemLabel="Yleisestä säännöstä" itemValue="Ei valittu">
+													</xp:selectItem>
+													<!--<xp:selectItem
+														itemLabel="Kehää ei tilata" itemValue="Ei kehaa">
+													</xp:selectItem>
+
+													--><xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:Edux.getKeha_asetushallinta().getValintalistat().get("kehavaihtoehdot");}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+											</td>
+											<td>
+												<xp:comboBox
+													id="comboBox3"
+													value="#{asetus.dokumenttiin_kuulumattomat_kentat.ulkokeha.stringValue}">
+
+													<xp:selectItem
+														itemLabel="Yleisestä säännöstä" itemValue="Ei valittu">
+													</xp:selectItem>
+													<!--<xp:selectItem
+														itemLabel="Kehää ei tilata" itemValue="Ei kehaa">
+													</xp:selectItem>
+
+													--><xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:Edux.getKeha_asetushallinta().getValintalistat().get("kehavaihtoehdot");}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+											</td>
+											<td>
+												<xp:button
+													value="Tallenna" id="button3"
+													styleClass="btn btn-block btn-success">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().tallenna_valoaukkokohtainen_asetus(asetus, viewScope.valittu_ovirakenne, viewScope.onko_turvalasi, viewScope.avautumissuunta);}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+											</td>
+										</tr>
+									</xp:panel>
+								</xp:repeat>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</xp:view>

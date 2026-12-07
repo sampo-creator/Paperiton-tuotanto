@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="722" sequence="11" unid="BB2347DB7C718F1CC22584FF002F571E">
+<created><datetime>20200130T103704,94+02</datetime></created>
+<modified><datetime dst="true">20260820T160340,83+03</datetime></modified>
+<revised><datetime dst="true">20210627T183208,76+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160340,83+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160340,83+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name="$FlagsExt" sign="true"><text>D</text></item>
+<item name="$ImagesWide" sign="true"><number>1</number></item>
+<item name="$ImagesHigh" sign="true"><number>1</number></item>
+<item name="$ImagesColorize" sign="true"><number>0</number></item>
+
+
+<item name="$MimeType" sign="true"><text>image/jpeg</text></item>
+<item name="$FileModDT" sign="true"><datetime>20200127T113247,00+02</datetime></item>
+<item name="$ImageNames" sign="true"><text>pikkukuva(1).jpg</text></item>
+<item name="$TITLE" sign="true"><text>EK-YläikkunaS.jpg</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+<item name="$EditFilePath" sign="true"><text>C:\Users\Iisakki\AppData\Local\Temp\notes90C43B\~pikkukuva(1).jpg</text></item>
+<item name="$Flags"><text>34CiQ$</text></item></note>

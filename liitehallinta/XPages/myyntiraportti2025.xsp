@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+viewScope.valittu_vuosi = Myyntiraportti2.hae_kuluva_vuosi();
+viewScope.valittu_pariovi = "Kaikki";
+viewScope.valittu_viikko = "Kaikki";
+viewScope.valittu_rakenne = "Kaikki";
+viewScope.valittu_ovimalli = "Kaikki";
+viewScope.valittu_tilauksen_tila = "Kaikki";
+viewScope.valittu_lukkorunko = "Kaikki";
+viewScope.valittu_lasitus = "Kaikki";
+viewScope.valittu_vari = "Kaikki";
+viewScope.valittu_vari2 = "Kaikki";
+viewScope.valittu_pintahelat = "Kaikki";
+viewScope.valittu_painike = "Kaikki";
+
+viewScope.valittu_ovirakenne = "Kaikki";
+viewScope.valittu_karmisyvyys = "Kaikki";
+viewScope.valittu_lisavaruste = "Kaikki";
+	}]]>
+	</xp:this.afterPageLoad>
+	<xp:this.resources>
+		<xp:styleSheet href="/alternate.css"></xp:styleSheet>
+	</xp:this.resources>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<xc:cc_navigointipalkki>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+	<div class="col-lg-2"></div>
+	<div class="col-lg-4">
+		<div class="panel panel-info">
+			<div class="panel-heading">
+				Hakuehdot
+				<xp:repeat id="repeat1" rows="30" var="raporttirivi"
+					rendered="false">
+					<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.hae_raportti(
+								viewScope.valittu_pariovi,
+								viewScope.valittu_lisavaruste,
+								viewScope.valittu_karmisyvyys,
+								viewScope.valittu_lasitus,
+								viewScope.valittu_vari,
+								viewScope.valittu_vari2,
+								viewScope.valittu_pintahelat,
+						
+								viewScope.valittu_painike,
+								viewScope.valittu_ovirakenne,
+								viewScope.valittu_lukkorunko,
+								viewScope.valittu_tilauksen_tila,
+								viewScope.valittu_vuosi,
+								viewScope.valittu_viikko,
+								viewScope.valittu_ovimalli
+								
+								);}]]></xp:this.value>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField1"
+								value="#{javascript:return raporttirivi;}"
+								style="font-size:26pt;color:rgb(0,0,0)">
+							</xp:text>
+						</div>
+					</div>
+				</xp:repeat>
+			</div>
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-lg-6">Pariovitieto</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox13"
+							defaultValue="Kaikki" value="#{viewScope.valittu_pariovi}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("pariovilista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Karmisyvyys</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox12"
+							defaultValue="Kaikki" value="#{viewScope.valittu_karmisyvyys}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("karmisyvyyslista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Lasitus</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox4"
+							defaultValue="Kaikki" value="#{viewScope.valittu_lasitus}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("lasituslista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Ulkoväri</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox7"
+							defaultValue="Kaikki" value="#{viewScope.valittu_vari}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("varilista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Sisäväri</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox8"
+							defaultValue="Kaikki" value="#{viewScope.valittu_vari2}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("vari2lista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Pintahelat</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox9"
+							defaultValue="Kaikki" value="#{viewScope.valittu_pintahelat}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("pintahelalista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div><!--
+				
+				
+						<div class="row">
+					<div class="col-lg-6">Kynnys</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox14"
+							defaultValue="Kaikki" value="#{viewScope.valittu_kynnys}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("kynnyslista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				
+				
+				
+				
+				
+				
+				--><div class="row">
+					<div class="col-lg-6">Painike</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox10"
+							defaultValue="Kaikki" value="#{viewScope.valittu_painike}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("painikelista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Ovirakenne</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox11"
+							defaultValue="Kaikki" value="#{viewScope.valittu_ovirakenne}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("ovirakennelista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Lukkorunko</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox3"
+							defaultValue="Kaikki" value="#{viewScope.valittu_lukkorunko}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("lukkorunkolista");
+return Myyntiraportti2.getValintalistat().get("lukkorunkolista2");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<!--  
+					<div class="row">
+					<div class="col-lg-6">
+					Toimitusviikko
+					</div>
+					<div class="col-lg-6">
+					<xp:comboBox id="comboBox5" defaultValue="Kaikki"
+					value="#{viewScope.valittu_viikko}">
+					<xp:selectItem itemLabel="Kaikki" itemValue="Kaikki">
+					</xp:selectItem>
+					<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					</xp:eventHandler>
+					<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("viikkolista");}]]></xp:this.value>
+					</xp:selectItems>
+					</xp:comboBox>
+					</div>
+					</div>
+				-->
+				<div class="row">
+					<div class="col-lg-6">Tilauksen tila</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox2"
+							defaultValue="Kaikki"
+							value="#{viewScope.valittu_tilauksen_tila}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("tilalista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Ovimalli</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox1"
+							defaultValue="Kaikki" value="#{viewScope.valittu_ovimalli}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:
+									var dbname = new Array("","Edux/ovihallinta.nsf");
+									return @DbColumn(dbname,"(talomallit3)",2)}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-6">Lisävaruste</div>
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox5"
+							defaultValue="Kaikki" value="#{viewScope.valittu_lisavaruste}">
+							<xp:selectItem itemLabel="Kaikki"
+								itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("lisavarustelista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-4">
+
+		<div class="panel panel-info">
+			<div class="panel-heading">Hakutulokset</div>
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-lg-4">
+						<xp:comboBox id="comboBox6"
+							defaultValue="Kaikki" value="#{viewScope.valittu_vuosi}">
+							<xp:selectItem
+								itemLabel="Kaikki toimitusvuodet" itemValue="Kaikki">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+							</xp:eventHandler>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.getValintalistat().get("vuosilista");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+					<div class="col-lg-2">Viikko</div>
+					<div class="col-lg-2">€</div>
+					<div class="col-lg-2">Kpl</div>
+				</div>
+
+				<hr></hr>
+
+				<xp:repeat id="repeat2" rows="60" var="vuosiviikko"
+					first="1">
+					<xp:this.value><![CDATA[#{javascript:viikkolista = [];
+for(var i = 1; i < 53; i++){
+	var i_string = i.toString();
+	if(i_string.length < 2){
+		i_string = "0"+i_string;
+	}
+	viikkolista.push(i_string);
+}
+return viikkolista;}]]></xp:this.value>
+
+					<div class="row2">
+					<div class="row">
+						<div class="col-lg-4">
+							<xp:text escape="true" id="computedField2"
+								value="#{javascript:return viewScope.valittu_vuosi;}">
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField3"
+								value="#{javascript:return vuosiviikko;}">
+							</xp:text>
+						</div>
+						<xp:repeat id="repeat3" rows="60"
+							var="tulokset">
+							<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.hae_raportti(
+								viewScope.valittu_pariovi,
+								viewScope.valittu_lisavaruste,
+								viewScope.valittu_karmisyvyys,
+								viewScope.valittu_lasitus,
+								viewScope.valittu_vari,
+								viewScope.valittu_vari2,
+								viewScope.valittu_pintahelat,
+								
+								viewScope.valittu_painike,
+								viewScope.valittu_ovirakenne,
+								
+								viewScope.valittu_lukkorunko,
+								viewScope.valittu_tilauksen_tila,
+								viewScope.valittu_vuosi,
+								vuosiviikko,
+								viewScope.valittu_ovimalli
+								
+								);}]]></xp:this.value>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField4" value="#{javascript:return tulokset;}"
+									style="text-align:right">
+								</xp:text>
+							</div>
+						</xp:repeat>
+					</div>
+					</div>
+				</xp:repeat>
+				<div class="row">
+					<div class="col-lg-4"></div>
+					<div class="col-lg-2"></div>
+					<xp:repeat id="repeat4" rows="60" var="tulokset">
+						<xp:this.value><![CDATA[#{javascript:return Myyntiraportti2.hae_raportti(
+						viewScope.valittu_pariovi,
+						viewScope.valittu_lisavaruste,
+								viewScope.valittu_karmisyvyys,
+								viewScope.valittu_lasitus,
+								viewScope.valittu_vari,
+								viewScope.valittu_vari2,
+								viewScope.valittu_pintahelat,
+						
+								viewScope.valittu_painike,
+								viewScope.valittu_ovirakenne,
+								
+								viewScope.valittu_lukkorunko,
+								viewScope.valittu_tilauksen_tila,
+								viewScope.valittu_vuosi,
+								"Kaikki",
+								viewScope.valittu_ovimalli
+								
+								);}]]></xp:this.value>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField7"
+								value="#{javascript:return tulokset;}"
+								style="text-align:right;font-weight:bold">
+							</xp:text>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+</xp:view>

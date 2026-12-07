@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="34e" sequence="118" unid="27315E3D82FD36DAC2258210002A23E1">
+<created><datetime>20180109T094016,97+02</datetime></created>
+<modified><datetime dst="true">20260820T160335,58+03</datetime></modified>
+<revised><datetime>20250203T101425,29+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160335,58+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160335,58+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4;</text></item>
+
+
+<item name="$TITLE" sign="true"><text>cc_ovisuodattimet_tyolaput.xsp</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>cc_ovisuodattimet_tyolaput.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5</text></item>
+
+
+
+
+</note>

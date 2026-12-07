@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='75e' unid='A6D623EB0000A29EC22585520041AA59' sequence='9'>
+<created><datetime dst='true'>20200422T145714,49+03</datetime></created>
+<modified><datetime dst='true'>20260820T160341,17+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183208,66+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160341,17+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160341,17+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>Karmitilaukset</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+dAAFAD4AOQAEAA0AEwAJAAQAa2FybWl0aWxhdXNpZG9tYW5fdHVvdGFubm9uX292ZXQkQ29uZmxp
+Y3QkUkVGAAQABAAAACQABQAEAEZvcm0BAAsAS2FybWl0aWxhdXMACgIEAAQAAwAHAAwABQAJM1M0
+UwA=
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+GgABAABEAGYAAAANAGthcm1pdGlsYXVzaWQ=
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQACAAIACAAAAFZDAQANAAEAAAAAAFAAAQAACgAAAAAAAAAAAAICAAAAVkMAABMAEwAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAABrYXJtaXRpbGF1c2lkI29tYW5fdHVvdGFubm9uX292ZXRvbWFuX3R1
+b3Rhbm5vbl9vdmV0JgABAAAAAQEACQEAAAoBAQ4KAAABAK0rAQABAAEAAAAAAAAAAABXQwEBAAkA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAA
+AAAAAAAABAAAAAAA//8AAAAAAAAAAAAAAAAAAEIAAAAAAAEA////AAUA////AAEAAAAAAAAAAAAA
+AAAAAQD///8AAQD///8AAAABAAAAAAABAAAAAAABAAAAAAAAAAgAAAAAAAEA
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$SelQuery' sign='true'>
+<rawitemdata type='f'>
+gQYAAAAAif8XAAAAAAABAAsAS2FybWl0aWxhdXMA
+</rawitemdata></item>
+<item name='$Flags'><text>Yw</text></item></note>
+

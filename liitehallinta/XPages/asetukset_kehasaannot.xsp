@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Kehäsääntöjen ylläpito: ovirakenne + Rak-nro (+ ovimalli) (+ valoaukko) -> sisä- ja ulkokehä.
+		Sivun tila on viewScope-oliossa "ks" (fi.edux.Kehasaannot). Vanhat sivut
+		asetukset_kehavalinta_yleinen ja asetukset_kehavalinta_ovimallikohtainen toimivat kuten ennen.
+	-->
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();
+	viewScope.put("ks", new fi.edux.Kehasaannot());}]]></xp:this.beforePageLoad>
+
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+	<!-- ILMOITUKSET -->
+	<div class="col-xs-12">
+		<xp:panel styleClass="alert alert-danger">
+			<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getVirhe().length() > 0;}]]></xp:this.rendered>
+			<xp:text escape="true" id="virheteksti" value="#{viewScope.ks.virhe}"></xp:text>
+		</xp:panel>
+		<xp:panel styleClass="alert alert-success">
+			<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getIlmoitus().length() > 0;}]]></xp:this.rendered>
+			<xp:text escape="true" id="ilmoitusteksti" value="#{viewScope.ks.ilmoitus}"></xp:text>
+		</xp:panel>
+	</div>
+
+	<!-- UUSI SÄÄNTÖ / MUOKKAUS -->
+	<div class="col-xs-12 col-sm-4 col-lg-3">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<xp:text escape="true" id="lomakeotsikko">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").isMuokataan_olemassaolevaa() ? "Muokkaa kehäsääntöä" : "Uusi kehäsääntö";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="panel-body">
+
+				<div class="form-group">
+					<xp:label id="label1" value="Ovirakenne" for="cbRakenne"></xp:label>
+					<xp:comboBox id="cbRakenne" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.ovirakenne}">
+						<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getOvirakennevalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").rakenne_vaihtui();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label2" value="Rak-nro (useita pilkulla erotettuna, esim. 56, 59)" for="itRaknrot"></xp:label>
+					<xp:inputText id="itRaknrot" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.rak_nrot_teksti}">
+					</xp:inputText>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label3" value="Ovimallit" for="cbLisattavaMalli"></xp:label>
+					<div>
+						<xp:text escape="true" id="kaikkimallit" value="Kaikki mallit (ei rajausta)">
+							<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getMuokattava().getOvimallit().size() == 0;}]]></xp:this.rendered>
+						</xp:text>
+					</div>
+					<xp:repeat id="repeatMallit" rows="500" var="malliid">
+						<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getMuokattava().getOvimallit();}]]></xp:this.value>
+						<div style="margin-bottom:4px">
+							<xp:text escape="true" id="mallinimi">
+								<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").ovimallin_nimi(malliid);}]]></xp:this.value>
+							</xp:text>
+							&#160;
+							<xp:button value="poista" id="btnPoistaMalli" styleClass="btn btn-default btn-xs">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").poista_ovimalli(malliid);}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</xp:repeat>
+					<xp:comboBox id="cbLisattavaMalli" styleClass="form-control"
+						value="#{viewScope.ks.lisattava_ovimalli}">
+						<xp:selectItem itemLabel="Valitse lisättävä malli" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getOvimallivalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+					<xp:button value="Lisää malli sääntöön" id="btnLisaaMalli" styleClass="btn btn-default btn-sm" style="margin-top:4px">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").lisaa_ovimalli();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label4" value="Valoaukko (vain jos mallilla on erimuotoisia kehiä)" for="cbValoaukko"></xp:label>
+					<xp:comboBox id="cbValoaukko" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.valoaukko}">
+						<xp:selectItem itemLabel="Kaikki valoaukot" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getValoaukkovalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label5" value="Sisäkehä" for="cbSisakeha"></xp:label>
+					<xp:comboBox id="cbSisakeha" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.sisakeha}">
+						<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getKehavalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label6" value="Ulkokehä" for="cbUlkokeha"></xp:label>
+					<xp:comboBox id="cbUlkokeha" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.ulkokeha}">
+						<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getKehavalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label7" value="Selite (vapaaehtoinen)" for="itSelite"></xp:label>
+					<xp:inputText id="itSelite" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.selite}">
+					</xp:inputText>
+				</div>
+
+			</div>
+			<div class="panel-footer">
+				<xp:button value="Tallenna sääntö" id="btnTallenna" styleClass="btn btn-success">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").tallenna();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				&#160;
+				<xp:button value="Tyhjennä" id="btnTyhjenna" styleClass="btn btn-default">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").tyhjenna();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+	</div>
+
+	<!-- SÄÄNTÖLISTA JA TESTIHAKU -->
+	<div class="col-xs-12 col-sm-8 col-lg-9">
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-md-6">
+						Kehäsäännöt (rakenne + Rak-nro + ovimalli + valoaukko). Tarkin osuma voittaa.
+					</div>
+					<div class="col-md-2" style="text-align:right">Näytä rakenne</div>
+					<div class="col-md-4">
+						<xp:comboBox id="cbSuodatus" styleClass="form-control"
+							value="#{viewScope.ks.suodatus_rakenne}">
+							<xp:selectItem itemLabel="Kaikki rakenteet" itemValue="-"></xp:selectItem>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getOvirakennevalinnat();}]]></xp:this.value>
+							</xp:selectItems>
+							<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							</xp:eventHandler>
+						</xp:comboBox>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="table-responsive">
+					<table class="table table-condensed table-striped">
+						<tr>
+							<th>Ovirakenne</th>
+							<th>Rak-nro</th>
+							<th>Ovimallit</th>
+							<th>Valoaukko</th>
+							<th>Sisäkehä</th>
+							<th>Ulkokehä</th>
+							<th>Selite</th>
+							<th></th>
+						</tr>
+						<xp:repeat id="repeatSaannot" rows="2000" var="saanto">
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getNaytettavat_saannot();}]]></xp:this.value>
+							<tr>
+								<td>
+									<xp:text escape="true" id="tRakenne">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").rakenteen_nimi(saanto.getOvirakenne());}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tRaknrot" value="#{saanto.rak_nrot_teksti}"></xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tMallit">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").ovimallit_teksti(saanto);}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tValoaukko">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").valoaukko_teksti(saanto);}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tSisa">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").kehan_nimi(saanto.getSisakeha());}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tUlko">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").kehan_nimi(saanto.getUlkokeha());}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tSelite" value="#{saanto.selite}"></xp:text>
+								</td>
+								<td style="white-space:nowrap">
+									<xp:button value="Muokkaa" id="btnMuokkaa" styleClass="btn btn-default btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").muokkaa(saanto);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+									&#160;
+									<xp:button value="Kopioi" id="btnKopioi" styleClass="btn btn-default btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").kopioi(saanto);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+									&#160;
+									<xp:button value="Poista" id="btnPoista" styleClass="btn btn-danger btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.script><![CDATA[return confirm("Poistetaanko kehäsääntö?");]]></xp:this.script>
+											<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").poista(saanto);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+								</td>
+							</tr>
+						</xp:repeat>
+					</table>
+				</div>
+				<xp:text escape="true" id="eisaantoja" value="Sääntöjä ei ole vielä tehty. Kaikille oville käytetään vanhoja valoaukkokohtaisia ja yleisiä sääntöjä.">
+					<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getSaantojen_lkm() == 0;}]]></xp:this.rendered>
+				</xp:text>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">Testihaku tilausnumerolla: mitkä kehät oville tulisi kehätilaukseen</div>
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-4">
+						<xp:label id="label13" value="Tilausnumero (yksi ovi: tilausnumero/rivi, esim. 39993/2)" for="itTestiTilausnumero"></xp:label>
+						<xp:inputText id="itTestiTilausnumero" styleClass="form-control"
+							value="#{viewScope.ks.testi_tilausnumero}">
+						</xp:inputText>
+					</div>
+					<div class="col-md-2">
+						<xp:label id="label14" value="&#160;"></xp:label>
+						<xp:button value="Hae ovet" id="btnTestaaTilaus" styleClass="btn btn-primary btn-block">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").testaa_tilausnumerolla();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+					<div class="col-md-6" style="padding-top:28px">
+						<strong>
+							<xp:text escape="true" id="testiviesti" value="#{viewScope.ks.testiviesti}"></xp:text>
+						</strong>
+					</div>
+				</div>
+				<xp:panel styleClass="table-responsive" style="margin-top:10px">
+					<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getTestirivit().size() > 0;}]]></xp:this.rendered>
+					<table class="table table-condensed table-striped">
+						<tr>
+							<th>Ovi</th>
+							<th>Ovirakenne</th>
+							<th>Ovimalli</th>
+							<th>Valoaukko</th>
+							<th>Rak-nro</th>
+							<th>Kehä tulee</th>
+							<th>Sisäkehä</th>
+							<th>Ulkokehä</th>
+						</tr>
+						<xp:repeat id="repeatTestirivit" rows="2000" var="trivi">
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getTestirivit();}]]></xp:this.value>
+							<tr>
+								<td><xp:text escape="true" id="trOvi" value="#{trivi.ovi}"></xp:text></td>
+								<td><xp:text escape="true" id="trRakenne" value="#{trivi.rakenne}"></xp:text></td>
+								<td><xp:text escape="true" id="trMalli" value="#{trivi.ovimalli}"></xp:text></td>
+								<td><xp:text escape="true" id="trValoaukko" value="#{trivi.valoaukko}"></xp:text></td>
+								<td><xp:text escape="true" id="trRaknro" value="#{trivi.rak_nro}"></xp:text></td>
+								<td><xp:text escape="true" id="trLahde" value="#{trivi.lahde}"></xp:text></td>
+								<td><xp:text escape="true" id="trSisa" value="#{trivi.sisakeha}"></xp:text></td>
+								<td><xp:text escape="true" id="trUlko" value="#{trivi.ulkokeha}"></xp:text></td>
+							</tr>
+						</xp:repeat>
+					</table>
+				</xp:panel>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">Testihaku ilman ovea: mikä sääntö osuu tällä yhdistelmällä</div>
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-3">
+						<xp:label id="label8" value="Ovirakenne" for="cbTestiRakenne"></xp:label>
+						<xp:comboBox id="cbTestiRakenne" styleClass="form-control"
+							value="#{viewScope.ks.testi_rakenne}">
+							<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getOvirakennevalinnat();}]]></xp:this.value>
+							</xp:selectItems>
+							<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").testi_rakenne_vaihtui();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:comboBox>
+					</div>
+					<div class="col-md-2">
+						<xp:label id="label9" value="Rak-nro" for="itTestiRaknro"></xp:label>
+						<xp:inputText id="itTestiRaknro" styleClass="form-control"
+							value="#{viewScope.ks.testi_rak_nro}">
+						</xp:inputText>
+					</div>
+					<div class="col-md-3">
+						<xp:label id="label10" value="Ovimalli" for="cbTestiMalli"></xp:label>
+						<xp:comboBox id="cbTestiMalli" styleClass="form-control"
+							value="#{viewScope.ks.testi_ovimalli}">
+							<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getTesti_ovimallivalinnat();}]]></xp:this.value>
+							</xp:selectItems>
+							<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").testi_ovimalli_vaihtui();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:comboBox>
+					</div>
+					<div class="col-md-3">
+						<xp:label id="label11" value="Valoaukko" for="cbTestiValoaukko"></xp:label>
+						<xp:comboBox id="cbTestiValoaukko" styleClass="form-control"
+							value="#{viewScope.ks.testi_valoaukko}">
+							<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getTesti_valoaukkovalinnat();}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+					<div class="col-md-1">
+						<xp:label id="label12" value="&#160;"></xp:label>
+						<xp:button value="Testaa" id="btnTestaa" styleClass="btn btn-primary btn-block">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").testaa();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+				<div class="row" style="margin-top:10px">
+					<div class="col-md-12">
+						<strong>
+							<xp:text escape="true" id="testitulos" value="#{viewScope.ks.testitulos}"></xp:text>
+						</strong>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+</xp:view>

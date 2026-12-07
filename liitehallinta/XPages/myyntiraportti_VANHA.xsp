@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var nts = sessionScope.get("naytettava_tilaussarja");
+	}]]>
+	</xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+	
+	
+	<div class="col-lg-12">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							
+						</div>
+						<div class="col-lg-2">
+							
+						</div>
+						<div class="col-lg-6">
+						</div>
+						<div class="col-lg-2">
+						
+						
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:text escape="true"
+										id="computedField2">
+										<xp:this.value><![CDATA[#{javascript:return "Tilausnumero";}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+						</div>
+					</div>	
+					<div class="row">
+						<div class="col-lg-6">
+				<xp:link escape="true" id="link3"
+					style="font-weight:bold;font-size:12pt">
+					<xp:this.text><![CDATA[#{javascript:return "Ovia näkyvissä " + Edux.getMyyntiraportti().hae_naytettavien_ovien_maara_ja_hinta();
+								}]]></xp:this.text>
+				</xp:link>
+				</div>
+
+						<div class="col-lg-2">
+
+							<xp:link escape="true" id="link1"
+								style="font-weight:bold;font-size:12pt" rendered="false">
+								<xp:this.text><![CDATA[#{javascript:var valitut_lkm = viewScope.get("valitut_lkm");
+if(valitut_lkm == null){
+	valitut_lkm = 0;
+}
+return "Ovia valittu " + valitut_lkm + " kpl";}]]></xp:this.text>
+							</xp:link>
+						</div>
+						<div class="col-lg-2">
+						</div>
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:inputText id="tilausnumerohaku"></xp:inputText>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Hae tilaussarjat"
+										id="button15" styleClass="btn btn-block">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:var tilausnumero = getComponent("tilausnumerohaku").getValue();
+var tilaussarja = Edux.getMyyntiraportti().etsi_oven_tilaussarja(tilausnumero);
+viewScope.put("haettu_tilaussarja", tilaussarja);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField1" value="#{viewScope.haettu_tilaussarja}">
+								</xp:text>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<table class="table table-condensed">
+					<xc:cc_ovisuodattimet_myyntiraportti
+						nayta_suodattimet="true">
+					</xc:cc_ovisuodattimet_myyntiraportti>
+					<xp:pager layout="Previous Group Next"
+						partialRefresh="true" id="pager1" for="repeat1">
+					</xp:pager>
+					<xp:repeat id="repeat1" rows="50" var="ovi">
+						<xp:this.value><![CDATA[#{javascript:
+return Edux.getMyyntiraportti().getNaytettavat_ovet();
+}]]></xp:this.value>
+
+						<xc:cc_ovi_repeatissa_myyntiraportti></xc:cc_ovi_repeatissa_myyntiraportti>
+					</xp:repeat>
+					</table>
+				</div>
+			</div>
+		</div>
+
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+	</xp:view>

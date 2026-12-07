@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+															<tr>
+																<td>
+																	Elementti
+																</td>
+																<td>
+																	Muoto
+																</td>
+																<td>
+																	Kaavaluku
+																</td>
+																<td>
+																</td>
+																<td>
+																</td>
+															</tr>
+															<tr>
+																<td>
+																	<xp:inputText
+																		id="inputText5"
+																		value="#{piirrettava_muoto.elementin_nimi}">
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:text
+																		id="inputText6" value="#{piirrettava_muoto.muoto}">
+																	</xp:text>
+																</td>
+																<td>
+																	<xp:inputText
+																		id="inputText1"
+																		value="#{piirrettava_muoto.kaavaluku}">
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:inputText>
+																</td>
+																<td>
+																</td>
+																<td>
+																</td>
+																<td>
+																</td>
+																<td>
+																</td>
+																<td>
+																	<xp:button value="Kopioi"
+																		id="button10">
+																		<xp:eventHandler
+																			event="onclick" submit="true" refreshMode="complete">
+																			<xp:this.action><![CDATA[#{javascript:
+								asetus.getPiirrettavat_muodot().add(piirrettava_muoto.kopioi());}]]></xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</td>
+																<td>
+																	<xp:button
+																		value="Poista" id="button3">
+																		<xp:eventHandler
+																			event="onclick" submit="true" refreshMode="complete">
+																			<xp:this.action><![CDATA[#{javascript:asetus.getPiirrettavat_muodot().remove(ohje_index);}]]></xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</td>
+															</tr>
+</xp:view>

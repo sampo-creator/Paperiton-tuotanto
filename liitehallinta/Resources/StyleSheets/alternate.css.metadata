@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1156" sequence="5" unid="B6E48E568F88660BC22589050030C750">
+<created><datetime>20221125T105247,52+02</datetime></created>
+<modified><datetime dst="true">20260820T160411,78+03</datetime></modified>
+<revised><datetime>20221125T110812,93+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160411,78+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160411,78+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>alternate.css</text></item>
+<item name="$MimeType"><text>text/css</text></item>
+<item name="$Flags"><text>34C=Q</text></item>
+<item name="$MimeCharSet"><text>UTF-8</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>alternate.css</text></item></note>

@@ -1,0 +1,955 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	AUTOMAATTISARJOITUS — oma sivu (automaattisarjoitus.xsp)
+
+	Vaiheittainen työnkulku:
+	  1. Valitse viikko ja sarjoitustila  -> sarjoittamattomat ovet näkyvät heti
+	  2. Esikatsele (ei tallenna mitään)  -> sarjat kortteina
+	  3. Luo alustava sarjoitus (peruttavissa)
+	  4. Käsittele alustavat sarjat: vahvista / pura / yhdistä
+
+	Vaatii: Automaattisarjoitus.java, Sarjoitussaannot.java,
+	Sarjoituksen_hallinta (managed bean).
+-->
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	//Oletuksena kuluva vuosi ja viikko (ISO-viikko: maanantai aloittaa,
+	//vuoden 1. viikolla vähintään 4 päivää)
+	var kalenteri = java.util.Calendar.getInstance();
+	kalenteri.setFirstDayOfWeek(java.util.Calendar.MONDAY);
+	kalenteri.setMinimalDaysInFirstWeek(4);
+	if(viewScope.get("valittu_vuosi") == null){
+		viewScope.put("valittu_vuosi", java.lang.Integer.toString(kalenteri.get(java.util.Calendar.YEAR)));
+	}
+	if(viewScope.get("valittu_viikko") == null){
+		viewScope.put("valittu_viikko", java.lang.Integer.toString(kalenteri.get(java.util.Calendar.WEEK_OF_YEAR)));
+	}
+	if(viewScope.get("autosarjoitus_viikot") == null){
+		viewScope.put("autosarjoitus_viikot", "1");
+	}
+	//ovilistalla näytetään vain sarjoittamattomat
+	viewScope.put("valittu_tilaussarjaid", "Ei valittu");
+	viewScope.put("valittu_sarjoitusnimi", "Kaikki");
+	Sarjoituksen_hallinta.setNaytettavat_ovet(null);
+	}]]></xp:this.afterPageLoad>
+
+	<xc:cc_navigointipalkki>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	if(roolit.get(i).equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	if(roolit.get(i).equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+	<!-- ===================== TYYLIT ===================== -->
+	<style type="text/css"><![CDATA[
+	.as-sivu{
+		font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+		max-width:1400px;margin:0 auto;padding:16px;color:#1f2933;
+	}
+	.as-otsikko{font-size:26px;font-weight:700;margin:8px 0 2px 0;}
+	.as-alaotsikko{color:#6b7280;font-size:14px;margin-bottom:18px;}
+	.as-kortti{
+		background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;
+		box-shadow:0 1px 3px rgba(16,24,40,0.06);
+		padding:18px 20px;margin-bottom:16px;
+	}
+	.as-vaihe{
+		display:inline-flex;align-items:center;justify-content:center;
+		width:26px;height:26px;border-radius:50%;
+		background:#1d4ed8;color:#fff;font-weight:700;font-size:14px;
+		margin-right:10px;flex-shrink:0;
+	}
+	.as-kortti h3{
+		display:flex;align-items:center;font-size:16px;font-weight:700;
+		margin:0 0 12px 0;color:#111827;
+	}
+	.as-laskuri{
+		margin-left:auto;background:#eff6ff;color:#1d4ed8;border-radius:999px;
+		font-size:13px;font-weight:700;padding:3px 12px;
+	}
+	.as-vihje{color:#6b7280;font-size:12.5px;margin:4px 0 10px 0;}
+	.as-rivi{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+	.as-kentta label{
+		display:block;font-size:11.5px;font-weight:600;color:#374151;
+		text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;
+	}
+	.as-sivu select{
+		min-width:150px;height:38px;border:1px solid #d1d5db;border-radius:8px;
+		padding:6px 10px;font-size:14px;background:#fff;
+	}
+	.as-sivu .as-nappi{
+		height:38px;border-radius:8px;border:none;
+		padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;
+		transition:filter .12s ease;
+	}
+	.as-sivu .as-nappi:hover{filter:brightness(0.94);}
+	.as-sivu .as-nappi-esikatselu{background:#e0ecff;color:#1d4ed8;}
+	.as-sivu .as-nappi-luo{background:#16a34a;color:#fff;}
+	.as-sivu .as-nappi-vahvista{background:#d97706;color:#fff;}
+	.as-sivu .as-nappi-pura{background:#fee2e2;color:#b91c1c;}
+	.as-sivu .as-nappi-yhdista{background:#ede9fe;color:#6d28d9;}
+	.as-sivu .as-nappi-paivita{background:#f3f4f6;color:#374151;border:1px solid #d1d5db;}
+	.as-viesti{
+		display:block;margin:12px 0 0 0;padding:10px 14px;border-radius:8px;
+		background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;
+		font-weight:600;font-size:13.5px;white-space:pre-line;
+	}
+	.as-varoitus{
+		display:block;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;
+		border-radius:8px;padding:8px 12px;font-size:12.5px;
+		margin:0 0 14px 0;font-weight:600;
+	}
+	/* taulukot */
+	.as-taulu{width:100%;border-collapse:collapse;}
+	.as-taulu th{
+		text-align:left;font-size:11px;text-transform:uppercase;
+		letter-spacing:0.04em;color:#6b7280;font-weight:600;
+		padding:7px 8px;border-bottom:1px solid #e5e7eb;
+		position:sticky;top:0;background:#fff;
+	}
+	.as-taulu td{
+		padding:6px 8px;border-bottom:1px solid #f3f4f6;font-size:13px;
+		vertical-align:middle;
+	}
+	.as-taulu tr:hover td{background:#f9fafb;}
+	.as-oikea{text-align:right;}
+	.as-ovilista{max-height:420px;overflow-y:auto;border:1px solid #f3f4f6;border-radius:8px;}
+	.as-merkki-ok{background:#dcfce7;color:#166534;}
+	.as-merkki-virhe{background:#fee2e2;color:#991b1b;}
+	.as-tyhja{display:block;color:#9ca3af;font-style:italic;padding:12px 4px;font-size:13.5px;}
+	.as-merkki{
+		display:inline-block;background:#fef3c7;color:#92400e;
+		border-radius:999px;font-size:11px;font-weight:700;
+		padding:2px 10px;margin-right:8px;
+	}
+	/* esikatselun sarjakortit */
+	.as-yhteenveto{
+		display:block;margin:14px 0 10px 0;font-size:14px;font-weight:700;color:#111827;
+	}
+	/* Kortit rinnakkain inline-blockeina: toimii vaikka xp:repeat
+	   lisää korttien ympärille oman kääre-elementtinsä */
+	.as-esikatselu{font-size:0;margin-right:-14px;}
+	.as-sarja{
+		display:inline-block;vertical-align:top;box-sizing:border-box;
+		width:calc(50% - 14px);margin:0 14px 14px 0;font-size:13px;
+		border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;
+		background:#fafafa;overflow:hidden;
+	}
+	@media (max-width:1100px){
+		.as-sarja{width:calc(100% - 14px);}
+	}
+	.as-sarja .as-taulu{table-layout:fixed;}
+	.as-sarja .as-taulu td{word-wrap:break-word;overflow-wrap:break-word;}
+	.as-sarja .as-taulu th:nth-child(1){width:15%;}
+	.as-sarja .as-taulu th:nth-child(2){width:27%;}
+	.as-sarja .as-taulu th:nth-child(3){width:22%;}
+	.as-sarja .as-taulu th:nth-child(4){width:22%;}
+	.as-sarja .as-taulu th:nth-child(5){width:6%;}
+	.as-sarja .as-taulu th:nth-child(6){width:8%;}
+	.as-sarja-yla{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+	.as-sarja-nimi{font-size:15px;font-weight:700;color:#111827;}
+	.as-sarja-luokka{
+		background:#e5e7eb;color:#374151;border-radius:999px;
+		font-size:11px;font-weight:700;padding:2px 9px;
+	}
+	.as-sarja-koko{margin-left:auto;font-size:13px;font-weight:700;color:#374151;}
+	.as-palkki{height:6px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:6px;}
+	.as-palkki-taytto{height:6px;background:#16a34a;border-radius:999px;}
+	.as-palkki-yli{background:#dc2626;}
+	.as-sarja-varit{display:block;font-size:12px;color:#6b7280;margin-bottom:8px;}
+	.as-sarja .as-taulu th{background:#fafafa;position:static;}
+	.as-ylisuuri{color:#dc2626;}
+	/* alustavien sarjojen raahausnäkymä */
+	.as-lauta{font-size:0;margin-right:-14px;}
+	.as-ovirivit{min-height:34px;margin:8px 0;}
+	.as-raahattava{
+		display:flex;align-items:center;gap:8px;
+		background:#fff;border:1px solid #e5e7eb;border-radius:6px;
+		padding:6px 8px;margin-bottom:4px;font-size:12.5px;cursor:grab;
+	}
+	.as-raahattava:hover{border-color:#93c5fd;background:#f8fbff;}
+	.as-raahataan{opacity:0.4;}
+	.as-kahva{color:#9ca3af;font-size:11px;letter-spacing:-2px;flex-shrink:0;}
+	.as-r-tilaus{width:16%;font-weight:600;flex-shrink:0;}
+	.as-r-asiakas{width:26%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.as-r-vari{width:22%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.as-r-rakenne{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;}
+	.as-r-kpl{width:48px;text-align:right;font-weight:600;flex-shrink:0;}
+	.as-pudotus-aktiivinen{outline:2px dashed #1d4ed8;outline-offset:-2px;background:#eff6ff;}
+	.as-pudotusvihje{display:block;color:#9ca3af;font-style:italic;font-size:12.5px;padding:8px;}
+	.as-sarja-napit{display:flex;gap:8px;justify-content:flex-end;}
+	.as-sivu .as-nappi-pieni{height:30px;padding:4px 14px;font-size:12.5px;}
+	]]></style>
+
+	<div class="as-sivu">
+		<div style="display:flex;align-items:center;">
+			<div class="as-otsikko">Automaattinen viikkosarjoitus</div>
+			<!-- Lataa sivun ja kaiken datan uudelleen kannasta. Käytä aina kun
+			     olet tehnyt muutoksia toisella välilehdellä tai sivulla. -->
+			<xp:button value="Päivitä tiedot" id="btnPaivitaTiedot"
+				styleClass="as-nappi as-nappi-paivita" style="margin-left:auto;">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete" immediate="true">
+					<xp:this.action><![CDATA[#{javascript:
+context.reloadPage();}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+		</div>
+		<div class="as-alaotsikko">
+			Esikatsele ensin, luo sitten alustava sarjoitus ja vahvista sarjat tarkistuksen jälkeen.
+			Alustava sarjoitus ei aja MySQL- eikä tuotantoonsiirtoja ja on purettavissa.
+			Jos olet tehnyt muutoksia toisella välilehdellä tai sarjoitussivulla, paina ensin Päivitä tiedot.
+		</div>
+
+		<!-- Varoitus templaten puolella -->
+		<xp:text escape="true" styleClass="as-varoitus" id="testibanneri">
+			<xp:this.value><![CDATA[#{javascript:
+return "HUOM: Ajat sivua templaten puolella — sarjoitus kirjoittaa silti tuotantodataan.";}]]></xp:this.value>
+			<xp:this.rendered><![CDATA[#{javascript:
+var polku = database.getFilePath().toLowerCase();
+return (polku.indexOf("template") >= 0 || polku.indexOf(".ntf") >= 0);}]]></xp:this.rendered>
+		</xp:text>
+
+		<!-- ============ VAIHE 1: VALINNAT ============ -->
+		<div class="as-kortti">
+			<h3><span class="as-vaihe">1</span>Valitse viikko ja sarjoitustila</h3>
+			<div class="as-rivi">
+				<div class="as-kentta">
+					<label>Toimitusvuosi</label>
+					<xp:comboBox id="comboVuosi" value="#{viewScope.valittu_vuosi}">
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("vuosilista");}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:
+Sarjoituksen_hallinta.tyhjenna_ovivalinta();
+Sarjoituksen_hallinta.setNaytettavat_ovet(null);
+viewScope.put("autosarjoitus_esikatselu", null);
+viewScope.put("autosarjoitus_viesti", null);
+viewScope.put("lisays_viesti", null);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+				<div class="as-kentta">
+					<label>Toimitusviikko</label>
+					<xp:comboBox id="comboViikko" value="#{viewScope.valittu_viikko}">
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("viikkolista");}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:
+Sarjoituksen_hallinta.tyhjenna_ovivalinta();
+Sarjoituksen_hallinta.setNaytettavat_ovet(null);
+viewScope.put("autosarjoitus_esikatselu", null);
+viewScope.put("autosarjoitus_viesti", null);
+viewScope.put("lisays_viesti", null);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+				<div class="as-kentta">
+					<label>Sarjoitustila</label>
+					<xp:comboBox id="comboViikkoja" value="#{viewScope.autosarjoitus_viikot}">
+						<xp:selectItem itemLabel="Vain valittu viikko" itemValue="1"></xp:selectItem>
+						<xp:selectItem itemLabel="Viikko + poiminta seuraavalta" itemValue="1+"></xp:selectItem>
+						<xp:selectItem itemLabel="Kaksi viikkoa yhdessä" itemValue="2"></xp:selectItem>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:
+viewScope.put("autosarjoitus_esikatselu", null);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+			</div>
+			<div class="as-vihje" style="margin-top:10px;">
+				Poiminta seuraavalta viikolta täyttää vajaita sarjoja vain täydellisesti sopivilla ovilla
+				(sama sarjatyyppi, oviluokka ja väri). Viennin ovet saavat omat cimec-sarjansa ja reklamaatiot omat rekla-sarjansa.
+				Sarja nimetään tuotantoviikon mukaan eli toimitusviikko − 1: toimitusviikon 2 ovet menevät viikon 1 sarjoihin.
+			</div>
+		</div>
+
+		<!-- ============ SARJOITTAMATTOMAT OVET ============ -->
+		<div class="as-kortti">
+			<h3>
+				<span class="as-vaihe">2</span>Sarjoittamattomat ovet valitulla viikolla
+				<xp:text escape="true" styleClass="as-laskuri" id="oviLaskuri">
+					<xp:this.value><![CDATA[#{javascript:
+return Sarjoituksen_hallinta.hae_naytettavien_ovien_maara() + " ovea";}]]></xp:this.value>
+				</xp:text>
+			</h3>
+			<!-- Valittujen ovien lisäys suoraan sarjaan ilman esikatselua -->
+			<div class="as-rivi" style="margin-bottom:10px;">
+				<div class="as-kentta">
+					<label>Lisää valitut ovet sarjaan</label>
+					<xp:comboBox id="comboLisaysKohde" value="#{viewScope.lisays_kohde}">
+						<xp:selectItem itemLabel="-- Valitse sarja --" itemValue="Ei valittu"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:
+return Sarjoituksen_hallinta.getValintalistat().get("tilaussarjalista_numeroilla_kaikki");}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+				<xp:button value="Lisää valitut sarjaan" id="btnLisaaValitut"
+					styleClass="as-nappi as-nappi-esikatselu">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm
+									message="Lisätäänkö valitut ovet sarjaan? Alustavaan sarjaan lisääminen ei aja siirtoja. Vahvistettuun sarjaan lisääminen ajaa MySQL- ja tuotantoonsiirron heti.">
+								</xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+var tulos = fi.edux.Automaattisarjoitus.lisaa_valitut_sarjaan(
+	Sarjoituksen_hallinta, viewScope.get("lisays_kohde"));
+viewScope.put("lisays_viesti", tulos);
+viewScope.put("autosarjoitus_esikatselu", null);
+}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<xp:text escape="true" id="lisaysViesti" styleClass="as-viesti"
+				style="margin:0 0 10px 0;" value="#{viewScope.lisays_viesti}">
+				<xp:this.rendered><![CDATA[#{javascript:
+return viewScope.get("lisays_viesti") != null;}]]></xp:this.rendered>
+			</xp:text>
+			<div class="as-ovilista">
+				<table class="as-taulu">
+					<tr>
+						<th style="width:36px"></th>
+						<th>Asiakas</th>
+						<th>Tilaus</th>
+						<th>Rivi</th>
+						<th>Merkki</th>
+						<th>Oviluokka</th>
+						<th>Rakenne</th>
+						<th>Ovimalli</th>
+						<th>Väri</th>
+						<th class="as-oikea">Kpl</th>
+						<th>Mitat</th>
+					</tr>
+					<xp:repeat id="repeatOvet" rows="1000" var="ovi">
+						<xp:this.value><![CDATA[#{javascript:
+return Sarjoituksen_hallinta.getNaytettavat_ovet();}]]></xp:this.value>
+						<tr>
+							<td><xp:checkBox id="cbValittu"
+								value="#{ovi.dokumentin_kentat.valittu.stringValue}"
+								checkedValue="Kyllä" uncheckedValue="Ei"></xp:checkBox></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("jmasiakkaan_nimi").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("tilausnumero").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("nro").getDoubleValue();}]]></xp:this.value>
+								<xp:this.converter><xp:convertNumber type="number" integerOnly="true"></xp:convertNumber></xp:this.converter></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("merkki").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("oviluokka").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumenttiin_kuulumattomat_kentat().get("ovirakenne").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumenttiin_kuulumattomat_kentat().get("ovimalli").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("ulkovari_lopullinen").getStringValue();}]]></xp:this.value></xp:text></td>
+							<td class="as-oikea"><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("kpl").getDoubleValue();}]]></xp:this.value>
+								<xp:this.converter><xp:convertNumber type="number" integerOnly="true"></xp:convertNumber></xp:this.converter></xp:text></td>
+							<td><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:
+return ovi.getDokumentin_kentat().get("ovileveys").getStringValue() + " x " + ovi.getDokumentin_kentat().get("ovikorkeus").getStringValue();}]]></xp:this.value></xp:text></td>
+						</tr>
+					</xp:repeat>
+				</table>
+			</div>
+			<xp:text escape="true" styleClass="as-tyhja" id="eiOvia"
+				value="Ei sarjoittamattomia ovia valitulla viikolla.">
+				<xp:this.rendered><![CDATA[#{javascript:
+return Sarjoituksen_hallinta.getNaytettavat_ovet().size() == 0;}]]></xp:this.rendered>
+			</xp:text>
+		</div>
+
+		<!-- ============ ESIKATSELU JA AJO ============ -->
+		<div class="as-kortti">
+			<h3><span class="as-vaihe">3</span>Esikatsele ja luo alustava sarjoitus</h3>
+			<div class="as-rivi">
+				<xp:button value="Esikatsele sarjajako" id="btnEsikatselu"
+					styleClass="as-nappi as-nappi-esikatselu">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:
+var sarjat = fi.edux.Automaattisarjoitus.esikatsele_rakenteisena(
+	Sarjoituksen_hallinta,
+	viewScope.get("valittu_vuosi"),
+	viewScope.get("valittu_viikko"),
+	viewScope.get("autosarjoitus_viikot")
+);
+viewScope.put("autosarjoitus_esikatselu", sarjat);
+if(sarjat.size() == 0){
+	viewScope.put("autosarjoitus_viesti", "Ei sarjoitettavia ovia viikolla "
+		+ viewScope.get("valittu_viikko") + "/" + viewScope.get("valittu_vuosi"));
+}
+else{
+	viewScope.put("autosarjoitus_viesti", null);
+}
+}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Luo alustava sarjoitus" id="btnAutosarjoitus"
+					styleClass="as-nappi as-nappi-luo">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm
+									message="Luodaanko alustava sarjoitus? Jos esikatselu on auki, sarjat luodaan täsmälleen sen mukaisesti (raahaukset mukaan lukien). Toiminnon voi purkaa sarja kerrallaan.">
+								</xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+var esikatselu = viewScope.get("autosarjoitus_esikatselu");
+var tulos;
+if(esikatselu != null && esikatselu.size() > 0){
+	//esikatselu on auki: luodaan täsmälleen sen mukaan, raahaukset mukaan lukien
+	tulos = fi.edux.Automaattisarjoitus.luo_alustavat_esikatselusta(
+		Sarjoituksen_hallinta, esikatselu, viewScope.get("valittu_vuosi"));
+}
+else{
+	//ei esikatselua: lasketaan jako suoraan
+	tulos = fi.edux.Automaattisarjoitus.automaattinen_viikkosarjoitus(
+		Sarjoituksen_hallinta,
+		viewScope.get("valittu_vuosi"),
+		viewScope.get("valittu_viikko"),
+		viewScope.get("autosarjoitus_viikot")
+	);
+}
+viewScope.put("autosarjoitus_viesti", tulos);
+viewScope.put("autosarjoitus_esikatselu", null);
+Sarjoituksen_hallinta.tyhjenna_ovivalinta();
+}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<div class="as-vihje" style="margin-top:8px;">
+				Esikatselu ei tallenna mitään. Voit muokata jakoa raahaamalla rivejä sarjasta toiseen;
+				Luo alustava sarjoitus tekee sarjat täsmälleen näkyvissä olevan esikatselun mukaan.
+			</div>
+
+			<xp:text escape="true" id="autosarjoitusViesti" styleClass="as-viesti"
+				value="#{viewScope.autosarjoitus_viesti}">
+				<xp:this.rendered><![CDATA[#{javascript:
+return viewScope.get("autosarjoitus_viesti") != null;}]]></xp:this.rendered>
+			</xp:text>
+
+			<!-- Esikatselun tulos: yksi kortti per sarja -->
+			<xp:panel id="esikatseluPaneeli">
+				<xp:this.rendered><![CDATA[#{javascript:
+var sarjat = viewScope.get("autosarjoitus_esikatselu");
+return sarjat != null && sarjat.size() > 0;}]]></xp:this.rendered>
+
+				<xp:text escape="true" styleClass="as-yhteenveto" id="esikatseluYhteenveto">
+					<xp:this.value><![CDATA[#{javascript:
+var sarjat = viewScope.get("autosarjoitus_esikatselu");
+var ovia = 0;
+for(var i = 0; i < sarjat.size(); ++i){
+	ovia += sarjat.get(i).get("koko");
+}
+return "Esikatselu: " + ovia + " ovea, " + sarjat.size() + " sarjaa. Raahaa rivejä sarjasta toiseen (Shift = koko tilaus). Mitään ei ole tallennettu.";}]]></xp:this.value>
+				</xp:text>
+
+				<div class="as-esikatselu">
+					<xp:repeat id="repeatEsikatselu" rows="100" var="sarja"
+						value="#{viewScope.autosarjoitus_esikatselu}">
+						<xp:div styleClass="as-sarja as-pudotus">
+							<xp:this.attrs>
+								<xp:attr name="data-sarja">
+									<xp:this.value><![CDATA[#{javascript:return "E:" + sarja.get("nimi");}]]></xp:this.value>
+								</xp:attr>
+							</xp:this.attrs>
+							<div class="as-sarja-yla">
+								<xp:text escape="true" styleClass="as-sarja-nimi">
+									<xp:this.value><![CDATA[#{javascript:return sarja.get("nimi");}]]></xp:this.value>
+								</xp:text>
+								<xp:text escape="true" styleClass="as-sarja-luokka">
+									<xp:this.value><![CDATA[#{javascript:return sarja.get("luokka");}]]></xp:this.value>
+								</xp:text>
+								<xp:text escape="true">
+									<xp:this.styleClass><![CDATA[#{javascript:
+return sarja.get("ylisuuri") ? "as-sarja-koko as-ylisuuri" : "as-sarja-koko";}]]></xp:this.styleClass>
+									<xp:this.value><![CDATA[#{javascript:
+var teksti = sarja.get("koko") + " / " + sarja.get("maksimi") + " ovea";
+if(sarja.get("ylisuuri")){
+	teksti += " — YLISUURI";
+}
+return teksti;}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="as-palkki">
+								<xp:panel>
+									<xp:this.styleClass><![CDATA[#{javascript:
+return sarja.get("ylisuuri") ? "as-palkki-taytto as-palkki-yli" : "as-palkki-taytto";}]]></xp:this.styleClass>
+									<xp:this.style><![CDATA[#{javascript:
+return "width:" + sarja.get("tayttoprosentti") + "%";}]]></xp:this.style>
+								</xp:panel>
+							</div>
+							<xp:text escape="true" styleClass="as-sarja-varit">
+								<xp:this.value><![CDATA[#{javascript:return "Värit: " + sarja.get("varit");}]]></xp:this.value>
+							</xp:text>
+							<div class="as-ovirivit">
+								<xp:repeat id="repeatSarjanRivit" rows="300" var="rivi">
+									<xp:this.value><![CDATA[#{javascript:return sarja.get("rivit");}]]></xp:this.value>
+									<xp:div styleClass="as-raahattava">
+										<xp:this.attrs>
+											<xp:attr name="draggable" value="true"></xp:attr>
+											<xp:attr name="data-ovi">
+												<xp:this.value><![CDATA[#{javascript:return rivi.get("oviid");}]]></xp:this.value>
+											</xp:attr>
+										</xp:this.attrs>
+										<span class="as-kahva">&#8942;&#8942;</span>
+										<xp:text escape="true" styleClass="as-r-tilaus">
+											<xp:this.value><![CDATA[#{javascript:return rivi.get("tilausnumero") + " / " + rivi.get("rivi");}]]></xp:this.value>
+										</xp:text>
+										<xp:text escape="true" styleClass="as-r-asiakas">
+											<xp:this.value><![CDATA[#{javascript:return rivi.get("asiakas");}]]></xp:this.value>
+										</xp:text>
+										<xp:text escape="true" styleClass="as-r-vari">
+											<xp:this.value><![CDATA[#{javascript:return rivi.get("vari");}]]></xp:this.value>
+										</xp:text>
+										<xp:text escape="true" styleClass="as-r-rakenne">
+											<xp:this.value><![CDATA[#{javascript:return rivi.get("rakenne") + " · vk " + rivi.get("viikko");}]]></xp:this.value>
+										</xp:text>
+										<xp:text escape="true" styleClass="as-r-kpl">
+											<xp:this.value><![CDATA[#{javascript:return rivi.get("kpl") + " kpl";}]]></xp:this.value>
+										</xp:text>
+									</xp:div>
+								</xp:repeat>
+								<xp:text escape="true" styleClass="as-pudotusvihje" value="Tyhjä — tästä ei luoda sarjaa. Pudota ovia tähän.">
+									<xp:this.rendered><![CDATA[#{javascript:return sarja.get("rivit").size() == 0;}]]></xp:this.rendered>
+								</xp:text>
+							</div>
+							<div class="as-sarja-napit">
+								<xp:button value="Luo tämä sarja alustavaksi" id="btnLuoYksi"
+									styleClass="as-nappi as-nappi-pieni as-nappi-luo">
+									<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+										<xp:this.action>
+											<xp:actionGroup>
+												<xp:confirm
+													message="Luodaanko tämä sarja alustavaksi? Muut esikatselun sarjat jäävät ennalleen.">
+												</xp:confirm>
+												<xp:executeScript>
+													<xp:this.script><![CDATA[#{javascript:
+var esikatselu = viewScope.get("autosarjoitus_esikatselu");
+var tulos = fi.edux.Automaattisarjoitus.luo_yksi_alustava_esikatselusta(
+	Sarjoituksen_hallinta, esikatselu, sarja.get("nimi"), viewScope.get("valittu_vuosi"));
+viewScope.put("autosarjoitus_esikatselu", esikatselu);
+viewScope.put("autosarjoitus_viesti", tulos);
+}]]></xp:this.script>
+												</xp:executeScript>
+											</xp:actionGroup>
+										</xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</div>
+						</xp:div>
+					</xp:repeat>
+				</div>
+			</xp:panel>
+		</div>
+
+		<!-- ============ VALITUN VIIKON SARJAT ============ -->
+		<div class="as-kortti">
+			<h3><span class="as-vaihe">i</span>Valitun viikon sarjoitetut ovet</h3>
+			<div class="as-vihje">
+				Mihin sarjoihin valitun viikon ovet on jo sijoitettu. Jos tilana on
+				"SARJAA EI LÖYDY", ovilla on sarjan tunniste mutta sivu ei saanut sarjaa
+				ladattua — lataa sivu uudelleen.
+			</div>
+			<table class="as-taulu">
+				<tr>
+					<th style="width:55%">Sarja</th>
+					<th style="width:25%">Tila</th>
+					<th class="as-oikea" style="width:20%">Ovia</th>
+				</tr>
+				<xp:repeat id="repeatViikonSarjat" rows="200" var="vsarja">
+					<xp:this.value><![CDATA[#{javascript:
+return fi.edux.Automaattisarjoitus.hae_viikon_sarjat(
+	Sarjoituksen_hallinta, viewScope.get("valittu_vuosi"), viewScope.get("valittu_viikko"));}]]></xp:this.value>
+					<tr>
+						<td><xp:text escape="true" style="font-weight:600"><xp:this.value><![CDATA[#{javascript:return vsarja.get("nimi");}]]></xp:this.value></xp:text></td>
+						<td><xp:text escape="true">
+							<xp:this.styleClass><![CDATA[#{javascript:
+var tila = vsarja.get("tila");
+if("Alustava".equals(tila)){ return "as-merkki"; }
+if("Vahvistettu".equals(tila)){ return "as-merkki as-merkki-ok"; }
+return "as-merkki as-merkki-virhe";}]]></xp:this.styleClass>
+							<xp:this.value><![CDATA[#{javascript:return vsarja.get("tila");}]]></xp:this.value></xp:text></td>
+						<td class="as-oikea"><xp:text escape="true"><xp:this.value><![CDATA[#{javascript:return vsarja.get("koko");}]]></xp:this.value></xp:text></td>
+					</tr>
+				</xp:repeat>
+			</table>
+			<xp:text escape="true" styleClass="as-tyhja" id="eiViikonSarjoja"
+				value="Valitulla viikolla ei ole sarjoitettuja ovia.">
+				<xp:this.rendered><![CDATA[#{javascript:
+return fi.edux.Automaattisarjoitus.hae_viikon_sarjat(
+	Sarjoituksen_hallinta, viewScope.get("valittu_vuosi"), viewScope.get("valittu_viikko")).size() == 0;}]]></xp:this.rendered>
+			</xp:text>
+		</div>
+
+		<!-- ============ ALUSTAVAT SARJAT ============ -->
+		<div class="as-kortti">
+			<h3><span class="as-vaihe">4</span>Alustavat sarjat</h3>
+			<div class="as-vihje">
+				Raahaa ovirivi sarjasta toiseen. Shift pohjassa raahaus siirtää kaikki saman tilauksen rivit.
+				Vahvistus ajaa MySQL- ja tuotantoonsiirron eikä sitä voi perua. Purku palauttaa sarjan ovet sarjoittamattomiksi.
+			</div>
+
+			<!-- Raahauksen piilokentät: selain täyttää nämä pudotuksessa
+			     ja painaa piilotettua nappia, joka tekee siirron palvelimella -->
+			<xp:inputHidden id="raahausOvi" value="#{viewScope.raahaus_ovi}"></xp:inputHidden>
+			<xp:inputHidden id="raahausKohde" value="#{viewScope.raahaus_kohde}"></xp:inputHidden>
+			<xp:inputHidden id="raahausTilaus" value="#{viewScope.raahaus_tilaus}"></xp:inputHidden>
+			<xp:button value="Siirrä" id="btnRaahaus" style="display:none">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:
+var kohde = viewScope.get("raahaus_kohde");
+var kokoTilaus = "1".equals(viewScope.get("raahaus_tilaus"));
+if(kohde != null && kohde.indexOf("E:") == 0){
+	//raahaus esikatselussa: muokataan vain esikatseludataa
+	var esikatselu = viewScope.get("autosarjoitus_esikatselu");
+	var tulos = fi.edux.Automaattisarjoitus.siirra_esikatselussa(
+		esikatselu, viewScope.get("raahaus_ovi"), kohde.substring(2), kokoTilaus);
+	viewScope.put("autosarjoitus_esikatselu", esikatselu);
+	viewScope.put("autosarjoitus_viesti", tulos);
+}
+else{
+	//raahaus alustavien sarjojen välillä: tallennetaan kantaan
+	var tulos = fi.edux.Automaattisarjoitus.siirra_ovi_alustavien_valilla(
+		Sarjoituksen_hallinta, viewScope.get("raahaus_ovi"), kohde, kokoTilaus);
+	viewScope.put("raahaus_viesti", tulos);
+}
+viewScope.put("raahaus_ovi", null);
+viewScope.put("raahaus_kohde", null);
+viewScope.put("raahaus_tilaus", null);
+}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+
+			<xp:text escape="true" id="raahausViesti" styleClass="as-viesti"
+				style="margin:0 0 12px 0;" value="#{viewScope.raahaus_viesti}">
+				<xp:this.rendered><![CDATA[#{javascript:
+return viewScope.get("raahaus_viesti") != null;}]]></xp:this.rendered>
+			</xp:text>
+
+			<div class="as-lauta">
+				<xp:repeat id="repeatAlustavat" rows="100" var="asarja">
+					<xp:this.value><![CDATA[#{javascript:
+return fi.edux.Automaattisarjoitus.hae_alustavat_sarjat_ovineen(Sarjoituksen_hallinta);}]]></xp:this.value>
+					<xp:div styleClass="as-sarja as-pudotus">
+						<xp:this.attrs>
+							<xp:attr name="data-sarja">
+								<xp:this.value><![CDATA[#{javascript:return asarja.get("id");}]]></xp:this.value>
+							</xp:attr>
+						</xp:this.attrs>
+						<div class="as-sarja-yla">
+							<span class="as-merkki">ALUSTAVA</span>
+							<xp:text escape="true" styleClass="as-sarja-nimi">
+								<xp:this.value><![CDATA[#{javascript:return asarja.get("nimi");}]]></xp:this.value>
+							</xp:text>
+							<xp:text escape="true">
+								<xp:this.styleClass><![CDATA[#{javascript:
+return asarja.get("ylisuuri") ? "as-sarja-koko as-ylisuuri" : "as-sarja-koko";}]]></xp:this.styleClass>
+								<xp:this.value><![CDATA[#{javascript:
+var teksti = asarja.get("koko") + " / " + asarja.get("maksimi") + " ovea";
+if(asarja.get("ylisuuri")){
+	teksti += " — YLISUURI";
+}
+return teksti;}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="as-palkki">
+							<xp:panel>
+								<xp:this.styleClass><![CDATA[#{javascript:
+return asarja.get("ylisuuri") ? "as-palkki-taytto as-palkki-yli" : "as-palkki-taytto";}]]></xp:this.styleClass>
+								<xp:this.style><![CDATA[#{javascript:
+return "width:" + asarja.get("tayttoprosentti") + "%";}]]></xp:this.style>
+							</xp:panel>
+						</div>
+
+						<div class="as-ovirivit">
+							<xp:repeat id="repeatSarjanOvet" rows="300" var="orivi">
+								<xp:this.value><![CDATA[#{javascript:return asarja.get("rivit");}]]></xp:this.value>
+								<xp:div styleClass="as-raahattava">
+									<xp:this.attrs>
+										<xp:attr name="draggable" value="true"></xp:attr>
+										<xp:attr name="data-ovi">
+											<xp:this.value><![CDATA[#{javascript:return orivi.get("oviid");}]]></xp:this.value>
+										</xp:attr>
+									</xp:this.attrs>
+									<span class="as-kahva">&#8942;&#8942;</span>
+									<xp:text escape="true" styleClass="as-r-tilaus">
+										<xp:this.value><![CDATA[#{javascript:return orivi.get("tilausnumero") + " / " + orivi.get("rivi");}]]></xp:this.value>
+									</xp:text>
+									<xp:text escape="true" styleClass="as-r-asiakas">
+										<xp:this.value><![CDATA[#{javascript:return orivi.get("asiakas");}]]></xp:this.value>
+									</xp:text>
+									<xp:text escape="true" styleClass="as-r-vari">
+										<xp:this.value><![CDATA[#{javascript:return orivi.get("vari");}]]></xp:this.value>
+									</xp:text>
+									<xp:text escape="true" styleClass="as-r-rakenne">
+										<xp:this.value><![CDATA[#{javascript:return orivi.get("rakenne");}]]></xp:this.value>
+									</xp:text>
+									<xp:text escape="true" styleClass="as-r-kpl">
+										<xp:this.value><![CDATA[#{javascript:return orivi.get("kpl") + " kpl";}]]></xp:this.value>
+									</xp:text>
+								</xp:div>
+							</xp:repeat>
+							<xp:text escape="true" styleClass="as-pudotusvihje" value="Tyhjä sarja — pudota ovia tähän">
+								<xp:this.rendered><![CDATA[#{javascript:return asarja.get("rivit").size() == 0;}]]></xp:this.rendered>
+							</xp:text>
+						</div>
+
+						<div class="as-sarja-napit">
+							<xp:button value="Vahvista" id="btnVahvistaRivi"
+								styleClass="as-nappi as-nappi-pieni as-nappi-vahvista">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action>
+										<xp:actionGroup>
+											<xp:confirm
+												message="Vahvistetaanko sarja? Tämä ajaa MySQL-siirron ja siirtää tilaukset tuotantoon, eikä sitä voi perua.">
+											</xp:confirm>
+											<xp:executeScript>
+												<xp:this.script><![CDATA[#{javascript:
+var lkm = fi.edux.Automaattisarjoitus.vahvista_alustava_sarja(Sarjoituksen_hallinta, asarja.get("id"));
+viewScope.put("raahaus_viesti", "Sarja vahvistettu, " + lkm + " ovea siirretty tuotantoon");
+}]]></xp:this.script>
+											</xp:executeScript>
+										</xp:actionGroup>
+									</xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="Pura" id="btnPuraRivi"
+								styleClass="as-nappi as-nappi-pieni as-nappi-pura">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action>
+										<xp:actionGroup>
+											<xp:confirm
+												message="Puretaanko alustava sarja? Sarjan ovet palautetaan sarjoittamattomiksi.">
+											</xp:confirm>
+											<xp:executeScript>
+												<xp:this.script><![CDATA[#{javascript:
+var lkm = fi.edux.Automaattisarjoitus.pura_alustava_sarja(Sarjoituksen_hallinta, asarja.get("id"));
+if(lkm < 0){
+	viewScope.put("raahaus_viesti", "Valittu sarja ei ole ALUSTAVA-sarja");
+}
+else{
+	viewScope.put("raahaus_viesti", "Sarja purettu, " + lkm + " ovea palautettu sarjoittamattomiksi");
+}
+}]]></xp:this.script>
+											</xp:executeScript>
+										</xp:actionGroup>
+									</xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</xp:div>
+				</xp:repeat>
+			</div>
+			<xp:text escape="true" styleClass="as-tyhja" id="eiAlustavia"
+				value="Ei alustavia sarjoja.">
+				<xp:this.rendered><![CDATA[#{javascript:
+return fi.edux.Automaattisarjoitus.hae_alustavat_sarjat_ovineen(Sarjoituksen_hallinta).size() == 0;}]]></xp:this.rendered>
+			</xp:text>
+		</div>
+
+		<!-- Raahauksen selainlogiikka (HTML5 drag and drop) -->
+		<xp:scriptBlock id="raahausSkripti">
+			<xp:this.value><![CDATA[
+(function(){
+	if(window.__asRaahausAlustettu){ return; }
+	window.__asRaahausAlustettu = true;
+
+	// --- Vierityskohdan säilytys sivun uudelleenlatauksen yli ---
+	// Jokainen toiminto (raahaus, purku, lisäys...) lataa sivun uudelleen.
+	// Kohta tallennetaan juuri ennen latausta ja palautetaan sen jälkeen.
+	// Tallenne kelpaa vain 15 sekuntia, jotta sivulle myöhemmin tultaessa
+	// aloitetaan normaalisti ylhäältä.
+	var VIERITYSAVAIN = "as-autosarjoitus-vieritys";
+	function tallennaVieritys(){
+		try{
+			var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+			sessionStorage.setItem(VIERITYSAVAIN, y + "|" + new Date().getTime());
+		}
+		catch(virhe){}
+	}
+	function palautaVieritys(){
+		try{
+			var arvo = sessionStorage.getItem(VIERITYSAVAIN);
+			if(!arvo){ return; }
+			sessionStorage.removeItem(VIERITYSAVAIN);
+			var osat = arvo.split("|");
+			var y = parseInt(osat[0], 10);
+			var aika = parseInt(osat[1], 10);
+			if(isNaN(y) || isNaN(aika)){ return; }
+			if(new Date().getTime() - aika > 15000){ return; }
+			window.scrollTo(0, y);
+		}
+		catch(virhe){}
+	}
+	window.addEventListener("beforeunload", tallennaVieritys);
+	window.addEventListener("load", function(){
+		setTimeout(palautaVieritys, 0);
+	});
+
+	var oviKentta = "#{id:raahausOvi}";
+	var kohdeKentta = "#{id:raahausKohde}";
+	var tilausKentta = "#{id:raahausTilaus}";
+	var nappi = "#{id:btnRaahaus}";
+	var raahattava = null;
+
+	function onLuokka(el, luokka){
+		return el && typeof el.className === "string"
+			&& (" " + el.className + " ").indexOf(" " + luokka + " ") >= 0;
+	}
+	function lahin(el, luokka){
+		while(el && el !== document){
+			if(onLuokka(el, luokka)){ return el; }
+			el = el.parentNode;
+		}
+		return null;
+	}
+	function poistaLuokka(el, luokka){
+		if(el && typeof el.className === "string"){
+			el.className = (" " + el.className + " ").replace(" " + luokka + " ", " ").replace(/^ +| +$/g, "");
+		}
+	}
+	function poistaKorostukset(){
+		var korostetut = document.querySelectorAll(".as-pudotus-aktiivinen");
+		for(var i = 0; i < korostetut.length; i++){
+			poistaLuokka(korostetut[i], "as-pudotus-aktiivinen");
+		}
+	}
+
+	document.addEventListener("dragstart", function(e){
+		var rivi = lahin(e.target, "as-raahattava");
+		if(!rivi){ return; }
+		raahattava = rivi;
+		e.dataTransfer.effectAllowed = "move";
+		e.dataTransfer.setData("text/plain", rivi.getAttribute("data-ovi"));
+		rivi.className += " as-raahataan";
+	});
+
+	document.addEventListener("dragend", function(){
+		poistaLuokka(raahattava, "as-raahataan");
+		raahattava = null;
+		poistaKorostukset();
+	});
+
+	document.addEventListener("dragover", function(e){
+		if(!raahattava){ return; }
+		var kohde = lahin(e.target, "as-pudotus");
+		if(!kohde){ return; }
+		e.preventDefault();
+		e.dataTransfer.dropEffect = "move";
+		if(!onLuokka(kohde, "as-pudotus-aktiivinen")){
+			poistaKorostukset();
+			if(kohde !== lahin(raahattava, "as-pudotus")){
+				kohde.className += " as-pudotus-aktiivinen";
+			}
+		}
+	});
+
+	document.addEventListener("drop", function(e){
+		if(!raahattava){ return; }
+		var kohde = lahin(e.target, "as-pudotus");
+		if(!kohde){ return; }
+		e.preventDefault();
+		var lahde = lahin(raahattava, "as-pudotus");
+		poistaKorostukset();
+		if(kohde === lahde){ return; }
+		//esikatselun ja tallennettujen alustavien sarjojen välillä ei raahata
+		var lahdeEsikatselu = (lahde.getAttribute("data-sarja") || "").indexOf("E:") === 0;
+		var kohdeEsikatselu = (kohde.getAttribute("data-sarja") || "").indexOf("E:") === 0;
+		if(lahdeEsikatselu !== kohdeEsikatselu){ return; }
+		document.getElementById(oviKentta).value = raahattava.getAttribute("data-ovi");
+		document.getElementById(kohdeKentta).value = kohde.getAttribute("data-sarja");
+		document.getElementById(tilausKentta).value = e.shiftKey ? "1" : "";
+		document.getElementById(nappi).click();
+	});
+})();
+]]></xp:this.value>
+		</xp:scriptBlock>
+
+		<!-- ============ YHDISTÄMINEN ============ -->
+		<div class="as-kortti">
+			<h3><span class="as-vaihe">5</span>Yhdistä alustavia sarjoja</h3>
+			<div class="as-vihje">
+				Esim. jaetun ylisuuren tilauksen osat tai kaksi vajaata sarjaa.
+				Lähdesarjan ovet siirretään kohdesarjaan ja tyhjä lähdesarja poistuu listalta.
+			</div>
+			<div class="as-rivi">
+				<div class="as-kentta">
+					<label>Yhdistettävä sarja (lähde)</label>
+					<xp:comboBox id="comboLahde" value="#{viewScope.yhdista_lahde}">
+						<xp:selectItem itemLabel="-- Valitse --" itemValue="Ei valittu"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:
+var sarjat = fi.edux.Automaattisarjoitus.hae_alustavat_sarjat(Sarjoituksen_hallinta);
+var valinnat = [];
+for(var i = 0; i < sarjat.size(); ++i){
+	valinnat.push(sarjat.get(i).get("valinta"));
+}
+return valinnat;}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+				<div class="as-kentta">
+					<label>Kohdesarja</label>
+					<xp:comboBox id="comboKohde" value="#{viewScope.yhdista_kohde}">
+						<xp:selectItem itemLabel="-- Valitse --" itemValue="Ei valittu"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:
+var sarjat = fi.edux.Automaattisarjoitus.hae_alustavat_sarjat(Sarjoituksen_hallinta);
+var valinnat = [];
+for(var i = 0; i < sarjat.size(); ++i){
+	valinnat.push(sarjat.get(i).get("valinta"));
+}
+return valinnat;}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+				<xp:button value="Yhdistä" id="btnYhdista"
+					styleClass="as-nappi as-nappi-yhdista">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm
+									message="Yhdistetäänkö sarjat? Lähdesarjan ovet siirretään kohdesarjaan.">
+								</xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+var tulos = fi.edux.Automaattisarjoitus.yhdista_alustavat_sarjat(
+	Sarjoituksen_hallinta,
+	viewScope.get("yhdista_lahde"),
+	viewScope.get("yhdista_kohde")
+);
+viewScope.put("autosarjoitus_viesti", tulos);
+viewScope.put("yhdista_lahde", "Ei valittu");
+viewScope.put("yhdista_kohde", "Ei valittu");
+}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+
+	</div>
+
+</xp:view>

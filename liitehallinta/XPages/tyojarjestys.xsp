@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<div class="col-lg-12">
+		<div class="panel panel-info">
+			<div class="panel-heading">Työjärjestys</div>
+			<div class="panel-body">
+				<table>
+					<tr>
+						<th>Tilausnumero</th>
+						<th>Prioriteetti</th>
+						<th></th>
+					</tr>
+					<xp:repeat id="repeat1" rows="30" var="tilaus"
+						value="#{javascript:return Tyojarjestys.hae_tilaukset();}">
+						<tr>
+							<td>
+								<xp:text escape="true"
+									id="computedField1"
+									value="#{tilaus.dokumentin_kentat.tilausnumero.stringValue}">
+								</xp:text>
+							</td>
+							<td>
+								<xp:inputText id="inputText1"
+									value="#{tilaus.dokumentin_kentat.prioriteetti_tuotannossa.doubleValue}">
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</td>
+							<td>
+								<xp:button id="button1" value="OK"
+									styleClass="btn btn-success">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:Tyojarjestys.aseta_prioriteetti(tilaus);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</td>
+						</tr>
+					</xp:repeat>
+				</table>
+			</div>
+		</div>
+	</div>
+</xp:view>

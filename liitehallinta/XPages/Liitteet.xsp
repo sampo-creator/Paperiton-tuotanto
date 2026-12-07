@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="UTF-8"?><!--  
+
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var nts = sessionScope.get("naytettava_tilaussarja");
+	Hallinta.alusta_liitesivu(nts);}]]>
+	</xp:this.afterPageLoad>
+	
+	<xc:cc_navigointipalkki></xc:cc_navigointipalkki>
+
+	<div class="row">
+		<div class="col-lg-0"></div>
+		<div class="col-lg-12">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField14" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Ovet";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-8">
+						</div>
+						<div class="col-lg-2">
+							<xp:button value="Tallenna" id="button7"
+								styleClass="btn btn-block btn-success">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{
+	Hallinta.tallenna_kasittelytiedot();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+							</xp:eventHandler></xp:button>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:div id="button5">
+								<xp:this.styleClass><![CDATA[#{javascript:if("Ei valittu".equals(Hallinta.getValittu_tilaussarjaID())){
+	return "btn btn-block btn-primary disabled";
+}
+return "btn btn-block btn-primary";}]]></xp:this.styleClass>
+								<xp:text escape="true"
+									id="computedField13">
+									<xp:this.value><![CDATA[#{javascript:return "Kehätilaus";}]]></xp:this.value>
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+
+try{
+	Hallinta.kehatilaus_EXCEL();
+}
+catch (e) {
+	// TODO Auto-generated catch block
+	print(e);
+}
+}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:div>
+						</div>
+						<div class="col-lg-2">
+							<xp:div id="div1">
+								<xp:this.styleClass><![CDATA[#{javascript:if("Ei valittu".equals(Hallinta.getValittu_tilaussarjaID())){
+	return "btn btn-block btn-primary disabled";
+}
+return "btn btn-block btn-primary";}]]></xp:this.styleClass>
+								<xp:text escape="true"
+									id="computedField17">
+									<xp:this.value><![CDATA[#{javascript:return "Lasitilaus";}]]></xp:this.value>
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+
+try{
+	Hallinta.lasitilaus_EXCEL();
+}
+catch (e) {
+	// TODO Auto-generated catch block
+	print(e);
+}
+}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:div>
+						</div>
+						<div class="col-lg-2">
+							<xp:div id="div2">
+								<xp:this.styleClass><![CDATA[#{javascript:if("Ei valittu".equals(Hallinta.getValittu_tilaussarjaID())){
+	return "btn btn-block btn-primary disabled";
+}
+return "btn btn-block btn-primary";}]]></xp:this.styleClass>
+								<xp:text escape="true"
+									id="computedField18">
+									<xp:this.value><![CDATA[#{javascript:return "Kokoonpanoluettelo";}]]></xp:this.value>
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+
+try{
+	Hallinta.kokoonpanoluetteloPDF();
+}
+catch (e) {
+	// TODO Auto-generated catch block
+	print(e);
+}
+}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:div>
+						</div>
+						<div class="col-lg-2">
+							<xp:div id="div4">
+								<xp:this.styleClass><![CDATA[#{javascript:if("Ei valittu".equals(Hallinta.getValittu_tilaussarjaID())){
+	return "btn btn-block btn-primary disabled";
+}
+return "btn btn-block btn-primary";}]]></xp:this.styleClass>
+								<xp:text escape="true"
+									id="computedField20">
+									<xp:this.value><![CDATA[#{javascript:return "Katkaisuluettelo";}]]></xp:this.value>
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+
+try{
+	Hallinta.katkaisuluetteloPDF();
+}
+catch (e) {
+	// TODO Auto-generated catch block
+	print(e);
+}
+}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:div>
+						</div>
+						<div class="col-lg-2">
+							<xp:div id="div3" rendered="false">
+								<xp:this.styleClass><![CDATA[#{javascript:if("Ei valittu".equals(Hallinta.getValittu_tilaussarjaID())){
+	return "btn btn-block btn-primary disabled";
+}
+return "btn btn-block btn-primary";}]]></xp:this.styleClass>
+
+								<xp:text escape="true"
+									id="computedField19">
+									<xp:this.value><![CDATA[#{javascript:return "Lähetysluettelo";}]]></xp:this.value>
+								</xp:text>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+
+try{
+	Hallinta.lahetysluetteloPDF();
+}
+catch (e) {
+	// TODO Auto-generated catch block
+	print(e);
+}
+}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField10"
+								value="#{javascript:return Hallinta.getVirheviesti();}"
+								style="color:rgb(255,0,0);font-weight:bold;font-style:italic">
+							</xp:text></div>
+					</div>
+				</div>
+				<div class="panel-body">
+					  
+	  
+					<div class="row">
+						<div class="col-lg-1"></div>
+						<div class="col-lg-1">Tilausnumero</div>
+						<div class="col-lg-1">Merkki</div>
+						<div class="col-lg-1">Toimitusvuosi</div>
+						<div class="col-lg-1">Toimitusviikko</div>
+						<div class="col-lg-1">Tyyppi</div>
+						<div class="col-lg-1">Rakenne</div>
+						<div class="col-lg-1">Tilaussarja</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-1"></div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox1"
+								defaultValue="Kaikki">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Hallinta.getTilausnumerot();}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox2"
+								defaultValue="Kaikki">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Hallinta.getMerkit();}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial" refreshId="ovipaneeli">
+								</xp:eventHandler>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox6"
+								defaultValue="Kaikki">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial" refreshId="ovipaneeli">
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Hallinta.getVuosilista();}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox5"
+								defaultValue="Kaikki">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial" refreshId="ovipaneeli">
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Hallinta.getViikkolista();}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox3"
+								defaultValue="Kaikki">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+								<xp:selectItem itemLabel="Paneeliovi" itemValue="Paneeliovi"></xp:selectItem>
+								<xp:selectItem itemLabel="Poa" itemValue="Parvekeovi">
+								</xp:selectItem><xp:selectItem itemLabel="Sisäovi"
+									itemValue="Sisäovi">
+								</xp:selectItem>
+								
+								<xp:selectItem itemLabel="Ulko-ovi"
+									itemValue="Ulko-ovi">
+								</xp:selectItem>
+								
+								</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox4"
+								defaultValue="Kaikki">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial" refreshId="ovipaneeli">
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:var ol = getComponent("comboBox3").getValue();
+var lista = [];
+if("Paneeliovi".equals(ol)){
+	lista.push("Massiivipuurakenne|Massiivipuurakenne");
+	lista.push("Mökkiovirakenne|Mökkiovirakenne");
+}
+if("Parvekeovi".equals(ol)){
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("POA-rakenne (SA)|POA-rakenne (SA)");
+	lista.push("POA-rakenne (UA)|POA-rakenne (UA)");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Vakiorakenne|Vakiorakenne");
+}
+if("Sisäovi".equals(ol)){
+	lista.push("Kerrostaso-oven rakenne|Kerrostaso-oven rakenne");
+	lista.push("Välioven rakenne|Välioven rakenne");
+}
+if("Ulko-ovi".equals(ol)){
+	lista.push("Eturakenne|Eturakenne");
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Passiivi+ rakenne|Passiivi+ rakenne");
+	lista.push("Vakiorakenne|Vakiorakenne");
+}
+if("Kaikki".equals(ol)){
+	lista.push("Eturakenne|Eturakenne");
+	lista.push("Kerrostaso-oven rakenne|Kerrostaso-oven rakenne");
+	lista.push("Massiivipuurakenne|Massiivipuurakenne");
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Mökkiovi -rakenne|Mökkiovi -rakenne");
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Passiivi+ rakenne|Passiivi+ rakenne");
+	lista.push("POA-rakenne (SA)|POA-rakenne (SA)");
+	lista.push("POA-rakenne (UA)|POA-rakenne (UA)");
+	lista.push("Vakiorakenne|Vakiorakenne");
+	lista.push("Välioven rakenne|Välioven rakenne");
+}
+return lista;}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:comboBox id="comboBox7"
+								defaultValue="Ei valittu"
+								value="#{Hallinta.valittu_tilaussarjaID}">
+								<xp:selectItem
+									itemLabel="Ei valittu" itemValue="Ei valittu">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Hallinta.getTilaussarjavalinta();}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler></xp:comboBox>
+						</div>
+						<div class="col-lg-1">
+							<xp:button value="Hae" id="button6"
+								styleClass="btn btn-success" rendered="false">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="partial" refreshId="repeat1">
+							</xp:eventHandler></xp:button>
+						</div>
+					</div>
+					<hr></hr>
+					<div class="row">
+						<div class="col-lg-1"></div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField3" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tilausnumero ja -merkki";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField5" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Toimitusaika ja tarjousPVM";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField6" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tyyppi, Rakenne";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField16" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Malli, väri, lkm";}]]></xp:this.value>
+							</xp:text></div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField15" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Oviaukon mitat ja karmisyvyys";}]]></xp:this.value>
+							</xp:text></div>
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField12" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tilaussarja";}]]></xp:this.value>
+							</xp:text></div>
+					</div>
+					
+					<xp:panel id="ovipaneeli">
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:repeat id="repeat1" rows="30"
+									var="ovi">
+									<xp:this.value><![CDATA[#{javascript:
+try{			
+	var tilausnumero = getComponent("comboBox1").getValue();
+	var merkki = getComponent("comboBox2").getValue();
+	var luokka = getComponent("comboBox3").getValue();
+	var rakenne = getComponent("comboBox4").getValue();
+	var viikko = getComponent("comboBox5").getValue();
+	var vuosi = getComponent("comboBox6").getValue();
+	Hallinta.hae_tilatut_ovet(tilausnumero, merkki, luokka, rakenne, viikko, vuosi);
+	return Hallinta.getTilatut_ovet();
+}
+catch(e){
+	print(e);
+} 
+}]]></xp:this.value>
+									<div class="row">
+										<div class="col-lg-1">
+											<xp:checkBox id="checkBox1"
+												checkedValue="Kyllä" uncheckedValue="Ei"
+												value="#{ovi.valittu}">
+											</xp:checkBox>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField7" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return ovi.getTilausnumero() + ", " + ovi.getMerkki();}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField8" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return ovi.tulosta_toimitusaika_ja_tarjouspvm();}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField1" style="font-size:9pt">
+
+												<xp:this.value><![CDATA[#{javascript:var luokkajarakenne = ovi.getOviluokka().toString() + ",  " + ovi.getRakenne().toString();
+if(!"".equals(ovi.getPariovitieto().toString())){
+	luokkajarakenne = luokkajarakenne + ", " + ovi.getPariovitieto().toString();
+}
+return luokkajarakenne;}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField2" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return  ovi.getOvimalli().toString() + ", " + ovi.getVari() + ", " + ovi.getVarusteet().getKappalemaara() + "kpl"}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField4"
+												value="#{javascript:return ovi.tulosta_mitat();}"
+												style="font-size:9pt">
+											</xp:text>
+										</div>
+										<div class="col-lg-1">
+											<xp:comboBox id="comboBox8"
+												defaultValue="Ei valittu" value="#{ovi.tilaussarjaID}">
+												<xp:selectItem
+													itemLabel="Ei valittu" itemValue="Ei valittu">
+												</xp:selectItem>
+												<xp:selectItems>
+													<xp:this.value><![CDATA[#{javascript:return Hallinta.getTilaussarjavalinta();}]]></xp:this.value>
+												</xp:selectItems>
+											</xp:comboBox>
+										</div>
+									</div>
+								</xp:repeat>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:pager partialRefresh="true"
+											id="pager1" for="repeat1" panelPosition="left"
+											styleClass="bootstrapPager" style="font-size:14pt">
+											<xp:pagerControl
+												type="Previous" id="pagerControl4"
+												styleClass="bootstrapPagerPrevious">
+												<xp:this.value><![CDATA[«]]></xp:this.value>
+											</xp:pagerControl>
+											<xp:pagerControl
+												type="Group" id="pagerControl5"
+												styleClass="bootstrapPagerMiddle">
+											</xp:pagerControl>
+											<xp:pagerControl type="Next"
+												id="pagerControl6" styleClass="bootstrapPagerNext">
+												<xp:this.value><![CDATA[»]]></xp:this.value>
+											</xp:pagerControl>
+										</xp:pager>
+									</div>
+								</div>
+							</div>
+						</div>
+					</xp:panel>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-0"></div>
+
+	</div>
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+	</xp:view>
+	
+-->
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+</xp:view>

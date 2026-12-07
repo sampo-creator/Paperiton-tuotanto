@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="12ee" sequence="51" unid="64C4DE2858FBFF2BC2258EB4002695EF">
+<created><datetime>20261119T090127,51+02</datetime></created>
+<modified><datetime>20261202T121024,80+02</datetime></modified>
+<revised><datetime>20261202T121024,79+02</datetime></revised>
+<lastaccessed><datetime>20261202T121024,80+02</datetime></lastaccessed>
+<addedtofile><datetime>20261119T090127,52+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4K</text></item>
+<item name="$TITLE" sign="true"><text>automaattisarjoitus.xsp</text></item>
+
+
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>automaattisarjoitus.xsp</text></item>
+
+
+
+
+
+</note>

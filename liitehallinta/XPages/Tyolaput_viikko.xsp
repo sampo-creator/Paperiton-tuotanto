@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Työlaput viikoittain (uusi sivu, toimii vanhan Tyolaput.xsp:n rinnalla)
+
+		Bean: Tyolaput_viikko (fi.edux.Tyolaput_viikko, perii Liitehallinta_uusi-luokan).
+		Sivu ei käytä vanhan sivun custom controleja cc_tyolaput_uusi / cc_ovisuodattimet_tyolaput_uusi /
+		cc_ovi_repeatissa_tyolaput_uusi, joten niihin ei tarvita muutoksia.
+
+		1) Valitse toimitusviikko -> haetaan viikon kaikkien tilaussarjojen ovet
+		2) Suodata tarvittaessa (sarja, oviluokka, vapaa haku) ja valitse ovet
+		3) Tulosta: kaikki tulosteet käyttävät valittuja ovia haetusta joukosta
+	-->
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:Edux.clear_UI();
+// jos bean on sessionScope-tasolla, aloitetaan puhtaalta pöydältä kuten vanhalla sivulla
+sessionScope.remove("Tyolaput_viikko");}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	// ADMIN-rooli kerran talteen (vanhalla sivulla tarkistus tehtiin jokaisessa napissa)
+	var onAdmin = false;
+	var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+	for(var i = 0; i < roolit.size(); ++i){
+		if(roolit.get(i).equals("[ADMIN]")){
+			onAdmin = true;
+		}
+	}
+	viewScope.onAdmin = onAdmin;
+	viewScope.tlv_sarja = "Kaikki";
+	viewScope.tlv_oviluokka = "Kaikki";
+	viewScope.tlv_markkina = "Kaikki";
+	viewScope.tlv_haku = "";
+	viewScope.tlv_polku = facesContext.getExternalContext().getRequestContextPath();
+	}]]></xp:this.afterPageLoad>
+
+	<xp:this.resources>
+		<xp:styleSheet href="/tyolaput_viikko.css"></xp:styleSheet>
+	</xp:this.resources>
+
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<xc:cc_navigointipalkki rendered="#{javascript:viewScope.onAdmin == true}"></xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa rendered="#{javascript:viewScope.onAdmin != true}"></xc:cc_navigointipalkki_esa>
+
+	<div class="col-lg-12 tl-page">
+
+		<!-- ================= VIIKON VALINTA ================= -->
+		<div class="panel panel-default tl-panel">
+			<div class="panel-body tl-top">
+				<div class="tl-title">Työlaput viikoittain</div>
+
+				<div class="tl-field">
+					<label>Toimitusviikko</label>
+					<xp:comboBox id="viikkovalinta" value="#{viewScope.tlv_viikko}" styleClass="form-control">
+						<xp:selectItem itemLabel="— valitse viikko —" itemValue=""></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Tyolaput_viikko.getViikkovalintalista();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+	viewScope.tlv_sarja = "Kaikki";
+	viewScope.tlv_oviluokka = "Kaikki";
+	viewScope.tlv_markkina = "Kaikki";
+	viewScope.tlv_haku = "";
+	Tyolaput_viikko.setVirheviesti("");
+	Tyolaput_viikko.haku_viikkovalinnalla(viewScope.tlv_viikko);
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="tl-status">
+					<xp:text escape="true" id="hakutilanne">
+						<xp:this.value><![CDATA[#{javascript:
+	if("".equals(Tyolaput_viikko.getHaun_otsikko())){
+		return "Valitse toimitusviikko, niin viikon kaikkien tilaussarjojen ovet haetaan listalle.";
+	}
+	var sarjat = Tyolaput_viikko.getHaetut_tilaussarjat().size();
+	return Tyolaput_viikko.getHaun_otsikko()
+		+ ": " + sarjat + (sarjat == 1 ? " tilaussarja, " : " tilaussarjaa, ")
+		+ Tyolaput_viikko.getHaettujen_lkm() + " oviriviä";}]]></xp:this.value>
+					</xp:text>
+				</div>
+
+				<div class="tl-field tl-right">
+					<label>Missä sarjassa tilaus on?</label>
+					<div class="tl-inline">
+						<xp:inputText id="tilausnumerohaku" value="#{viewScope.tlv_tilausnumero}" styleClass="form-control">
+							<xp:this.attrs>
+								<xp:attr name="placeholder" value="Tilausnumero"></xp:attr>
+							</xp:this.attrs>
+						</xp:inputText>
+						<xp:button value="Etsi" id="etsiSarja" styleClass="btn btn-default">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="haettuSarja">
+								<xp:this.action><![CDATA[#{javascript:viewScope.tlv_loytynyt_sarja = Tyolaput_viikko.etsi_oven_tilaussarja_uusi(viewScope.tlv_tilausnumero);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+					<xp:text escape="true" id="haettuSarja" value="#{viewScope.tlv_loytynyt_sarja}" styleClass="tl-found"></xp:text>
+				</div>
+			</div>
+		</div>
+
+		<!-- ================= TULOSTEET ================= -->
+		<div class="panel panel-default tl-panel">
+			<div class="panel-body tl-toolbar">
+
+				<div class="tl-group">
+					<div class="tl-group-title">Tilaukset toimittajille</div>
+					<div class="tl-buttons">
+						<xp:button value="Lasitilaus" id="bLasi" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.lasitilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Karmitilaus (ulko- ja sisäovet)" id="bKarmi" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Karmitilaus (POA)" id="bKarmiPoa" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux_poa(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Karmitilaus (POA Jiiri)" id="bKarmiJiiri" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_jiiri_poa(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Karmitilaus (viennin ovet)" id="bKarmiVienti" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_vienti(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Kehätilaus" id="bKeha" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kehatilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Maalitilaus" id="bMaali" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.maalitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Maalitilauskooste" id="bMaaliKooste" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.maalitilauskooste(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Potkupeltitilaus" id="bPotku" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.potkupeltitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Tarviketilaus" id="bTarvike" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausEXCEL_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Kaihdintilaus (CSV)" id="bKaihdin" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausCSV_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Siirtotiedosto ALUTEC" id="bAlutec" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.ALUTEC_siirtotiedosto(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+
+				<div class="tl-group">
+					<div class="tl-group-title">Tuotannon listat</div>
+					<div class="tl-buttons">
+						<xp:button value="Kokoonpanoluettelo" id="bKokoonpano" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kokoonpanoluetteloPDF(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Kansilehti" id="bKansi" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kansilehtiPDF(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Katkaisuluettelo" id="bKatkaisu" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.katkaisuluetteloPDF_paneeliovet(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Levyluettelo" id="bLevy" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.levyluetteloEXCEL_ulko_ovet(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Höylän työlista" id="bHoyla" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tyolista_hoyla(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Viivakoodit" id="bViivakoodit" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.viivakoodit_PDF(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+
+				<div class="tl-group">
+					<div class="tl-group-title">Tarrat ja lähetys</div>
+					<div class="tl-buttons">
+						<xp:button value="Karmitarrat Suomi" id="bKarmitarrat" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitarratPDF_suomi(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Pakettitarrat Suomi" id="bPakettiFi" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.pakettitarratPDF_suomi(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Pakettitarrat Norja" id="bPakettiNo" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.pakettitarratPDF_norja(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Pakettitarrat Ruotsi" id="bPakettiSe" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.pakettitarratPDF_ruotsi(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+						<xp:button value="Lähetysluettelo" id="bLahetys" styleClass="btn btn-default btn-sm" rendered="#{javascript:viewScope.onAdmin == true}">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.lahetysluettelo_PDF(); } catch(e){ print(e); }}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+			</div>
+
+			<div class="tl-error">
+				<xp:text escape="true" id="virheviesti" value="#{javascript:return Tyolaput_viikko.getVirheviesti();}"></xp:text>
+			</div>
+		</div>
+
+		<!-- ================= OVILISTA ================= -->
+		<xp:panel id="ovilista" styleClass="panel panel-default tl-panel">
+
+			<!-- Suodattimet ja valinnat -->
+			<div class="panel-heading tl-filters">
+				<div class="tl-field tl-field-narrow">
+					<label>Kotimaa / vienti</label>
+					<xp:comboBox id="fMarkkina" value="#{viewScope.tlv_markkina}" styleClass="form-control">
+						<xp:selectItem itemLabel="Kaikki" itemValue="Kaikki"></xp:selectItem>
+						<xp:selectItem itemLabel="Kotimaa" itemValue="Kotimaa"></xp:selectItem>
+						<xp:selectItem itemLabel="Vienti" itemValue="Vienti"></xp:selectItem>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:// sarja- ja oviluokkavalikon sisältö riippuu markkinasta, joten ne palautetaan alkuun
+viewScope.tlv_sarja = "Kaikki";
+viewScope.tlv_oviluokka = "Kaikki";
+Tyolaput_viikko.suodata();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+				<div class="tl-field">
+					<label>Tilaussarja</label>
+					<xp:comboBox id="fSarja" value="#{viewScope.tlv_sarja}" styleClass="form-control">
+						<xp:selectItem itemLabel="Kaikki sarjat" itemValue="Kaikki"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Tyolaput_viikko.getHaetut_tilaussarjat();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.suodata();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+				<div class="tl-field">
+					<label>Oviluokka</label>
+					<xp:comboBox id="fOviluokka" value="#{viewScope.tlv_oviluokka}" styleClass="form-control">
+						<xp:selectItem itemLabel="Kaikki" itemValue="Kaikki"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Tyolaput_viikko.getHaetut_oviluokat();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.suodata();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+				<div class="tl-field tl-field-search">
+					<label>Haku (tilausnumero, merkki, ovimalli, väri, rakenne)</label>
+					<xp:inputText id="fHaku" value="#{viewScope.tlv_haku}" styleClass="form-control">
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.suodata();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:inputText>
+				</div>
+
+				<div class="tl-field tl-field-btn">
+					<xp:button value="Valitse näkyvät" id="bValitse" styleClass="btn btn-default btn-sm">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.valitse_naytettavat(true);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+				<div class="tl-field tl-field-btn">
+					<xp:button value="Poista valinnat" id="bTyhjenna" styleClass="btn btn-default btn-sm">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.tyhjenna_valinnat();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<div class="tl-count">
+					<xp:text escape="true" id="lukumaarat">
+						<xp:this.value><![CDATA[#{javascript:
+	var rivit = Tyolaput_viikko.getNaytettavat_ovet().size();
+	return "Näkyvissä " + rivit + " riviä / " + Tyolaput_viikko.getNaytettavien_kpl() + " kpl, valittuna "
+		+ Tyolaput_viikko.getValittujen_lkm() + " riviä";}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</div>
+
+			<!-- Taulukko -->
+			<div class="tl-table-wrap">
+				<table class="table table-condensed table-hover tl-table">
+					<thead>
+						<tr>
+							<th class="tl-c-check"></th>
+							<th>Tilaus / rivi</th>
+							<th>Merkki</th>
+							<th>Tilaussarja</th>
+							<th>Toim.vko</th>
+							<th>Oviluokka</th>
+							<th>Rakenne</th>
+							<th>Ovimalli</th>
+							<th>Väri</th>
+							<th class="num">Kpl</th>
+							<th>Ovimitat</th>
+							<th>Karmisyv.</th>
+							<th>Lasiaukkosäännöt</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						<xp:repeat id="oviRepeat" var="ovi" rows="500" indexVar="rivi_idx"
+							value="#{javascript:return Tyolaput_viikko.getNaytettavat_ovet();}">
+							<tr>
+								<td class="tl-c-check">
+									<xp:checkBox id="valittu" checkedValue="Kyllä" uncheckedValue=""
+										value="#{ovi.dokumentin_kentat['valittu'].stringValue}"></xp:checkBox>
+								</td>
+								<td class="tl-nowrap"><xp:text escape="true" value="#{javascript:Tyolaput_viikko.tilausnumero_ja_rivi(ovi)}"></xp:text></td>
+								<td><xp:text escape="true" value="#{javascript:Tyolaput_viikko.teksti(ovi, 'merkki')}"></xp:text></td>
+								<td class="tl-nowrap"><xp:text escape="true" value="#{javascript:Tyolaput_viikko.lisateksti(ovi, 'tilaussarja')}"></xp:text></td>
+								<td class="tl-nowrap"><xp:text escape="true" value="#{javascript:Tyolaput_viikko.toimitusviikko(ovi)}"></xp:text></td>
+								<td><xp:text escape="true" value="#{javascript:Tyolaput_viikko.teksti(ovi, 'oviluokka')}"></xp:text></td>
+								<td><xp:text escape="true" value="#{javascript:Tyolaput_viikko.rakenne(ovi)}"></xp:text></td>
+								<td><xp:text escape="true" value="#{javascript:Tyolaput_viikko.lisateksti(ovi, 'ovimalli')}"></xp:text></td>
+								<td><xp:text escape="true" value="#{javascript:Tyolaput_viikko.lisateksti(ovi, 'vari')}"></xp:text></td>
+								<td class="num"><xp:text escape="true" value="#{javascript:Tyolaput_viikko.kpl(ovi)}"></xp:text></td>
+								<td class="tl-nowrap"><xp:text escape="true" value="#{javascript:Tyolaput_viikko.mitat(ovi)}"></xp:text></td>
+								<td><xp:text escape="true" value="#{javascript:Tyolaput_viikko.lisateksti(ovi, 'karmisyvyys')}"></xp:text></td>
+								<td class="tl-nowrap">
+									<xp:link escape="true" text="Käyntiovi" id="linkKaynti">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.tlv_polku + "/levikkeen_lasitus.xsp?TID=" + Tyolaput_viikko.teksti(ovi, "tilausid") + "&OID=" + ovi.getFormID() + "&type=kayntiovi";}]]></xp:this.value>
+										<xp:this.styleClass><![CDATA[#{javascript:return Tyolaput_viikko.on_poikkeava_valoaukko(ovi, "kayntiovi") ? "tl-rule tl-rule-on" : "tl-rule";}]]></xp:this.styleClass>
+									</xp:link>
+									<xp:link escape="true" text="Levike" id="linkLevike">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.tlv_polku + "/levikkeen_lasitus.xsp?TID=" + Tyolaput_viikko.teksti(ovi, "tilausid") + "&OID=" + ovi.getFormID() + "&type=levike";}]]></xp:this.value>
+										<xp:this.styleClass><![CDATA[#{javascript:return Tyolaput_viikko.on_poikkeava_valoaukko(ovi, "levikeovi") ? "tl-rule tl-rule-on" : "tl-rule";}]]></xp:this.styleClass>
+									</xp:link>
+								</td>
+								<td class="tl-nowrap">
+									<xp:button value="Kokoonpanoluettelo" id="bRivi" styleClass="btn btn-default btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kokoonpanoluetteloPDF_riveittain(ovi); } catch(e){ print(e); }}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+									</xp:button>
+								</td>
+							</tr>
+						</xp:repeat>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="panel-footer tl-pager">
+				<xp:pager id="pager1" for="oviRepeat" layout="Previous Group Next" partialRefresh="true"></xp:pager>
+			</div>
+		</xp:panel>
+
+	</div>
+
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+</xp:view>

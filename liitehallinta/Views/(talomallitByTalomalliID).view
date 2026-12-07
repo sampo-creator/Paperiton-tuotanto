@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='606' unid='10D7E7FD1DC3B9FEC22582DC0044C945' sequence='9'>
+<created><datetime dst='true'>20180801T153119,73+03</datetime></created>
+<modified><datetime dst='true'>20260820T160339,25+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183206,12+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160339,25+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160339,25+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>(talomallitByTalomalliID)</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+aAAFADIALQAEAAsACQAJAAQAVGFsb21hbGxpSURUYWxvbWFsbGkkQ29uZmxpY3QkUkVGAAQABAAA
+ACQABQAEAEZvcm0BAAwAZnJtVGFsb21hbGxpCgIEAAQAAwAHAAwABQAJM1M0UwA=
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+GAABAABEAGYAAAALAFRhbG9tYWxsaUlE
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQACAAIACAAAAFZDAQALAAEAAAAAAFAAAQAACgAAAAAAAAAAAAICAAAAVkMAAAkACQAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAABUYWxvbWFsbGlJRCNUYWxvbWFsbGl0YWxvbWFsbGkmAAEAAAABAQAJ
+AQAACgEBDgoAAAEArSsBAAEAAQAAAAAAAAAAAFdDAQEACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AP//AAAAAAAAAAAAAAAAAABXQwEBAAkAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAD//wAAAAAAAAAA
+AAAAAAAAQgAAAAAAAQD///8ABQD///8AAQAAAAAAAAAAAAAAAAABAP///wABAP///wAAAAEAAAAA
+AAEAAAAAAAEAAAAAAAAACAAAAAAAAQA=
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$SelQuery' sign='true'>
+<rawitemdata type='f'>
+gQYAAAAAif8YAAAAAAABAAwAZnJtVGFsb21hbGxp
+</rawitemdata></item>
+<item name='$Flags'><text>Yw</text></item></note>
+

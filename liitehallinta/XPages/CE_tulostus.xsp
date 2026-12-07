@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<div class="col-lg-12">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-8">
+							<xp:text escape="true"
+								id="computedField14" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "CE-tulostus";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:inputText id="barcode_input">
+										<xp:this.attrs>
+											<xp:attr name="autofocus"
+												value="true">
+											</xp:attr>
+										</xp:this.attrs>
+										<xp:eventHandler
+											event="onkeypress" submit="false">
+											<xp:this.script><![CDATA[
+var key;
+if(window.event) 
+ key=window.event.keyCode;
+else
+ key=thisEvent.which
+if (key == '13') {
+// alert("Enter Key Pressed");
+var print_button_id = "#{id:print_button}";
+// alert("print_button_id: " + print_button_id);
+    document.getElementById(print_button_id).click();
+// alert("clicked1");
+//       dojo.byId(print_button_id).click();
+// alert("clicked2");
+//       dojo.byId("print_button").click();
+// alert("clicked3");
+}
+ ]]></xp:this.script>
+										</xp:eventHandler></xp:inputText>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Tulosta CE-tarra" id="print_button"
+										styleClass="btn btn-block btn-primary">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete" immediate="false"
+											save="true">
+
+											<xp:this.action><![CDATA[#{javascript:
+var barcode = getComponent("barcode_input").getValue();
+var url = Edux.getLiitehallinta().CE_tarrat_kaikki(barcode);
+viewScope.put("print_url", url);
+getComponent("barcode_input").setValue("");
+//context.reloadPage();}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+										<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+										</xp:button>
+								</div>
+							</div>
+						</div><!--
+						
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Tulosta CE-tarra" id="print_button"
+										styleClass="btn btn-block btn-primary">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete" immediate="false"
+											save="true">
+
+											<xp:this.action><![CDATA[#{javascript:
+var barcode = getComponent("barcode_input").getValue();
+var url = Edux.getLiitehallinta().CE_tarrat(barcode);
+viewScope.put("print_url", url);
+getComponent("barcode_input").setValue("");
+//context.reloadPage();}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+										<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+										</xp:button>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Tulosta CE-tarra, Norja" id="button1"
+										styleClass="btn btn-block btn-primary">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete" immediate="false"
+											save="true">
+
+											<xp:this.action><![CDATA[#{javascript:
+var barcode = getComponent("barcode_input").getValue();
+var url = Edux.getLiitehallinta().CE_tarrat_norja(barcode);
+viewScope.put("print_url", url);
+getComponent("barcode_input").setValue("");
+//context.reloadPage();}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+										<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+										</xp:button>
+								</div>
+							</div>
+						</div>
+						
+					--></div>
+				</div>
+			</div>
+		</div>
+
+	<xp:div>
+
+		<xp:this.rendered><![CDATA[#{javascript:if(viewScope.get("print_url") != null){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+		<xp:text escape="false" id="computedField1">
+			<xp:this.value><![CDATA[#{javascript:
+		
+var url = viewScope.get("print_url");
+var tag = '';
+tag = tag + '<iframe id="printf" name="printf" src="';
+tag = tag + url;
+tag = tag + '" width="1" height="1"';
+tag = tag + '" type="application/pdf"></iframe>';
+return tag;}]]></xp:this.value>
+		</xp:text>
+
+		<script>
+			window.frames["printf"].focus();
+			window.frames["printf"].print();
+		</script>
+
+	</xp:div><!--
+	
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:Edux.getLiitehallinta().blankRefresh();}">
+		</xp:text>
+		
+		
+		<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+		<![CDATA[   
+		var interval = 600000;
+		interval = 300000
+		XSP.addOnLoad(function(){
+		setInterval(function(){
+		XSP.partialRefreshPost("#{id:keepSessionAlive}", {});   
+		}, interval)
+		})]]>
+		</xp:this.value>
+		</xp:scriptBlock>
+		
+--></xp:view>

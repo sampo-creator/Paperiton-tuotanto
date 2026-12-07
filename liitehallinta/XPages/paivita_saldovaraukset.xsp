@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<div class="row">
+		<div class="col-lg-4">
+		</div>
+		<div class="col-lg-4">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<xp:text escape="true" id="computedField1"
+						style="font-weight:bold;font-size:20pt">
+						<xp:this.value><![CDATA[#{javascript:return "Päivitetään saldovarauksia, odota hetki...";}]]></xp:this.value>
+					</xp:text>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		var timer = setTimeout(function() {
+		window.location='https://pronet.edux.fi/liitehallinta_template.nsf/test.xsp'
+		}, 1);
+    </script>
+
+</xp:view>

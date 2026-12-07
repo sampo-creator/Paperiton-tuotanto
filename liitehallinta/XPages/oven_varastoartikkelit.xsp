@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:button value="Label" id="button1" rendered="false">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.tee_saldovahennykset()}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+
+	<div class="row">
+		<div class="col-lg-12">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+				</div>
+				<div class="panel-body">
+					<xp:repeat id="repeat1" rows="3000" var="rivi">
+						<xp:this.value><![CDATA[#{javascript:
+						return Edux.luo_testiovet_varastohallinnan_testausta_varten();}]]></xp:this.value>
+						<div class="row">
+							<div class="col-lg-1">
+								<xp:text escape="true" id="computedField2">
+									<xp:this.value><![CDATA[#{javascript:return 
+									rivi.getId() + ". " + 
+									rivi.getOviluokka() + " - " + 
+									rivi.getKarmisyvyys() + " - " + 
+									rivi.getLasiaukkokorkeus() + " - " + 
+									rivi.getKynnys();
+									}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true" id="computedField4">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getKatisyys();}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true" id="computedField8">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getPariovitieto();}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true" id="computedField5">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getLukkorunko();}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true" id="computedField6">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getOvi().getDokumenttiin_kuulumattomat_kentat().get("ovirakenne").getStringValue();}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									id="computedField9">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getOvi().getDokumentin_kentat().get("ovileveys").getDoubleValue();}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber
+											type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									id="computedField1">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getOvi().getDokumentin_kentat().get("ovilehden_leveys").getDoubleValue();}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber
+											type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									id="computedField3">
+									<xp:this.value><![CDATA[#{javascript:return rivi.getOvi().getDokumentin_kentat().get("ovilehden_korkeus").getDoubleValue();}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber
+											type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-3">
+								<xp:repeat id="repeat2" rows="3000" var="varastokoodi">
+									<xp:this.value><![CDATA[#{javascript:
+									return rivi.getVarastokoodit();}]]></xp:this.value>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:text escape="true" id="computedField7">
+												<xp:this.value><![CDATA[#{javascript:return varastokoodi;}]]></xp:this.value>
+											</xp:text>
+										</div>
+									</div>
+								</xp:repeat>
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+	</div>
+</xp:view>

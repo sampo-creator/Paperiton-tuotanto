@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+    <xp:this.afterPageLoad><![CDATA[#{javascript:
+        if (viewScope.get("ovi1") == null) viewScope.put("ovi1", null);
+        if (viewScope.get("ovi2") == null) viewScope.put("ovi2", null);
+        if (viewScope.get("debug") == null) viewScope.put("debug", "");
+    }]]></xp:this.afterPageLoad>
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+        .kortti { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+        .rivi { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .label { color: #666; }
+        .arvo { font-weight: bold; }
+        .bc-alue { text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; }
+        .bc-teksti { font-family: monospace; font-size: 12px; color: #555; margin-top: 4px; }
+        .tyhja { background: #f9f9f9; border: 1px dashed #ccc; border-radius: 8px; min-height: 180px; display:flex; align-items:center; justify-content:center; color:#aaa; }
+        .debug { background: #f0f0f0; padding: 8px 12px; border-radius: 4px; font-size: 13px; margin-bottom: 12px; }
+        .input-alue { display: flex; gap: 10px; margin-bottom: 12px; }
+    </style>
+
+    <h2>Maalauskoneen viivakoodien näyttö</h2>
+
+    <div class="input-alue">
+        <input type="text" id="skannaus_input"
+            style="flex:1; font-size:16px; padding:8px; border:1px solid #ccc; border-radius:4px;"
+            autocomplete="off"/>
+
+        <!-- Piilotettu XPages kenttä joka sitoo sessionScopeen -->
+        <xp:inputText id="koodi_xp"
+            value="#{sessionScope.skannaus_koodi}"
+            style="width:1px; height:1px; opacity:0; position:absolute;">
+        </xp:inputText>
+
+        <xp:button id="hae_nappi" value="Hae">
+            <xp:eventHandler event="onclick" submit="true"
+                refreshMode="complete"
+                execId="koodi_xp">
+                <xp:this.action><![CDATA[#{javascript:
+                    var koodi = sessionScope.get("skannaus_koodi");
+                    sessionScope.put("viim_debug", "hae: [" + koodi + "]");
+                    if (koodi != null && !"".equals(koodi.trim())) {
+                        try {
+                            var tulos = fi.edux.Skannaus_hallinta.hae_ovi_viivakoodilla(koodi.trim());
+                            if (tulos != null) {
+                                viewScope.put("debug", "Löytyi: " + tulos.getOvimalli());
+                                if (viewScope.get("ovi1") == null) {
+                                    viewScope.put("ovi1", tulos);
+                                } else if (viewScope.get("ovi2") == null) {
+                                    viewScope.put("ovi2", tulos);
+                                } else {
+                                    viewScope.put("ovi1", viewScope.get("ovi2"));
+                                    viewScope.put("ovi2", tulos);
+                                }
+                            } else {
+                                viewScope.put("debug", "Ei löydy: " + koodi);
+                            }
+                        } catch(e) {
+                            viewScope.put("debug", "VIRHE: " + e.toString());
+                        }
+                        sessionScope.put("skannaus_koodi", "");
+                    }
+                }]]></xp:this.action>
+            </xp:eventHandler>
+        </xp:button>
+
+        <xp:button id="tyhjenna_nappi" value="Tyhjennä kaikki">
+            <xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+                <xp:this.action><![CDATA[#{javascript:
+                    viewScope.put("ovi1", null);
+                    viewScope.put("ovi2", null);
+                    viewScope.put("debug", "");
+                    sessionScope.put("skannaus_koodi", "");
+                }]]></xp:this.action>
+            </xp:eventHandler>
+        </xp:button>
+    </div>
+
+    <div style="font-size:11px; color:#999; margin-bottom:8px;">
+        Debug: <xp:text value="#{sessionScope.viim_debug}"/>
+    </div>
+
+    <xp:panel rendered="#{!empty viewScope.debug}">
+        <div class="debug"><xp:text value="#{viewScope.debug}"/></div>
+    </xp:panel>
+
+    <div class="grid">
+        <div>
+            <xp:panel rendered="#{viewScope.ovi1 != null}">
+                <div class="kortti">
+                    <div class="rivi"><span class="label">Ovimalli</span><span class="arvo"><xp:text value="#{viewScope.ovi1.ovimalli}"/></span></div>
+                    <div class="rivi"><span class="label">Koko</span><span class="arvo"><xp:text value="#{viewScope.ovi1.koko}"/></span></div>
+                    <div class="rivi"><span class="label">Väri</span><span class="arvo"><xp:text value="#{viewScope.ovi1.vari}"/></span></div>
+                    <div class="rivi"><span class="label">Tilausnumero</span><span class="arvo"><xp:text value="#{viewScope.ovi1.tilausnumero}"/></span></div>
+                    <div class="rivi"><span class="label">Kaksivärinen</span><span class="arvo"><xp:text value="#{viewScope.ovi1.kaksivari ? 'Kyllä' : 'Ei'}"/></span></div>
+                    <div class="bc-alue">
+                        <svg id="bc1"></svg>
+                        <div class="bc-teksti" id="koodi1"><xp:text value="#{viewScope.ovi1.maalauskoodi}"/></div>
+                    </div>
+                </div>
+                <xp:button value="Poista ovi 1" style="margin-top:8px;">
+                    <xp:eventHandler event="onclick" submit="true" refreshMode="complete" immediate="true">
+                        <xp:this.action><![CDATA[#{javascript:
+                            viewScope.put("ovi1", null);
+                        }]]></xp:this.action>
+                    </xp:eventHandler>
+                </xp:button>
+            </xp:panel>
+            <xp:panel rendered="#{viewScope.ovi1 == null}">
+                <div class="tyhja">Odottaa skannausta...</div>
+            </xp:panel>
+        </div>
+        <div>
+            <xp:panel rendered="#{viewScope.ovi2 != null}">
+                <div class="kortti">
+                    <div class="rivi"><span class="label">Ovimalli</span><span class="arvo"><xp:text value="#{viewScope.ovi2.ovimalli}"/></span></div>
+                    <div class="rivi"><span class="label">Koko</span><span class="arvo"><xp:text value="#{viewScope.ovi2.koko}"/></span></div>
+                    <div class="rivi"><span class="label">Väri</span><span class="arvo"><xp:text value="#{viewScope.ovi2.vari}"/></span></div>
+                    <div class="rivi"><span class="label">Tilausnumero</span><span class="arvo"><xp:text value="#{viewScope.ovi2.tilausnumero}"/></span></div>
+                    <div class="rivi"><span class="label">Kaksivärinen</span><span class="arvo"><xp:text value="#{viewScope.ovi2.kaksivari ? 'Kyllä' : 'Ei'}"/></span></div>
+                    <div class="bc-alue">
+                        <svg id="bc2"></svg>
+                        <div class="bc-teksti" id="koodi2"><xp:text value="#{viewScope.ovi2.maalauskoodi}"/></div>
+                    </div>
+                </div>
+                <xp:button value="Poista ovi 2" style="margin-top:8px;">
+                    <xp:eventHandler event="onclick" submit="true" refreshMode="complete" immediate="true">
+                        <xp:this.action><![CDATA[#{javascript:
+                            viewScope.put("ovi2", null);
+                        }]]></xp:this.action>
+                    </xp:eventHandler>
+                </xp:button>
+            </xp:panel>
+            <xp:panel rendered="#{viewScope.ovi2 == null}">
+                <div class="tyhja">Odottaa skannausta...</div>
+            </xp:panel>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <xp:scriptBlock>
+        <xp:this.value><![CDATA[
+        function piirra() {
+            var e1 = document.getElementById('koodi1');
+            var e2 = document.getElementById('koodi2');
+            if (e1 && e1.textContent.trim()) {
+                try { JsBarcode('#bc1', e1.textContent.trim(), {format:'CODE128', width:2, height:60, displayValue:false, margin:6}); } catch(ex){}
+            }
+            if (e2 && e2.textContent.trim()) {
+                try { JsBarcode('#bc2', e2.textContent.trim(), {format:'CODE128', width:2, height:60, displayValue:false, margin:6}); } catch(ex){}
+            }
+        }
+        XSP.addOnLoad(function() {
+            piirra();
+            var input = document.getElementById('skannaus_input');
+            if (!input) return;
+            input.focus();
+            input.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    var arvo = input.value.trim();
+                    if (arvo === '') return;
+                    // Kirjoitetaan arvo XPages piilokenttään
+                    var xpKentta = document.getElementById('#{id:koodi_xp}');
+                    if (xpKentta) {
+                        xpKentta.value = arvo;
+                        input.value = '';
+                        document.getElementById('#{id:hae_nappi}').click();
+                    }
+                }
+            });
+        });
+        ]]></xp:this.value>
+    </xp:scriptBlock>
+
+</xp:view>

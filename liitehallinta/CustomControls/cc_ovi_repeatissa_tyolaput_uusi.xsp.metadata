@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1172" sequence="68" unid="F48A86DF9B166775C225894E00300261">
+<created><datetime>20230206T104423,37+02</datetime></created>
+<modified><datetime dst="true">20260820T160412,10+03</datetime></modified>
+<revised><datetime>20250203T101425,49+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160412,10+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160412,10+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4;</text></item>
+
+
+<item name="$TITLE" sign="true"><text>cc_ovi_repeatissa_tyolaput_uusi.xsp</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>cc_ovi_repeatissa_tyolaput_uusi.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5.1</text></item>
+
+
+
+
+</note>

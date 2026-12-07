@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+															<tr>
+																<td>
+																	Elementti
+																</td>
+																<td>
+																	Muoto
+																</td>
+																<td>
+																	Teksti
+																</td>
+																<td>
+																	Alkupiste x
+																</td>
+																<td>
+																	Alkupiste y
+																</td>
+																<td>
+																	Loppupiste x
+																</td>
+																<td>
+																	Loppupiste y
+																</td>
+															</tr>
+															<tr>
+																<td>
+																	<xp:inputText
+																		id="inputText5"
+																		value="#{piirrettava_muoto.elementin_nimi}">
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:text
+																		id="inputText6" value="#{piirrettava_muoto.muoto}">
+																	</xp:text>
+																</td>
+																<td>
+																	<xp:comboBox
+																		id="comboBox1" rendered="false">
+																		<xp:selectItem
+																			itemLabel="Ei valittu" itemValue="">
+																		</xp:selectItem>
+																		<xp:selectItem
+																			itemLabel="ovileveydestä riippuva lasileveys">
+																		</xp:selectItem>
+																		<xp:selectItem
+																			itemLabel="ovileveydestä riippuva lasikoko">
+																		</xp:selectItem>
+																	</xp:comboBox>
+																	<xp:inputText
+																		id="inputText7"
+																		value="#{piirrettava_muoto.teksti}">
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:inputText
+																		id="inputText1"
+																		value="#{piirrettava_muoto.alkupiste_x}">
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:inputText
+																		id="inputText2"
+																		value="#{piirrettava_muoto.alkupiste_y}">
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:inputText
+																		id="inputText3"
+																		value="#{piirrettava_muoto.loppupiste_x}">
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:inputText
+																		id="inputText4"
+																		value="#{piirrettava_muoto.loppupiste_y}">
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:inputText>
+																</td>
+																<td>
+																	<xp:button value="Kopioi"
+																		id="button10">
+																		<xp:eventHandler
+																			event="onclick" submit="true" refreshMode="complete">
+																			<xp:this.action><![CDATA[#{javascript:
+								asetus.getPiirrettavat_muodot().add(piirrettava_muoto.kopioi());}]]></xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</td>
+																<td>
+																	<xp:button
+																		value="Poista" id="button3">
+																		<xp:eventHandler
+																			event="onclick" submit="true" refreshMode="complete">
+																			<xp:this.action><![CDATA[#{javascript:asetus.getPiirrettavat_muodot().remove(ohje_index);}]]></xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</td>
+																<td>
+																	<xp:button
+																		value="Projisoi |" id="button1">
+																	<xp:eventHandler
+																		event="onclick" submit="true"
+																		refreshMode="complete">
+																		<xp:this.action><![CDATA[#{javascript:piirrettava_muoto.projisoi_pystymittatiedot(asetus);}]]></xp:this.action>
+																	</xp:eventHandler></xp:button>
+																</td>
+																<td>
+																	<xp:button
+																		value="Projisoi _" id="button2">
+																	<xp:eventHandler
+																		event="onclick" submit="true"
+																		refreshMode="complete">
+																		<xp:this.action><![CDATA[#{javascript:piirrettava_muoto.projisoi_vaakamittatiedot(asetus);}]]></xp:this.action>
+																	</xp:eventHandler></xp:button>
+																</td>
+															</tr>
+</xp:view>

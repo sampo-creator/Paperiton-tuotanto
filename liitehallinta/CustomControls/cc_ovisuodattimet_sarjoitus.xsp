@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+					<tr>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Valitse kaikki
+									</th>
+								<tr>
+								</tr>
+									<th>
+							<xp:checkBox text="" id="checkBox1"
+								value="#{viewScope.valitse_kaikki}" checkedValue="Kyllä">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:paivitetty_valittujen_lkm = Sarjoituksen_hallinta.valitse_kaikki_ovet(viewScope.valitse_kaikki);
+viewScope.put("valitut_lkm", paivitetty_valittujen_lkm);}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:checkBox>
+									</th>
+								</tr>
+							</table>
+						</td>
+						<th>
+							Asiakas
+						</th>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Tilausnumero
+									</th>
+								</tr>
+								<tr>
+									<td>
+										<xp:comboBox id="comboBox1"
+											defaultValue="Kaikki"
+											value="#{viewScope.valittu_tilausnumero}" rendered="true">
+											<xp:selectItem
+												itemLabel="Kaikki" itemValue="Kaikki">
+											</xp:selectItem>
+											<xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("tilausnumerolista");}]]></xp:this.value>
+											</xp:selectItems>
+											<xp:eventHandler
+												event="onchange" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+											</xp:eventHandler>
+											<xp:selectItem
+												itemLabel="45591">
+											</xp:selectItem>
+										</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+									<th>
+										Rivi
+									</th>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Merkki
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox2"
+								defaultValue="Kaikki"
+								value="#{viewScope.valittu_merkki}" rendered="false">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("merkkilista");}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Toimitusvuosi
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox6"
+								defaultValue="Kaikki" value="#{viewScope.valittu_vuosi}">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("vuosilista");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Toimitusviikko
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox5"
+								defaultValue="Kaikki" value="#{viewScope.valittu_viikko}">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("viikkolista");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Oviluokka
+									</th>
+								</tr>
+								<tr>
+									<td>
+							
+							<xp:comboBox id="comboBox3"
+								defaultValue="Kaikki" value="#{viewScope.valittu_oviluokka}">
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Kotimaan ovet"
+									itemValue="Kotimaan ovet">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Viennin ovet"
+									itemValue="Viennin ovet">
+								</xp:selectItem>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Rakenne
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox9"
+								defaultValue="Kaikki" value="#{viewScope.valittu_rakenne}">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:
+var rakennevalintalista = [];
+var ovihallinta_db = null;
+if(context.getUrl().toString().indexOf("o.seu.net/Edux_liitehallinta.nsf") > 0){
+	ovihallinta_db = database;
+}
+else{
+	ovihallinta_db = session.getDatabase("","Edux/ovihallinta.nsf");
+}
+var valintahallinta_view = ovihallinta_db.getView("(valintahallinta)");
+var valintahallinta_dc = valintahallinta_view.getAllDocumentsByKey("Ovirakenteet");
+var rakennedoc = valintahallinta_dc.getFirstDocument();
+while(rakennedoc != null){
+	var rakennenimi = rakennedoc.getItemValueString("nimi");
+	var rakenneid = rakennedoc.getItemValueString("nimi");
+	rakennevalintalista.push(rakennenimi + "|" + rakenneid);
+	rakennedoc = valintahallinta_dc.getNextDocument(rakennedoc);
+}
+return rakennevalintalista;
+}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+							<!--<xp:comboBox id="comboBox4"
+								defaultValue="Kaikki" value="#{viewScope.valittu_rakenne}">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:var ol = getComponent("comboBox3").getValue();
+var lista = [];
+
+	lista.push("Eturakenne|Eturakenne");
+	lista.push("Kerrostaso-oven rakenne|Kerrostaso-oven rakenne");
+	lista.push("Massiivipuurakenne|Massiivipuurakenne");
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Mökkiovi -rakenne|Mökkiovi -rakenne");
+	
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Passiivi+ rakenne|Passiivi+ rakenne");
+	lista.push("POA-rakenne (SA)|POA-rakenne (SA)");
+	lista.push("POA-rakenne (UA)|POA-rakenne (UA)");
+	lista.push("Vakiorakenne|Vakiorakenne");
+	lista.push("Välioven rakenne|Välioven rakenne");
+	
+	//lisätty 05.10.2020
+	lista.push("Basic structure|Basic structure");
+	lista.push("Eturakenne, palo-ovi|Eturakenne, palo-ovi");
+	lista.push("Harmonie78mm|Harmonie78mm");
+	lista.push("Harmonie 63mm|Harmonie 63mm");
+	lista.push("Desibelirakenne|Desibelirakenne");
+	
+return lista;}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+									--></td>
+								</tr>
+							</table>
+						</td>
+						<th>
+						Ovimalli
+						</th>
+						<td>
+							<table>
+								<tr>
+									<th>
+									Väri(ulko)
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox8"
+								defaultValue="Kaikki" value="#{viewScope.valittu_ulkovari}">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Sarjoituksen_hallinta.getValintalistat().get("ulkovarilista");}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler></xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<th>
+						Väri(sisä)
+						</th>
+						<th>
+						Kpl
+						</th>
+						<th>
+						Ovimitat
+						</th>
+						<!--  
+						<th>
+						Karmisyvyys
+						</th>
+						-->
+						<td>
+							<table>
+								<tr>
+									<th>
+									Tilaussarja
+							<xp:comboBox id="comboBox7"
+								defaultValue="Ei valittu"
+								value="#{viewScope.valittu_tilaussarjaid}">
+								<xp:selectItem itemLabel="-- Valitse sarja --" itemValue="null"></xp:selectItem>
+								<xp:selectItem
+									itemLabel="Ei sarjoitettu" itemValue="Ei valittu">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript://return Sarjoituksen_hallinta.getValintalistat().get("tilaussarjalista");
+return Sarjoituksen_hallinta.getValintalistat().get("tilaussarjalista_numeroilla");}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);
+Sarjoituksen_hallinta.tyhjenna_ovivalinta();
+viewScope.put("valitut_lkm",null);
+viewScope.put("valitse_kaikki",null);}]]></xp:this.action>
+								</xp:eventHandler>
+								
+							</xp:comboBox>
+									</th>
+								</tr>
+								<tr>
+									<th>
+										<xp:comboBox id="comboBox4"
+											value="#{viewScope.valittu_sarjoitusnimi}">
+											<xp:selectItem itemLabel="Kaikki sarjatyypit" itemValue="Kaikki">
+											</xp:selectItem><xp:selectItem
+												itemLabel="Näytä vain levyovet" itemValue="Levyovet">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="Näytä vain levyovet Cimec" itemValue="Levyovet Cimec">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="Näytä vain POA-ovet" itemValue="POA-ovet">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="Näytä vain Paneeliovet" itemValue="Paneeliovet">
+											</xp:selectItem>
+											
+									
+										<xp:eventHandler
+											event="onchange" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:Sarjoituksen_hallinta.setNaytettavat_ovet(null);}]]></xp:this.action>
+										</xp:eventHandler>
+										</xp:comboBox>
+									</th>
+								</tr>
+							</table>
+						</td>
+						<th>
+						Tavara tilattu
+						
+						<xp:button id="button2"
+							value="Kuittaa/Peru tavarat tilatuiksi">
+
+							<xp:this.rendered><![CDATA[#{javascript:
+if(viewScope.get("valittu_tilaussarjaid") != null){
+//print("not nyul");
+//print(viewScope.get("valittu_tilaussarjaid").length());
+//print(viewScope.get("valittu_tilaussarjaid").indexOf("TAVARAT TILATTU"));
+	if(viewScope.get("valittu_tilaussarjaid").length() > 20){
+		if(viewScope.get("valittu_tilaussarjaid").indexOf("TAVARAT TILATTU") < 0){
+			return true;
+		}
+	}
+}
+return false;}]]></xp:this.rendered>
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:
+													Sarjoituksen_hallinta.kuittaa_tavaratilaus_sarjalle(viewScope.get("valittu_tilaussarjaid"));
+													Sarjoituksen_hallinta.paivita_tilaussarjalista();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+						</th>
+					</tr>
+					
+</xp:view>

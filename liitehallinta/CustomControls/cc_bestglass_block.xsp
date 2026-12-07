@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+var bestglass_kayttaja = false;
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[BESTGLASS]")){
+		bestglass_kayttaja = true;
+	}
+}
+if(bestglass_kayttaja){
+	context.redirectToPage("tyolaput_bestglass");
+}
+
+}]]></xp:this.beforePageLoad></xp:view>

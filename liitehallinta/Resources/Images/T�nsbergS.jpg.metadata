@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="7ae" sequence="4" unid="00E2D54E2FE4DE31C225856100397DE0">
+<created><datetime dst="true">20200507T132757,76+03</datetime></created>
+<modified><datetime dst="true">20260820T160341,57+03</datetime></modified>
+<revised><datetime dst="true">20210627T183208,32+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160341,57+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160341,57+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name="$Flags"><text>D34CiQ</text></item>
+<item name="$FlagsExt" sign="true"><text>D</text></item>
+<item name="$ImagesWide" sign="true"><number>1</number></item>
+<item name="$ImagesHigh" sign="true"><number>1</number></item>
+<item name="$ImagesColorize" sign="true"><number>0</number></item>
+
+
+<item name="$MimeType" sign="true"><text>image/jpeg</text></item>
+<item name="$FileModDT" sign="true"><datetime>20160216T135148,00+02</datetime></item>
+<item name="$ImageNames" sign="true"><text>SiljaS.jpg</text></item>
+<item name="$TITLE" sign="true"><text>TønsbergS.jpg</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item></note>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+
+	<table class="table table-condensed">
+
+		<xp:panel id="ovipaneeli">
+			<xp:this.rendered><![CDATA[#{javascript:viewScope.put("ovet",Liitehallinta_uusi.getNaytettavat_ovet());
+return true;}]]></xp:this.rendered>
+			<xc:cc_ovisuodattimet_tyolaput_metsakato
+				nayta_suodattimet="true">
+			</xc:cc_ovisuodattimet_tyolaput_metsakato>
+			<xp:repeat id="repeat1" rows="100" var="ovi">
+				<xp:this.value><![CDATA[#{javascript:
+									return viewScope.get("ovet");
+
+}]]></xp:this.value>
+				<xc:cc_ovi_repeatissa_tyolaput_metsakato>
+				</xc:cc_ovi_repeatissa_tyolaput_metsakato>
+			</xp:repeat>
+		</xp:panel>
+	</table>
+	<div class="row">
+		<div class="col-lg-12">
+			<xp:pager partialRefresh="true" id="pager1" for="repeat1"
+				panelPosition="left" styleClass="bootstrapPager"
+				style="font-size:14pt">
+				<xp:pagerControl type="Previous" id="pagerControl4"
+					styleClass="bootstrapPagerPrevious">
+					<xp:this.value><![CDATA[«]]></xp:this.value>
+				</xp:pagerControl>
+				<xp:pagerControl type="Group" id="pagerControl5"
+					styleClass="bootstrapPagerMiddle">
+				</xp:pagerControl>
+				<xp:pagerControl type="Next" id="pagerControl6"
+					styleClass="bootstrapPagerNext">
+					<xp:this.value><![CDATA[»]]></xp:this.value>
+				</xp:pagerControl>
+			</xp:pager>
+		</div>
+	</div>
+</xp:view>

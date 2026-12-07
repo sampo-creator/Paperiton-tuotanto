@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<!--
+		
+		<script>
+		myWindow = window.open("", "", "width=100, height=100");  // Opens a new window
+		myWindow.resizeTo(250, 250);                             // Resizes the new window
+		myWindow.focus();                                        // Sets focus to the new window
+		myWindow.print();
+		
+		var node = document.createElement("LI");                  
+		var textnode = document.createTextNode("Water");          
+		node.appendChild(textnode);                               
+		document.getElementById("myList").appendChild(node); 
+		
+		</script>
+		
+	-->
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xp:text escape="false" id="computedField1">
+		<xp:this.value><![CDATA[#{javascript:
+		
+var url = Edux.getLiitehallinta().cetarratest("12345");
+url = "http://o.seu.net/Edux_liitehallinta.nsf/0/AB5867303A4428E7002584890029F7A1/%24FILE/ce_sticker_temp.pdf";
+var tag = '';
+tag = tag + '<iframe id="printf" name="printf" src="';
+tag = tag + url;
+tag = tag + '" width="600" height="180"';
+tag = tag + '" type="application/pdf"></iframe>';
+return tag;}]]></xp:this.value>
+	</xp:text>
+
+	<script>
+		window.frames["printf"].focus();
+		window.frames["printf"].print();
+	</script>
+
+</xp:view>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="3b2" sequence="1379" unid="ED093AB8089E4E4CC2258203003C772D">
+<created><datetime>20171227T130026,69+02</datetime></created>
+<modified><datetime>20261125T120649,01+02</datetime></modified>
+<revised><datetime>20261125T120649,00+02</datetime></revised>
+<lastaccessed><datetime>20261125T120649,01+02</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160336,15+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>testipackage/Oviluonti.java</text></item>
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+
+
+
+<item name="$FileNames" sign="true"><text>testipackage/Oviluonti.java</text></item>
+
+
+</note>

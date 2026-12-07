@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xp:button value="Siirtotiedosto" id="button1">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().MYSQL_siirtotiedosto();}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	<xp:button value="lisaa_kenttia_offerrow_tauluun" id="button2">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().lisaa_kenttia_offerrow_tauluun();}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+
+
+	<xp:button value="Test UNIFAUN" id="button3">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:
+			var endpoint = getComponent("endpoint_input").getValue();
+			var call_type = getComponent("call_type_input").getValue();
+			var response = Unifaun.test_send(endpoint, call_type);
+			viewScope.put("response", response);
+}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	<xp:text escape="true" id="computedField1">
+		<xp:this.value><![CDATA[#{javascript:return viewScope.get("response");}]]></xp:this.value>
+	</xp:text>
+	endpoint
+	<xp:inputText id="endpoint_input"></xp:inputText>
+	call type
+	<xp:comboBox id="call_type_input" defaultValue="GET">
+		<xp:selectItem itemLabel="GET" itemValue="GET"></xp:selectItem>
+		<xp:selectItem itemLabel="POST" itemValue="POST"></xp:selectItem>
+	</xp:comboBox>
+
+	<xp:comboBox id="comboBox1">
+		<xp:selectItems>
+			<xp:this.value><![CDATA[#{javascript:return Edux.getAsetushallinta_lasirakenteet().hae_lasirakennevalikko(3,4);}]]></xp:this.value>
+		</xp:selectItems>
+	</xp:comboBox>
+</xp:view>

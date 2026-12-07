@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="130a" sequence="14" unid="8535C573C6458C7FC2258EBA00325FD9">
+<created><datetime>20261125T111013,37+02</datetime></created>
+<modified><datetime>20261128T105210,71+02</datetime></modified>
+<revised><datetime>20261128T105210,70+02</datetime></revised>
+<lastaccessed><datetime>20261128T105210,71+02</datetime></lastaccessed>
+<addedtofile><datetime>20261125T111013,38+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4K</text></item>
+<item name="$TITLE"><text>Tyolaput_viikko.xsp</text></item>
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+<item name="$FileNames" sign="true"><text>Tyolaput_viikko.xsp</text></item>
+
+
+
+</note>

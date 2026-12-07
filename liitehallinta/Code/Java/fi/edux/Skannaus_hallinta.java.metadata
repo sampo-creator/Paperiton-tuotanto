@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="125e" sequence="51" unid="64D15A9785D60345C2258DED002355C6">
+<created><datetime dst="true">20260504T092557,18+03</datetime></created>
+<modified><datetime dst="true">20260820T160423,53+03</datetime></modified>
+<revised><datetime dst="true">20260601T115802,72+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160423,53+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160423,53+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Skannaus_hallinta.java</text></item>
+
+
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Skannaus_hallinta.java</text></item>
+
+
+
+</note>

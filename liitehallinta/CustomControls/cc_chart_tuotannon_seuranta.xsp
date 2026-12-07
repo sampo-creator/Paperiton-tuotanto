@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+							<div class="panel panel-primary">
+								<div class="panel-heading">
+									<xp:text escape="true"
+										id="computedField2">
+										<xp:this.value><![CDATA[#{javascript:return "Tuotannon seuranta";
+}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="panel-body">
+								  	<xp:text escape="false"
+								  		id="computedField3">
+								  		<xp:this.value><![CDATA[#{javascript:return '<div id="' + compositeData.vaihe + '_div" style="width:100%"></div>';}]]></xp:this.value>
+								  	</xp:text>
+
+
+
+								  	<xp:text escape="false"
+								  		id="computedField1">
+								  		<xp:this.value><![CDATA[#{javascript:
+var tag = '<script>';
+
+tag = tag + "google.charts.load('current', {'packages':['corechart']});";
+tag = tag + "google.charts.setOnLoadCallback(drawAnnotations);";
+
+tag = tag + "function drawAnnotations() {";
+tag = tag + "var data = google.visualization.arrayToDataTable([";
+tag = tag + "['Genre', 'Paneeliovet', 'Ulko-ovet', 'Sisäovet', 'Parvekeovet',";
+tag = tag + "{ role: 'annotation' } ],";
+
+//var viikkovalinta = Edux.getTuotannon_seuranta().hae_valittu_viikkoalue();
+//var kuvaaja = Edux.getTuotannon_seuranta().muodosta_kuvaaja(compositeData.vaihe);
+var kuvaajat = Edux.getTuotannon_seuranta().muodosta_kuvaaja();
+//for(var index = 0; index < viikkovalinta.size(); ++index){
+//	var viikko = viikkovalinta.get(index);
+
+var vaihevalinta = Edux.getTuotannon_seuranta().hae_valittu_vaihealue();
+for(var index = 0; index < vaihevalinta.size(); ++index){
+	var vaihe = vaihevalinta.get(index);
+	var vaiheen_data = kuvaajat.get(vaihe);
+	var paneeliovet = vaiheen_data.get(Edux.paneeliovi());
+	var ulko_ovet = vaiheen_data.get(Edux.ulko_ovi());
+	var sisaovet = vaiheen_data.get(Edux.sisaovi());
+	var parvekeovet = vaiheen_data.get(Edux.parvekeovi());
+//	var kapasiteetti = 10;
+	tag = tag + "['" + vaihe + "', " + paneeliovet + ", " + ulko_ovet + ", " + sisaovet + ", " + parvekeovet + ", '']";
+	if(index < vaihevalinta.size()-1){
+		tag = tag + ",";
+	}
+}	
+//}
+tag = tag + "]);";
+
+tag = tag + "var options = {";
+tag = tag + "height: 200";
+tag = tag + ",legend: { position: 'top'";
+tag = tag + ",maxLines: 3 }";
+tag = tag + ",seriesType: 'bars'";
+tag = tag + ",bar: { groupWidth: '70%' }"
+tag = tag + ",isStacked: true";
+//tag = tag + ",series: {0: {type: 'line'}}";
+tag = tag + ",vAxis: {viewWindow: {min: 0,max: 10},ticks: [0, 2, 4, 6, 8, 10]}";
+tag = tag + "};";
+
+tag = tag + "var element = dojo.byId('";
+tag = tag + compositeData.vaihe + "_div');";
+tag = tag + "var chart = new google.visualization.ComboChart(element);";
+tag = tag + "chart.draw(data, options);";
+tag = tag + "}";
+
+
+tag = tag + '</script>';
+
+return tag;}]]></xp:this.value>
+
+								  	</xp:text>
+								</div>
+								
+								</div>
+</xp:view>

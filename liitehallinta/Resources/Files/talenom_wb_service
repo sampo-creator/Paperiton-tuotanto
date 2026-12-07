@@ -1,0 +1,238 @@
+This XML file does not appear to have any style information associated with it. The document tree is shown below.
+<wsdl:definitions xmlns:s="http://www.w3.org/2001/XMLSchema" xmlns:soap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/" xmlns:tns="http://www.talenom.fi/" xmlns:s1="http://www.talenom.fi/AbstractTypes" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tm="http://microsoft.com/wsdl/mime/textMatching/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" targetNamespace="http://www.talenom.fi/">
+<wsdl:types>
+<s:schema elementFormDefault="qualified" targetNamespace="http://www.talenom.fi/">
+<s:element name="NewInvoiceFile">
+<s:complexType>
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="1" name="userName" type="s:string"/>
+<s:element minOccurs="0" maxOccurs="1" name="userPw" type="s:string"/>
+<s:element minOccurs="0" maxOccurs="1" name="byteData" type="s:base64Binary"/>
+</s:sequence>
+</s:complexType>
+</s:element>
+<s:element name="NewInvoiceFileResponse">
+<s:complexType>
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="1" name="NewInvoiceFileResult" type="s:string"/>
+</s:sequence>
+</s:complexType>
+</s:element>
+<s:element name="NewInvoice">
+<s:complexType>
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="1" name="userName" type="s:string"/>
+<s:element minOccurs="0" maxOccurs="1" name="userPw" type="s:string"/>
+<s:element minOccurs="0" maxOccurs="1" name="xmlInvoice">
+<s:complexType mixed="true">
+<s:sequence>
+<s:any/>
+</s:sequence>
+</s:complexType>
+</s:element>
+</s:sequence>
+</s:complexType>
+</s:element>
+<s:element name="NewInvoiceResponse">
+<s:complexType>
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="1" name="NewInvoiceResult" type="s:string"/>
+</s:sequence>
+</s:complexType>
+</s:element>
+<s:element name="NewCustomer">
+<s:complexType>
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="1" name="userName" type="s:string"/>
+<s:element minOccurs="0" maxOccurs="1" name="userPw" type="s:string"/>
+<s:element minOccurs="0" maxOccurs="1" name="xmlCustomer">
+<s:complexType mixed="true">
+<s:sequence>
+<s:any/>
+</s:sequence>
+</s:complexType>
+</s:element>
+</s:sequence>
+</s:complexType>
+</s:element>
+<s:element name="NewCustomerResponse">
+<s:complexType>
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="1" name="NewCustomerResult" type="s:string"/>
+</s:sequence>
+</s:complexType>
+</s:element>
+<s:element name="string" nillable="true" type="s:string"/>
+</s:schema>
+<s:schema targetNamespace="http://www.talenom.fi/AbstractTypes">
+<s:import namespace="http://schemas.xmlsoap.org/soap/encoding/"/>
+<s:complexType name="StringArray">
+<s:complexContent mixed="false">
+<s:restriction base="soapenc:Array">
+<s:sequence>
+<s:element minOccurs="0" maxOccurs="unbounded" name="String" type="s:string"/>
+</s:sequence>
+</s:restriction>
+</s:complexContent>
+</s:complexType>
+</s:schema>
+</wsdl:types>
+<wsdl:message name="NewInvoiceFileSoapIn">
+<wsdl:part name="parameters" element="tns:NewInvoiceFile"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceFileSoapOut">
+<wsdl:part name="parameters" element="tns:NewInvoiceFileResponse"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceSoapIn">
+<wsdl:part name="parameters" element="tns:NewInvoice"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceSoapOut">
+<wsdl:part name="parameters" element="tns:NewInvoiceResponse"/>
+</wsdl:message>
+<wsdl:message name="NewCustomerSoapIn">
+<wsdl:part name="parameters" element="tns:NewCustomer"/>
+</wsdl:message>
+<wsdl:message name="NewCustomerSoapOut">
+<wsdl:part name="parameters" element="tns:NewCustomerResponse"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceFileHttpGetIn">
+<wsdl:part name="userName" type="s:string"/>
+<wsdl:part name="userPw" type="s:string"/>
+<wsdl:part name="byteData" type="s1:StringArray"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceFileHttpGetOut">
+<wsdl:part name="Body" element="tns:string"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceFileHttpPostIn">
+<wsdl:part name="userName" type="s:string"/>
+<wsdl:part name="userPw" type="s:string"/>
+<wsdl:part name="byteData" type="s1:StringArray"/>
+</wsdl:message>
+<wsdl:message name="NewInvoiceFileHttpPostOut">
+<wsdl:part name="Body" element="tns:string"/>
+</wsdl:message>
+<wsdl:portType name="ServiceSoap">
+<wsdl:operation name="NewInvoiceFile">
+<wsdl:input message="tns:NewInvoiceFileSoapIn"/>
+<wsdl:output message="tns:NewInvoiceFileSoapOut"/>
+</wsdl:operation>
+<wsdl:operation name="NewInvoice">
+<wsdl:input message="tns:NewInvoiceSoapIn"/>
+<wsdl:output message="tns:NewInvoiceSoapOut"/>
+</wsdl:operation>
+<wsdl:operation name="NewCustomer">
+<wsdl:input message="tns:NewCustomerSoapIn"/>
+<wsdl:output message="tns:NewCustomerSoapOut"/>
+</wsdl:operation>
+</wsdl:portType>
+<wsdl:portType name="ServiceHttpGet">
+<wsdl:operation name="NewInvoiceFile">
+<wsdl:input message="tns:NewInvoiceFileHttpGetIn"/>
+<wsdl:output message="tns:NewInvoiceFileHttpGetOut"/>
+</wsdl:operation>
+</wsdl:portType>
+<wsdl:portType name="ServiceHttpPost">
+<wsdl:operation name="NewInvoiceFile">
+<wsdl:input message="tns:NewInvoiceFileHttpPostIn"/>
+<wsdl:output message="tns:NewInvoiceFileHttpPostOut"/>
+</wsdl:operation>
+</wsdl:portType>
+<wsdl:binding name="ServiceSoap" type="tns:ServiceSoap">
+<soap:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+<wsdl:operation name="NewInvoiceFile">
+<soap:operation soapAction="http://www.talenom.fi/NewInvoiceFile" style="document"/>
+<wsdl:input>
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output>
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="NewInvoice">
+<soap:operation soapAction="http://www.talenom.fi/NewInvoice" style="document"/>
+<wsdl:input>
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output>
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="NewCustomer">
+<soap:operation soapAction="http://www.talenom.fi/NewCustomer" style="document"/>
+<wsdl:input>
+<soap:body use="literal"/>
+</wsdl:input>
+<wsdl:output>
+<soap:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+</wsdl:binding>
+<wsdl:binding name="ServiceSoap12" type="tns:ServiceSoap">
+<soap12:binding transport="http://schemas.xmlsoap.org/soap/http"/>
+<wsdl:operation name="NewInvoiceFile">
+<soap12:operation soapAction="http://www.talenom.fi/NewInvoiceFile" style="document"/>
+<wsdl:input>
+<soap12:body use="literal"/>
+</wsdl:input>
+<wsdl:output>
+<soap12:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="NewInvoice">
+<soap12:operation soapAction="http://www.talenom.fi/NewInvoice" style="document"/>
+<wsdl:input>
+<soap12:body use="literal"/>
+</wsdl:input>
+<wsdl:output>
+<soap12:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+<wsdl:operation name="NewCustomer">
+<soap12:operation soapAction="http://www.talenom.fi/NewCustomer" style="document"/>
+<wsdl:input>
+<soap12:body use="literal"/>
+</wsdl:input>
+<wsdl:output>
+<soap12:body use="literal"/>
+</wsdl:output>
+</wsdl:operation>
+</wsdl:binding>
+<wsdl:binding name="ServiceHttpGet" type="tns:ServiceHttpGet">
+<http:binding verb="GET"/>
+<wsdl:operation name="NewInvoiceFile">
+<http:operation location="/NewInvoiceFile"/>
+<wsdl:input>
+<http:urlEncoded/>
+</wsdl:input>
+<wsdl:output>
+<mime:mimeXml part="Body"/>
+</wsdl:output>
+</wsdl:operation>
+</wsdl:binding>
+<wsdl:binding name="ServiceHttpPost" type="tns:ServiceHttpPost">
+<http:binding verb="POST"/>
+<wsdl:operation name="NewInvoiceFile">
+<http:operation location="/NewInvoiceFile"/>
+<wsdl:input>
+<mime:content type="application/x-www-form-urlencoded"/>
+</wsdl:input>
+<wsdl:output>
+<mime:mimeXml part="Body"/>
+</wsdl:output>
+</wsdl:operation>
+</wsdl:binding>
+<wsdl:service name="Service">
+<wsdl:port name="ServiceSoap" binding="tns:ServiceSoap">
+<soap:address location="https://verkkopalvelu3.talenom.fi:4445/InvoiceService.asmx"/>
+</wsdl:port>
+<wsdl:port name="ServiceSoap12" binding="tns:ServiceSoap12">
+<soap12:address location="https://verkkopalvelu3.talenom.fi:4445/InvoiceService.asmx"/>
+</wsdl:port>
+<wsdl:port name="ServiceHttpGet" binding="tns:ServiceHttpGet">
+<http:address location="https://verkkopalvelu3.talenom.fi:4445/InvoiceService.asmx"/>
+</wsdl:port>
+<wsdl:port name="ServiceHttpPost" binding="tns:ServiceHttpPost">
+<http:address location="https://verkkopalvelu3.talenom.fi:4445/InvoiceService.asmx"/>
+</wsdl:port>
+</wsdl:service>
+</wsdl:definitions>

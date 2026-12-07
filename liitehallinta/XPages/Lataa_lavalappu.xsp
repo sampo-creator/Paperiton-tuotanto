@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  tuotannon_ohjaus.nsf / liitehallinta_template.nsf
+  Kutsu: Lataa_lavalappu.xsp?lavaid=<lava-dokumentin UNID tuotanto.nsf:ssä>
+  Sama rakenne kuin Lataa_lahetysluettelo.xsp
+-->
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" rendered="false">
+	<xp:this.beforeRenderResponse><![CDATA[#{javascript:
+	try {
+		var lavaid = context.getUrl().getParameter("lavaid");
+		print("Lataa_lavalappu.xsp - lavaid: " + lavaid);
+		fi.edux.Liite_lavalappu_PDF.tulosta_lavalappu(lavaid);
+	} catch (e) {
+		print("Lataa_lavalappu.xsp virhe: " + e);
+	}
+}]]></xp:this.beforeRenderResponse>
+</xp:view>

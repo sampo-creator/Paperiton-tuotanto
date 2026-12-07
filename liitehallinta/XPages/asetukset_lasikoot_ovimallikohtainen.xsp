@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.put("edit", true);}]]></xp:this.afterPageLoad>
+	
+	
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+	
+	<div class="col-lg-1">
+	</div>
+	<div class="col-lg-10">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-md-8">Valoaukkokoot ovimallikohtaisesti
+					</div>
+					<div class="col-md-2">
+						<xp:button value="Muo " id="button4"
+							styleClass="btn btn-block" rendered="false">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:var edit = viewScope.get("edit");
+viewScope.put("edit", !edit);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+					<div class="col-md-2">
+						<xp:button value="Tallenna" id="button2"
+							styleClass="btn btn-block btn-success" rendered="false">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:return Edux.getAsetushallinta().tallenna_ovimallin_lasitiedot_asetukset();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+
+
+			</div>
+
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="table-responsive">
+							<table class="table table-condensed">
+								<tr>
+									<th>Ovimalli</th>
+									<th>Lasin mitoitus</th>
+									<td>Ovileveyden alaraja (mm)</td>
+									<td>Ovileveyden yläraja (mm)</td>
+									<td>Ovikorkeuden alaraja (mm)</td>
+									<td>Ovikorkeuden yläraja (mm)</td>
+									<td>Aukkoleveys (mm)</td>
+									<td>Aukkokorkeus (mm)</td>
+									<td>Halkaisija (mm)</td>
+									<td>Kpl</td>
+									<td>Lasitustiedon valintakenttä Pronetissä</td>
+								</tr>
+								<xp:repeat id="repeat2" rows="1000"
+									var="asetus"
+									value="#{javascript:return Edux.getAsetushallinta().getNaytettavat_ovimallikohtaiset_lasikoot();}"
+									indexVar="index">
+									<xp:panel id="valoaukkopanel">
+										<tr>
+											<td>
+												<xp:comboBox
+													value="#{asetus.dokumentin_kentat.ovimalli.stringValue}"
+													id="comboBox2" readonly="#{javascript:return true;}">
+
+
+													<xp:selectItem
+														itemLabel="Ei valittu">
+													</xp:selectItem>
+													<xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:return Edux.getAsetushallinta().getValintalistat().get("kaikki_ovimallit");}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+											</td>
+											<td>
+
+												<xp:comboBox
+													id="radioGroup3"
+													value="#{asetus.dokumentin_kentat.kiinnitystyyppi.stringValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:selectItem
+														itemLabel="Ei lasia" itemValue="Ei valittu">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vakiokorkeus ja -leveys"
+														itemValue="fiksattu_koko">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vakiokorkeus, liukuvamittainen leveys"
+														itemValue="vakiokorkeus_liukuvamittainen_leveys">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vakiokokoinen neliö 45 astetta"
+														itemValue="vakionelio_45_astetta">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vakiokorkeus, ovilehden leveyden mukaan muuttuva leveys"
+														itemValue="riippuu_ovileveydesta">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Korkeus syötetty pronetissä, sivut ja yläosa ovirunkoa vasten"
+														itemValue="karmissa_kiinni">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Pyöreä lasi" itemValue="pyorea_lasi">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Puoliellipsi"
+														itemValue="puoliellipsi1">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Puolipyöreä lasi"
+														itemValue="puolipyorea_lasi">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Erikoislasi Kauko"
+														itemValue="erikoislasi_kauko">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Liukuvamittainen leveys ja korkeus"
+														itemValue="liukuvamittainen_leveys_ja_korkeus">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Ellipsi" itemValue="ellipsi">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Kytketty" itemValue="kytketty">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Hemsedal" itemValue="timantti">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Renate" itemValue="puolisuunnikas_pystyssa">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vakioleveys, liukuvamittainen korkeus"
+														itemValue="vakioleveys_liukuvamittainen_korkeus">
+													</xp:selectItem>
+												</xp:comboBox>
+											</td>
+											<td>
+												<xp:inputText
+													value="#{asetus.dokumentin_kentat.ovileveys_alaraja.doubleValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number" integerOnly="true">
+														</xp:convertNumber>
+													</xp:this.converter>
+												</xp:inputText>
+											</td>
+											<td>
+												<xp:inputText
+													value="#{asetus.dokumentin_kentat.ovileveys_ylaraja.doubleValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number" integerOnly="true">
+														</xp:convertNumber>
+													</xp:this.converter>
+												</xp:inputText>
+											</td>
+											<td>
+												<xp:inputText
+													value="#{asetus.dokumentin_kentat.ovikorkeus_alaraja.doubleValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number" integerOnly="true">
+														</xp:convertNumber>
+													</xp:this.converter>
+												</xp:inputText>
+											</td>
+											<td>
+												<xp:inputText
+													value="#{asetus.dokumentin_kentat.ovikorkeus_ylaraja.doubleValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number" integerOnly="true">
+														</xp:convertNumber>
+													</xp:this.converter>
+												</xp:inputText>
+											</td>
+											<xp:panel
+												id="lasileveys_ja_korkeus_panel">
+												<td>
+													<xp:text
+														escape="true" id="computedField2">
+														<xp:this.rendered><![CDATA[#{javascript:if("karmissa_kiinni".equals(asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+	if(!viewScope.get("edit")){
+		return true;
+	}
+}
+return false;}]]></xp:this.rendered>
+														<xp:this.value><![CDATA[#{javascript:return "riippuu ovileveydestä";}]]></xp:this.value>
+													</xp:text>
+													<xp:inputText
+														value="#{asetus.dokumentin_kentat.lasileveys1.doubleValue}">
+														<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+														<xp:this.converter>
+															<xp:convertNumber
+																type="number" integerOnly="true">
+															</xp:convertNumber>
+														</xp:this.converter>
+														<xp:this.rendered><![CDATA[#{javascript:var naytettavat = [];
+naytettavat.push("fiksattu_koko");
+naytettavat.push("vakionelio_45_astetta");
+naytettavat.push("ellipsi");
+naytettavat.push("puoliellipsi1");
+naytettavat.push("vakioleveys_liukuvamittainen_korkeus");
+naytettavat.push("timantti");
+naytettavat.push("puolisuunnikas_pystyssa");
+
+for(var i = 0; i < naytettavat.length; ++i){
+	if(naytettavat[i].equals(asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+		return true;
+	}
+}
+return false;}]]></xp:this.rendered>
+													</xp:inputText>
+												</td>
+												<td>
+													<xp:text
+														escape="true" id="computedField3">
+														<xp:this.rendered><![CDATA[#{javascript:if("karmissa_kiinni".equals(asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+	if(!viewScope.get("edit")){
+		return true;
+	}
+}
+return false;}]]></xp:this.rendered>
+														<xp:this.value><![CDATA[#{javascript:return "riippuu PRONETIN valinnoista";}]]></xp:this.value>
+													</xp:text>
+													<xp:inputText
+														value="#{asetus.dokumentin_kentat.lasikorkeus1.doubleValue}">
+														<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+														<xp:this.converter>
+															<xp:convertNumber
+																type="number" integerOnly="true">
+															</xp:convertNumber>
+														</xp:this.converter>
+														<xp:this.rendered><![CDATA[#{javascript:
+var naytettavat = [];
+naytettavat.push("fiksattu_koko");
+naytettavat.push("vakionelio_45_astetta");
+naytettavat.push("puoliellipsi1");
+naytettavat.push("ellipsi");
+naytettavat.push("vakiokorkeus_liukuvamittainen_leveys");
+naytettavat.push("riippuu_ovileveydesta");
+naytettavat.push("erikoislasi_kauko");
+naytettavat.push("timantti");
+naytettavat.push("puolisuunnikas_pystyssa");
+
+for(var i = 0; i < naytettavat.length; ++i){
+	if(naytettavat[i].equals(asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+		return true;
+	}
+}
+
+return false;}]]></xp:this.rendered>
+													</xp:inputText>
+
+												</td>
+											</xp:panel>
+
+											<td>
+												<xp:inputText
+													value="#{asetus.dokumentin_kentat.halkaisija.doubleValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number" integerOnly="true">
+														</xp:convertNumber>
+													</xp:this.converter>
+													<xp:this.rendered><![CDATA[#{javascript:if("pyorea_lasi".equals(asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+	return true;
+}
+if("puolipyorea_lasi".equals(asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+	return true;
+}
+
+return false;}]]></xp:this.rendered>
+												</xp:inputText>
+
+											</td>
+											<td>
+												<xp:inputText
+													value="#{asetus.dokumentin_kentat.kpl.doubleValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number" integerOnly="true">
+														</xp:convertNumber>
+													</xp:this.converter>
+												</xp:inputText>
+
+											</td>
+											
+										<td>
+											<xp:comboBox
+												id="comboBox4" value="#{asetus.dokumentin_kentat.lasituskentta.stringValue}">
+												<xp:selectItem
+													itemLabel="Ensisijainen" itemValue="">
+												</xp:selectItem>
+												<xp:selectItem
+													itemLabel="Melheim, yläikkuna" itemValue="lasitus_vaihtoehto2">
+												</xp:selectItem>
+												<xp:selectItem
+													itemLabel="Melheim, alaikkuna" itemValue="lasitus_vaihtoehto3">
+												</xp:selectItem>
+											</xp:comboBox>
+										</td>
+											<td>
+												<xp:button
+													value="Tallenna" id="button1"
+													styleClass="btn btn-block btn-success">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:
+
+asetus.tallenna_kaikki_tiedot();}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+											</td>
+											<td>
+												<xp:button
+													value="Poista" id="button3"
+													styleClass="btn btn-block btn-danger">
+
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action>
+
+															<xp:actionGroup>
+																<xp:confirm
+																	message="Poistetaanko asetus?">
+																</xp:confirm>
+
+																<xp:executeScript>
+																	<xp:this.script><![CDATA[#{javascript:asetus.poista_kaikki_tiedot();
+Edux.getAsetushallinta().getNaytettavat_ovimallikohtaiset_lasikoot().remove(index);}]]></xp:this.script>
+																</xp:executeScript>
+															</xp:actionGroup>
+														</xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+											</td>
+										</tr>
+									</xp:panel>
+								</xp:repeat>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</xp:view>

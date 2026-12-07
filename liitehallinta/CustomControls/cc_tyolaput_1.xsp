@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+
+	<table class="table table-condensed">
+	
+				<div class="row">
+					<div class="col-lg-6">
+					Tilaussarja
+					</div>
+					<div class="col-lg-6">
+					
+					
+					</div>
+				</div>
+				<hr></hr>
+
+		<xp:panel id="ovipaneeli">
+			<xp:repeat id="repeat1" rows="1000" var="tilaussarja">
+				<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getVapaa_tietosisaltomap_oliolista().get("tilaussarjat_karmitilaussivu_vapaat");
+
+}]]></xp:this.value>
+				<div class="row">
+					<div class="col-lg-1">
+						<xp:checkBox text="" id="checkBox1"
+						value="#{tilaussarja.dokumenttiin_kuulumattomat_kentat.valittu.stringValue}"
+						>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:var loytyi = false;
+var tilaussarjaid = tilaussarja.getFormID();
+for(var i = 0; i < viewScope.valitut_sarjat.length; ++i){
+	if(tilaussarjaid == viewScope.valitut_sarjat[i]){
+		loytyi = true;
+	}
+}
+if(loytyi){
+	viewScope.valitut_sarjat.remove(tilaussarjaid);
+}
+else{
+	viewScope.valitut_sarjat.push(tilaussarjaid);
+}}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:checkBox>
+
+					</div>
+					<div class="col-lg-11">
+						<xp:text escape="true" id="computedField2">
+							<xp:this.value><![CDATA[#{javascript:
+							return tilaussarja.getDokumentin_kentat().get("nimi").getStringValue();
+							}]]></xp:this.value>
+						</xp:text>
+					</div>
+				</div>
+			</xp:repeat>
+		</xp:panel>
+	</table>
+	<div class="row">
+		<div class="col-lg-12">
+			<xp:pager partialRefresh="true" id="pager1" for="repeat1"
+				panelPosition="left" styleClass="bootstrapPager"
+				style="font-size:14pt">
+				<xp:pagerControl type="Previous" id="pagerControl4"
+					styleClass="bootstrapPagerPrevious">
+					<xp:this.value><![CDATA[«]]></xp:this.value>
+				</xp:pagerControl>
+				<xp:pagerControl type="Group" id="pagerControl5"
+					styleClass="bootstrapPagerMiddle">
+				</xp:pagerControl>
+				<xp:pagerControl type="Next" id="pagerControl6"
+					styleClass="bootstrapPagerNext">
+					<xp:this.value><![CDATA[»]]></xp:this.value>
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler></xp:pagerControl>
+			</xp:pager>
+		</div>
+	</div>
+</xp:view>

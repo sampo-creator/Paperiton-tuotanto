@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1276" sequence="1" unid="9C393F1B0B09953FC2258DB90025F3DE">
+<created><datetime>20260313T085432,62+02</datetime></created>
+<modified><datetime dst="true">20260820T160423,67+03</datetime></modified>
+<revised><datetime>20260313T085432,66+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160423,67+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160423,67+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>Kilpi Rw43.jpg</text></item>
+<item name="$Flags"><text>D34CiQ</text></item>
+<item name="$FlagsExt"><text>D</text></item>
+<item name="$ImagesWide" sign="true"><number>1</number></item>
+<item name="$ImagesHigh" sign="true"><number>1</number></item>
+<item name="$ImagesColorize" sign="true"><number>0</number></item>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<item name="$MimeType" sign="true"><text>image/jpeg</text></item>
+<item name="$FileModDT" sign="true"><datetime>20260309T101246,86+02</datetime></item>
+<item name="$ImageNames" sign="true"><text>Kilpi Rw43.jpg</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item></note>

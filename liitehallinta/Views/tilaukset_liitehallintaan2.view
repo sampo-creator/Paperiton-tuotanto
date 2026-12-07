@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='866' unid='5A9BE578E363F7FDC225869A00453495' sequence='5'>
+<created><datetime>20210316T143554,45+02</datetime></created>
+<modified><datetime dst='true'>20260820T160342,57+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183209,30+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160342,57+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160342,57+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+lAAFACoAJQAEAAgABAAJAAQAdGlsYXVzaWR0aWxhJENvbmZsaWN0JFJFRgAEAAQAAABQAAUABABG
+b3JtAQAGAFRpbGF1cwoCBAAFAAQAdGlsYQEADwBUaWxhdXN2YWh2aXN0dXMAAQALAFR1b3Rhbm5v
+c3NhAB8CFgIcAgQAAwAHABQADgAJTDFTNFM1UzdTM0U4Uw==
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+FQABAABEAGYAAAAIAHRpbGF1c2lk
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQACAAMACAAAAFZDAQAIAAEAAAAAANQAAQAACgAAAAAAAAAAAAICAAAAVkMAAAQABAAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAAB0aWxhdXNpZCN0aWxhdGlsYSYAAQAAAAEBAAkBAAAKAQEOCgAAAQCt
+KwEAAQABAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAA
+AAAAAFdDAQEACQAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAP//AAAAAAAAAAAAAAAAAABCAAAAAAAB
+AP///wAFAP///wABAAAAAAAAAAAAAAAAAAEA////AAEA////AAAAAQAAAAAAAQAAAAAAAQAAAAAA
+AAAIAAAAAAABAA==
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$Flags'><text>Yw</text></item>
+<item name='$TITLE' sign='true'><text>tilaukset_liitehallintaan2</text></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item></note>
+

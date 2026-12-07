@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='1b2' unid='1BD562407AB763EEC225814100468DD1' sequence='8'>
+<created><datetime dst='true'>20170616T155038,25+03</datetime></created>
+<modified><datetime dst='true'>20260820T160332,95+03</datetime></modified>
+<revised><datetime dst='true'>20220608T103751,97+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160332,95+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160332,95+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>TilaussarjatByTilaussarjaID</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+igAFAC4AKgAEAA0ABAAJAAQAVGlsYXVzc2FyamFJRE5pbWkkQ29uZmxpY3QkUkVGBAAEAAAAPgAF
+AAQARm9ybQEACwBUaWxhdXNzYXJqYQAKAgQABQAFAHZhbmhhAAEABQBLeWxshAALAgQAHAIEAAMA
+BwAYABIACUwxUzRTNVM3UzhTMTBTMTFT
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+GgABAABEAGYAAAANAFRpbGF1c3NhcmphSUQ=
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQACAAIACAAAAFZDAQANAA0AAAAAAMoAAQAACgAAAAAAAAAAAAICAAAAVkMAAAQABAAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAABUaWxhdXNzYXJqYUlEVGlsYXVzc2FyamFJRE5pbWlOaW1pJgABAAAA
+AQEACQEAAAoBAQ4KAAABAK0rAQABAAEAAAAAAAAAAABXQwEBAAkAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAD//wAAAAAAAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAA//8AAAAA
+AAAAAAAAAAAAAEIAAAAAAAEA////AAUA////AAEAAAAAAAAAAAAAAAAAAQD///8AAQD///8AAAAB
+AAAAAAABAAAAAAABAAAAAAAAAAgAAAAAAAEA
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$Flags'><text>Yw</text></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item></note>
+

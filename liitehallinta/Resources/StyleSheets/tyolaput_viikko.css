@@ -1,0 +1,69 @@
+/* Työlaput viikoittain (Tyolaput_viikko.xsp) - Style Sheet -suunnitteluelementti tyolaput_viikko.css
+   Kaikki luokat alkavat tl-, joten ne eivät vaikuta muihin sivuihin. */
+
+.tl-page { padding-top: 10px; }
+
+.tl-panel { border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 14px; }
+
+/* Ylärivi: otsikko, viikkovalinta, tilanne, tilausnumerohaku */
+.tl-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 12px 15px; }
+.tl-title { font-size: 20px; font-weight: 600; color: #222; padding-bottom: 4px; margin-right: 8px; }
+.tl-status { flex: 1 1 260px; font-size: 13px; color: #555; padding-bottom: 7px; }
+.tl-right { margin-left: auto; }
+.tl-inline { display: flex; gap: 6px; }
+.tl-found { display: block; font-size: 12px; color: #333; min-height: 16px; margin-top: 2px; }
+
+.tl-field { display: flex; flex-direction: column; min-width: 190px; }
+.tl-field label { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 3px; }
+.tl-field .form-control { height: 32px; padding: 4px 8px; font-size: 13px; }
+.tl-field .btn { height: 32px; }
+.tl-field-btn { min-width: 0; }
+.tl-field-narrow { min-width: 130px; }
+.tl-field-search { flex: 1 1 260px; }
+
+/* Tulostenapit ryhmiteltynä */
+.tl-toolbar { display: flex; flex-wrap: wrap; gap: 18px; padding: 10px 15px; }
+.tl-group { flex: 1 1 280px; }
+.tl-group-title {
+	font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+	color: #888; font-weight: 600; margin-bottom: 6px;
+}
+.tl-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl-buttons .btn { white-space: nowrap; }
+.tl-error { color: #c0392b; font-weight: 600; padding: 0 15px 8px 15px; min-height: 8px; }
+
+/* Suodatinrivi */
+.tl-filters {
+	display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+	background: #fafafa; border-bottom: 1px solid #e5e5e5;
+}
+.tl-count { margin-left: auto; font-size: 13px; color: #444; padding-bottom: 7px; }
+
+/* Ovitaulukko */
+.tl-table-wrap { overflow-x: auto; }
+.tl-table { margin-bottom: 0; font-size: 13px; }
+.tl-table thead th {
+	position: sticky; top: 0; z-index: 1;
+	background: #f3f4f6; color: #444; font-weight: 600; white-space: nowrap;
+	border-bottom: 1px solid #d9d9d9;
+}
+.tl-table tbody td { vertical-align: middle !important; }
+.tl-table tbody tr:nth-child(even) { background: #fcfcfc; }
+.tl-table .num { text-align: right; }
+.tl-c-check { width: 30px; text-align: center; }
+.tl-nowrap { white-space: nowrap; }
+
+/* Lasiaukkosääntö-linkit: täytetty merkki = ovella on poikkeava valoaukko */
+.tl-rule {
+	display: inline-block; padding: 1px 7px; margin-right: 4px;
+	border: 1px solid #ccc; border-radius: 10px; font-size: 12px; color: #555;
+}
+.tl-rule:hover { text-decoration: none; border-color: #888; }
+.tl-rule-on { background: #e8f1fb; border-color: #5b9bd5; color: #1f5f99; font-weight: 600; }
+
+.tl-pager { padding: 6px 15px; background: #fff; }
+
+@media (max-width: 900px) {
+	.tl-field { min-width: 100%; }
+	.tl-right, .tl-count { margin-left: 0; }
+}

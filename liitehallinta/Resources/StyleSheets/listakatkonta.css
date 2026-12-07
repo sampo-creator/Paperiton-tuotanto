@@ -1,0 +1,90 @@
+/* Listakatkonta.xsp - Style Sheet -suunnitteluelementti listakatkonta.css
+   Sivua käytetään tabletilla: kaikki painettavat kohteet ovat vähintään 52 px korkeita
+   ja niiden välissä on tilaa, jotta sormella ei osu viereiseen. */
+
+.lk-page { padding-top: 10px; }
+.lk-panel { border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 14px; }
+
+.lk-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; padding: 12px 15px; }
+.lk-title { font-size: 24px; font-weight: 600; color: #222; padding-bottom: 6px; }
+.lk-user { margin-left: auto; font-size: 14px; color: #666; padding-bottom: 10px; }
+
+.lk-field { display: flex; flex-direction: column; min-width: 220px; }
+.lk-field label { font-size: 14px; font-weight: 600; color: #555; margin-bottom: 4px; }
+.lk-field-btn { min-width: 0; }
+
+/* Kosketuskohteet: valikot ja painikkeet */
+.lk-page select.form-control { height: 52px; font-size: 18px; padding: 8px 12px; }
+.lk-page .btn { min-height: 52px; padding: 10px 20px; font-size: 18px; touch-action: manipulation; }
+.lk-page select, .lk-page input, .lk-page label { touch-action: manipulation; }
+
+.lk-filters {
+	display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+	background: #fafafa; border-bottom: 1px solid #e5e5e5;
+}
+/* Valintaruutu: koko laatikko on painettava */
+.lk-check label {
+	display: inline-flex; align-items: center; min-height: 52px; margin: 0; padding: 0 16px;
+	border: 1px solid #ccc; border-radius: 6px; background: #fff;
+	font-size: 17px; font-weight: 400; cursor: pointer;
+}
+.lk-check input[type=checkbox] { width: 26px; height: 26px; margin: 0 10px 0 0; flex: none; }
+.lk-count { margin-left: auto; font-size: 18px; font-weight: 600; color: #333; padding-bottom: 12px; }
+
+.lk-alert { margin: 10px 15px 0 15px; padding: 8px 12px; border-radius: 4px; background: #fdecea; color: #a12a1f; font-weight: 600; }
+.lk-warn { margin: 10px 15px 0 15px; padding: 8px 12px; border-radius: 4px; background: #fff6dc; color: #7a5a00; }
+
+.lk-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.lk-table { margin-bottom: 0; font-size: 16px; }
+.lk-table thead th {
+	position: sticky; top: 0; z-index: 1;
+	background: #f3f4f6; color: #444; font-weight: 600; white-space: nowrap;
+	border-bottom: 1px solid #d9d9d9;
+}
+.lk-table tbody td {
+	vertical-align: middle !important; padding-top: 12px; padding-bottom: 12px;
+	border-top: 1px solid #d5d9df;
+}
+/* Joka toinen rivi eri värillä (luokka tulee sivulta rivin järjestysnumeron mukaan) */
+.lk-table tbody tr.lk-alt td { background: #e9eef5; }
+.lk-table .num { text-align: right; }
+.lk-nowrap { white-space: nowrap; }
+/* Kaava pienellä mitan alla */
+.lk-table span.lk-calc { display: block; color: #888; font-size: 12px; font-weight: 400; white-space: nowrap; line-height: 1.2; }
+.lk-mitta { font-size: 28px; font-weight: 700; color: #111; white-space: nowrap; line-height: 1.1; }
+.lk-kpl { font-size: 20px; font-weight: 600; }
+.lk-c-action { width: 1%; white-space: nowrap; text-align: right; }
+.lk-btn { min-width: 150px; }
+.lk-page .lk-btn { min-height: 60px; font-size: 20px; }
+.lk-karmi { display: block; }
+.lk-sub { display: block; color: #777; font-size: 13px; }
+
+/* Rivin tilat */
+.lk-table tbody tr.lk-row-done td { background: #f1f8f1; color: #777; }
+.lk-table tbody tr.lk-row-done.lk-alt td { background: #e2f0e2; }
+.lk-row-done .lk-mitta { color: #777; font-weight: 600; }
+.lk-table tbody tr.lk-row-warn td { background: #fff6dc; }
+.lk-table tbody tr.lk-row-warn.lk-alt td { background: #ffedbd; }
+.lk-row-warn .lk-mitta { color: #c77700; }
+.lk-table tbody tr.lk-row-changed td { background: #fdecea; }
+.lk-table tbody tr.lk-row-changed.lk-alt td { background: #f9d9d5; }
+
+.lk-done { color: #2e7d32; font-size: 14px; }
+.lk-done-text { margin: 0 14px 0 6px; }
+
+.lk-empty { padding: 24px 15px; text-align: center; color: #666; font-size: 16px; }
+
+/* Tabletti pystyssä: valikot rinnakkain, tilannerivi omalle rivilleen */
+@media (max-width: 900px) {
+	.lk-field { min-width: 0; flex: 1 1 200px; }
+	.lk-field-btn { flex: 0 0 auto; }
+	.lk-count { margin-left: 0; flex: 1 1 100%; padding-bottom: 0; }
+	.lk-table { font-size: 15px; }
+	.lk-table tbody td, .lk-table thead th { padding-left: 6px; padding-right: 6px; }
+	.lk-btn { min-width: 120px; }
+}
+/* Puhelin: kentät allekkain */
+@media (max-width: 560px) {
+	.lk-field { flex: 1 1 100%; }
+	.lk-user { margin-left: 0; }
+}

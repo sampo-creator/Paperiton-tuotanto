@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='60a' unid='073EA53C790B4CF1C22582E900414788' sequence='6'>
+<created><datetime dst='true'>20180814T145301,52+03</datetime></created>
+<modified><datetime dst='true'>20260820T160339,27+03</datetime></modified>
+<revised><datetime>20250314T125258,31+02</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160339,27+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160339,27+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>Ovikohtaiset_piirtoasetukset</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>Ovimallikohtaiset_piirtoasetukset</text></item>
+<item name='AsetusID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Authors' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>Authors</text><text>asetusID</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+gQKC/1oAAQAAAAAAAAAAAKAFAACgBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAABAAAAAJSHAAAAAAAAAAAAAAAAAQAAAAQAAACDBAEAhf8IAAEAAArdBgAAiv/+/1AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AHgAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAIr/RACKAAAFADACAAAAAAAAAgEAAAoYAAAAAAAAAAgAAAAAABgA
+AAAKAJAAVgEDAAcADAAFAAkwUzBFAGFzZXR1c0lEYg4BAIQAAAAAAAAAAADeBgAAiv+F/wgAAQAA
+Ct0GAACK//7/UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAeAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiv8+AIwBAAcAMAIAAAAAAAACAQACChIAAAAA
+AAAABwAAAAAAEgAAABAAAQAGAFtVU0VSXQMAQXV0aG9ycwDeBgAAiv+F/wgAAQAACg==
+</rawitemdata></item></note>
+

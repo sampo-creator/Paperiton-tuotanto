@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1146" sequence="191" unid="6422E92F3F74DB90C225891D003A3BBB">
+<created><datetime>20221219T123603,79+02</datetime></created>
+<modified><datetime dst="true">20260820T160411,59+03</datetime></modified>
+<revised><datetime>20251119T091304,19+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160411,59+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160411,59+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/customer/notesorm/TietokantaluokatVarastohallinta.java</text></item>
+
+
+
+
+
+
+
+
+
+
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/customer/notesorm/TietokantaluokatVarastohallinta.java</text></item>
+
+</note>

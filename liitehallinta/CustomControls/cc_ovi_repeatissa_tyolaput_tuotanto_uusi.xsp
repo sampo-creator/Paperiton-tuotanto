@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+									
+									
+									<tr>
+										<td>
+											<xp:checkBox id="checkBox2"
+												value="#{ovi.dokumentin_kentat.valittu.stringValue}"
+												checkedValue="Kyllä" uncheckedValue="Ei">
+											</xp:checkBox>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField10" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var tilausnumero = ovi.getDokumentin_kentat().get("tilausnumero").getStringValue() + "/" + ovi.getDokumentin_kentat().get("nro").getDoubleValue();
+return tilausnumero}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField1" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var merkki = ovi.getDokumentin_kentat().get("merkki").getStringValue();
+return merkki;}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField11" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("toimitusvuosi").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField9" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return "viikko " + ovi.getDokumentin_kentat().get("toimitusviikko").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<!--  
+										<td>
+											<xp:text escape="true"
+												id="computedField2" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("tarjouspvm").getDateValue();}]]></xp:this.value>
+												<xp:this.converter>
+													<xp:convertDateTime
+														pattern="dd/MM/yyyy">
+													</xp:convertDateTime>
+												</xp:this.converter>
+											</xp:text>
+										</td>
+										-->
+										<td>
+											<xp:text escape="true"
+												id="computedField13" style="font-size:9pt">
+
+												<xp:this.value><![CDATA[#{javascript:var luokka = ovi.getDokumentin_kentat().get("oviluokka").getStringValue();
+
+return luokka}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField4" style="font-size:9pt">
+
+												<xp:this.value><![CDATA[#{javascript:var rakenne = ovi.getDokumenttiin_kuulumattomat_kentat().get("ovirakenne").getStringValue();
+var pariovi = ovi.getDokumentin_kentat().get("pariovi").getStringValue();
+
+if(!"".equals(pariovi)){
+	rakenne = rakenne + ", " + pariovi;
+}
+return rakenne;}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField17" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var ovimalli = ovi.getDokumenttiin_kuulumattomat_kentat().get("ovimalli").getStringValue();
+
+return  ovimalli}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField7" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var vari = ovi.getDokumenttiin_kuulumattomat_kentat().get("vari").getStringValue();
+
+return  vari;}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField8" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var kpl = ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
+
+return  kpl + "kpl"}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField18" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:
+var ovileveys = ovi.getDokumentin_kentat().get("ovileveys").getStringValue();
+var ovikorkeus = ovi.getDokumentin_kentat().get("ovikorkeus").getStringValue();
+return ovileveys + " X " + ovikorkeus;}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true"
+												id="computedField19" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:
+var karmisyvyys = ovi.getDokumenttiin_kuulumattomat_kentat().get("karmisyvyys").getStringValue();
+return karmisyvyys;}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+
+											<xp:comboBox
+												id="comboBox1"
+												value="#{ovi.dokumentin_kentat.tilaussarjaid.stringValue}" readonly="true">
+
+												<xp:selectItem
+													itemLabel="Ei valittu" itemValue="Ei valittu">
+												</xp:selectItem>
+												<xp:selectItems>
+													<xp:this.value><![CDATA[#{javascript:return Liitehallinta_uusi.getValintalistat().get("tilaussarjalista");}]]></xp:this.value>
+												</xp:selectItems>
+												<xp:eventHandler
+													event="onchange" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:if("Ei valittu".equals(ovi.getDokumentin_kentat().get("tilaussarjaid").getStringValue())){
+	ovi.getDokumentin_kentat().get("tuotannon_vaihe").setStringValue("");
+}
+ovi.tallenna_kaikki_tiedot();}]]></xp:this.action>
+												</xp:eventHandler>
+
+											</xp:comboBox>
+											  
+											
+											
+											
+										</td>
+										
+									</tr>
+</xp:view>

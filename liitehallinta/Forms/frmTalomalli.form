@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='35e' unid='3410763073EC8551C22582240047B7D2' sequence='7'>
+<created><datetime>20180129T150321,14+02</datetime></created>
+<modified><datetime dst='true'>20260820T160335,66+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183155,46+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160335,66+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160335,66+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>Talomalli</text></item>
+<item name='TalomalliID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><text>talomalliid</text></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+gQKC/1oAAQAAAAAAAAAAAKAFAACgBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAABAAAAAJSHAAAAAAAAAAAAAAAAAQAAAAQAAACDBAEAhf8IAAEAAArdBgAAiv/+/1AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AHgAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAIr/SACKAAAFADACAAAAAAAAAgEAAAoYAAAAAAAAAAsAAAAAABgA
+AAAKAJAAVgEDAAcADAAFAAkwUzBFAHRhbG9tYWxsaWlkAGIOAQCEAAAAAAAAAAAA3gYAAIr/hf8I
+AAEAAAo=
+</rawitemdata></item>
+<item name='$TITLE' sign='true'><text>frmTalomalli</text></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item></note>
+

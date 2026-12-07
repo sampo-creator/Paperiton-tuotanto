@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="876" sequence="35" unid="5102B652FED4F03CC2258699003EA33E">
+<created><datetime>20210315T132410,22+02</datetime></created>
+<modified><datetime dst="true">20260820T160342,65+03</datetime></modified>
+<revised><datetime>20250203T101425,81+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160342,65+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160342,65+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4;</text></item>
+
+
+<item name="$TITLE" sign="true"><text>cc_ovi_repeatissa_myyntiraportti.xsp</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>cc_ovi_repeatissa_myyntiraportti.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5</text></item>
+
+
+
+</note>

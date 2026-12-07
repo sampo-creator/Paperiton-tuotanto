@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='69a' unid='3F753C7CF6ED9A2BC2258335003BCC79' sequence='6'>
+<created><datetime>20181029T125309,69+02</datetime></created>
+<modified><datetime dst='true'>20260820T160340,10+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183204,57+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160340,10+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160340,10+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>(tilausByTilausnumero)</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+WAAFACgAIwADAAwACQAEAFRpbGF1c251bWVybyRDb25mbGljdCRSRUYABAAEAAAAHgAFAAQARm9y
+bQEABgBUaWxhdXMKAgQABAADAAcADAAFAAkzUzRTAA==
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+GQABAABEAGYAAAAMAFRpbGF1c251bWVybw==
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQABAAEACAAAAFZDAQAMAAEAAAAAAFAAAQAACgAAAAAAAAAAAAICAAAAVGlsYXVzbnVtZXJvIyYA
+AQAAAAEBAAkBAAAKAQEOCgAAAQCtKwEAAQABAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAEIAAAAAAAEA////AAUA////AAEAAAAAAAAAAAAAAAAA
+AQD///8AAQD///8AAAABAAAAAAABAAAAAAABAAAAAAAAAAgAAAAAAAEA
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$SelQuery' sign='true'>
+<rawitemdata type='f'>
+gQYAAAAAif8SAAAAAAABAAYAVGlsYXVz
+</rawitemdata></item>
+<item name='$Flags'><text>Yw</text></item></note>
+

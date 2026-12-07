@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.put("edit", true);}]]></xp:this.afterPageLoad>
+
+
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xp:this.data>
+		<xp:dominoView var="Lasirakennerajoitukset"
+			viewName="Lasirakennerajoitukset">
+		</xp:dominoView>
+	</xp:this.data>
+	<xc:cc_navigointipalkki>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+	<div class="col-lg-6">
+		
+		
+
+		<div class="panel panel-default">
+			<div class="panel-heading">Listat rakenteittain</div>
+			<div class="panel-body">
+			<div class="row">
+						<div class="col-lg-6">
+						</div>
+						<div class="col-lg-2">Aloitusindeksi
+						</div>
+						<div class="col-lg-2">Lopetusindeksi
+						</div>
+			</div>
+			
+			<div class="row">
+						<div class="col-lg-6">
+							<xp:comboBox id="comboBox2">
+								<xp:selectItem itemLabel="Valitse" itemValue=""></xp:selectItem><xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getAsetushallinta_lasirakenteet().getValintalistat().get("ovirakenteet");}]]></xp:this.value>
+								</xp:selectItems>
+								
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-2">
+						<xp:inputText id="inputText6">
+							<xp:this.converter>
+								<xp:convertNumber type="number"
+									integerOnly="true">
+								</xp:convertNumber>
+							</xp:this.converter>
+						</xp:inputText>
+						</div>
+						<div class="col-lg-2">
+						<xp:inputText id="inputText7">
+							<xp:this.converter>
+								<xp:convertNumber type="number"
+									integerOnly="true">
+								</xp:convertNumber>
+							</xp:this.converter>
+						</xp:inputText>
+						</div>
+						<div class="col-lg-2">
+							<xp:button value="Luo uusi" id="button4"
+								styleClass="btn btn-primary">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									var uusi_lasirakennerajoitus = database.createDocument();
+									uusi_lasirakennerajoitus.replaceItemValue("form","lasirakennerajoitus");
+									uusi_lasirakennerajoitus.replaceItemValue("haku","rajoitus");
+									uusi_lasirakennerajoitus.replaceItemValue("ovirakenneid",getComponent("comboBox2").value);
+									uusi_lasirakennerajoitus.replaceItemValue("aloitusindeksi",getComponent("inputText6").value);
+									uusi_lasirakennerajoitus.replaceItemValue("lopetusindeksi",getComponent("inputText7").value);
+									uusi_lasirakennerajoitus.computeWithForm(false,false);
+									uusi_lasirakennerajoitus.save();
+									Lasirakennerajoitukset.refresh();
+									}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						</div>
+			
+			<hr>
+			</hr>
+			<xp:repeat id="repeat3" rows="100"
+				var="lasirakennerajoitus">
+				<xp:this.value><![CDATA[#{javascript:Lasirakennerajoitukset.getAllDocumentsByKey("rajoitus",true)}]]></xp:this.value>
+				<div class="row">
+					<div class="col-lg-6">
+						<xp:comboBox id="comboBox1"
+							value="#{lasirakennerajoitus.ovirakenneid}" readonly="true">
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Edux.getAsetushallinta_lasirakenteet().getValintalistat().get("ovirakenteet");}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+					</div>
+					<div class="col-lg-2">
+						<xp:inputText id="inputText4"
+							value="#{lasirakennerajoitus.aloitusindeksi}">
+							<xp:this.converter>
+								<xp:convertNumber type="number"
+									integerOnly="true">
+								</xp:convertNumber>
+							</xp:this.converter>
+						</xp:inputText>
+					</div>
+					<div class="col-lg-2">
+						<xp:inputText id="inputText5"
+							value="#{lasirakennerajoitus.lopetusindeksi}">
+							<xp:this.converter>
+								<xp:convertNumber type="number"
+									integerOnly="true">
+								</xp:convertNumber>
+							</xp:this.converter>
+						</xp:inputText>
+					</div>
+					<div class="col-lg-2">
+						<xp:button value="Tallenna" id="button2"
+							styleClass="btn btn-success">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:lasirakennerajoitus.save();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+			</xp:repeat>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-6">
+	
+
+		<xp:repeat id="repeat1" rows="100" var="uusi_asetus"
+			value="#{javascript:return Edux.getAsetushallinta_lasirakenteet().getUusi_lasirakenne();}">
+
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					Uusi lasirakenne
+
+
+				</div>
+
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="table-responsive">
+
+								<div class="row">
+									<div class="col-xs-12 col-sm-12">
+										<xp:label id="label1"
+											value="Lasielementin rak-nro">
+										</xp:label>
+
+										<xp:inputText
+											value="#{uusi_asetus.dokumentin_kentat.lasielementin_rak_nro.stringValue}">
+
+										</xp:inputText>
+									</div>
+
+									<div class="col-xs-12 col-sm-12">
+										<xp:label id="label2"
+											value="Lasielementin rakenne">
+										</xp:label>
+
+										<xp:inputText
+											value="#{uusi_asetus.dokumentin_kentat.lasielementin_rakenne.stringValue}">
+
+										</xp:inputText>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="panel-footer">
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:button id="button1"
+								styleClass="btn btn-success">
+
+								<span
+									class="glyphicon glyphicon-plus">
+								</span>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action>
+
+										<xp:actionGroup>
+
+
+											<xp:executeScript>
+												<xp:this.script><![CDATA[#{javascript:try{
+	uusi_asetus.getDokumentin_kentat().get("lasityyppi").setStringValue("YHDISTETTY");
+	Edux.getAsetushallinta_lasirakenteet().tallenna_uusi_lasirakenne();
+	Edux.getAsetushallinta_lasirakenteet().setNaytettavat_asetukset(null);
+}
+catch(e){
+	print(e);
+}}]]></xp:this.script>
+											</xp:executeScript>
+										</xp:actionGroup>
+									</xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+
+
+
+
+					<div class="row">
+						<div class="col-xs-12 col-sm-12">
+
+
+
+						</div>
+					</div>
+
+
+
+
+				</div>
+			</div>
+		</xp:repeat>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-md-10">
+						Lasirakenteet YHDISTETTY
+					</div>
+				</div>
+
+
+			</div>
+
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="table-responsive">
+							<table
+								class="table table-condensed table-striped">
+
+
+								<tr>
+									<th>Lasielementin rak-nro</th>
+									<th>Lasielementin rakenne</th>
+									<th>Vastaava vanha rakenne</th>
+									<th></th>
+									<th></th>
+								</tr>
+								<xp:repeat id="repeat2" rows="1000"
+									var="asetus"
+									value="#{javascript:return Edux.getAsetushallinta_lasirakenteet().hae_YHDISTETTY_lasirakenteet();}">
+									<tr>
+										<td>
+											<xp:inputText
+												id="inputText2"
+												value="#{asetus.dokumentin_kentat.lasielementin_rak_nro.stringValue}">
+												<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+											</xp:inputText>
+										</td>
+										<td>
+											<xp:inputText
+												id="inputText3"
+												value="#{asetus.dokumentin_kentat.lasielementin_rakenne.stringValue}">
+												<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+											</xp:inputText>
+										</td>
+										<td>
+											<xp:inputText
+												id="inputText1"
+												value="#{asetus.dokumentin_kentat.vastaavuus.stringValue}">
+												<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+											</xp:inputText>
+										</td>
+										<td>
+											<xp:button value="poista"
+												id="button5">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:asetus.poista_kaikki_tiedot();
+												Edux.getAsetushallinta_lasirakenteet().setNaytettavat_asetukset(null);}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+										</td>
+										<td>
+											<xp:button value="Tallenna"
+												id="button3" styleClass="btn btn-success">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:asetus.tallenna_kaikki_tiedot();
+}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+										</td>
+									</tr>
+								</xp:repeat>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</xp:view>

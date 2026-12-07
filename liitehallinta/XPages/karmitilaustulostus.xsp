@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var nts = sessionScope.get("naytettava_tilaussarja");
+	viewScope.valitut_sarjat = [];
+	viewScope.vapautettavat_sarjat = [];
+	}]]>
+	</xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+<xp:panel id="pagepanel">
+		<div class="col-lg-0">
+			<xp:text escape="true" id="computedField1"
+				value="#{viewScope.valitut_sarjat}" rendered="false">
+			</xp:text>
+		</div>
+		<div class="col-lg-4">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:text escape="true"
+								id="computedField2" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tilaussarjat";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-6">
+							<xp:button value="Uusi karmitilaus" id="button6"
+								styleClass="btn btn-block btn-primary">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().muodosta_tilaussarjoista_karmitilaus(viewScope.valitut_sarjat, null);
+viewScope.valitut_sarjat = [];
+								}]]></xp:this.action>
+							</xp:eventHandler></xp:button>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:comboBox id="comboBox1">
+								<xp:selectItem itemLabel="Valitse"></xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getValintalistat().get("karmitilaukset_valintalista");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-6">
+							<xp:button value="Sijoita" id="button1"
+							styleClass="btn btn-block btn-primary">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().muodosta_tilaussarjoista_karmitilaus(viewScope.valitut_sarjat, getComponent("comboBox1").getValue());
+
+	viewScope.valitut_sarjat = [];
+}]]></xp:this.action>
+								</xp:eventHandler></xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<xc:cc_tyolaput_1></xc:cc_tyolaput_1>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:text escape="true"
+								id="computedField14" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Karmitilaukset";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-6">
+							<xp:button value="Vapauta tilaussarja" id="button3"
+								styleClass="btn btn-block btn-primary">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="partial" refreshId="pagepanel">
+								<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().vapauta_tilaussarjat_karmitilaukselta(viewScope.vapautettavat_sarjat);
+viewScope.vapautettavat_sarjat = [];
+								}]]></xp:this.action>
+							</xp:eventHandler></xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<xc:cc_tyolaput_2></xc:cc_tyolaput_2>
+				</div>
+			</div>
+		</div>
+		
+		<div class="col-lg-4">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:text escape="true"
+								id="computedField4" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Excel- tulostus";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-6">
+							
+							
+							
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField5"
+								value="#{javascript:return Edux.getLiitehallinta().getVirheviesti();}"
+								style="color:rgb(255,0,0);font-weight:bold;font-style:italic">
+							</xp:text>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<xc:cc_tyolaput_3></xc:cc_tyolaput_3>
+				</div>
+			</div>
+		</div>
+</xp:panel>
+<!--  
+		<xc:cc_standby_dialog></xc:cc_standby_dialog>
+-->
+
+	
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+
+<script type="text/javascript">
+$(document).ready(function () {
+
+    if (localStorage.getItem("save-scroll-karmitilaustulostus") != null) {
+        $(window).scrollTop(localStorage.getItem("save-scroll-karmitilaustulostus"));
+    }
+
+    $(window).on("scroll", function() {
+        localStorage.setItem("save-scroll-karmitilaustulostus", $(window).scrollTop());
+    });
+
+  });
+</script>
+	</xp:view>
