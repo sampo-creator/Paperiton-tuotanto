@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:var sarjaid = context.getUrlParameter("sarjaid");
+Liitehallinta2.karmitarraPDF_sarjalle(sarjaid);}]]></xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+</xp:view>

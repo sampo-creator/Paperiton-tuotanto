@@ -1,0 +1,25 @@
+<theme extends="bootstrap" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="platform:/plugin/com.ibm.designer.domino.stylekits/schema/stylekit.xsd">
+	<resources>
+		<styleSheet href="/styles.css" />
+		<script clientSide="true" src="https://www.gstatic.com/charts/loader.js"/>
+		<!--		
+		<script clientSide="true" src="https://unpkg.com/dropbox/dist/Dropbox-sdk.min.js"></script>		
+		
+		<script clientSide="true" src="https://unpkg.com/dropbox@4.0.30/dist/Dropbox-sdk.min.js"></script>
+		
+		<script clientSide="true" src="https://cdnjs.cloudflare.com/ajax/libs/dropbox.js/4.0.30/Dropbox-sdk.min.js"></script>
+		
+		-->
+	</resources>
+	<control override="false">
+		<name>ViewRoot</name>
+		<property>
+			<name>pageIcon</name>
+			<value>/$icon</value>
+		</property>
+		<property>
+			<name>pageTitle</name>
+			<value>#{database.title}</value>
+		</property>
+	</control>
+</theme>

@@ -1,0 +1,756 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+if (Lavakuittaukset.lavatyyppi2 == null || Lavakuittaukset.lavatyyppi2 == '') {
+					Lavakuittaukset.lavatyyppi2 = 'Ovilava';
+				}
+
+	}]]></xp:this.beforePageLoad>
+	<xc:navbar title="#{javascript:return 'Lavakuittaus';}">
+	</xc:navbar>
+
+	<div class="row">
+		<div class="col-lg-1"></div>
+		<div class="col-lg-2">
+
+
+			<xp:inputText id="inputText14">
+				<xp:this.attrs>
+					<xp:attr name="placeholder" value="Oven viivakoodi">
+					</xp:attr>
+
+					<xp:attr name="autofocus" value="autofocus">
+
+					</xp:attr>
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText14").getValue();
+
+getComponent("inputText14").setValue("");
+
+
+
+Lavakuittaukset.getViivakoodit().add(viivakoodi);
+Lavakuittaukset.hae_tiedot_dokumenteilta(viivakoodi);
+
+}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:inputText>
+			
+			
+		</div>
+		<div class="col-lg-8">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-6">
+							Lavan tiedot
+					</div>
+						<div class="col-lg-6">
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-4">
+						<xp:text escape="true" id="computedField9">
+							<xp:this.value><![CDATA[#{javascript:return "LUETUT VIIVAKOODIT";}]]></xp:this.value>
+						</xp:text>
+						<div class="row">
+							<div class="col-lg-12">
+						<hr></hr>
+							</div>
+						</div>
+					<xp:repeat id="repeat3" rows="30" var="viivakoodi"
+						value="#{javascript:return Lavakuittaukset.getViivakoodit();}"
+						indexVar="viivakoodi_indeksi">
+						<div class="row" style="margin-top:5px;">
+							<div class="col-lg-8" style="margin-top:4px;">
+								<xp:text escape="true" value="#{viivakoodi}">
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+							<xp:button value="X" id="button1"
+								styleClass="btn btn-danger btn-xs">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									Lavakuittaukset.poista_viivakoodi(viivakoodi_indeksi);
+									Lavakuittaukset.hae_tiedot_dokumenteilta(viivakoodi);
+									}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+							</div>
+							<div class="col-lg-2">
+							<xp:button value="+" id="button5"
+								styleClass="btn btn-success btn-xs">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									Lavakuittaukset.getViivakoodit().add(viivakoodi);
+									Lavakuittaukset.hae_tiedot_dokumenteilta(viivakoodi);
+									}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+							</div>
+						</div>
+					</xp:repeat>
+						</div>
+						<div class="col-lg-8">
+						<xp:text escape="true" id="computedField2">
+							<xp:this.value><![CDATA[#{javascript:return "KOOSTE";}]]></xp:this.value>
+						</xp:text>
+						<hr></hr>
+						<div class="row">
+							<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField3">
+								<xp:this.value><![CDATA[#{javascript:return "Viivakoodi";}]]></xp:this.value>
+							</xp:text>
+							</div>
+							<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField4">
+								<xp:this.value><![CDATA[#{javascript:return "Lavalla (kpl)";}]]></xp:this.value>
+							</xp:text>
+							</div>
+							<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField5">
+								<xp:this.value><![CDATA[#{javascript:return "Tilausnumero";}]]></xp:this.value>
+							</xp:text>
+							</div>
+							<div class="col-lg-1">
+							<xp:text escape="true"
+								id="computedField7">
+								<xp:this.value><![CDATA[#{javascript:return "Rivi";}]]></xp:this.value>
+							</xp:text>
+							</div>
+							<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField6">
+								<xp:this.value><![CDATA[#{javascript:return "Rivillä ovia";}]]></xp:this.value>
+							</xp:text>
+							</div>
+							<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField8">
+								<xp:this.value><![CDATA[#{javascript:return "Lavoitettu aiemmin";}]]></xp:this.value>
+							</xp:text>
+							</div>
+						</div>
+							<xp:repeat id="repeat2" rows="30" var="vk"
+								value="#{javascript:return Lavakuittaukset.getOven_tiedot_by_viivakoodi().keySet();}">
+						<div class="row">
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return vk;}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return Lavakuittaukset.getOven_tiedot_by_viivakoodi().get(vk).get("kuitattu");}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return Lavakuittaukset.getOven_tiedot_by_viivakoodi().get(vk).get("tilausnumero");}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return Lavakuittaukset.getOven_tiedot_by_viivakoodi().get(vk).get("rivi");}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return Lavakuittaukset.getOven_tiedot_by_viivakoodi().get(vk).get("kpl");}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return Lavakuittaukset.getOven_tiedot_by_viivakoodi().get(vk).get("lavoitettu_jo");}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+							</xp:repeat>
+							
+						<hr></hr>
+							<div class="row">
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Yhteensä";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return Lavakuittaukset.getViivakoodit().size();}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							</div>
+							
+						</div>
+					</div>
+					<hr></hr>
+					
+					<div class="row">
+						<div class="col-lg-12">
+							Lavaleveys
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+						<xp:div id="div2">
+								<xp:this.styleClass><![CDATA[#{javascript:if("60".equals(Lavakuittaukset.getLavaleveys())){
+	return "btn btn-info";
+}
+return "btn";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavaleveys("60");}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField12" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "60cm";}]]></xp:this.value>
+								</xp:text>
+						</xp:div>
+						<xp:div id="button4">
+								<xp:this.styleClass><![CDATA[#{javascript:if("80".equals(Lavakuittaukset.getLavaleveys())){
+	return "btn btn-info";
+}
+return "btn";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavaleveys("80");}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField10" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "80cm";}]]></xp:this.value>
+								</xp:text>
+						</xp:div>
+						<xp:div id="div4">
+								<xp:this.styleClass><![CDATA[#{javascript:if("90".equals(Lavakuittaukset.getLavaleveys())){
+	return "btn btn-info";
+}
+return "btn";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavaleveys("90");}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField14" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "90cm";}]]></xp:this.value>
+								</xp:text>
+						</xp:div>
+							<xp:div id="div1">
+								<xp:this.styleClass><![CDATA[#{javascript:if("100".equals(Lavakuittaukset.getLavaleveys())){
+	return "btn btn-info";
+}
+return "btn";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavaleveys("100");}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField11" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "100cm";}]]></xp:this.value>
+								</xp:text>
+							</xp:div>
+							<xp:div id="div6">
+								<xp:this.styleClass><![CDATA[#{javascript:if("120".equals(Lavakuittaukset.getLavaleveys())){
+	return "btn btn-info";
+}
+return "btn";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavaleveys("120");}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField16" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "120cm";}]]></xp:this.value>
+								</xp:text>
+							</xp:div>
+							<xp:div id="div3">
+								<xp:this.styleClass><![CDATA[#{javascript:
+if(!"60".equals(Lavakuittaukset.getLavaleveys()) && !"80".equals(Lavakuittaukset.getLavaleveys())&& !"90".equals(Lavakuittaukset.getLavaleveys())&& !"100".equals(Lavakuittaukset.getLavaleveys()) && !"120".equals(Lavakuittaukset.getLavaleveys())){
+	return "btn btn-info";
+}
+return "btn";}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavaleveys("0");}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField13" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "Muu leveys";}]]></xp:this.value>
+								</xp:text>
+							</xp:div><!--
+
+
+
+
+							<xp:div id="div4">
+								<xp:this.rendered><![CDATA[#{javascript:return (database.queryAccessRoles(session.getEffectiveUserName()).contains('[SENTATEL]') && viewScope.naytakorkeus!="kyllä");}]]></xp:this.rendered>
+								<xp:this.styleClass><![CDATA[#{javascript:return "btn";
+}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavakorkeus("0");
+viewScope.naytakorkeus="kyllä";}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField14" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "Muu korkeus";}]]></xp:this.value>
+								</xp:text>
+							</xp:div>
+							<xp:div id="div5">
+								<xp:this.rendered><![CDATA[#{javascript:return (database.queryAccessRoles(session.getEffectiveUserName()).contains('[SENTATEL]') && viewScope.naytakorkeus=="kyllä");}]]></xp:this.rendered>
+								<xp:this.styleClass><![CDATA[#{javascript:return "btn btn-info";
+}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavakorkeus(null);
+viewScope.naytakorkeus="ei";}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField15" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "Muu korkeus";}]]></xp:this.value>
+								</xp:text>
+							</xp:div>
+
+
+
+
+
+						--></div>
+					</div>
+					<div class="row">
+						<div class="col-lg-4">
+						<xp:panel>
+							<xp:this.rendered><![CDATA[#{javascript:if(!"60".equals(Lavakuittaukset.getLavaleveys()) && !"80".equals(Lavakuittaukset.getLavaleveys())&& !"90".equals(Lavakuittaukset.getLavaleveys()) && !"100".equals(Lavakuittaukset.getLavaleveys())&& !"120".equals(Lavakuittaukset.getLavaleveys())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+						Syötä lavaleveys (cm)
+						<xp:inputText id="inputText1"
+							value="#{Lavakuittaukset.lavaleveys}">
+						</xp:inputText>
+						</xp:panel>
+						</div>
+					</div>
+						<div class="row">
+						<div class="col-lg-2">
+						<xp:panel>
+							Muu lavakorkeus (cm)
+							<xp:inputText id="inputText2"
+								value="#{Lavakuittaukset.lavakorkeus}">
+							</xp:inputText>
+						</xp:panel>
+						</div><!--
+							<div class="col-lg-2">
+						<xp:panel>
+							Lavan paino (kg)
+							<xp:inputText id="inputText3"
+								value="#{Lavakuittaukset.lavapaino}">
+							</xp:inputText>
+						</xp:panel>
+						</div>
+						
+						
+						
+						--><div class="col-lg-2">
+						Lavakorkeus
+							<xp:div id="div5">
+							
+								<xp:this.styleClass><![CDATA[#{javascript:return "btn btn-info";
+}]]></xp:this.styleClass>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Lavakuittaukset.setLavakorkeus(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:text escape="true"
+									id="computedField15" style="font-size:12pt">
+									<xp:this.value><![CDATA[#{javascript:return "Hae leveimmän oven mukainen korkeus";}]]></xp:this.value>
+								</xp:text>
+							</xp:div>
+						
+						</div>
+						
+						
+					</div>
+					<xp:panel id="leveysvalinta" rendered="false">
+						<xp:comboBox id="comboBox1">
+							<xp:selectItem itemLabel="Valitse lava"
+								itemValue="">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="Muu"
+								itemValue="muu">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="800x1200"
+								itemValue="tyyppi1">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="1000x1200"
+								itemValue="tyyppi2">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="600x2100"
+								itemValue="tyyppi3">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="800x2100"
+								itemValue="tyyppi4">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="900x2100"
+								itemValue="tyyppi5">
+							</xp:selectItem>
+							<xp:selectItem itemLabel="1000x2100"
+								itemValue="tyyppi6">
+							</xp:selectItem>
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="partial" refreshId="leveysvalinta">
+							</xp:eventHandler>
+						</xp:comboBox>
+						<xp:panel>
+							<xp:this.rendered><![CDATA[#{javascript:if("muu".equals(getComponent("comboBox1").getValue())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+							Leveys
+							<xp:inputText id="inputText13">
+							</xp:inputText>
+							Pituus
+							<xp:inputText id="inputText15">
+							</xp:inputText>
+						</xp:panel>
+					</xp:panel>
+
+					<div class="row">
+						<div class="col-lg-12">
+							Lavanumero (vain norjan lavat);
+														</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:inputText id="inputTextPalletNumber">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+							</xp:inputText>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-lg-12">
+							Lisätiedot
+														</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:inputTextarea id="inputTextarea4">
+							</xp:inputTextarea>
+						</div>
+					</div>
+											<br></br>		
+	<div class="row">
+	<div class="col-lg-12">
+
+		<div class="btn-group">
+
+			<xp:repeat id="repeatLavat"
+				value="#{javascript:['Ovilava','Karmilava','Tarvikelava']}"
+				var="laji">
+
+				<xp:link value="javascript:void(0)"
+					styleClass="#{Lavakuittaukset.lavatyyppi2 == laji ? 'btn btn-info' : 'btn btn-default'}"
+					style="margin-left:5.0px">
+
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="partial" refreshId="repeatLavat">
+
+						<xp:this.action>
+							<![CDATA[
+								#{javascript:
+									if (Lavakuittaukset.lavatyyppi2 == null) {
+										Lavakuittaukset.lavatyyppi2 = 'Ovilava';
+									}
+									Lavakuittaukset.lavatyyppi2 = laji;
+								}
+							]]>
+						</xp:this.action>
+
+					</xp:eventHandler>
+
+					<xp:text value="#{laji}" />
+
+				</xp:link>
+
+			</xp:repeat>
+
+		</div>
+
+	</div>
+</div>
+				</div>
+				
+	
+				
+				<div class="panel-footer">
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:button value="Tallenna" id="button3" styleClass="btn btn-success">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+									
+var additional_info = getComponent("inputTextarea4").getValue();
+var inputTextPalletNumber = getComponent("inputTextPalletNumber").getValue();
+Lavakuittaukset.tallenna_lava(additional_info,inputTextPalletNumber);
+Lavakuittaukset.setLavakorkeus(null);
+context.reloadPage();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+							
+						
+							
+						</div>
+						<div class="col-lg-6">
+						</div>
+					</div>
+				</div>
+			</div>
+			   <xc:cc_lavalappu_ohje></xc:cc_lavalappu_ohje>
+			<div class="panel panel-default">
+				<div class="panel-heading">
+						<div class="row">
+							<div class="col-lg-2">
+								<xp:text escape="true"
+									id="computedField1" style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return "Viimeisimmät lavat";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-4">
+							</div>
+							<!--  
+							<div class="col-lg-3">
+
+
+										<xp:inputText id="inputText1">
+											<xp:this.attrs>
+												<xp:attr name="placeholder" value="Tilausnumero">
+												</xp:attr>
+
+											</xp:this.attrs>
+										</xp:inputText>
+							</div>
+							<div class="col-lg-3">
+									<xp:button value="Hae tilausnumerolla" id="button6"
+										styleClass="btn btn-block">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:var tnro = getComponent("inputText1").getValue();
+
+if(database.getFileName().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/lavatiedot.xsp?tilausnumero=" + tnro);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/lavatiedot.xsp?tilausnumero=" + tnro);
+}}]]></xp:this.action>
+									</xp:eventHandler></xp:button>
+							</div>
+							-->
+					</div>
+					</div>
+				<div class="panel-body">
+						<div class="row">
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Tilausnumero";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Lavatyyppi";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Lavakoko";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Lisätiedot";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Viivakoodit";}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true">
+									<xp:this.value><![CDATA[#{javascript:return "Ovia yhteensä (kpl)";}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+					<xp:repeat id="repeat1" rows="10" var="kuittaus"
+						value="#{javascript:return Lavakuittaukset.getViimeisimmat_kuittaukset();}"
+						indexVar="lavakuittausindeksi">
+						<hr></hr>
+						<div class="row">
+							<div class="col-lg-2">
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:text escape="true">
+											<xp:this.value><![CDATA[#{javascript:return kuittaus.getTilausnumero();}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:text escape="true">
+											<xp:this.value><![CDATA[#{javascript:return "Lava " + kuittaus.getLavanumero();}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</div>
+							</div>
+								<div class="col-lg-1">
+								<xp:text escape="true" value="#{kuittaus.lavatyyppi2}">
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true" value="#{kuittaus.lavatyyppi}">
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:text escape="true" value="#{kuittaus.lisatiedot}">
+								</xp:text>
+							</div>
+							<div class="col-lg-2">
+								<xp:repeat id="repeat4" rows="30"
+									var="sisaltorivi"
+									value="#{javascript:return kuittaus.getSisalto();}">
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true"
+									value="#{javascript:return sisaltorivi}">
+								</xp:text>
+							</div>
+						</div>
+								</xp:repeat>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									value="#{javascript:return kuittaus.yhteensa}">
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:button value="Poista" id="button2"
+									styleClass="btn btn-danger btn-sm">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action>
+
+											<xp:actionGroup>
+												<xp:confirm
+													message="Poistetaanko lava varmasti?">
+												</xp:confirm>
+
+												<xp:executeScript>
+													<xp:this.script><![CDATA[#{javascript:Lavakuittaukset.poista_lava(kuittaus);
+Lavakuittaukset.getViimeisimmat_kuittaukset().remove(lavakuittausindeksi);}]]></xp:this.script>
+												</xp:executeScript>
+											</xp:actionGroup>
+										</xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</div>
+							<div class="col-lg-1">
+							<xp:button value="Muokkaa" id="button6"
+										styleClass="btn btn-sm">
+									<xp:eventHandler event="onclick"
+						 				submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:var tnro = kuittaus.getTilausnumero();
+
+if(database.getFileName().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/lavatiedot.xsp?tilausnumero=" + tnro + "&lavaid=" + kuittaus.getLavaid());
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/lavatiedot.xsp?tilausnumero=" + tnro + "&lavaid=" + kuittaus.getLavaid());
+}}]]></xp:this.action>
+									</xp:eventHandler></xp:button>
+								
+									
+							</div>
+							<div class="col-lg-1"><!--
+						
+									<xp:button value="Tulosta lavalappu" id="button8"
+	styleClass="btn btn-primary btn-sm">
+	<xp:this.rendered><![CDATA[#{javascript:
+		return database.queryAccessRoles(session.getEffectiveUserName()).contains("[LAVALAPPU]");
+	}]]></xp:this.rendered>
+	<xp:eventHandler event="onclick" submit="false">
+		<xp:this.script><![CDATA[#{javascript:
+			var base = (database.getFileName().toLowerCase().indexOf("template") > -1)
+				? "https://pronet.edux.fi/liitehallinta_template.nsf/"
+				: "https://pronet.edux.fi/tuotannon_ohjaus.nsf/";
+			var url = base + "Lataa_lavalappu.xsp?lavaid=" + kuittaus.getLavaid();
+			return "window.open('" + url + "', '_blank'); return false;";
+		}]]></xp:this.script>
+	</xp:eventHandler>
+</xp:button>
+									
+							-->
+								<xp:button value="Lavalappu" id="btnTulostaLavalappu"
+		styleClass="btn btn-primary btn-sm">
+		<xp:this.rendered><![CDATA[#{javascript:
+			return database.queryAccessRoles(session.getEffectiveUserName()).contains("[LAVALAPPU]");
+		}]]></xp:this.rendered>
+		<xp:eventHandler event="onclick" submit="false">
+			<xp:this.script><![CDATA[#{javascript:
+				var base = (database.getFileName().toLowerCase().indexOf("template") > -1)
+					? "https://pronet.edux.fi/liitehallinta_template.nsf/"
+					: "https://pronet.edux.fi/tuotannon_ohjaus.nsf/";
+				var url = base + "Lavalappu_valinta.xsp?lavaid=" + kuittaus.getLavaid();
+				return "window.open('" + url + "', '_blank'); return false;";
+			}]]></xp:this.script>
+		</xp:eventHandler>
+	</xp:button>
+							
+							
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+	</div><!--
+
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:Toc.blankRefresh();}">
+	</xp:text>
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+			<![CDATA[
+                      XSP.addOnLoad(function(){
+                      setInterval(function(){
+                    XSP.partialRefreshPost("#{id:keepSessionAlive}", {});
+                      }, 600000)
+                      })]]>
+		</xp:this.value>
+	</xp:scriptBlock>
+
+--></xp:view>

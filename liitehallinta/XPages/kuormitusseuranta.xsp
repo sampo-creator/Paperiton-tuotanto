@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+
+		<div class="col-lg-12">
+			<div class="panel panel-primary">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-4">
+							Kuormitusseuranta
+						</div>
+						<div class="col-lg-4">
+							<xp:comboBox id="comboBox1"
+								value="#{Edux.kuormitusseuranta.valittu_viikko}">
+				
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:var laaja_valintalista = Edux.getKuormitusseuranta().getViikkovalinta();
+var supistettu_valintalista = [];
+for(var i = 0; i < laaja_valintalista.length - 20; ++i){
+	supistettu_valintalista.push(laaja_valintalista[i]);
+}
+return supistettu_valintalista;
+	}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange" submit="true"
+									refreshMode="complete">
+								</xp:eventHandler></xp:comboBox>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+
+						<xp:repeat id="repeat1" rows="30" var="data"
+							value="#{javascript:return Edux.getKuormitusseuranta().hae('Kaikki');}">
+							
+							<div class="row">
+								<div class="col-lg-6">
+									<xc:cc_chart_kaikki_ovet></xc:cc_chart_kaikki_ovet>
+								</div>
+								<div class="col-lg-6">
+									<div class="row">
+										<div class="col-lg-6">
+											<xc:cc_chart_paneeliovet></xc:cc_chart_paneeliovet>
+										</div>
+										<div class="col-lg-6">
+											<xc:cc_chart_ulko_ovet></xc:cc_chart_ulko_ovet>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-6">
+											<xc:cc_chart_sisaovet></xc:cc_chart_sisaovet>
+										</div>
+										<div class="col-lg-6">
+											<xc:cc_chart_parvekeovet></xc:cc_chart_parvekeovet>
+										</div>
+									</div>
+								</div>
+							</div>
+						</xp:repeat>
+						
+				</div>
+			</div>
+		</div>
+</xp:view>

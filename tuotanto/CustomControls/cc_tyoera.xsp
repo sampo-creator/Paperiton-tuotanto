@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+<div class="row">
+									<div class="col-sm-12">
+			<h4>
+										
+											<xp:label id="label1">
+													<xp:this.value><![CDATA[#{javascript:var tsid = tyoera.getTuotantosarjaid();
+return To.sarjaotsikko(tsid);}]]></xp:this.value>
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:To.setValittusarja(tyoera.getTuotantosarjaid());}]]></xp:this.action>
+													</xp:eventHandler></xp:label>
+											
+											<br />
+											<xp:label id="label2"
+												styleClass="small">
+
+												<xp:this.value><![CDATA[#{javascript:return tyoera.getOvinumero() + " " + tyoera.getKpl().toFixed(0)+" kpl";}]]></xp:this.value>
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:To.setValittutilaus(tyoera.getTilausid());}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:label>
+											<br />
+											<xp:label id="label3"
+												styleClass="small">
+
+												<xp:this.value><![CDATA[#{javascript:return tyoera.getKuvaus();}]]></xp:this.value>
+											</xp:label>
+			</h4>
+			</div>
+			</div>
+				
+									
+								<div class="row">
+									<div class="col-sm-12 text-center">
+										<div class="btn-group btn-group-sm">
+												<xp:link escape="true"
+											id="link9" styleClass="btn btn-default" text=" ">
+											<i
+												style="margin-right:5px;" class="glyphicon glyphicon-pencil" />
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="partial"
+												refreshId="ohitus"
+												onComplete="$('#myModal').modal('show');">
+												<xp:this.action><![CDATA[#{javascript:sessionScope.fokuslinkki = getComponent("link9").getClientId(facesContext);
+To.setAktiivinenvaihe(tyoera);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+										
+											<xp:button value="Valmis"
+												id="button2" styleClass="btn btn-success">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:tyoera.Kuittaa();}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+											<xp:link escape="true"
+												text="" id="link1"
+												title="Ohita työvaihe tuotannon työjonossa.">
+												<xp:this.styleClass><![CDATA[#{javascript:if (tyoera.getOhitettu()!=null) {
+return "btn btn-default text-danger";
+} else {
+return "btn btn-default text-success";
+}}]]></xp:this.styleClass>
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:if (tyoera.getOhitettu()!=null) {
+tyoera.Peruohitus();
+} else {
+
+tyoera.Ohita();
+
+}}]]></xp:this.action>
+												</xp:eventHandler>
+												<i
+													style="margin-left:5px;"  class="fa fa-ban fa-lg">
+												</i>
+											</xp:link>
+										</div>
+									</div>
+								</div>
+</xp:view>

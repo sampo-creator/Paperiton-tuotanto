@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="7da" sequence="4" unid="0A228FA169469160C2258600002418FB">
+<created><datetime dst="true">20201013T093416,91+03</datetime></created>
+<modified><datetime dst="true">20260818T145315,78+03</datetime></modified>
+<revised><datetime>20211215T140930,40+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145315,78+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145315,78+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>UmpiS.jpg</text></item>
+<item name="$FlagsExt" sign="true"><text>D</text></item>
+<item name="$ImagesWide" sign="true"><number>1</number></item>
+<item name="$ImagesHigh" sign="true"><number>1</number></item>
+<item name="$ImagesColorize" sign="true"><number>0</number></item>
+
+
+<item name="$MimeType" sign="true"><text>image/jpeg</text></item>
+<item name="$FileModDT" sign="true"><datetime dst="true">20170621T112054,00+03</datetime></item>
+<item name="$ImageNames" sign="true"><text>UmpiS.jpg</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+<item name="$EditFilePath"><text>C:\Users\Iisakki\AppData\Local\Temp\notes90C43B\~UmpiS.jpg</text></item>
+<item name="$Flags"><text>34CiQ$</text></item></note>

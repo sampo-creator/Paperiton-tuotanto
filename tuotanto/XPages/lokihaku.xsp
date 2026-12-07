@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	//print(context.getUrlParameter("tilausnumero"));
+	if(context.getUrlParameter("tilausnumero") != ""){
+	var viivakoodi3 = context.getUrlParameter("tilausnumero");
+	var historia3 = Toc.hae_oven_lokihistoria2(viivakoodi3);
+	getComponent("inputText1").setValue(viivakoodi3);
+	//print(historia3);
+	viewScope.put("loki",historia3);
+}}]]></xp:this.afterPageLoad>
+	<div class="col-lg-3">
+	</div>
+	<div class="col-lg-6">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-lg-4">
+						<xp:inputText id="inputText1">
+							<xp:this.attrs>
+								<xp:attr name="placeholder" value="Tilausnumero">
+								</xp:attr>
+
+								<xp:attr name="autofocus" value="autofocus">
+
+								</xp:attr>
+							</xp:this.attrs>
+						</xp:inputText>
+					</div>
+					<div class="col-lg-4">
+						<xp:button value="Hae tilausnumerolla"
+							id="button1" styleClass="btn btn-info btn-block">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText1").getValue();
+var historia = Toc.hae_oven_lokihistoria2(viivakoodi);
+viewScope.put("loki",historia);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+					<div class="col-lg-2">
+			<xp:button value="Aloitussivu" id="button9"
+				styleClass="btn btn-block">
+				<xp:this.rendered><![CDATA[#{javascript:if(context.getUrlParameter("tilausid") != ""){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var redirect_url = "https://pronet.edux.fi/edux/ovihallinta.nsf/Aloitussivu.xsp";
+facesContext.getExternalContext().redirect(redirect_url);}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+					</div>
+					<div class="col-lg-2">
+			<xp:button value="Toimitustiedot" id="button2">
+				<xp:this.rendered><![CDATA[#{javascript:if(context.getUrlParameter("tilausid") != ""){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+				
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var redirect_url = "https://pronet.edux.fi/edux/ovihallinta.nsf/Toimitustiedot.xsp?action=editDocument&documentId=" + context.getUrlParameter("tilausid");
+facesContext.getExternalContext().redirect(redirect_url);}]]></xp:this.action>
+				</xp:eventHandler></xp:button>
+					</div>
+					<!--
+					<div class="col-lg-6">
+						<xp:inputText id="inputText2">
+							<xp:this.attrs>
+								<xp:attr name="placeholder" value="Viivakoodi">
+								</xp:attr>
+
+								<xp:attr name="autofocus" value="autofocus">
+
+								</xp:attr>
+							</xp:this.attrs>
+						</xp:inputText>
+						<xp:button value="Hae viivakoodilla" id="button2"
+							styleClass="btn">
+							<xp:eventHandler event="onclick" submit="true"
+								refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:var viivakoodi2 = getComponent("inputText2").getValue();
+var historia2 = Toc.hae_oven_lokihistoria(viivakoodi2);
+viewScope.put("loki",historia2);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				--></div>
+			</div>
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-lg-3">
+						<xp:text escape="true" id="computedField4" style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Aika";}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="col-lg-2">
+						<xp:text escape="true" id="computedField5" style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Tyyppi";}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="col-lg-1">
+						<xp:text escape="true" id="computedField7" style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Rivi";}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="col-lg-2">
+						<xp:text escape="true" id="computedField6" style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Tuotantostep";}]]></xp:this.value>
+						</xp:text>
+					</div>
+						<div class="col-lg-2">
+						<xp:text escape="true" id="computedField9" style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Valmiina";}]]></xp:this.value>
+						</xp:text>
+					</div>
+				</div>
+				<hr></hr>
+				<xp:repeat id="repeat1" rows="1000" var="lokirivi">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("loki");}]]></xp:this.value>
+					<div class="row">
+						<div class="col-lg-3">
+							<xp:text escape="true" id="computedField1"
+								value="#{javascript:return lokirivi.getAika_string();}">
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField3"
+								value="#{javascript:return lokirivi.getTyyppi();}">
+							</xp:text>
+						</div>
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField8"
+								value="#{javascript:return lokirivi.getOvitunniste();}">
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField2"
+								value="#{javascript:return lokirivi.getStep();}">
+							</xp:text>
+						</div>
+							<div class="col-lg-2">
+							<xp:text escape="true" id="computedField10"
+								value="#{javascript:return lokirivi.getValmiina();}">
+							</xp:text>
+						</div>
+					</div>
+				</xp:repeat>
+			</div>
+		</div>
+	</div>
+</xp:view>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Liitehallint_template.nsf / tuotannon_ohjaus.nsf  (samaan kantaan kuin Lataa_lavalappu.xsp)
+  Kutsu: Lavalappu_valinta.xsp?lavaid=<lava-dokumentin UNID>
+
+  Pakkaaja valitsee, mitkä rivin litterat tulevat tälle lavalle.
+  "Tulosta lavalappu" tallentaa valinnan lava-dokumentille ja avaa PDF:n.
+  Jos lavan riveillä ei ole litteroita lainkaan, sivu ohjaa suoraan tulosteeseen.
+-->
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" pageTitle="Lavalappu - litterat">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+		var lavaid = context.getUrlParameter("lavaid");
+		viewScope.lavaid = lavaid;
+		var rivit = fi.edux.Liite_lavalappu_PDF.hae_valintarivit(lavaid);
+		viewScope.rivit = rivit;
+
+		var valittavaa = false;
+		for (var i = 0; i < rivit.size(); i++) {
+			if (rivit.get(i).isOnLitteroita()) { valittavaa = true; break; }
+		}
+		if (!valittavaa) {
+			facesContext.getExternalContext().redirect("Lataa_lavalappu.xsp?lavaid=" + lavaid);
+		}
+	}]]></xp:this.beforePageLoad>
+
+	<style type="text/css"><![CDATA[
+		body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f4f5f7; color: #222; }
+		.lr-sivu { max-width: 900px; margin: 0 auto; padding: 16px; }
+		.lr-otsikko { font-size: 22px; font-weight: bold; margin: 8px 0 4px 0; }
+		.lr-ohje { color: #555; margin-bottom: 16px; }
+		.lr-rivi { background: #fff; border: 1px solid #d8dbe0; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+		.lr-rivi-otsikko { font-size: 17px; font-weight: bold; }
+		.lr-rivi-tiedot { color: #555; margin: 2px 0 8px 0; }
+		.lr-muilla { color: #8a6d00; font-size: 13px; margin-bottom: 6px; }
+		.lr-cb td { padding: 4px 14px 4px 0; }
+		.lr-cb label { font-size: 17px; cursor: pointer; }
+		.lr-cb input[type=checkbox] { width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; cursor: pointer; }
+		.lr-toiminnot { margin-top: 6px; font-size: 13px; }
+		.lr-toiminnot a { margin-right: 14px; color: #1a5fb4; text-decoration: none; }
+		.lr-laskuri { font-size: 13px; font-weight: bold; margin-left: 4px; }
+		.lr-laskuri.ok { color: #1e7b34; }
+		.lr-laskuri.ero { color: #b35c00; }
+		.lr-ei { color: #888; font-style: italic; }
+		.lr-napit { position: sticky; bottom: 0; background: #f4f5f7; padding: 12px 0; }
+		.lr-tulosta { font-size: 18px; padding: 12px 28px; background: #1a5fb4; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+		.lr-tulosta:hover { background: #164f96; }
+	]]></style>
+
+	<div class="lr-sivu">
+		<div class="lr-otsikko">Valitse lavalle tulevat litterat</div>
+		<div class="lr-ohje">
+			Esivalittuna ovat litterat, joita ei ole vielä merkitty muille lavoille
+			(lavalla olevan kappalemäärän verran). Muuta tarvittaessa ja tulosta.
+		</div>
+
+		<xp:repeat id="rptRivit" var="rivi" rows="200" value="#{viewScope.rivit}">
+			<xp:div styleClass="lr-rivi">
+				<xp:this.attrs>
+				<xp:attr name="data-kpl" value="#{javascript:'' + rivi.getKpl_lavalla()}"></xp:attr>
+				</xp:this.attrs>
+
+				<div class="lr-rivi-otsikko">
+					<xp:text escape="true"
+						value="#{javascript:'Tilaus ' + rivi.getTilausnumero() + ' / rivi ' + rivi.getRivi()}">
+					</xp:text>
+				</div>
+				<div class="lr-rivi-tiedot">
+					<xp:text escape="true"
+						value="#{javascript:rivi.getTuote() + ', ' + rivi.getMitat() + ' mm, lavalla ' + rivi.getKpl_lavalla() + ' / tilattu ' + rivi.getKpl_tilattu() + ' kpl'}">
+					</xp:text>
+				</div>
+
+				<xp:text escape="true" styleClass="lr-muilla" tagName="div"
+					value="#{rivi.muilla_lavoilla_teksti}"
+					rendered="#{javascript:rivi.getMuilla_lavoilla().size() > 0}">
+				</xp:text>
+
+				<xp:checkBoxGroup id="cbLitterat" value="#{rivi.valitut}"
+					layout="lineDirection" styleClass="lr-cb"
+					rendered="#{rivi.onLitteroita}">
+					<xp:selectItems value="#{javascript:rivi.getLitterat()}"></xp:selectItems>
+				</xp:checkBoxGroup>
+
+				<xp:div styleClass="lr-toiminnot" rendered="#{rivi.onLitteroita}">
+					<a href="#" onclick="return lrKaikki(this, true);">Valitse kaikki</a>
+					<a href="#" onclick="return lrKaikki(this, false);">Tyhjennä</a>
+					<span class="lr-laskuri"></span>
+				</xp:div>
+
+				<xp:text escape="true" styleClass="lr-ei" tagName="div"
+					value="Rivillä ei ole litteroita"
+					rendered="#{javascript:!rivi.isOnLitteroita()}">
+				</xp:text>
+			</xp:div>
+		</xp:repeat>
+
+		<div class="lr-napit">
+			<xp:button value="Tulosta lavalappu" id="btnTulosta" styleClass="lr-tulosta">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:
+						fi.edux.Liite_lavalappu_PDF.tallenna_valinnat(viewScope.lavaid, viewScope.rivit);
+						facesContext.getExternalContext().redirect("Lataa_lavalappu.xsp?lavaid=" + viewScope.lavaid);
+					}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+		</div>
+	</div>
+
+	<xp:scriptBlock id="scriptLitterat">
+		<xp:this.value><![CDATA[
+			function lrPaivita(rivi) {
+				var laskuri = rivi.querySelector('.lr-laskuri');
+				if (!laskuri) return;
+				var n = rivi.querySelectorAll('input[type=checkbox]:checked').length;
+				var kpl = parseInt(rivi.getAttribute('data-kpl'), 10) || 0;
+				laskuri.textContent = 'Valittu ' + n + ' / lavalla ' + kpl + ' kpl';
+				laskuri.className = 'lr-laskuri ' + (n === kpl ? 'ok' : 'ero');
+			}
+			function lrKaikki(linkki, tila) {
+				var rivi = linkki.closest('.lr-rivi');
+				var cbs = rivi.querySelectorAll('input[type=checkbox]');
+				for (var i = 0; i < cbs.length; i++) { cbs[i].checked = tila; }
+				lrPaivita(rivi);
+				return false;
+			}
+			document.addEventListener('change', function (e) {
+				if (e.target && e.target.type === 'checkbox') {
+					var rivi = e.target.closest('.lr-rivi');
+					if (rivi) lrPaivita(rivi);
+				}
+			});
+			XSP.addOnLoad(function () {
+				var rivit = document.querySelectorAll('.lr-rivi');
+				for (var i = 0; i < rivit.length; i++) { lrPaivita(rivit[i]); }
+			});
+		]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>

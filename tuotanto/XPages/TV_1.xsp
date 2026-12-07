@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+	<xc:navbar title="Toimitusvarmuus"></xc:navbar>
+	<div class="row">
+	<div class="col-lg-4">
+	</div>
+	<div class="col-lg-4">
+	<xp:repeat id="repeat1" rows="30" var="rivi">
+		<xp:this.value><![CDATA[#{javascript:return Tuotantoraportti.raportti(To);}]]></xp:this.value>
+		<div class="row">
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField1"
+					value="#{rivi.vko}">
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField2"
+					value="#{javascript:return rivi.getAjoissa();}">
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField3"
+					value="#{javascript:return rivi.getMyohassa();}">
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+			<div class="col-lg-2">
+				<xp:text escape="true" id="computedField4"
+					value="#{javascript:return rivi.toimitusvarmuus()*100;}">
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+		</div>
+	</xp:repeat>
+	</div>
+	<div class="col-lg-4">
+	</div>
+</div>
+</xp:view>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var nts = sessionScope.get("naytettava_tilaussarja");
+	}]]>
+	</xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<div class="col-lg-12">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:text escape="true"
+										id="computedField14" style="font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Viivakoodit";}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:text escape="true"
+										id="computedField2">
+										<xp:this.value><![CDATA[#{javascript:return "Tilausnumero";}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:inputText id="tilausnumerohaku"></xp:inputText>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Hae tilaussarjat"
+										id="button15" styleClass="btn btn-block">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:var tilausnumero = getComponent("tilausnumerohaku").getValue();
+var tilaussarja = Edux.getLiitehallinta().etsi_oven_tilaussarja(tilausnumero);
+viewScope.put("haettu_tilaussarja", tilaussarja);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+								<xp:text escape="true"
+									id="computedField1" value="#{viewScope.haettu_tilaussarja}">
+								</xp:text>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-lg-4">
+						</div>
+						
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Viivakoodit, väliaikainen" id="button1"
+										styleClass="btn btn-block btn-primary">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+
+											<xp:this.action><![CDATA[#{javascript:try{
+				Edux.getLiitehallinta().viivakoodit_iso_PDF();
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+										<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+									</xp:button>
+								</div>
+							</div>
+						</div>
+						
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Viivakoodit" id="button11"
+										styleClass="btn btn-block btn-primary">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+
+											<xp:this.action><![CDATA[#{javascript:try{
+				Edux.getLiitehallinta().viivakoodit_PDF();
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+										<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+									</xp:button>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:button value="Viivakoodit Norja" id="button2"
+										styleClass="btn btn-block btn-primary">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+
+											<xp:this.action><![CDATA[#{javascript:try{
+				Edux.getLiitehallinta().viivakoodit_PDF_englanniksi();
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+											<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+										</xp:eventHandler>
+										<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+									</xp:button>
+								</div>
+							</div>
+						</div>
+						
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField10"
+								value="#{javascript:return Edux.getLiitehallinta().getVirheviesti();}"
+								style="color:rgb(255,0,0);font-weight:bold;font-style:italic">
+							</xp:text></div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<xc:cc_tyolaput_tuotanto></xc:cc_tyolaput_tuotanto>
+				</div>
+			</div>
+		</div>
+	<xc:cc_standby_dialog></xc:cc_standby_dialog><!--
+	
+	
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:Edux.getLiitehallinta().blankRefresh();}">
+		</xp:text>
+		
+		
+		<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+		<![CDATA[   
+		XSP.addOnLoad(function(){
+		setInterval(function(){
+		XSP.partialRefreshPost("#{id:keepSessionAlive}", {});   
+		}, 600000)
+		})]]>
+		</xp:this.value>
+		</xp:scriptBlock>
+		
+	--></xp:view>

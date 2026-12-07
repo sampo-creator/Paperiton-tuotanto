@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+							<div class="panel panel-default">
+								<div class="panel-heading">
+									Ulko-ovet
+								</div>
+								<div class="panel-body">
+								  
+									<div id="ulko_ovet_div" style="width:100%"></div>
+								
+
+									<xp:text escape="false"
+										id="computedField1">
+										<xp:this.value><![CDATA[#{javascript:
+
+var tag = '<script>';
+
+tag = tag + "google.charts.load('current', {'packages':['corechart']});";
+tag = tag + "google.charts.setOnLoadCallback(drawAnnotations);";
+
+tag = tag + "function drawAnnotations() {";
+tag = tag + "var data = google.visualization.arrayToDataTable([";
+tag = tag + "['Genre', 'Kapasiteetti', 'Ulko-ovet',";
+tag = tag + "{ role: 'annotation' } ],";
+
+var viikkovalinta = Edux.getKuormitusseuranta().hae_kuvaajan_viikkoalue();
+var kapasiteetit = Edux.getKapasiteettihallinta().getKapasiteettidokumentit_oviluokittain().get(Edux.ulko_ovi());
+for(var index = 0; index < viikkovalinta.size(); ++index){
+	var viikko = viikkovalinta.get(index);
+	var viikon_tunnit = data.getViikon_tunnit_tuotanto().get(viikko);
+	var ovimaara = viikon_tunnit.get(Edux.ulko_ovi());
+	var kapasiteetti = kapasiteetit.get(viikko).getDokumentin_kentat().get("kapasiteetti").getDoubleValue();
+	tag = tag + "['" + viikko + "', " + kapasiteetti + ", " + ovimaara + ", '']";
+	if(index < viikkovalinta.size()-1){
+		tag = tag + ",";
+	}
+	
+}
+tag = tag + "]);";
+
+tag = tag + "var options = {";
+tag = tag + "height: 200";
+tag = tag + ",legend: { position: 'top'";
+tag = tag + ",maxLines: 3 }";
+tag = tag + ",seriesType: 'bars'";
+tag = tag + ",bar: { groupWidth: '70%' }"
+tag = tag + ",isStacked: true";
+tag = tag + ",series: {0: {type: 'line'}}";
+tag = tag + ",colors: ['red','green']";
+tag = tag + "};";
+
+tag = tag + "var element = dojo.byId('ulko_ovet_div');";
+tag = tag + "var chart = new google.visualization.ComboChart(element);";
+tag = tag + "chart.draw(data, options);";
+tag = tag + "}";
+
+
+tag = tag + '</script>';
+
+return tag;}]]></xp:this.value>
+
+									</xp:text>
+								</div>
+								
+								</div>
+</xp:view>

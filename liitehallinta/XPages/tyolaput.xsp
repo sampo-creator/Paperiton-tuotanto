@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:Edux.clear_UI();
+}]]></xp:this.beforePageLoad>
+
+	<xp:this.resources>
+		<xp:styleSheet href="/pronet_ui.css"></xp:styleSheet>
+	</xp:this.resources>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var nts = sessionScope.get("naytettava_tilaussarja");
+	if(sessionScope.kustomoidun_oven_tilaussarja != null){
+		viewScope.valittu_tilaussarjaid = kustomoidun_oven_tilaussarja;
+		Liitehallinta_uusi.haku(viewScope.valittu_tilaussarjaid);
+		sessionScope.kustomoidun_oven_tilaussarja = null;
+	}
+	}]]>
+	</xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<xc:cc_navigointipalkki>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa>
+		<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+	<!--
+		Ulkoasu uudistettu 12/2026 (pronet_ui.css). Toiminnot ovat ennallaan: jokainen painike kutsuu
+		samaa Liitehallinta_uusi-metodia kuin ennen. Poistettu neljä piilotettua painiketta
+		(Karmitilaus kooste, vanha Kehätilaus, Levyluettelo kooste, Katkaisuluettelo parvekeovet).
+	-->
+	<div class="col-lg-12 pn-ui">
+
+		<!-- OTSIKKO JA TILAUSNUMEROHAKU -->
+		<div class="pn-head">
+			<h1 class="pn-title">Työlaput</h1>
+			<div class="pn-search">
+				<div class="pn-field">
+					<xp:label value="Missä sarjassa tilaus on?" id="labelTilausnumerohaku" for="tilausnumerohaku"></xp:label>
+					<xp:inputText id="tilausnumerohaku" styleClass="form-control">
+						<xp:this.attrs>
+							<xp:attr name="placeholder" value="Tilausnumero"></xp:attr>
+						</xp:this.attrs>
+					</xp:inputText>
+				</div>
+				<xp:button value="Hae tilaussarjat" id="button15" styleClass="btn btn-default">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:var tilausnumero = getComponent("tilausnumerohaku").getValue();
+var tilaussarja = Liitehallinta_uusi.etsi_oven_tilaussarja_uusi(tilausnumero);
+viewScope.put("haettu_tilaussarja", tilaussarja);}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:text escape="true" id="computedField1" value="#{viewScope.haettu_tilaussarja}" styleClass="pn-found"></xp:text>
+			</div>
+		</div>
+
+		<!-- ILMOITUS (esim. Valitse ainakin yksi ovi!) -->
+		<xp:panel styleClass="alert pn-alert">
+			<xp:this.rendered><![CDATA[#{javascript:return Liitehallinta_uusi.getVirheviesti().length() > 0;}]]></xp:this.rendered>
+			<xp:text escape="true" id="computedField10" value="#{javascript:return Liitehallinta_uusi.getVirheviesti();}"></xp:text>
+		</xp:panel>
+
+		<!-- TULOSTEET -->
+		<div class="panel panel-default">
+			<div class="pn-toolbar">
+				<div class="pn-group">
+					<div class="pn-group-title">Karmitilaukset</div>
+					<div class="pn-buttons">
+						<xp:button value="Karmitilaus (ulko- ja sisäovet)" id="button4" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.karmitilaus_EXCEL_edux();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Karmitilaus (POA)" id="button5" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.karmitilaus_EXCEL_edux_poa();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Karmitilaus (POA Jiiri)" id="button23" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.karmitilaus_EXCEL_jiiri_poa();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Karmitilaus (viennin ovet)" id="button20" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.karmitilaus_EXCEL_vienti();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+				</div>
+				<div class="pn-group">
+					<div class="pn-group-title">Lasi ja kehät</div>
+					<div class="pn-buttons">
+						<xp:button value="Lasitilaus" id="button2" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.lasitilaus_EXCEL_uusi();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Kehätilaus" id="button19" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.kehatilaus_EXCEL_uusi();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+				</div>
+				<div class="pn-group">
+					<div class="pn-group-title">Tilaukset toimittajille</div>
+					<div class="pn-buttons">
+						<xp:button value="Maalitilaus" id="button12" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.maalitilaus_EXCEL();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Maalitilauskooste" id="button27" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.maalitilauskooste();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Potkupeltitilaus" id="button21" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.potkupeltitilaus_EXCEL();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Tarviketilaus" id="button9" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.tarviketilausEXCEL_parvekeovet();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button id="button28" styleClass="btn btn-primary btn-sm" value="Kaihdintilaus (CSV)">
+							<xp:eventHandler event="onclick"
+							submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.tarviketilausCSV_parvekeovet();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Siirtotiedosto ALUTEC" id="button13" styleClass="btn btn-primary btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.ALUTEC_siirtotiedosto();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+				</div>
+				<div class="pn-group">
+					<div class="pn-group-title">Luettelot</div>
+					<div class="pn-buttons">
+						<xp:button value="Kokoonpanoluettelo" id="button7" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.kokoonpanoluetteloPDF();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Kansilehti" id="button16" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.kansilehtiPDF();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Katkaisuluettelo" id="button1" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.katkaisuluetteloPDF_paneeliovet();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Levyluettelo" id="button6" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.levyluetteloEXCEL_ulko_ovet();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Höylän työlista" id="button24" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.tyolista_hoyla();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Viivakoodit" id="button11" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.viivakoodit_PDF();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+				</div>
+				<div class="pn-group">
+					<div class="pn-group-title">Tarrat ja lähetys</div>
+					<div class="pn-buttons">
+						<xp:button value="Karmitarrat Suomi" id="button22" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.karmitarratPDF_suomi();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Pakettitarrat Suomi" id="button17" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.pakettitarratPDF_suomi();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Pakettitarrat Norja" id="button10" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.pakettitarratPDF_norja();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Pakettitarrat Ruotsi" id="button18" styleClass="btn btn-default btn-sm">
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.pakettitarratPDF_ruotsi();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+						<xp:button value="Lähetysluettelo" id="button14" styleClass="btn btn-default btn-sm">
+							<xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+							for(var i = 0; i < roolit.size(); ++i){
+							var rooli = roolit.get(i);
+							if(rooli.equals("[ADMIN]")){
+							return true;
+							}
+							}
+							return false;}]]></xc:this.rendered>
+							<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:try{
+							Liitehallinta_uusi.lahetysluettelo_PDF();
+							}
+							catch(e){
+							print(e);
+							}}]]></xp:this.action>
+							<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- OVILISTA -->
+		<div class="panel panel-default">
+			<div class="panel-body">
+				<xc:cc_tyolaput_uusi></xc:cc_tyolaput_uusi>
+			</div>
+		</div>
+
+		<!-- SARJAN VARASTOSISÄLTÖ -->
+		<div class="panel panel-default">
+			<div class="panel-heading">Sarjan varastosisältö</div>
+			<div class="panel-body">
+				<xp:repeat id="repeat1" rows="30" var="entryset" removeRepeat="true"
+					value="#{javascript:return Liitehallinta_uusi.hae_sarjan_varastosisalto().entrySet();}">
+					<div class="pn-table-title">
+						<xp:text escape="true" id="computedField5">
+							<xp:this.value><![CDATA[#{javascript:return entryset.getKey();}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="table-responsive">
+						<table class="table table-condensed table-striped">
+							<thead>
+								<tr>
+									<th>Varastoartikkeli</th>
+									<th>Varastokoodi</th>
+									<th>Ovitunniste</th>
+									<th class="pn-num">Määrä</th>
+									<th>Yksikkö</th>
+									<th class="pn-num">Vähennetty varastosta</th>
+								</tr>
+							</thead>
+							<tbody>
+								<xp:repeat id="repeat2" rows="30" removeRepeat="true"
+									value="#{javascript:return entryset.getValue();}" var="varastorivi">
+									<tr>
+										<td>
+											<xp:text escape="true" id="computedField4">
+												<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumentin_kentat().get("tuotenimi").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true" id="computedField7">
+												<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumentin_kentat().get("tuotekoodi").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true" id="computedField13">
+												<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("ovitunniste").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td class="pn-num">
+											<xp:text escape="true" id="computedField6">
+												<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("maara").getDoubleValue();}]]></xp:this.value>
+												<xp:this.converter>
+													<xp:convertNumber type="number" integerOnly="true"></xp:convertNumber>
+												</xp:this.converter>
+											</xp:text>
+										</td>
+										<td>
+											<xp:text escape="true" id="computedField18">
+												<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("yksikko").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td class="pn-num">
+											<xp:text escape="true" id="computedField16">
+												<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("vahennetty_yhteensa").getDoubleValue();}]]></xp:this.value>
+												<xp:this.converter>
+													<xp:convertNumber type="number" integerOnly="true"></xp:convertNumber>
+												</xp:this.converter>
+												<xp:this.rendered><![CDATA[#{javascript:if(varastorivi.getDokumenttiin_kuulumattomat_kentat().get("vahennetty_yhteensa").getDoubleValue() > 0.1){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+											</xp:text>
+										</td>
+									</tr>
+								</xp:repeat>
+							</tbody>
+						</table>
+					</div>
+				</xp:repeat>
+			</div>
+		</div>
+
+	</div>
+
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+</xp:view>

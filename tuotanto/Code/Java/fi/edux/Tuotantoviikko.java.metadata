@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="4a2" sequence="11" unid="4E14D2D222269AF1C22587570041D85E">
+<created><datetime dst="true">20210921T145912,30+03</datetime></created>
+<modified><datetime dst="true">20260818T145303,68+03</datetime></modified>
+<revised><datetime>20250203T101553,66+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145303,68+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145303,68+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Tuotantoviikko.java</text></item>
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Tuotantoviikko.java</text></item>
+
+</note>

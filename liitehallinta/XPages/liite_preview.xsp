@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:facesContext.getExternalContext().redirect("http://o.seu.net/SteelPrismaDemo.nsf/0/333D2A01D740BB86C225832100429880/%24FILE/'.pdf");}]]></xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+</xp:view>

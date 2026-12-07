@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	style="background-color:rgb(222,224,223)">
+
+<meta http-equiv="refresh" content="20;url=https://pronet.edux.fi/paivittaisraportointi.nsf/info247.xsp"></meta>
+
+	<xp:this.resources>
+		<xp:script src="/Kello.js" clientSide="true"></xp:script>
+	</xp:this.resources><!--
+	<div class="row">
+			<xp:div styleClass="col-lg-12 text-center"
+				style="font-size:36pt">
+
+				<h1>
+					<div id="txt"></div>
+				</h1>
+
+			</xp:div>
+
+	</div>
+			<hr></hr>
+	<body onload="startTime()">
+
+	
+
+		
+
+		<script>
+			function startTime() { const today = new Date(); let h =
+			today.getHours(); let m = today.getMinutes(); let s =
+			today.getSeconds(); m = checkTime(m); s = checkTime(s);
+			document.getElementById('txt').innerHTML = h + ":" + m + ":"
+			+ s; setTimeout(startTime, 1000); }
+
+
+		</script>
+
+	</body>
+
+
+
+	--><xp:div styleClass="container-fluid" style="margin-left:10.0%">
+
+		<xp:repeat id="repeat1" rows="3000"
+			value="#{javascript:Maxtech.hae_tehtaalla_olevat_nyt();}"
+			var="rivi">
+
+			<xp:div style="margin-right:5.0px;margin-bottom:5.0px">
+				<xp:this.styleClass><![CDATA[#{javascript:
+
+
+if ("true".equals(rivi.getIsWorkTimeRunning())){
+return "btn btn-success btn-sm col-lg-2";
+}
+if ("false".equals(rivi.getIsWorkTimeRunning())){
+return "btn btn-default btn-sm col-lg-2";
+}}]]></xp:this.styleClass>
+
+
+
+				<xp:this.rendered><![CDATA[#{javascript:return !("".equals(rivi.getLastName()));
+//return !("9931".equals(rivi.getDivisionID()))&&!("".equals(rivi.getLastName()));}]]></xp:this.rendered>
+				<xp:text escape="true" id="computedField2"
+					value="#{javascript:rivi.firstName}" style="font-size:14pt">
+				</xp:text>
+				<xp:text escape="true" id="computedField1"
+					value="#{javascript:rivi.lastName}"
+					style="margin-left:5.0px;font-size:14pt">
+				</xp:text>
+
+				<xp:text escape="true" id="computedField3"
+					value="#{javascript:rivi.isWorkTimeRunning}" rendered="false">
+				</xp:text>
+
+
+				<xp:text escape="true" id="computedField4"
+					value="#{javascript:rivi.active}" rendered="false">
+				</xp:text>
+
+				<xp:text escape="true" id="computedField5"
+					value="#{javascript:rivi.divisionID}" rendered="false">
+
+				</xp:text>
+
+
+
+			</xp:div>
+
+
+
+
+
+		</xp:repeat>
+	</xp:div>
+</xp:view>

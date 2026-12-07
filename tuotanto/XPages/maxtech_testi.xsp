@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:repeat id="repeat1" rows="500"
+		value="#{javascript:fi.edux.Maxtech.listaa_work_taskit();}" var="rivi">
+		<xp:text escape="true" value="#{javascript:rivi}"></xp:text>
+		<xp:br></xp:br>
+	</xp:repeat>
+</xp:view>

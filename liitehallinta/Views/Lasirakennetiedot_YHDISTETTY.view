@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='7ee' unid='06C130A54F82ED74C22586000039CCDA' sequence='9'>
+<created><datetime dst='true'>20201013T133119,94+03</datetime></created>
+<modified><datetime dst='true'>20260820T160341,89+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183208,12+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160341,89+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160341,89+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>Lasirakennetiedot_YHDISTETTY</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+EAECADgAAgAkMAUADABvbl90dXJ2YWxhc2kFAAcAbGFzaXR1cwAiAgUACgBvdmlyYWtlbm5lIgID
+AAUAYABcAAgAAgAOAAcACgAJABEACQAEACQwb25rb190dXJ2YWxhc2lMYXNpdHVzT3ZpcmFrZW5u
+ZW92aW1hbGxpdHZhbG9hdWtrb3RpZWRvdGlkJENvbmZsaWN0JFJFRgQABAAAAF4ABQAEAEZvcm0B
+ABEATGFzaXJha2VubmV0aWVkb3QACgKvADYAJAAFAAoAbGFzaXR5eXBwaQEACgBZSERJU1RFVFRZ
+CgKuABIABQAFAGZhbHNlAK4ABAC1AwMABwAUAA0ACUwxUzRTNVM3UzExUwA=
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+DwABAABEAGYAAAACACQw
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQAGAAYACAAAAFZDAQACAAQASgAAAFABAQAACgAAAAAAAAAAAAICAAAAVkMAAA4ADAAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAABWQwAABwAHAAAAAABQAAEAAAoAAAAAAAAAAAACAgAAAFZDAAAKAAcA
+AAAAANYAAQAACgAAAAAAAAAAAAICAAAAVkMAAAkACQAAAAAAnAQBAAAKAAAAAAAAAAAAAgIAAABW
+QwAAEQARAAAAAABQAAEAAAoAAAAAAAAAAAACAgAAACQwaGFrdUoAAgA4AAIAJDAFAAwAb25fdHVy
+dmFsYXNpBQAHAGxhc2l0dXMAIgIFAAoAb3ZpcmFrZW5uZSICAwAHABAACQAJMVMyUzNTNFMAb25r
+b190dXJ2YWxhc2lvbl90dXJ2YWxhc2lMYXNpdHVzbGFzaXR1c092aXJha2VubmVyYWtlbm5lb3Zp
+bWFsbGl0b3ZpbWFsbGl0dmFsb2F1a2tvdGllZG90aWR2YWxvYXVra290aWVkb3RpZCYAAQAAAAEB
+AAkBAAAKAQEOCgAAAQCtKwEAAQABAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAA//8AAAAAAAAAAAAAAAAAAFdDAQEACQAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAP//AAAAAAAA
+AAAAAAAAAABXQwEBAAkAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAD//wAAAAAAAAAAAAAAAAAAV0MB
+AQAJAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAA//8AAAAAAAAAAAAAAAAAAFdDAQEACQAAAAAAAAAA
+AAAAAAAAAAAAAAQAAAAAAP//AAAAAAAAAAAAAAAAAABXQwEBAAkAAAAAAAAAAAAAAAAAAAAAAAAE
+AAAAAAD//wAAAAAAAAAAAAAAAAAAQgAAAAAAAQD///8ABQD///8AAQAAAAAAAAAAAAAAAAABAP//
+/wABAP///wAAAAEAAAAAAAEAAAAAAAEAAAAAAAAACAAAAAAAAQA=
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$Flags'><text>Yw</text></item></note>
+

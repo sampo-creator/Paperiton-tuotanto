@@ -1,0 +1,9 @@
+# Salasanoja ja tunnuksia ei viedä GitHubiin
+**/WebContent/WEB-INF/jdbc/*.jdbc
+*.env
+*.secret
+
+# Käyttöjärjestelmän roskatiedostot
+.DS_Store
+Thumbs.db
+desktop.ini

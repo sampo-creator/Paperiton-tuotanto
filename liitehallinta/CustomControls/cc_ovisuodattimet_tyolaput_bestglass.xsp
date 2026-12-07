@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+<div class="row">
+<div class="col-lg-2">
+	<div class="row">
+	<div class="col-lg-12">
+										Valitse kaikki
+	</div>
+	</div>
+	<div class="row">
+	<div class="col-lg-12">
+							<xp:checkBox text="" id="checkBox1"
+								value="#{viewScope.valitse_kaikki}" checkedValue="Kyllä">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta_bestglass().valitse_kaikki_ovet(viewScope.valitse_kaikki);
+}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:checkBox>
+									</div>
+									</div>
+</div>
+<div class="col-lg-2">
+	<div class="row">
+	<div class="col-lg-12">
+										Tilausnumero&#160;/&#160;rivinumero
+									</div>
+									</div>
+	<div class="row">
+	<div class="col-lg-12">
+										<xp:comboBox id="comboBox1"
+											defaultValue="Kaikki"
+											value="#{viewScope.valittu_tilausnumero}" rendered="false">
+											<xp:selectItem
+												itemLabel="Kaikki" itemValue="Kaikki">
+											</xp:selectItem>
+											<xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta_bestglass().getValintalistat().get("tilausnumerolista");}]]></xp:this.value>
+											</xp:selectItems>
+											<xp:eventHandler
+												event="onchange" submit="true" refreshMode="complete">
+											</xp:eventHandler>
+										</xp:comboBox>
+									</div>
+									</div>
+</div>
+<div class="col-lg-2">
+						Ovimalli
+</div>
+<div class="col-lg-2">
+						Kpl
+</div>
+<div class="col-lg-4">
+	<div class="row">
+	<div class="col-lg-12">
+										Tilaussarja
+								</div>
+								</div>
+	<div class="row">
+	<div class="col-lg-12">
+							<xp:comboBox id="comboBox7"
+								defaultValue="Kaikki" value="#{viewScope.valittu_tilaussarjaid}"
+								rendered="#{javascript:return compositeData.nayta_suodattimet;}">
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta_bestglass().getValintalistat().get("tilaussarjalista_numeroilla");}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta_bestglass().valitse_kaikki_ovet("");
+viewScope.valitse_kaikki = "";
+Edux.getLiitehallinta_bestglass().setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								
+							</xp:comboBox>
+								</div>
+								</div>	
+	<div class="row">
+	<div class="col-lg-12">
+										<xp:button value="Kuittaa toimitetuksi"
+											id="button1" styleClass="btn btn-block">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta_bestglass().bestglass_kuittaa_toimitetuksi(viewScope.valittu_tilaussarjaid);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+									</div>
+									</div>
+</div>
+</div>
+		<hr></hr>			
+</xp:view>

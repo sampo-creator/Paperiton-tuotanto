@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1316" sequence="19" unid="FD244743779B8ED3C2258EBA003AAD58">
+<created><datetime>20261125T124054,64+02</datetime></created>
+<modified><datetime>20261125T140945,17+02</datetime></modified>
+<revised><datetime>20261125T140945,16+02</datetime></revised>
+<lastaccessed><datetime>20261125T140945,17+02</datetime></lastaccessed>
+<addedtofile><datetime>20261125T124054,65+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4K</text></item>
+<item name="$TITLE"><text>Listakatkonta.xsp</text></item>
+
+<item name="$DesignerVersion"><text>8.5.1</text></item>
+
+
+
+
+<item name="$FileNames" sign="true"><text>Listakatkonta.xsp</text></item>
+
+
+</note>

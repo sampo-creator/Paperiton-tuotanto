@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.data>
+		<xp:dominoView var="view1"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf" viewName="(tilauksetbyTilausID)">
+		</xp:dominoView>
+		<xp:dominoView var="view2"
+			databaseName="eduxsrv01/Edux!!Edux/ovihallinta.nsf" viewName="(ovetbyTilausID)">
+		</xp:dominoView>
+	</xp:this.data>
+	
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<div class="row">
+		<div class="col-lg-3">Tilausid</div>
+		<div class="col-lg-1">POA</div>
+		<div class="col-lg-1">Paneeli</div>
+		<div class="col-lg-1">HDF</div>
+		<div class="col-lg-1">Muut</div>
+	</div>
+	<xp:repeat id="repeat1" rows="30" var="tilausid">
+		<xp:this.value><![CDATA[#{javascript:return ["3E108FB52A2B130AC225885D004C6B15"];}]]></xp:this.value>
+		<div class="row">
+			<div class="col-lg-3">
+				<xp:text escape="true" id="computedField1">
+					<xp:this.value><![CDATA[#{javascript:return tilausid;}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+				</xp:text>
+			</div>
+			<xp:repeat id="repeat2" rows="30" var="rakennetiedot">
+
+
+				<xp:this.value><![CDATA[#{javascript:
+				return Tilauskanta.ovet_rakenteittain(tilausid,view2);
+}]]></xp:this.value>
+				<div class="col-lg-1">
+					<xp:text escape="true" id="computedField2">
+
+						<xp:this.value><![CDATA[#{javascript:return rakennetiedot.getPoa();}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+					</xp:text>
+				</div>
+				<div class="col-lg-1">
+					<xp:text escape="true" id="computedField3">
+
+						<xp:this.value><![CDATA[#{javascript:return rakennetiedot.getPaneeli();}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+					</xp:text>
+				</div>
+				<div class="col-lg-1">
+					<xp:text escape="true" id="computedField4">
+
+						<xp:this.value><![CDATA[#{javascript:return rakennetiedot.getHdf();}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+					</xp:text>
+				</div>
+				<div class="col-lg-1">
+					<xp:text escape="true" id="computedField5">
+
+						<xp:this.value><![CDATA[#{javascript:return rakennetiedot.getMuut();}]]></xp:this.value>
+					<xp:this.converter>
+						<xp:convertNumber type="number"
+							integerOnly="true">
+						</xp:convertNumber>
+					</xp:this.converter>
+					</xp:text>
+				</div>
+			</xp:repeat>
+		</div>
+	</xp:repeat>
+
+</xp:view>

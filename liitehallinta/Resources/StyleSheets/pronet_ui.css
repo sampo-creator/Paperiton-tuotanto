@@ -1,0 +1,481 @@
+/*
+ * pronet_ui.css - tuotannon ohjauksen yhteinen ilme
+ *
+ * Kaksi osaa:
+ *  1) Ylapalkki (.navbar-default.navbar-fixed-top): vaikuttaa kaikilla sivuilla, joilla tama tiedosto on ladattu.
+ *     Palkin korkeus on sama kuin ennen (50 px), joten sivujen asettelu ei siirry.
+ *  2) Sivun sisalto: kaikki saannot ovat luokan .pn-ui alla, joten ne vaikuttavat vain sivuihin,
+ *     joiden sisalto on kaaritty elementtiin class="pn-ui". Muut sivut pysyvat ennallaan.
+ *
+ * Varit vaihdetaan alla olevista muuttujista.
+ */
+
+:root {
+	--pn-kuusi: #1d4d42;        /* ylapalkki ja paatoiminnot */
+	--pn-kuusi-tumma: #153a32;  /* hover ja painettu tila */
+	--pn-kuusi-vaalea: #e6efec; /* valitut ja korostetut pinnat */
+	--pn-tausta: #f2f3f0;       /* sivun tausta */
+	--pn-pinta: #ffffff;        /* paneelit */
+	--pn-viiva: #d6d9d3;        /* reunat ja erottimet */
+	--pn-teksti: #1e2623;
+	--pn-teksti-himmea: #5c6661;
+	--pn-huomio: #b26a00;       /* ilmoitukset, jotka vaativat toimenpiteen */
+	--pn-huomio-tausta: #fdf3df;
+	--pn-virhe: #a8321f;
+	--pn-virhe-tausta: #fbe9e5;
+	--pn-ok: #23694f;
+	--pn-ok-tausta: #e4f2ea;
+}
+
+/* ============================================================
+   1) YLAPALKKI
+   ============================================================ */
+
+.navbar-default.navbar-fixed-top {
+	background: var(--pn-kuusi);
+	border: 0;
+	border-bottom: 1px solid var(--pn-kuusi-tumma);
+	box-shadow: none;
+	font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+.navbar-default.navbar-fixed-top .navbar-nav > li > a,
+.navbar-default.navbar-fixed-top .navbar-nav > li > a:visited {
+	color: #dfe9e5;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-shadow: none;
+	border-bottom: 3px solid transparent;
+	padding-top: 15px;
+	padding-bottom: 12px;
+}
+
+.navbar-default.navbar-fixed-top .navbar-nav > li > a:hover,
+.navbar-default.navbar-fixed-top .navbar-nav > li > a:focus,
+.navbar-default.navbar-fixed-top .navbar-nav > .open > a,
+.navbar-default.navbar-fixed-top .navbar-nav > .open > a:hover,
+.navbar-default.navbar-fixed-top .navbar-nav > .open > a:focus {
+	color: #ffffff;
+	background: var(--pn-kuusi-tumma);
+	border-bottom-color: #9cc7b8;
+}
+
+.navbar-default.navbar-fixed-top .navbar-nav > li > a:focus-visible {
+	outline: 2px solid #ffffff;
+	outline-offset: -4px;
+}
+
+.navbar-default.navbar-fixed-top .caret {
+	margin-left: 4px;
+	border-top-color: #9cc7b8;
+}
+
+.navbar-default.navbar-fixed-top .dropdown-menu {
+	border: 1px solid var(--pn-viiva);
+	border-top: 0;
+	border-radius: 0 0 6px 6px;
+	box-shadow: 0 8px 18px rgba(21, 58, 50, 0.16);
+	padding: 6px 0;
+	min-width: 240px;
+}
+
+.navbar-default.navbar-fixed-top .dropdown-menu > li > a {
+	color: var(--pn-teksti);
+	font-size: 14px;
+	padding: 7px 16px;
+}
+
+.navbar-default.navbar-fixed-top .dropdown-menu > li > a:hover,
+.navbar-default.navbar-fixed-top .dropdown-menu > li > a:focus {
+	color: var(--pn-kuusi-tumma);
+	background: var(--pn-kuusi-vaalea);
+}
+
+/* ============================================================
+   2) SIVUN SISALTO (.pn-ui)
+   ============================================================ */
+
+.pn-ui {
+	font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--pn-teksti);
+}
+
+.pn-ui *,
+.pn-ui *::before,
+.pn-ui *::after {
+	box-sizing: border-box;
+}
+
+/* ----- sivun otsikkorivi ----- */
+
+.pn-ui .pn-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px 28px;
+	margin: 4px 0 14px 0;
+}
+
+.pn-ui .pn-title {
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.2;
+	margin: 0;
+	padding-bottom: 4px;
+}
+
+.pn-ui .pn-search {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.pn-ui .pn-search .form-control {
+	width: 170px;
+}
+
+.pn-ui .pn-found {
+	align-self: center;
+	font-weight: 600;
+	color: var(--pn-kuusi);
+	min-height: 20px;
+}
+
+.pn-ui .pn-field label,
+.pn-ui label,
+.pn-ui .xspTextLabel {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--pn-teksti-himmea);
+	margin-bottom: 3px;
+}
+
+/* ----- paneelit ----- */
+
+.pn-ui .panel {
+	background: var(--pn-pinta);
+	border: 1px solid var(--pn-viiva);
+	border-radius: 6px;
+	box-shadow: none;
+	margin-bottom: 14px;
+}
+
+.pn-ui .panel > .panel-heading {
+	background: #f7f8f6;
+	color: var(--pn-teksti);
+	border-bottom: 1px solid var(--pn-viiva);
+	border-radius: 6px 6px 0 0;
+	font-size: 15px;
+	font-weight: 600;
+	padding: 10px 14px;
+}
+
+.pn-ui .panel > .panel-body {
+	padding: 14px;
+}
+
+.pn-ui .panel > .panel-footer {
+	background: #f7f8f6;
+	border-top: 1px solid var(--pn-viiva);
+	border-radius: 0 0 6px 6px;
+	padding: 10px 14px;
+}
+
+/* ----- tulostepainikkeet ryhmittain ----- */
+
+.pn-ui .pn-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 0;
+	padding: 12px 0;
+}
+
+.pn-ui .pn-group {
+	flex: 1 1 250px;
+	padding: 0 16px;
+	border-left: 1px solid var(--pn-viiva);
+}
+
+.pn-ui .pn-group:first-child {
+	border-left: 0;
+}
+
+.pn-ui .pn-group-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--pn-teksti-himmea);
+	margin: 0 0 8px 0;
+}
+
+.pn-ui .pn-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.pn-ui .pn-buttons .btn {
+	margin: 0;
+}
+
+/* ----- painikkeet ----- */
+
+.pn-ui .btn {
+	border-radius: 4px;
+	font-size: 14px;
+	font-weight: 600;
+	text-shadow: none;
+	box-shadow: none;
+	background-image: none;
+	transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.pn-ui .btn-sm {
+	padding: 6px 11px;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.pn-ui .btn-xs {
+	padding: 3px 8px;
+	font-size: 12px;
+}
+
+/* Tulostepainikkeiden latauskuvake piilotetaan: se toistui jokaisessa painikkeessa eika erotellut niita */
+.pn-ui .pn-buttons .btn .glyphicon {
+	display: none;
+}
+
+.pn-ui .btn-primary {
+	color: #ffffff;
+	background-color: var(--pn-kuusi);
+	border-color: var(--pn-kuusi-tumma);
+}
+
+.pn-ui .btn-primary:hover,
+.pn-ui .btn-primary:focus,
+.pn-ui .btn-primary:active {
+	color: #ffffff;
+	background-color: var(--pn-kuusi-tumma);
+	border-color: var(--pn-kuusi-tumma);
+}
+
+.pn-ui .btn-default,
+.pn-ui .btn:not([class*="btn-primary"]):not([class*="btn-success"]):not([class*="btn-danger"]):not([class*="btn-info"]):not([class*="btn-warning"]):not([class*="btn-link"]) {
+	color: var(--pn-teksti);
+	background-color: #ffffff;
+	border-color: #b9bfb8;
+}
+
+.pn-ui .btn-default:hover,
+.pn-ui .btn-default:focus,
+.pn-ui .btn:not([class*="btn-primary"]):not([class*="btn-success"]):not([class*="btn-danger"]):not([class*="btn-info"]):not([class*="btn-warning"]):not([class*="btn-link"]):hover {
+	color: var(--pn-kuusi-tumma);
+	background-color: var(--pn-kuusi-vaalea);
+	border-color: var(--pn-kuusi);
+}
+
+.pn-ui .btn-success {
+	color: #ffffff;
+	background-color: var(--pn-ok);
+	border-color: #1b5440;
+}
+
+.pn-ui .btn-success:hover,
+.pn-ui .btn-success:focus {
+	color: #ffffff;
+	background-color: #1b5440;
+	border-color: #1b5440;
+}
+
+.pn-ui .btn-danger {
+	color: var(--pn-virhe);
+	background-color: #ffffff;
+	border-color: #d9a79d;
+}
+
+.pn-ui .btn-danger:hover,
+.pn-ui .btn-danger:focus {
+	color: #ffffff;
+	background-color: var(--pn-virhe);
+	border-color: var(--pn-virhe);
+}
+
+.pn-ui .btn:focus-visible,
+.pn-ui .form-control:focus-visible,
+.pn-ui a:focus-visible,
+.pn-ui input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--pn-kuusi);
+	outline-offset: 2px;
+}
+
+/* ----- lomakekentat ----- */
+
+.pn-ui .form-control,
+.pn-ui select,
+.pn-ui input[type="text"] {
+	height: 34px;
+	padding: 5px 9px;
+	font-size: 14px;
+	color: var(--pn-teksti);
+	background-color: #ffffff;
+	border: 1px solid #b9bfb8;
+	border-radius: 4px;
+	box-shadow: none;
+}
+
+.pn-ui .form-control:focus,
+.pn-ui select:focus,
+.pn-ui input[type="text"]:focus {
+	border-color: var(--pn-kuusi);
+	box-shadow: 0 0 0 3px rgba(29, 77, 66, 0.15);
+	outline: 0;
+}
+
+.pn-ui .form-group {
+	margin-bottom: 12px;
+}
+
+.pn-ui input[type="checkbox"] {
+	width: 17px;
+	height: 17px;
+	margin: 2px 0 0 0;
+	accent-color: var(--pn-kuusi);
+	cursor: pointer;
+}
+
+/* ----- taulukot ----- */
+
+.pn-ui .table {
+	margin-bottom: 0;
+	font-size: 14px;
+}
+
+.pn-ui .table > thead > tr > th,
+.pn-ui .table > tbody > tr > th,
+.pn-ui .table > tr > th {
+	background: #f7f8f6;
+	color: var(--pn-teksti-himmea);
+	font-size: 13px;
+	font-weight: 600;
+	border-top: 0;
+	border-bottom: 1px solid var(--pn-viiva);
+	padding: 8px 10px;
+	vertical-align: bottom;
+	white-space: nowrap;
+}
+
+.pn-ui .table > tbody > tr > td,
+.pn-ui .table > tr > td {
+	border-top: 1px solid #e7e9e4;
+	padding: 6px 10px;
+	vertical-align: middle;
+}
+
+.pn-ui .table-striped > tbody > tr:nth-of-type(odd) {
+	background-color: #fafbf9;
+}
+
+.pn-ui .table > tbody > tr:hover > td {
+	background-color: var(--pn-kuusi-vaalea);
+}
+
+.pn-ui .table td.pn-num,
+.pn-ui .table th.pn-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.pn-ui .pn-table-title {
+	font-size: 15px;
+	font-weight: 600;
+	margin: 18px 0 6px 0;
+}
+
+.pn-ui .pn-table-title:first-child {
+	margin-top: 0;
+}
+
+/* ----- ilmoitukset ----- */
+
+.pn-ui .alert {
+	border-radius: 6px;
+	border: 1px solid transparent;
+	border-left-width: 4px;
+	padding: 10px 14px;
+	margin-bottom: 14px;
+	font-weight: 600;
+	text-shadow: none;
+}
+
+.pn-ui .pn-alert,
+.pn-ui .alert-warning {
+	color: #6b4100;
+	background: var(--pn-huomio-tausta);
+	border-color: #ecd3a0;
+	border-left-color: var(--pn-huomio);
+}
+
+.pn-ui .alert-danger {
+	color: var(--pn-virhe);
+	background: var(--pn-virhe-tausta);
+	border-color: #eac4bc;
+	border-left-color: var(--pn-virhe);
+}
+
+.pn-ui .alert-success {
+	color: #1b5440;
+	background: var(--pn-ok-tausta);
+	border-color: #bcdccb;
+	border-left-color: var(--pn-ok);
+}
+
+/* ----- sivutus ----- */
+
+.pn-ui .bootstrapPager,
+.pn-ui .xspPagerContainer {
+	font-size: 14px !important;
+	margin-top: 10px;
+}
+
+.pn-ui .xspPagerContainer a,
+.pn-ui .bootstrapPager a {
+	color: var(--pn-kuusi);
+	font-weight: 600;
+	padding: 4px 8px;
+}
+
+.pn-ui a {
+	color: var(--pn-kuusi);
+}
+
+.pn-ui a:hover {
+	color: var(--pn-kuusi-tumma);
+}
+
+@media (max-width: 991px) {
+	.pn-ui .pn-group {
+		flex-basis: 100%;
+		border-left: 0;
+		border-top: 1px solid var(--pn-viiva);
+		padding-top: 12px;
+	}
+	.pn-ui .pn-group:first-child {
+		border-top: 0;
+		padding-top: 0;
+	}
+	.pn-ui .pn-search {
+		margin-left: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pn-ui .btn {
+		transition: none;
+	}
+}

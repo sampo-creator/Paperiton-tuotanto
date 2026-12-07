@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='752' unid='4517388945CBB159C2258552004106FD' sequence='5'>
+<created><datetime dst='true'>20200422T145016,29+03</datetime></created>
+<modified><datetime dst='true'>20260820T160341,08+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183208,67+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160341,08+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160341,08+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>Karmitilaus</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>Karmitilaus</text></item>
+<item name='karmitilausid' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='oman_tuotannon_ovet' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>oman_tuotannon_ovet</text><text>karmitilausid</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+gQKC/1oAAQAAAAAAAAAAAKAFAACgBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAABAAAAAJSHAAAAAAAAAAAAAAAAAQAAAAQAAACDBAEAhf8IAAEAAArdBgAAiv/+/1AA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AHgAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAIr/OACKAAEFBjACAAAAAAAAAgEAAAoAAAAAAAAAABMAAAAAAG9t
+YW5fdHVvdGFubm9uX292ZXQAYg4BAIQAAAAAAAAAAADeBgAAiv+F/wgAAQAACt0GAACK//7/UAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAeAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAiv9KAIoAAAUAMAIAAAAAAAACAQAAChgAAAAAAAAADQAAAAAAGAAA
+AAoAkABWAQMABwAMAAUACTBTMEUAa2FybWl0aWxhdXNpZABiDgEAhAAAAAAAAAAAAN4GAACK/4X/
+CAABAAAK
+</rawitemdata></item></note>
+

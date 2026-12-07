@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+									
+	<div class="row">
+	<div class="col-lg-2">
+											<xp:checkBox id="checkBox2"
+												value="#{ovi.dokumentin_kentat.valittu.stringValue}"
+												checkedValue="Kyllä" uncheckedValue="Ei">
+											</xp:checkBox>
+	</div>
+	<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField10" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var tilausnumero = ovi.getDokumentin_kentat().get("tilausnumero").getStringValue() + "/" + ovi.getDokumentin_kentat().get("nro").getDoubleValue();
+return tilausnumero}]]></xp:this.value>
+											</xp:text>
+	</div>
+	<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField17" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var ovimalli = ovi.getDokumenttiin_kuulumattomat_kentat().get("ovimalli").getStringValue();
+
+return  ovimalli}]]></xp:this.value>
+											</xp:text>
+	</div>
+	<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField8" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var kpl = ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
+
+return  kpl + "kpl"}]]></xp:this.value>
+											</xp:text>
+	</div>
+	<div class="col-lg-4">
+
+											<xp:comboBox
+												id="comboBox1"
+												value="#{ovi.dokumentin_kentat.tilaussarjaid.stringValue}" readonly="true">
+
+												<xp:selectItem
+													itemLabel="Ei valittu" itemValue="Ei valittu">
+												</xp:selectItem>
+												<xp:selectItems>
+													<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta_bestglass().getValintalistat().get("tilaussarjalista");}]]></xp:this.value>
+												</xp:selectItems>
+												<xp:eventHandler
+													event="onchange" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:if("Ei valittu".equals(ovi.getDokumentin_kentat().get("tilaussarjaid").getStringValue())){
+	ovi.getDokumentin_kentat().get("tuotannon_vaihe").setStringValue("");
+}
+ovi.tallenna_kaikki_tiedot();}]]></xp:this.action>
+												</xp:eventHandler>
+
+											</xp:comboBox>
+										</div>
+										</div>
+</xp:view>

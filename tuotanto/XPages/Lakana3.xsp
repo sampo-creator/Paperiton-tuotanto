@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+
+
+
+	<xp:this.resources>
+		<xp:styleSheet href="/tableheader.css"></xp:styleSheet>
+	</xp:this.resources>
+	<xc:navbar title="Tuotantotilanne"></xc:navbar>
+	<div class="row">
+		<div class="col-sm-12">
+			<xp:comboBox id="comboBox1" value="#{Lakana.valittuvko}"
+				styleClass="input-sm">
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{Lakana.viikot}]]></xp:this.value>
+				</xp:selectItems>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+				</xp:eventHandler>
+			</xp:comboBox>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-sm-6">
+			<xp:inputText id="inputText1" styleClass="form-control"
+				value="#{Lakana.haku}">
+				<xp:this.attrs>
+					<xp:attr name="placeholder"
+						value="Hae hakusanalla...">
+					</xp:attr>
+				</xp:this.attrs>
+
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+				</xp:eventHandler>
+			</xp:inputText>
+		</div>
+		<div class="col-sm-6">
+			<xp:comboBox id="comboBox2"
+				value="#{Lakana.valittu_tuoteryhma}">
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+				</xp:eventHandler>
+				<xp:selectItem itemLabel="Kaikki tuoteryhmät"
+					itemValue="">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="POA- tuotteet"
+					itemValue="POA">
+				</xp:selectItem>
+				<xp:selectItem
+					itemLabel="HDF- kotimaa tuotteet (sisältää kiinteät levikkeet ja sähköpielet)"
+					itemValue="HDF">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="Viennin tuotteet"
+					itemValue="VIENTI">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="paneeliovet ja ikkunat"
+					itemValue="PANEELI">
+				</xp:selectItem>
+			</xp:comboBox>
+		</div>
+	</div>
+
+
+	<table id="table1"
+		class="table table-condensed table-striped header-fixed">
+		<thead>
+
+			<tr style="height:200px;white-space: nowrap;">
+				<th></th>
+				<th></th>
+				<th></th>
+
+				<th></th>
+				<xp:repeat id="repeat1" rows="30" var="tyopiste">
+					<xp:this.value><![CDATA[#{javascript:if(Lakana.getValittu_tuoteryhma() != null && !"".equals(Lakana.getValittu_tuoteryhma())){
+	return Lakana.getLakanapisteet();
+}
+return To.getLakanapisteet()}]]></xp:this.value>
+					<th style="text-align:center;">
+						<div class="inner"
+							style="position: absolute;padding-left: 16px;top:35%">
+							<xp:label id="label1"
+								style="font-family:Arial,serif;font-size:8pt;transform:translateX(-90%) translateY(-50%) rotate(35deg);">
+
+								<xp:this.value><![CDATA[#{javascript:var value_split = tyopiste.split("|");
+return value_split[0];}]]></xp:this.value>
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:var value_split = tyopiste.split("|");
+Lakana.lajittele(value_split[1]);}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:label>
+						</div>
+					</th>
+				</xp:repeat>
+			</tr>
+			<tr>
+				<th></th>
+				<th></th>
+				<th></th>
+				<th></th>
+				<xp:repeat id="repeat4" rows="30" var="tyopiste">
+					<xp:this.value><![CDATA[#{javascript:if(Lakana.getValittu_tuoteryhma() != null && !"".equals(Lakana.getValittu_tuoteryhma())){
+	return Lakana.getLakanapisteet();
+}
+return To.getLakanapisteet()}]]></xp:this.value>
+					<th style="text-align:center;">
+						<xp:text escape="false" id="computedField2">
+							<xp:this.value><![CDATA[#{javascript:var value_split = tyopiste.split("|");
+var pisteet = Lakana.pistemittari(value_split[1]);
+var luokka = "label label-";
+if (pisteet==100) {
+luokka+="success";
+}
+if (pisteet<100 && pisteet>=80) {
+luokka+="warning";
+} 
+if(pisteet<80) {
+luokka+="danger";
+}
+return "<span class=\""+luokka+"\">"+pisteet.toFixed(0)+"</span>";
+}]]></xp:this.value>
+						</xp:text>
+						<!--
+							
+							<xp:link escape="true" text=" X" id="link1">
+							<xp:eventHandler event="onclick"
+							submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.piilotaLakanapiste(tyopiste);}]]></xp:this.action>
+							</xp:eventHandler>
+							</xp:link>
+							
+						-->
+					</th>
+				</xp:repeat>
+			</tr>
+
+		</thead>
+
+		<tbody>
+			<xp:repeat id="repeat3" rows="300"
+				value="#{javascript:Lakana.suodatettu();}" var="ovirivi">
+
+				<tr>
+					<td style="width:50px">
+						<xp:label
+							value="#{javascript:To.haesarjaotsikko(ovirivi.getOviid());}"
+							id="label2">
+						</xp:label>
+						
+					</td>
+					<td>
+						<xp:label
+							value="#{javascript:To.haeoviotsikko(ovirivi.getOviid());}"
+							id="label3">
+						</xp:label>
+					</td>
+					<!--<td>
+						<xp:label
+						value="#{javascript:ovirivi.getKuvaus();}" id="label7">
+						</xp:label>
+						</td>
+					-->
+					<td>
+						<xp:label
+							value="#{javascript:ovirivi.getKpl().toFixed(0);}" id="label6">
+						</xp:label>
+					</td>
+					<!--<td>
+						<xp:label
+						value="#{javascript:ovirivi.getVko();}" id="label4">
+						</xp:label>
+						</td>
+					-->
+					<td>
+						<xp:label
+							value="#{javascript: return To.hae_suunniteltu_kokoonpanopaiva(ovirivi.getOviid())}"
+							id="label5">
+						</xp:label>
+					</td>
+					<xp:repeat id="repeat2" rows="30" var="tyopiste">
+						<xp:this.value><![CDATA[#{javascript:if(Lakana.getValittu_tuoteryhma() != null && !"".equals(Lakana.getValittu_tuoteryhma())){
+	return Lakana.getLakanapisteet();
+}
+return To.getLakanapisteet()}]]></xp:this.value>
+						<td
+							style="text-align:center;padding-left: 0px;padding-right: 0px;">
+
+							<div class="row" style="font-size:20px;">
+								<xp:span
+									styleClass="fa fa-window-minimize fa-2x">
+									<xp:this.title><![CDATA[#{javascript:var value_split = tyopiste.split("|");
+return To.haekommentti(ovirivi.getOviid(),value_split[1]);}]]></xp:this.title>
+									<xp:this.style><![CDATA[#{javascript:var value_split = tyopiste.split("|");
+var vari =  To.haepallo(ovirivi.getOviid(),value_split[1]);
+return "color:" + vari+";";}]]></xp:this.style>
+
+									<div class="row">
+										<xp:text escape="true"
+											id="computedField1" style="font-size:9pt">
+											<xp:this.value><![CDATA[#{javascript:return To.hae_lisakommentti(ovirivi.getOviid(),value_split[1]);}]]></xp:this.value>
+										</xp:text>
+									</div>
+								</xp:span>
+							</div>
+
+							<!--<xp:text escape="false"
+								id="computedField3">
+								<xp:this.value><![CDATA[#{javascript:var vari =  To.haepallo(ovirivi.getOviid(),value_split[1]);
+								var tag="";
+								tag+="<div class=\"row\" style=\"height:15px;background-color:" + vari + "\">";
+								return tag;}]]></xp:this.value>
+								</xp:text>
+								
+							-->
+						</td>
+					</xp:repeat>
+
+				</tr>
+			</xp:repeat>
+
+		</tbody>
+	</table>
+
+
+
+</xp:view>

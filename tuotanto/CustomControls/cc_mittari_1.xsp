@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<head>
+		<script type="text/javascript"
+			src="https://www.gstatic.com/charts/loader.js">
+		</script>
+
+	</head>
+
+<div class="row">
+			<div class="col-lg-3">
+			</div>
+			<div class="col-lg-6">
+			
+				<div id="div1"></div>
+			</div>
+		</div>
+
+			
+			
+
+
+		
+
+	<body>
+
+	
+	
+
+	<xp:text escape="false" id="computedField2">
+			<xp:this.value><![CDATA[#{javascript:
+			try{
+			var tag = "";
+			var tavoite = 100;
+			var lim = tavoite * 0.95;
+			var lim2 = tavoite * 0.8;
+			var kuitattu = 70;
+			prosentti = kuitattu/tavoite*100;
+			var tyopisteen_nimi = "test";
+			var tyopistedata = "['" + tyopisteen_nimi + "', " + kuitattu + "]";
+			
+			
+			tag = tag + "<script type=\"text/javascript\">";
+			tag = tag + "google.charts.load('current', {'packages':['gauge']});";
+			tag = tag + "google.charts.setOnLoadCallback(drawChart);";
+			
+			tag = tag + "function drawChart() {";
+			
+			
+			tag = tag + "var data = google.visualization.arrayToDataTable([";
+			
+			tag = tag + "['Label', 'Value'],";
+			
+			tag = tag + tyopistedata;
+			tag = tag + "]);";
+	
+			tag = tag + "var options = {";
+			tag = tag + "width: 200, height: 200,";
+			
+			tag = tag + "greenFrom: " + lim + ", greenTo: " + tavoite + ",";
+			//tag = tag + "redFrom: 0, redTo: " + lim + ",";
+			tag = tag + "yellowFrom:" + lim2 + ", yellowTo: " + lim + ",";
+			tag = tag + "min: 0, max: " + tavoite + ",";
+			tag = tag + "minorTicks: 15";
+			
+			tag = tag + "};";
+			
+			tag = tag + "var chart = new google.visualization.Gauge(document.getElementById('div'));";
+			
+			tag = tag + "chart.draw(data, options);";
+			tag = tag + "}";
+			tag = tag + "</script>";
+return tag;
+			}
+			
+			catch(e){
+				print(e);
+			}
+}
+
+]]></xp:this.value>
+		</xp:text>
+
+	</body>
+</xp:view>

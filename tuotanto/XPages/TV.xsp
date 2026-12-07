@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+	<xc:navbar title="Toimitusvarmuus"></xc:navbar>
+	<div class="row">
+		<div class="col-lg-1">
+		</div>
+		<div class="col-lg-10">
+
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<h5>Tuotannon toimitusvarmuus</h5>
+						</div>
+
+						<div class="col-lg-2">
+							<div class="input-group input-group-sm">
+								<span class="input-group-addon" id="span1">
+									Asiakas:
+				</span>
+								<xp:comboBox id="comboBox1" value="#{Tuotantoraportti.asiakas}"
+									defaultValue="-">
+
+									<xp:eventHandler event="onchange" submit="true"
+										refreshMode="complete" id="eventHandler1">
+										<xp:this.action><![CDATA[#{javascript:Tuotantoraportti.Hae();}]]></xp:this.action>
+									</xp:eventHandler>
+									<xp:selectItem itemLabel="Kaikki asiakkaat" itemValue="Kaikki"></xp:selectItem>
+								</xp:comboBox>
+							</div>
+						</div>
+							<div class="col-lg-2">
+							<div class="input-group input-group-sm">
+								<span class="input-group-addon" id="span2">
+									Vko:
+				</span>
+								<xp:comboBox id="comboBox2"
+									value="#{Tuotantoraportti.vko}" defaultValue="-">
+
+									<xp:eventHandler event="onchange"
+										submit="true" refreshMode="complete" id="eventHandler2">
+										<xp:this.action><![CDATA[#{javascript:Tuotantoraportti.Hae();}]]></xp:this.action>
+									</xp:eventHandler>
+									<xp:selectItem itemLabel="1"></xp:selectItem>
+									<xp:selectItem itemLabel="2"></xp:selectItem>
+									<xp:selectItem itemLabel="3"></xp:selectItem>
+									<xp:selectItem itemLabel="4"></xp:selectItem>
+									<xp:selectItem itemLabel="5"></xp:selectItem>
+									<xp:selectItem itemLabel="6"></xp:selectItem>
+									<xp:selectItem itemLabel="7"></xp:selectItem>
+									<xp:selectItem itemLabel="8"></xp:selectItem>
+									<xp:selectItem itemLabel="9"></xp:selectItem>
+									<xp:selectItem itemLabel="10"></xp:selectItem>
+									<xp:selectItem itemLabel="11"></xp:selectItem>
+									<xp:selectItem itemLabel="12"></xp:selectItem>
+									<xp:selectItem itemLabel="13"></xp:selectItem>
+									<xp:selectItem itemLabel="14"></xp:selectItem>
+									<xp:selectItem itemLabel="15"></xp:selectItem>
+									<xp:selectItem itemLabel="16"></xp:selectItem>
+									<xp:selectItem itemLabel="17"></xp:selectItem>
+									<xp:selectItem itemLabel="18"></xp:selectItem>
+									<xp:selectItem itemLabel="19"></xp:selectItem>
+									<xp:selectItem itemLabel="20"></xp:selectItem>
+									<xp:selectItem itemLabel="21"></xp:selectItem>
+									<xp:selectItem itemLabel="22"></xp:selectItem>
+									<xp:selectItem itemLabel="23"></xp:selectItem>
+									<xp:selectItem itemLabel="24"></xp:selectItem>
+									<xp:selectItem itemLabel="25"></xp:selectItem>
+									<xp:selectItem itemLabel="26"></xp:selectItem>
+									<xp:selectItem itemLabel="27"></xp:selectItem>
+									<xp:selectItem itemLabel="28"></xp:selectItem>
+									<xp:selectItem itemLabel="29"></xp:selectItem>
+									<xp:selectItem itemLabel="30"></xp:selectItem>
+									<xp:selectItem itemLabel="31"></xp:selectItem>
+									<xp:selectItem itemLabel="32"></xp:selectItem>
+									<xp:selectItem itemLabel="33"></xp:selectItem>
+									<xp:selectItem itemLabel="34"></xp:selectItem>
+									<xp:selectItem itemLabel="35"></xp:selectItem>
+									<xp:selectItem itemLabel="36"></xp:selectItem>
+									<xp:selectItem itemLabel="37"></xp:selectItem>
+									<xp:selectItem itemLabel="38"></xp:selectItem>
+									<xp:selectItem itemLabel="39"></xp:selectItem>
+									<xp:selectItem itemLabel="40"></xp:selectItem>
+									<xp:selectItem itemLabel="41"></xp:selectItem>
+									<xp:selectItem itemLabel="42"></xp:selectItem>
+									<xp:selectItem itemLabel="43"></xp:selectItem>
+									<xp:selectItem itemLabel="44"></xp:selectItem>
+									<xp:selectItem itemLabel="45"></xp:selectItem>
+									<xp:selectItem itemLabel="46"></xp:selectItem>
+									<xp:selectItem itemLabel="47"></xp:selectItem>
+									<xp:selectItem itemLabel="48"></xp:selectItem>
+									<xp:selectItem itemLabel="49"></xp:selectItem>
+									<xp:selectItem itemLabel="50"></xp:selectItem>
+									<xp:selectItem itemLabel="51"></xp:selectItem>
+									<xp:selectItem itemLabel="52"></xp:selectItem>
+									<xp:selectItem itemLabel="53"></xp:selectItem>
+								</xp:comboBox>
+							</div>
+						</div>
+							<div class="col-lg-2">
+							<div class="input-group input-group-sm">
+								<span class="input-group-addon" id="span3">
+									Vuosi:
+				</span>
+								<xp:comboBox id="comboBox3"
+									value="#{Tuotantoraportti.vuosi}" defaultValue="-">
+
+									<xp:eventHandler event="onchange"
+										submit="true" refreshMode="complete" id="eventHandler3">
+										<xp:this.action><![CDATA[#{javascript:Tuotantoraportti.Hae();}]]></xp:this.action>
+									</xp:eventHandler>
+									<xp:selectItem itemLabel="2019"></xp:selectItem>
+									<xp:selectItem itemLabel="2020"></xp:selectItem>
+									<xp:selectItem itemLabel="2021"></xp:selectItem>
+									<xp:selectItem itemLabel="2022"></xp:selectItem>
+									<xp:selectItem itemLabel="2023"></xp:selectItem>
+									<xp:selectItem itemLabel="2024"></xp:selectItem>
+									<xp:selectItem itemLabel="2025"></xp:selectItem>
+									<xp:selectItem itemLabel="2026"></xp:selectItem>
+									<xp:selectItem itemLabel="2027"></xp:selectItem>
+									<xp:selectItem itemLabel="2028"></xp:selectItem>
+									<xp:selectItem itemLabel="2029"></xp:selectItem>
+									<xp:selectItem itemLabel="2030"></xp:selectItem>
+								</xp:comboBox>
+							</div>
+						</div>
+
+					</div>
+
+
+				</div>
+				<div class="panel-body">
+				<ul>
+				<xp:repeat rows="30" value="#{Tuotantoraportti.loki}"
+					var="lokirivi">
+					<li>
+						<xp:label value="#{lokirivi}" id="label1"></xp:label></li>
+				</xp:repeat>
+				</ul>
+				<!--<table class="table table-striped table-condensed">
+						<thead>
+							<tr>
+								<th>
+								Työpiste
+								</th>
+								<th>
+								Kpl
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+				-->
+					<ul>
+				<xp:repeat id="repeat1" rows="30"
+					value="#{javascript:return Tuotantoraportti.getRaportti().entrySet();}"
+					var="rivi">
+					<li>
+						<xp:label value="#{rivi.key}" id="label2"></xp:label>
+						<ul>
+							<xp:repeat id="repeat2" rows="30"
+					value="#{javascript:return rivi.getValue().getTyopistetaulu().getSisalto().entrySet();}"
+					var="sisalto">
+					<li><xp:label value="#{sisalto.key}" id="label3"></xp:label></li>
+					<li><xp:label value="#{sisalto.value}" id="label4"></xp:label></li>
+					</xp:repeat>
+						</ul>
+					</li>
+				</xp:repeat>
+					</ul>
+				</div>
+			</div>
+
+
+		</div>
+		<div class="col-lg-1">
+		</div>
+
+	</div>
+
+</xp:view>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+<div class="row">
+<div class="col-sm-1">
+</div>
+<div class="col-sm-3">
+<h4>Palaute kättelystä</h4>
+</div>
+</div>
+<div class="row">
+<div class="col-sm-1">
+</div>
+<div class="col-sm-3">
+<div class="btn-group btn-group-justified btn-group-lg">
+	<xp:link escape="true" text="" id="link1" title=":(">
+		<xp:this.styleClass><![CDATA[#{javascript:if ("0".equals(compositeData.arvovalinta)) {
+return "btn btn-success";
+} else {
+return "btn btn-default text-muted";
+}}]]></xp:this.styleClass>
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:compositeData.arvovalinta="0";}]]></xp:this.action>
+		</xp:eventHandler>
+		<i class="fa fa-star fa-lg"></i>
+	</xp:link>
+	<xp:link escape="true" text="" id="link2" title=":l">
+		<xp:this.styleClass><![CDATA[#{javascript:if ("1".equals(compositeData.arvovalinta)) {
+return "btn btn-success";
+} else {
+return "btn btn-default text-muted";
+}}]]></xp:this.styleClass>
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:compositeData.arvovalinta="1";}]]></xp:this.action>
+		</xp:eventHandler>
+		<i class="fa fa-star fa-lg"></i><i class="fa fa-star fa-lg"></i>
+	</xp:link>
+	<xp:link escape="true" text="" id="link3" title=":)">
+		<xp:this.styleClass><![CDATA[#{javascript:if ("2".equals(compositeData.arvovalinta)) {
+return "btn btn-success";
+} else {
+return "btn btn-default text-muted";
+}}]]></xp:this.styleClass>
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:compositeData.arvovalinta="2";}]]></xp:this.action>
+		</xp:eventHandler>
+		<i class="fa fa-star fa-lg"></i>
+		<i class="fa fa-star fa-lg"></i>
+		<i class="fa fa-star fa-lg"></i>
+	</xp:link>
+	</div>
+	</div>
+	</div>
+	<div class="row">
+<div class="col-sm-1">
+</div>
+<div class="col-sm-3">
+	<xp:inputTextarea id="inputTextarea1" style="height:130.0px"
+		value="#{compositeData.palauteteksti}">
+		<xp:this.attrs>
+			<xp:attr name="placeholder" value="Sanallinen palaute">
+			</xp:attr>
+		</xp:this.attrs>
+	</xp:inputTextarea>
+</div>
+</div>
+<div class="row">
+<div class="col-sm-1">
+</div>
+<div class="col-sm-3">
+	<xp:button value=" Lähetä" id="button1">
+	<i class="fa fa-check fa-lg"></i>
+	<xp:eventHandler event="onclick" submit="true"
+		refreshMode="complete">
+		<xp:this.action><![CDATA[#{javascript:var palautedb = session.getDatabase("aludomino/Alutec Oy","dashboard.nsf");
+var doc = palautedb.createDocument();
+doc.replaceItemValue("Form","Palaute");
+doc.replaceItemValue("Arvosana",compositeData.arvovalinta);
+doc.replaceItemValue("ToimituseraID",compositeData.vaiheid);
+doc.replaceItemValue("Palaute",compositeData.palauteteksti);
+doc.computeWithForm(false,false);
+doc.save(false,false);}]]></xp:this.action>
+	</xp:eventHandler></xp:button>
+</div>
+</div>
+</xp:view>

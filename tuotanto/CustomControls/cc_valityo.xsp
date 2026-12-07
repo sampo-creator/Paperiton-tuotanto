@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+<div class="row">
+		<div class="col-lg-12">
+		<xp:inputText id="inputText1" value="#{tyoera.era}">
+			<xp:this.attrs>
+				<xp:attr name="placeholder" value="Kuvaus"></xp:attr>
+			</xp:this.attrs>
+		</xp:inputText>
+		</div>		
+</div>
+<div class="row">
+		<div class="col-lg-12">
+		<xp:inputText id="inputText2" value="#{tyoera.kesto}">
+			<xp:this.attrs>
+				<xp:attr name="placeholder" value="Kesto h"></xp:attr>
+			</xp:this.attrs>
+			<xp:this.converter>
+				<xp:convertNumber type="number"></xp:convertNumber>
+			</xp:this.converter>
+		</xp:inputText>
+		</div>		
+</div>
+<div class="row">
+<xp:button value="Tallenna" id="button1"
+		styleClass="btn-default btn-sm">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:tyoera.Tallennavalityo();}]]></xp:this.action>
+		</xp:eventHandler>
+</xp:button>
+	<xp:button value="Poista" id="button2"
+		styleClass="btn-success btn-sm">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:
+tyoera.setKuitattu(@Today());
+tyoera.Tallennavalityo();}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+</div>
+</xp:view>

@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!-- VERSIOKYTKIN: ACL-rooli [UUSIPALAUTUS] nayttaa uuden palautuslomakkeen -->
+	<xp:panel id="palautus_vanha_panel">
+		<xp:this.rendered><![CDATA[#{javascript:return !database.queryAccessRoles(session.getEffectiveUserName()).contains("[UUSIPALAUTUS]");}]]></xp:this.rendered>
+
+				<xp:repeat id="repeat2" rows="30" var="tyoera"
+					value="#{javascript:return Toc.getReklamoitava_solutyo();}">
+
+				<xp:panel>
+													<xp:this.rendered><![CDATA[#{javascript:if(Toc.getPalautusvaiheet(tyoera).size() > 0){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+<div class="row">
+<div class="col-lg-12">
+
+										<xp:text escape="true"
+											id="computedField1" value="#{tyoera.ovinumero}"
+											style="font-weight:bold;font-size:14pt">
+										</xp:text>
+</div>
+</div>
+													<div class="row">
+														
+														<div
+															class="col-lg-4">
+															<xp:comboBox
+																id="pal_kpl">
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:Toc.getKplvalikko2(tyoera);}]]></xp:this.value>
+																</xp:selectItems>
+															</xp:comboBox>
+														</div>
+														<div
+															class="col-lg-8">
+																<xp:comboBox
+																id="palautus_pikasyy">
+
+																<xp:this.defaultValue><![CDATA[#{javascript:return "Valitse syy";}]]></xp:this.defaultValue>
+																<xp:selectItem
+																	itemLabel="Valitse syy" itemValue="">
+																</xp:selectItem>
+																<!--
+																	<xp:selectItem
+																	itemLabel="Hionta">
+																	</xp:selectItem>
+																	<xp:selectItem
+																	itemLabel="Koneistusvirhe">
+																	</xp:selectItem>
+																	<xp:selectItem
+																	itemLabel="Toinen puoli maalaamatta">
+																	</xp:selectItem>
+																-->
+																<xp:selectItem
+																	itemLabel="Muu syy (kirjoita palautuksen syy- kenttään)"
+																	itemValue="muu syy">
+																</xp:selectItem>
+
+
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:@DbLookup(@DbName(), "AsetuksetByAvain", "Juurisyy", 2)}]]></xp:this.value>
+																</xp:selectItems>
+
+																<xp:eventHandler
+																	event="onchange" submit="true" refreshMode="partial"
+																	refreshId="palautus_pikasyy2div">
+																</xp:eventHandler>
+															</xp:comboBox>
+														</div>
+													</div>
+													<div class="row">
+														<div
+															class="col-lg-12">
+														
+															<!--<xp:comboBox
+																id="palautus_pikasyy2">
+
+
+
+
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:var pikasyy = getComponent("palautus_pikasyy").getValue();
+@DbLookup(@DbName(), "AsetuksetByAvain", pikasyy, 2);}]]></xp:this.value>
+																</xp:selectItems>
+															</xp:comboBox>
+															-->
+															<xp:div
+																id="palautus_pikasyy2div">
+																<xp:comboBox
+																	id="palautus_pikasyy2">
+																	<xp:this.rendered><![CDATA[#{javascript:
+        var pikasyy = getComponent("palautus_pikasyy").getValue();
+        return (pikasyy != null && pikasyy != "" && pikasyy != "muu syy" && pikasyy != "Valitse syy");
+    }]]></xp:this.rendered>
+																	<xp:selectItems>
+																		<xp:this.value><![CDATA[#{javascript:
+            var pikasyy = getComponent("palautus_pikasyy").getValue();
+            if(!pikasyy) return "";
+            return @DbLookup(@DbName(), "AsetuksetByAvain", pikasyy, 2);
+        }]]></xp:this.value>
+																	</xp:selectItems>
+																</xp:comboBox>
+																<xp:inputText
+																	id="pal_syy">
+																	<xp:this.attrs>
+																		<xp:attr
+																			name="placeholder" value="Palautuksen syy">
+																		</xp:attr>
+																	</xp:this.attrs>
+																	
+																</xp:inputText>
+															</xp:div>
+
+
+															<xp:comboBox
+																id="pal_vaiheid">
+
+																<xp:selectItem
+																	itemLabel="Valitse työvaihe" itemValue="Valitse">
+																</xp:selectItem>
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:Toc.getPalautusvaiheet(tyoera);}]]></xp:this.value>
+																</xp:selectItems>
+
+															</xp:comboBox>
+															<xp:comboBox
+																id="comboBox1">
+																<xp:this.rendered><![CDATA[#{javascript:return tyoera.getPariovi().contains("pariovi");}]]></xp:this.rendered>
+																<xp:selectItem
+																	itemLabel="Ovilehti: Käyntiovi" itemValue="kayntiovi">
+																</xp:selectItem>
+																<xp:selectItem
+																	itemLabel="Ovilehti: Vasikka" itemValue="vasikka">
+																</xp:selectItem>
+															</xp:comboBox>
+															<xp:div
+																styleClass="input-group input-group-sm">
+																<xp:button
+																	value="Palauta valittuun vaiheeseen" id="button13"
+																	styleClass="btn-primary">
+																	<xp:eventHandler
+																		event="onclick" submit="true"
+																		refreshMode="complete">
+																		<xp:this.action>
+
+
+																			<xp:actionGroup>
+																				<xp:actionGroup>
+
+
+
+
+
+
+
+
+
+																					<xp:executeScript>
+																						<xp:this.script><![CDATA[#{javascript:var vapaa_syy = getComponent("pal_syy").getValue();
+var pikasyy = getComponent("palautus_pikasyy").getValue();
+var pikasyy2 = getComponent("palautus_pikasyy2").getValue();
+
+var ovipuoli = null;
+if(tyoera.getPariovi().contains("pariovi")){
+    ovipuoli = getComponent("comboBox1").getValue();
+    getComponent("comboBox1").setValue("");
+}
+
+// 2. LOGIIKKA: Rakennetaan pääsyy (Syy) ja tarkentava syy (Syy2)
+var lopullinen_syy = vapaa_syy;
+var lopullinen_syy2 = pikasyy2; // Tämä menee Java-metodin syy2-kenttään
+
+// Jos pikasyy on valittu (eikä ole "muu syy"), käytetään sitä pääsyynä
+if(!"".equals(pikasyy) && !"muu syy".equals(pikasyy)){
+    lopullinen_syy = pikasyy;
+}
+
+
+
+// Lisätään tilauskohtainen kommentti loppuun, jos sellainen on
+if(!"".equals(tyoera.kommentti) && !"".equals(lopullinen_syy)){
+    lopullinen_syy = lopullinen_syy + " (" + tyoera.kommentti + ")";
+}
+
+// 3. Muut muuttujat
+var palauttaja = "-";
+var kpl = getComponent("pal_kpl").getValue();
+var vaiheid = getComponent("pal_vaiheid").getValue();
+
+// 4. KUTSU: Lähetetään 7 parametria. Viimeisenä pikasyy2 (tarkentava tieto)
+var reklamaatioid = Toc.palautaTyo(tyoera, lopullinen_syy, palauttaja, kpl, vaiheid, ovipuoli, lopullinen_syy2);
+
+if(reklamaatioid != null){
+    // Tyhjennys onnistumisen jälkeen
+    getComponent("palautus_pikasyy").setValue("");
+    getComponent("palautus_pikasyy2").setValue("");
+    getComponent("pal_vaiheid").setValue("");
+    getComponent("pal_syy").setValue("");
+    
+    sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautus tehty!");
+} else {
+    sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautus epäonnistui!");
+}
+
+tyoera.setTmpnaytapalautus(!tyoera.isTmpnaytapalautus());
+Toc.getReklamoitava_solutyo().clear();
+Toc.tallenna_kuittaus_lokiin_reklamaatio2(tyoera, kpl, reklamaatioid);
+
+/*																				
+var syy = getComponent("pal_syy").getValue();
+var ovipuoli = null;
+if(tyoera.getPariovi().contains("pariovi")){
+	ovipuoli = getComponent("comboBox1").getValue();
+	getComponent("comboBox1").setValue("");
+}
+var pikasyy = getComponent("palautus_pikasyy").getValue();
+var pikasyy2 = getComponent("palautus_pikasyy2").getValue();
+
+if(!"".equals(tyoera.kommentti) && !"".equals(pikasyy) && !"muu syy".equals(pikasyy)){
+	syy = pikasyy +  " (" + tyoera.kommentti + ")";
+}
+else if(!"".equals(tyoera.kommentti) && "muu syy".equals(pikasyy) && !"".equals(syy)){
+	syy = syy + " (" + tyoera.kommentti + ")";
+}
+else if(!"muu syy".equals(pikasyy) && !"".equals(pikasyy)){
+	syy = pikasyy
+}
+		
+
+var palauttaja = "-";
+var kpl = getComponent("pal_kpl").getValue();
+var vaiheid = getComponent("pal_vaiheid").getValue();
+
+
+
+var reklamaatioid = Toc.palautaTyo(tyoera, syy, palauttaja, kpl, vaiheid, ovipuoli, syy2);
+//var reklamaatioid = Toc.palautaTyo(tyoera, syy, palauttaja, kpl, vaiheid,ovipuoli);
+if(reklamaatioid != null){
+	getComponent("palautus_pikasyy").setValue("");
+	getComponent("palautus_pikasyy2").setValue("");
+	getComponent("pal_vaiheid").setValue("");
+	getComponent("pal_syy").setValue("");
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautus tehty!");
+
+}
+else{
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautus epäonnistui!");
+}
+tyoera.setTmpnaytapalautus(!tyoera.isTmpnaytapalautus());
+Toc.getReklamoitava_solutyo().clear();
+Toc.tallenna_kuittaus_lokiin_reklamaatio2(tyoera,kpl,reklamaatioid);
+
+*/
+}]]></xp:this.script>
+																					</xp:executeScript>
+																				</xp:actionGroup>
+																			</xp:actionGroup>
+																		</xp:this.action>
+
+																		<xp:this.script>
+																			<xp:executeClientScript>
+																				<xp:this.script><![CDATA[/*
+if(
+XSP.getElementById('#{id:pal_syy}').value == ""
+&&
+XSP.getElementById('#{id:palautus_pikasyy}').value == ""
+){
+	alert("Palautuksen syy puuttuu!");
+}
+else{
+	alert("Palautus tehty");
+}
+*/
+
+var syy = XSP.getElementById('#{id:pal_syy}').value;
+
+var pikasyy = XSP.getElementById('#{id:palautus_pikasyy}').value;
+if("muu syy" != pikasyy && "" != pikasyy){
+	syy = pikasyy;
+}
+if(syy == ""
+|| XSP.getElementById('#{id:pal_vaiheid}').value == "Valitse"
+){
+	alert("Palautuksen syy ja palautusvaihe ovat pakollisia tietoja!");
+}
+else{
+	//alert("Palautus tehty");
+}]]></xp:this.script>
+																			</xp:executeClientScript>
+																		</xp:this.script>
+																	</xp:eventHandler>
+																</xp:button>
+															</xp:div>
+														</div>
+													</div>
+				<hr></hr>
+												</xp:panel>
+
+				</xp:repeat>
+	</xp:panel>
+
+	<xc:cc_palautus_uusi>
+		<xc:this.rendered><![CDATA[#{javascript:return database.queryAccessRoles(session.getEffectiveUserName()).contains("[UUSIPALAUTUS]");}]]></xc:this.rendered>
+	</xc:cc_palautus_uusi>
+</xp:view>

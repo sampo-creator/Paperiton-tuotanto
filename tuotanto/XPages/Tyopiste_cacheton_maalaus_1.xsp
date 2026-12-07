@@ -1,0 +1,512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.tyopisteid = "C1904AEA353AC2BCC22584D5002F11EA";
+	if(Toc.nayta_edellisen_tyopisteen_tyot(viewScope.tyopisteid)){
+		viewScope.edellisen_tyopisteen_tyot = Toc.hae_edellisen_tyopisteen_tyot(viewScope.tyopisteid);
+		viewScope.edellisen_tyopisteen_toiden_maara = Toc.edellisen_tyopisteen_toiden_maara(viewScope.edellisen_tyopisteen_tyot);
+		Toc.paivita_aihiomaara(viewScope.tyopisteid,viewScope.edellisen_tyopisteen_toiden_maara);
+	}
+	viewScope.viikkoraportti = Toc.hae_viikkoraportti(viewScope.tyopisteid);
+	viewScope.tyolistat = Toc.hae_tyolista(viewScope.tyopisteid);
+	//Toc.setValittupiste(viewScope.tyopisteid);
+	viewScope.tyyppi = "ovi";
+	//Karmikuittaus (vain statiikka): palautetaan valittu tyyppi sivulatausten yli
+	if(sessionScope.get(viewScope.tyopisteid + "tyyppi") != null){
+		viewScope.tyyppi = sessionScope.get(viewScope.tyopisteid + "tyyppi");
+	}
+	viewScope.toiminto = "Kuittaus";
+	viewScope.valittu_kone = context.getUrlParameter("kone");
+
+	if(sessionScope.get(viewScope.tyopisteid + "viivakoodikuittauspvm") != null){
+		viewScope.pvm = sessionScope.get(viewScope.tyopisteid + "viivakoodikuittauspvm");
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "kuittaus") != null){
+		viewScope.toiminto = "Kuittaus";
+	}
+	//Sarjakuittaus on käytössä vain statiikalla (kone=1)
+	if("1".equals(viewScope.valittu_kone) && sessionScope.get(viewScope.tyopisteid + "kuittauslaajuus") != null){
+		viewScope.kuittauslaajuus = sessionScope.get(viewScope.tyopisteid + "kuittauslaajuus");
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "peruutus") != null){
+		viewScope.toiminto = "Peruutus";
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "palautus") != null){
+		viewScope.toiminto = "Palautus";
+	}
+	}]]></xp:this.afterPageLoad><!--
+
+	<xp:this.resources>
+		<xp:styleSheet href="/spinner.css"></xp:styleSheet>
+	</xp:this.resources>
+
+	--><xp:this.beforePageLoad><![CDATA[#{javascript:if(sessionScope.viimeisimmat_kuittaukset == null){
+sessionScope.viimeisimmat_kuittaukset = [];
+}}]]></xp:this.beforePageLoad>
+	<xc:navbar
+		title="#{javascript:Toc.tyopistenimi(viewScope.tyopisteid);}">
+	</xc:navbar>
+	<div class="row">
+		<div class="col-lg-1"></div>
+		<div class="col-lg-10">
+			<div style="margin-top:20px;margin-bottom:20px;display:none;" class="loader" id="loader-1">
+			<xp:text escape="true" id="computedField2"
+				style="font-size:26pt;color:rgb(128,0,0);font-weight:bold">
+				<xp:this.value><![CDATA[#{javascript:return "Kuitataan...";}]]></xp:this.value>
+			</xp:text>
+			</div>
+		</div>
+	</div>
+	<xp:panel id="panel1">
+
+	<div class="row">
+		<div class="col-lg-4">
+			<xc:cc_tyolista></xc:cc_tyolista>
+		</div>
+		<div class="col-lg-4">
+		<div class="panel-heading">
+			<xc:cc_mittari_reaaliaikainen></xc:cc_mittari_reaaliaikainen>
+		</div>
+		<div class="panel-body">
+			<xp:panel id="panelTyyppi" styleClass="row" style="margin-bottom:10px;">
+				<xp:this.rendered><![CDATA[#{javascript://Karmivalinta koskee vain statiikkaa
+return viewScope.valittu_kone == null || "".equals(viewScope.valittu_kone) || "1".equals(viewScope.valittu_kone);}]]></xp:this.rendered>
+				<div class="col-lg-4">
+					<xp:div id="btnTyyppiOvi">
+						<xp:this.styleClass><![CDATA[#{javascript:if("ovi".equals(viewScope.tyyppi)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedFieldT1">
+							<xp:this.value><![CDATA[#{javascript:return "Ovet";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.tyyppi = "ovi";
+sessionScope.put(viewScope.tyopisteid + "tyyppi","ovi");}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+				<div class="col-lg-4">
+					<xp:div id="btnTyyppiKarmi">
+						<xp:this.styleClass><![CDATA[#{javascript:if("karmi".equals(viewScope.tyyppi)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedFieldT2">
+							<xp:this.value><![CDATA[#{javascript:return "Karmit (vain statiikka)";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.tyyppi = "karmi";
+sessionScope.put(viewScope.tyopisteid + "tyyppi","karmi");}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+			</xp:panel>
+			<div class="row">
+				<div class="col-lg-4">
+					<xp:div id="button1">
+						<xp:this.styleClass><![CDATA[#{javascript:if("Kuittaus".equals(viewScope.toiminto) && viewScope.kuittauslaajuus == null){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField4">
+							<xp:this.value><![CDATA[#{javascript:return "Kuittaus";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.toiminto = "Kuittaus";
+
+		sessionScope.put(viewScope.tyopisteid + "palautus",null);
+							sessionScope.put(viewScope.tyopisteid + "peruutus",null);
+sessionScope.put(viewScope.tyopisteid + "kuittaus","Kyllä");
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus",null);
+viewScope.put("kuittauslaajuus",null);
+
+Toc.getReklamoitava_solutyo().clear();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+					<xp:div id="div2">
+						<xp:this.rendered><![CDATA[#{javascript://Sarjakuittaus vain statiikalla (kone=1)
+return "1".equals(viewScope.valittu_kone);}]]></xp:this.rendered>
+						<xp:this.styleClass><![CDATA[#{javascript:if("Kuittaus".equals(viewScope.toiminto) && viewScope.kuittauslaajuus == "sarja"){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField7">
+							<xp:this.value><![CDATA[#{javascript:return "Kuittaus (koko sarja)";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action>
+								<xp:actionGroup>
+									<xp:confirm
+										message="Haluatko siirtyä kuittaamaan koko sarjan valmiiksi? (Viivakoodikenttään voi syöttää minkä tahansa sarjaan kuuluvan oven viivakoodin)">
+									</xp:confirm>
+									<xp:executeScript>
+										<xp:this.script><![CDATA[#{javascript:viewScope.toiminto = "Kuittaus";
+
+		sessionScope.put(viewScope.tyopisteid + "palautus",null);
+							sessionScope.put(viewScope.tyopisteid + "peruutus",null);
+sessionScope.put(viewScope.tyopisteid + "kuittaus","Kyllä");
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus","sarja");
+viewScope.put("kuittauslaajuus","sarja");
+
+Toc.getReklamoitava_solutyo().clear();}]]></xp:this.script>
+									</xp:executeScript>
+								</xp:actionGroup>
+							</xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+					</div>
+				<div class="col-lg-4">
+					<xp:div id="button2">
+						<xp:this.styleClass><![CDATA[#{javascript:if("Peruutus".equals(viewScope.toiminto)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField3">
+							<xp:this.value><![CDATA[#{javascript:return "Peruutus";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.toiminto = "Peruutus";
+							sessionScope.put(viewScope.tyopisteid + "palautus",null);
+							sessionScope.put(viewScope.tyopisteid + "peruutus","Kyllä");
+							sessionScope.put(viewScope.tyopisteid + "kuittaus",null);
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus",null);
+viewScope.put("kuittauslaajuus",null);
+
+Toc.getReklamoitava_solutyo().clear();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+				<div class="col-lg-4">
+					<xp:div id="div1">
+						<xp:this.styleClass><![CDATA[#{javascript:if("Palautus".equals(viewScope.toiminto)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField5">
+							<xp:this.value><![CDATA[#{javascript:return "Palautus";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.toiminto = "Palautus";
+							sessionScope.put(viewScope.tyopisteid + "palautus","Kyllä");
+							sessionScope.put(viewScope.tyopisteid + "peruutus",null);
+							sessionScope.put(viewScope.tyopisteid + "kuittaus","null");
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus",null);
+viewScope.put("kuittauslaajuus",null);
+							}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+			</div>
+		</div>
+		<div class="card-header">
+		</div>
+		<div class="card-body">
+		</div>
+		<xp:repeat id="repeat2" rows="30" var="kone">
+			<xp:this.value><![CDATA[#{javascript:return Toc.konelista(viewScope.tyopisteid,viewScope.valittu_kone);}]]></xp:this.value>
+			<xp:text escape="true" id="computedField6"
+				value="#{kone}">
+			</xp:text>
+			<xp:inputText id="inputText14"
+				rendered="#{javascript:
+				if('Kuittaus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;
+				;}">
+				<xp:this.attrs>
+					<xp:attr name="placeholder">
+						<xp:this.value><![CDATA[#{javascript:if("karmi".equals(viewScope.tyyppi) && "Maalauslinja statiikka".equals(kone)){
+	return "Oven viivakoodi (kuitataan KARMI)";
+}
+return "Oven viivakoodi";}]]></xp:this.value>
+					</xp:attr>
+
+					<xp:attr>
+
+						<xp:this.value><![CDATA[#{javascript:if(kone.equals(sessionScope.maalaus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.maalaus_viimeisin_kuittausinput == null && "Maalauslinja robotti".equals(kone)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.value>
+						<xp:this.name><![CDATA[#{javascript:
+if(kone.equals(sessionScope.maalaus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.maalaus_viimeisin_kuittausinput == null && "Maalauslinja robotti".equals(kone)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.name>
+					</xp:attr>
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText14").getValue();
+//Karmikuittaus mahdollinen vain statiikalla - robotilla aina ovi
+var tyyppi = viewScope.tyyppi;
+if(!"Maalauslinja statiikka".equals(kone)){
+	tyyppi = "ovi";
+}
+//Sarjakuittaus vain statiikan kentästä, muuten aina yksittäinen kuittaus
+if(viewScope.get("kuittauslaajuus") == null || !"Maalauslinja statiikka".equals(kone)){
+	var kuittausviesti = Toc.kuittaa_yksi_ovi_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi,kone);
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviesti);
+}
+else{
+	var kuittausviestit = Toc.kuittaa_koko_sarja_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi,kone);
+	for(var i = 0; i < kuittausviestit.size(); ++i){
+		sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviestit.get(i));
+	}
+}
+//Toc.getViimeisimmat_kuittaukset().add(0,kuittausviesti);
+getComponent("inputText14").setValue("");
+sessionScope.maalaus_viimeisin_kuittausinput = kone;
+facesContext.getExternalContext().redirect(context.getUrl().toString());
+
+}]]></xp:this.action>
+					<xp:this.script><![CDATA[
+					var x1 = document.getElementById("loader-1");
+//var x2 = document.getElementById("inputText14");
+x1.style.display = "block";
+//x2.style.display = "none";
+]]></xp:this.script>
+				</xp:eventHandler>
+			</xp:inputText>
+
+
+			<xp:inputText id="inputText1"
+
+				rendered="#{javascript:if('Peruutus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;
+				;}"
+			>
+				<xp:this.attrs>
+					<xp:attr name="placeholder">
+						<xp:this.value><![CDATA[#{javascript:if("karmi".equals(viewScope.tyyppi) && "Maalauslinja statiikka".equals(kone)){
+	return "Oven viivakoodi (perutaan KARMI)";
+}
+return "Oven viivakoodi";}]]></xp:this.value>
+					</xp:attr>
+					<xp:attr>
+
+						<xp:this.value><![CDATA[#{javascript:if(kone.equals(sessionScope.maalaus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.maalaus_viimeisin_kuittausinput == null && "Maalauslinja robotti".equals(kone)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.value>
+						<xp:this.name><![CDATA[#{javascript:
+if(kone.equals(sessionScope.maalaus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.maalaus_viimeisin_kuittausinput == null && "Maalauslinja robotti".equals(kone)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.name>
+					</xp:attr>
+
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText1").getValue();
+//Karmiperuutus mahdollinen vain statiikalla - robotilla aina ovi
+var tyyppi = viewScope.tyyppi;
+if(!"Maalauslinja statiikka".equals(kone)){
+	tyyppi = "ovi";
+}
+var kuittausviesti = Toc.peru_yksi_ovi_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi,kone);
+
+sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviesti);
+//Toc.getViimeisimmat_kuittaukset().add(0,kuittausviesti);
+getComponent("inputText1").setValue("");
+sessionScope.maalaus_viimeisin_kuittausinput = kone;
+
+facesContext.getExternalContext().redirect(context.getUrl().toString());
+}]]></xp:this.action>
+					<xp:this.script><![CDATA[
+					var x1 = document.getElementById("loader-1");
+//var x2 = document.getElementById("inputText14");
+x1.style.display = "block";
+//x2.style.display = "none";
+]]></xp:this.script>
+				</xp:eventHandler>
+			</xp:inputText>
+
+
+			<xp:inputText id="inputText2"
+
+				rendered="#{javascript:if('Palautus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;
+				;}"
+			>
+				<xp:this.attrs>
+					<xp:attr name="placeholder">
+						<xp:this.value><![CDATA[#{javascript:if("karmi".equals(viewScope.tyyppi) && "Maalauslinja statiikka".equals(kone)){
+	return "Oven viivakoodi (palautetaan KARMI)";
+}
+return "Oven viivakoodi";}]]></xp:this.value>
+					</xp:attr>
+					<xp:attr>
+
+						<xp:this.value><![CDATA[#{javascript:if(kone.equals(sessionScope.maalaus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.maalaus_viimeisin_kuittausinput == null && "Maalauslinja robotti".equals(kone)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.value>
+						<xp:this.name><![CDATA[#{javascript:
+if(kone.equals(sessionScope.maalaus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.maalaus_viimeisin_kuittausinput == null && "Maalauslinja robotti".equals(kone)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.name>
+					</xp:attr>
+
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText2").getValue();
+//Karmipalautus mahdollinen vain statiikalla - robotilla aina ovi
+var tyyppi = viewScope.tyyppi;
+if(!"Maalauslinja statiikka".equals(kone)){
+	tyyppi = "ovi";
+}
+Toc.hae_solutyo(viivakoodi,viewScope.tyopisteid,tyyppi);
+sessionScope.maalaus_viimeisin_kuittausinput = kone;
+if(Toc.getReklamoitava_solutyo().size() < 1){
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Viivakoodilla " + viivakoodi + " ei löytynyt työtä!");
+}
+
+	getComponent("inputText2").setValue("");
+}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:inputText>
+			</xp:repeat>
+
+		<hr></hr>
+	<xc:cc_reklamaatiot>
+		<xc:this.rendered><![CDATA[#{javascript:if('Palautus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;}]]></xc:this.rendered>
+	</xc:cc_reklamaatiot>
+	<xc:cc_tehdyt_tyot></xc:cc_tehdyt_tyot>
+	<xp:repeat id="repeat1" rows="30" var="kuittaus">
+		<xp:this.value><![CDATA[#{javascript:return sessionScope.viimeisimmat_kuittaukset;
+//return Toc.getViimeisimmat_kuittaukset();}]]></xp:this.value>
+		<div class="row">
+			<div class="col-lg-12">
+				<xp:text escape="true" id="computedField1"
+					value="#{kuittaus}">
+				</xp:text>
+			</div>
+		</div>
+	</xp:repeat>
+		</div>
+		<div class="col-lg-4">
+	<xc:cc_reklamaatiot_1></xc:cc_reklamaatiot_1>
+		</div>
+		</div>
+	</xp:panel>
+
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:Toc.blankRefresh();}">
+	</xp:text><!--
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+			<![CDATA[
+                      XSP.addOnLoad(function(){
+                      setInterval(function(){
+                    XSP.partialRefreshPost("#{id:keepSessionAlive}", {});
+                      }, 600000)
+                      })]]>
+		</xp:this.value>
+	</xp:scriptBlock>
+
+	--><xp:panel>
+
+	</xp:panel><!--
+
+	<xp:scriptBlock id="kioskKeepAlive">
+		<xp:this.value><![CDATA[
+(function () {
+  var PING_INTERVAL   = 5 * 60 * 1000;   // session ping 5 min välein
+  var RELOAD_INTERVAL = 15 * 60 * 1000;  // näkymän päivitys, jos ollut hiljaista
+  var lastActivity = Date.now();
+  var fails = 0;
+
+  // Mikä tahansa näppäily (myös viivakoodinlukija) tai klikkaus = aktiivisuutta
+  ["keydown", "mousedown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, function () { lastActivity = Date.now(); }, true);
+  });
+
+  function isBusy() {
+    // Kuittaus käynnissä?
+    var loader = document.getElementById("loader-1");
+    if (loader && loader.style.display === "block") return true;
+    // Onko viivakoodikentässä keskeneräistä tekstiä?
+    var inputs = document.querySelectorAll("input[type=text]");
+    for (var i = 0; i < inputs.length; i++) {
+      if (inputs[i].value) return true;
+    }
+    return false;
+  }
+
+  function ping() {
+    fetch("keepalive.xsp?t=" + Date.now(), {
+      credentials: "same-origin",
+      cache: "no-store"
+    })
+    .then(function (r) {
+      if (!r.ok || r.redirected) throw new Error("status " + r.status);
+      return r.text();
+    })
+    .then(function (t) {
+      if (t.trim() !== "OK") throw new Error("unexpected");
+      fails = 0;
+    })
+    .catch(function () {
+      fails++;
+      if (fails >= 3 && !isBusy()) location.replace(location.href);
+    });
+  }
+
+  function maybeReload() {
+    if (Date.now() - lastActivity >= RELOAD_INTERVAL && !isBusy()) {
+      location.replace(location.href);
+    }
+  }
+
+  setInterval(ping, PING_INTERVAL);
+  setInterval(maybeReload, 60 * 1000);
+})();
+		]]></xp:this.value>
+	</xp:scriptBlock>
+
+--></xp:view>

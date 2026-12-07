@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	var tilausid = context.getUrlParameter("documentId");
+	var tuotantotilanne = To.tilanne(tilausid);}]]></xp:this.beforePageLoad>
+	hei
+	<div class="row">
+		<div class="col-lg-3">
+		</div>
+		<div class="col-lg-6">
+			<xp:repeat id="repeat1" rows="30" var="oviid">
+				<xp:this.value><![CDATA[#{javascript:return ["0DFB3F675449D415C22586E100392657"];}]]></xp:this.value>
+				<div class="panel">
+					<div class="panel-heading">
+						<xp:text escape="true" id="computedField1">
+							<xp:this.value><![CDATA[#{javascript:var tuotantorivi = tuotantotilanne.get(oviid);
+return tuotantorivi.getRivinumero();}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="panel-body">
+						<div class="row">
+							<xp:text escape="true" id="computedField2">
+								<xp:this.value><![CDATA[#{javascript:var tuotantorivi = tuotantotilanne.get(oviid);
+return tuotantorivi.getRivinumero() + ", " + tuotantorivi.getOven_osa() + ", " + tuotantorivi.viimeisin_kuittaus();}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="row">
+							<xp:text escape="true" id="computedField3">
+								<xp:this.value><![CDATA[#{javascript:var tuotantorivi = tuotantotilanne.get(oviid+"kynnys");
+return tuotantorivi.getRivinumero() + ", " + tuotantorivi.getOven_osa() + ", " + tuotantorivi.viimeisin_kuittaus();}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="row">
+							<xp:text escape="true" id="computedField4">
+								<xp:this.value><![CDATA[#{javascript:var tuotantorivi = tuotantotilanne.get(oviid+"karmi");
+return tuotantorivi.getRivinumero() + ", " + tuotantorivi.getOven_osa() + ", " + tuotantorivi.viimeisin_kuittaus();}]]></xp:this.value>
+							</xp:text>
+						</div>
+					</div>
+				</div>
+
+			</xp:repeat>
+		</div>
+
+	</div>
+</xp:view>

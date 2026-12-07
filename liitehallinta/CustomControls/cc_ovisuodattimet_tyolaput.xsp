@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+					<tr>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Valitse kaikki
+									</th>
+								<tr>
+								</tr>
+									<th>
+							<xp:checkBox text="" id="checkBox1"
+								value="#{viewScope.valitse_kaikki}" checkedValue="Kyllä">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().valitse_kaikki_ovet(viewScope.valitse_kaikki);
+}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:checkBox>
+									</th>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Tilausnumero&#160;/&#160;rivinumero
+									</th>
+								</tr>
+								<tr>
+									<td>
+										<xp:comboBox id="comboBox1"
+											defaultValue="Kaikki"
+											value="#{viewScope.valittu_tilausnumero}" rendered="false">
+											<xp:selectItem
+												itemLabel="Kaikki" itemValue="Kaikki">
+											</xp:selectItem>
+											<xp:selectItems>
+												<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getValintalistat().get("tilausnumerolista");}]]></xp:this.value>
+											</xp:selectItems>
+											<xp:eventHandler
+												event="onchange" submit="true" refreshMode="complete">
+											</xp:eventHandler>
+										</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Merkki
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox2"
+								defaultValue="Kaikki"
+								value="#{viewScope.valittu_merkki}" rendered="false">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getValintalistat().get("merkkilista");}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Toimitusvuosi
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox6"
+								defaultValue="Kaikki" value="#{viewScope.valittu_vuosi}" rendered="false">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getValintalistat().get("vuosilista");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Toimitusviikko
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox5"
+								defaultValue="Kaikki" value="#{viewScope.valittu_viikko}">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getValintalistat().get("viikkolista");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Oviluokka
+									</th>
+								</tr>
+								<tr>
+									<td>
+							
+							<xp:comboBox id="comboBox3"
+								defaultValue="Kaikki" value="#{viewScope.valittu_oviluokka}" rendered="false">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+								<xp:selectItem itemLabel="Paneeliovi"
+									itemValue="Paneeliovi">
+								</xp:selectItem>
+								<!--  
+								<xp:selectItem itemLabel="Poa"
+									itemValue="Parvekeovi">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Sisäovi"
+									itemValue="Sisäovi">
+								</xp:selectItem>
+-->
+								<xp:selectItem itemLabel="Ulko-ovi"
+									itemValue="Ulko-ovi">
+								</xp:selectItem>
+								
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Rakenne
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox4"
+								defaultValue="Kaikki" value="#{viewScope.valittu_rakenne}" rendered="false">
+								<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+								</xp:eventHandler>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:var ol = getComponent("comboBox3").getValue();
+var lista = [];
+if("Paneeliovi".equals(ol)){
+	lista.push("Massiivipuurakenne|Massiivipuurakenne");
+	lista.push("Mökkiovirakenne|Mökkiovi- rakenne");
+}
+/*
+if("Parvekeovi".equals(ol)){
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("POA-rakenne (SA)|POA-rakenne (SA)");
+	lista.push("POA-rakenne (UA)|POA-rakenne (UA)");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Vakiorakenne|Vakiorakenne");
+}
+if("Sisäovi".equals(ol)){
+	lista.push("Kerrostaso-oven rakenne|Kerrostaso-oven rakenne");
+	lista.push("Välioven rakenne|Välioven rakenne");
+}*/
+if("Ulko-ovi".equals(ol)){
+	lista.push("Eturakenne|Eturakenne");
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Passiivi+ rakenne|Passiivi+ rakenne");
+	lista.push("Vakiorakenne|Vakiorakenne");
+}
+
+if("Kaikki".equals(ol)){
+	lista.push("Eturakenne|Eturakenne");
+	lista.push("Massiivipuurakenne|Massiivipuurakenne");
+	lista.push("Matalaenergiarakenne|Matalaenergiarakenne");
+	lista.push("Mökkiovi -rakenne|Mökkiovi -rakenne");
+	
+	lista.push("Vakiorakenne|Vakiorakenne");
+	lista.push("Palo EI30 -rakenne|Palo EI30 -rakenne");
+	lista.push("Passiivirakenne|Passiivirakenne");
+	lista.push("Passiivi+ rakenne|Passiivi+ rakenne");
+	/*
+	lista.push("POA-rakenne (SA)|POA-rakenne (SA)");
+	lista.push("POA-rakenne (UA)|POA-rakenne (UA)");
+	lista.push("Välioven rakenne|Välioven rakenne");
+	lista.push("Kerrostaso-oven rakenne|Kerrostaso-oven rakenne");
+	*/
+}
+return lista;}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<th>
+						Ovimalli
+						</th>
+						<th>
+						Väri
+						</th>
+						<th>
+						Kpl
+						</th>
+						<th>
+						Ovimitat
+						</th>
+						<th>
+						Karmisyvyys
+						</th>
+						<td>
+							<table>
+								<tr>
+									<th>
+										Tilaussarja
+									</th>
+								</tr>
+								<tr>
+									<td>
+							<xp:comboBox id="comboBox7"
+								defaultValue="Kaikki" value="#{viewScope.valittu_tilaussarjaid}"
+								rendered="#{javascript:return compositeData.nayta_suodattimet;}">
+								<!--  
+									<xp:selectItem itemLabel="Kaikki"
+									itemValue="Kaikki">
+									</xp:selectItem>
+								-->
+								<xp:selectItem itemLabel="Ei valittu" itemValue="null"></xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta().getValintalistat().get("tilaussarjalista_numeroilla");}]]></xp:this.value>
+								</xp:selectItems>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta().valitse_kaikki_ovet("");
+viewScope.valitse_kaikki = "";
+Edux.getLiitehallinta().setNaytettavat_ovet(null);}]]></xp:this.action>
+								</xp:eventHandler>
+								
+							</xp:comboBox>
+									</td>
+								</tr>
+							</table>
+						</td>
+						<td>
+						
+									<xp:button value="Siirrä tilaukset tuotantoon" id="button17"
+										styleClass="btn btn-block btn-success" rendered="false">
+									
+									<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+										<xp:this.action>
+
+											<xp:actionGroup>
+												<xp:executeScript>
+													<xp:this.script><![CDATA[#{javascript:try{
+	Edux.getLiitehallinta().siirra_tilaukset_tuotantoon();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.script>
+												</xp:executeScript>
+												<xp:confirm
+													message="Siirretäänkö tilaussarjan sisältämät tilaukset tuotantoon?">
+												</xp:confirm>
+											</xp:actionGroup>
+										</xp:this.action></xp:eventHandler></xp:button>
+						</td>
+					</tr>
+					
+</xp:view>

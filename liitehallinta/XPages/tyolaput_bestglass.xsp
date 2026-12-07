@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+	<xp:this.beforePageLoad><![CDATA[#{javascript:Edux.clear_UI();
+}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+		var tilaussarjalista_numeroilla = Edux.getLiitehallinta_bestglass().getValintalistat().get("tilaussarjalista_numeroilla");
+		if(tilaussarjalista_numeroilla.size() > 0){
+			var valinta1 = tilaussarjalista_numeroilla.get(0);
+			var vts = valinta1.substring(valinta1.indexOf("|")+1,valinta1.length());
+			viewScope.put("valittu_tilaussarjaid",vts);
+		}
+	}]]>
+	</xp:this.afterPageLoad>
+	<xc:cc_navigointipalkki_bestglass></xc:cc_navigointipalkki_bestglass>
+
+	<div class="col-lg-2">
+		</div>
+		<div class="col-lg-8">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:text escape="true"
+										id="computedField14" style="font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Lasitilaukset";}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-2">
+							<xp:button value="Lasitilaus" id="button2"
+								styleClass="btn btn-block btn-primary">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{
+	Edux.getLiitehallinta_bestglass().lasitilaus_EXCEL_uusi();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span></xp:button>
+						</div>
+						<div class="col-lg-2">
+						</div>
+						<div class="col-lg-2">
+						</div>
+						<xp:panel>
+						<xp:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+var bestglass_kayttaja = false;
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[BESTGLASS]")){
+		bestglass_kayttaja = true;
+	}
+}
+if(bestglass_kayttaja){
+	return false;
+}
+else{
+	return true;
+}}]]></xp:this.rendered><div class="col-lg-2">
+							<xp:comboBox id="comboBox1">
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return Edux.getLiitehallinta_bestglass().getValintalistat().get("tilaussarjalista_ei_jonossa");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-lg-2">
+							<xp:button value="Siirrä Tilaukseksi"
+								id="button1" styleClass="btn btn-primary btn-block">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Edux.getLiitehallinta_bestglass().laheta_bestille(getComponent("comboBox1").getValue());}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						</xp:panel>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField10"
+								value="#{javascript:return Edux.getLiitehallinta_bestglass().getVirheviesti();}"
+								style="color:rgb(255,0,0);font-weight:bold;font-style:italic">
+							</xp:text>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField3"
+								value="#{javascript:return Edux.getLiitehallinta_bestglass().tilaussarjan_kokovaroitus();}"
+								style="color:rgb(255,0,0);font-weight:bold;font-style:italic"
+								rendered="false">
+							</xp:text>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<xc:cc_tyolaput_bestglass></xc:cc_tyolaput_bestglass>
+				</div>
+			</div>
+		</div>
+		<xc:cc_standby_dialog></xc:cc_standby_dialog>
+	</xp:view>

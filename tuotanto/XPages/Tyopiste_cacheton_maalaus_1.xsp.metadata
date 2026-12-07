@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1fe12" sequence="12" unid="44851F3B8EDD1D28C2258E91002C3FB5">
+<created><datetime dst="true">20261015T110318,93+03</datetime></created>
+<modified><datetime>20261026T131055,19+02</datetime></modified>
+<revised><datetime>20261026T131055,18+02</datetime></revised>
+<lastaccessed><datetime>20261026T131055,19+02</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20261015T110318,96+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>Tyopiste_cacheton_maalaus_1.xsp</text></item>
+<item name="$Flags"><text>gC~4K</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>Tyopiste_cacheton_maalaus_1.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+</note>

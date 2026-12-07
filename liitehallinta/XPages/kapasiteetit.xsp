@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+	  
+	<xp:div id="uiContainer" styleClass="container">
+	
+		<div class="panel panel-primary">
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-lg-4">
+						Kapasiteetit
+					</div>
+					<div class="col-lg-4">
+						<div class="row">
+							<div class="col-lg-12">
+								Aloitusviikko
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:comboBox id="comboBox1" value="#{Edux.kuormitusseuranta.valittu_viikko}">
+									<xp:selectItems>
+										<xp:this.value><![CDATA[#{javascript:return Edux.getKapasiteettihallinta().getViikkovalinta();}]]></xp:this.value>
+									</xp:selectItems>
+									<xp:eventHandler event="onchange"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:Edux.getKapasiteettihallinta().paivita_kapasiteettidokumentit();}]]></xp:this.action>
+									</xp:eventHandler></xp:comboBox>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-4">
+					<xp:button value="Tallenna" id="button1"
+						styleClass="btn btn-success btn-block">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:/*var luokka_keyset = Edux.getKapasiteettihallinta().getKapasiteettidokumentit_oviluokittain().keySet().toArray();
+		for(var i = 0; i < luokka_keyset.length; ++i){
+			var oviluokka = luokka_keyset[i];
+			var viikot_keyset = Edux.getKapasiteettihallinta().getKapasiteettidokumentit_oviluokittain().get(oviluokka).keySet().toArray();
+			for(var j = 0; j < viikot_keyset.length; ++j){
+				var viikko = viikot_keyset[j];
+				var kapasiteettimerkinta = Edux.getKapasiteettihallinta().getKapasiteettidokumentit_oviluokittain().get(oviluokka).get(viikko);
+				var ovilk = kapasiteettimerkinta.getDokumentin_kentat().get("oviluokka").getStringValue();
+				var tuotantoviikko = kapasiteettimerkinta.getDokumentin_kentat().get("tuotantoviikko").getStringValue();
+				var kapasiteetti = kapasiteettimerkinta.getDokumentin_kentat().get("kapasiteetti").getDoubleValue();
+				
+			}
+		}
+*/
+
+Edux.getKapasiteettihallinta().tallenna_kapasiteettimerkinnat();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body">
+				<div class="row" style="padding-bottom: 5px; font-weight:bold;">
+					<div class="col-lg-1">
+					</div>
+					<xp:repeat id="repeat4" var="viikko_otsikko"
+						value="#{javascript:return Edux.getKapasiteettihallinta().hae_valittu_viikkoalue();}"
+						rows="11">
+
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField5"
+								value="#{javascript:return viikko_otsikko;}">
+							</xp:text>
+						</div>
+					</xp:repeat>
+				</div>
+				<xp:repeat id="repeat2" rows="30" var="oviluokka"
+					value="#{javascript:return Edux.getKapasiteettihallinta().kuvaajassa_naytettavat_oviluokat();}">
+
+					<div class="row">
+						<div class="col-lg-1">
+							<xp:text escape="true" id="computedField1"
+								value="#{javascript:return oviluokka;}"
+								style="font-weight:bold">
+							</xp:text>
+						</div>
+						<xp:repeat id="repeat1" var="viikko"
+							value="#{javascript:return Edux.getKapasiteettihallinta().hae_valittu_viikkoalue();}">
+
+							<div class="col-lg-1">
+
+								<xp:repeat id="repeat3" rows="30"
+									var="kapasiteettimerkinta"
+									value="#{javascript:return Edux.getKapasiteettihallinta().getKapasiteettidokumentit_oviluokittain().get(oviluokka).get(viikko);}">
+
+									<xp:text escape="true"
+										id="computedField2" rendered="false">
+										<xp:this.value><![CDATA[#{javascript:return kapasiteettimerkinta.getDokumentin_kentat().get("kapasiteetti").getDoubleValue();}]]></xp:this.value>
+										<xp:this.converter>
+											<xp:convertNumber
+												type="number">
+											</xp:convertNumber>
+										</xp:this.converter>
+									</xp:text>
+									<xp:text escape="true"
+										id="computedField4"
+										value="#{javascript:kapasiteettimerkinta.getForm();}"
+										rendered="false">
+									</xp:text>
+									<xp:inputText id="inputText1"
+										value="#{kapasiteettimerkinta.dokumentin_kentat.kapasiteetti.doubleValue}">
+										<xp:this.converter>
+											<xp:convertNumber
+												type="number" integerOnly="false">
+											</xp:convertNumber>
+										</xp:this.converter>
+									</xp:inputText>
+
+
+								</xp:repeat>
+
+							</div>
+
+						</xp:repeat>
+					</div>
+				</xp:repeat>
+			</div>
+		</div>
+		
+	</xp:div>
+</xp:view>

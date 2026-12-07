@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<div class="row">
+		<div class="col-lg-1">
+		</div>
+		<div class="col-lg-10">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+				Oveen kuuluvat varastoartikkelit
+				</div>
+				<div class="panel-body">
+					<xp:repeat id="repeat1" rows="3000" var="rivi">
+						<xp:this.value><![CDATA[#{javascript:
+						var oviid = Edux.hae_oviid_viivakoodilla(context.getUrlParameter("documentId"));
+						//print("oviid " + oviid);
+						if(oviid != null){
+							return Edux.varastosiirto_test(oviid);
+						}
+						}]]></xp:this.value>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true" id="computedField7">
+									<xp:this.value><![CDATA[#{javascript:return rivi;}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+	</div>
+</xp:view>

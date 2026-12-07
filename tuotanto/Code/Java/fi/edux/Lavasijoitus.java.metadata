@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="50e" sequence="98" unid="B4AAB9674B1F6989C22587E20044C0CF">
+<created><datetime>20220207T143058,07+02</datetime></created>
+<modified><datetime dst="true">20260818T145439,41+03</datetime></modified>
+<revised><datetime>20250203T101556,23+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145439,41+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145439,41+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Lavasijoitus.java</text></item>
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Lavasijoitus.java</text></item>
+
+</note>

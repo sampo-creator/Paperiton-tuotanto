@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.afterPageLoad><![CDATA[#{javascript:Edux.varastosiirto(context.getUrlParameter("viivakoodi"));
+facesContext.getExternalContext().redirect(context.getUrlParameter("return_page"));}]]></xp:this.afterPageLoad>
+	
+	Päivitetään saldovarauksia, odota hetki
+</xp:view>

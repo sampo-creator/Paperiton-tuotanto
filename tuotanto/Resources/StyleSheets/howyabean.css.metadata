@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="326" sequence="2" unid="75B57D9F8C33F4EBC2258322002450DB">
+<created><datetime dst="true">20181010T093639,95+03</datetime></created>
+<modified><datetime dst="true">20260818T145249,04+03</datetime></modified>
+<revised><datetime dst="true">20210627T183147,95+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145249,04+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145249,04+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>howyabean.css</text></item>
+<item name="$MimeType" sign="true"><text>text/css</text></item>
+<item name="$Flags"><text>34C=Q</text></item>
+<item name="$MimeCharSet" sign="true"><text>UTF-8</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>howyabean.css</text></item></note>

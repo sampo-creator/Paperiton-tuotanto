@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='filter' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='1256' unid='9F95708053A6EA0FC2258D000029408F' sequence='2'>
+<created><datetime dst='true'>20250909T103035,03+03</datetime></created>
+<modified><datetime dst='true'>20260820T160423,49+03</datetime></modified>
+<revised><datetime dst='true'>20250909T103040,30+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160423,49+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160423,49+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$FILE' summary='true' sign='true' seal='true'><object><file hosttype='msdos'
+ compression='none' flags='sign' encoding='none' name='%%source%%.jar' size='338'>
+<created><datetime dst='true'>20250909T103040,25+03</datetime></created>
+<modified><datetime dst='true'>20250909T103040,25+03</datetime></modified><filedata
+>
+UEsDBBQACAAIANRTKVsAAAAAAAAAAAAAAAAOAAAASmF2YUFnZW50LmphdmFVjrGOwkAMRHsk/mHK
+5IrwAYgCTjRIdw00lGZjhdWFdbR2EAjl30miAHsuvJ7VG3v8pZFoqMVaLUq5+CDF13I+m8+a9lR7
+B1eTKnZ0pXXFwcA341AqRrUhZTwGGn1Njqv4Er9irD/kQ5Z/AMDifZB4155VvQTo9K5QsU2fWb5M
+0fHitwTrI4BSsXrZi96cYuOGdMdigewobYSTklEJK84cOf9QHRyZO2fbm+PGhkic/4/MRRN9sL2R
++ztEcpzm7Map790TUEsHCLO9HTDEAAAAWgEAAFBLAQIUABQACAAIANRTKVuzvR0wxAAAAFoBAAAO
+AAAAAAAAAAAAAAAAAAAAAABKYXZhQWdlbnQuamF2YVBLBQYAAAAAAQABADwAAAAAAQAAAAA=
+</filedata></file></object></item>
+<item name='$FILE' summary='true' sign='true' seal='true'><object><file hosttype='msdos'
+ compression='none' flags='sign' encoding='none' name='%%object%%.jar' size='415'>
+<created><datetime dst='true'>20250909T103040,25+03</datetime></created>
+<modified><datetime dst='true'>20250909T103040,25+03</datetime></modified><filedata
+>
+UEsDBBQACAAIANRTKVsAAAAAAAAAAAAAAAAPAAAASmF2YUFnZW50LmNsYXNzbY/NTsJAFIXPbYFC
+qVbkRzRx4Y5CYh8AY6LEjaluMLqelEkzijOEjoY3cs0GowsfwIcyXhpj1HgXc2bmzHw55/3j9Q3A
+IfY8OITauXgUJ5nU1kOJ0Jka+5DHE3OvtImL+1ORS0LlSGlljwluL7omlEZmIn24qAUoo8KcS2Nl
+fiGU9kEIAmxgk+Bn0o5lniujCd1elPzCfznDOraw7aFBaP3nB2iiRQiZVQQaGW3lwhL2/wJ/2kMf
+HXQ97BCat9wxngqdxWeLVM5sAd1dxw5nc6Xt2Ir07mouUokDTu9iPQ7vuBqvHp8arMRa7j+juiwe
+cL1vO2J1WNv9FerJ4AUh4eYJ1WSwQntZ/AwQciKeT1BLBwj7kH4dDwEAAIIBAABQSwECFAAUAAgA
+CADUUylb+5B+HQ8BAACCAQAADwAAAAAAAAAAAAAAAAAAAAAASmF2YUFnZW50LmNsYXNzUEsFBgAA
+AAABAAEAPQAAAEwBAAAAAA==
+</filedata></file></object></item>
+<item name='$JavaCompilerSource'><text>1.3</text></item>
+<item name='$JavaCompilerTarget'><text>1.2</text></item>
+<item name='$AssistVersion'><datetime dst='true'>20250909T103040,28+03</datetime></item>
+<item name='$TITLE' sign='true'><text>Testi</text></item>
+<item name='$AssistType' sign='true'><number>65427</number></item>
+<item name='$AssistLastRun' sign='true'>
+<rawitemdata type='400'>
+AAAAAAAAAAA=
+</rawitemdata></item>
+<item name='$AssistDocCount' sign='true'><number>0</number></item>
+<item name='$FlagsExt' sign='true'><text/></item>
+<item name='$AssistFlags' sign='true'><text>Es</text></item>
+<item name='$AssistTrigger'><text>4</text></item>
+<item name='$AssistInfo' sign='true'>
+<rawitemdata type='11'>
+AQAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+</rawitemdata></item>
+<item name='$AssistQuery' sign='true'>
+<rawitemdata type='f'>
+gQYAAAAA
+</rawitemdata></item>
+<item name='$AssistAction' sign='true'>
+<rawitemdata type='10'>
+gQKT/2YADwAlAB8AAQAAAAAAAABKYXZhQWdlbnQuY2xhc3NjOlxQcm9ncmFtIEZpbGVzICh4ODYp
+XElCTVxOb3Rlc1xEYXRhJSVzb3VyY2UlJS5qYXIAJSVvYmplY3QlJS5qYXIAAAA=
+</rawitemdata></item>
+<item name='$AssistAction_Ex' sign='true'>
+<rawitemdata type='14'>
+gQI=
+</rawitemdata></item>
+<item name='$Restricted' sign='true'><number>1</number></item>
+<item name='$Flags'><text>fJj3</text></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$AssistRunInfo' summary='true'>
+<rawitemdata type='3'>
+BgAAAgAACABSEgAAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAnEIpAACNJcLucDwA+4wlwgAAAAAAAAAAAAAAAAAAAAAAAAAAQ5Sfo6g3
+Pa7YzD3O50oX2PYEe3KpHJrR9HW4raMjhXr97qPOsWJYhraoZVz0mpJUexOUTstN7hBmQfpX/bhK
+pvrdJmK6sZ85wu9mopM6L7Vfq6C5guvsDo4+wYZ5Gar5UitxbY2pcAWzciAnhomcMzIIjw+1anYk
+HAe1YJ5GRu0pUkMI5KZdTp10NHJ3A9kjTeTSotjqblCInfukohVRK05/qAbR3vUDWGcU8JHYRpom
+1u/7Tr7YPbyuzMySm6V7LFL2sKYqtHcjXhkDY5DMpgEhsJ7TVr3aLSevnLV4ejWHIBTE9arkd++d
+9Z5L+YNiYsCz7T2Cq6VOAG5AjBnB7JzndcAR5Inu8DBBjpyzG4ZR4XG2SK3BXhtadhHdKF6S5eTZ
+2y42RVapkm6GlsgTlcwju0wGAX7UOMjcbO6sTjD0/pwxv/8j6J02aV92WDrFCGIYOE1f33xJVPaf
+NelLFUDC4MYFGhrmy5AW0QIbnJmafk6fFrxFe5//M6wsUcPAwDJCkXelSNFAqAoTXkl3/oWdgupp
+slRcw7WWDdnsUUp76yE55BVjb8BZ6X+nGByLK5Bn7+ek1kSq/0Cx8sjM7XWOjanIt/mkGTENtfp6
+GNRasl1FgfOv7EO1hX4O7YFngq/ITLVTH28c7WrbgUL/YkeLPd8MQEdVorcnU25JdDr+kCLeZOci
+QTNtQOU1iSfWxUAHkmsk+DC3YrkPZ1hQ8MySNeajM8WT0kmtf5mZ4MqdCdD/7QWVaspswoXJyD+3
++boVtkqflf0lrO0CQDy5KTON6G7qOjHBt+1176E7phtYfJnlA7VPLQcdw+IisqtVxwDAEyJKR961
+BjUyj4t4YYx+jSR8YOUqCdl+o7CMzmQlpuU5m6gDJBhB2FHT4d38/2Oy11AkjzlKUlH8KGZpq3ss
+dNmBR5hTksg9XGU/0yMvABtss0sfq3FtpjQwxyv2S5F+05WXo0kG9dEpKARtI+fgwiHurZE/3FQJ
+yzsYHzBCCAM85eSwGeOV1c/gfACkNz4aBvWAHOQ/UW1z/TaJ/zCRKDKUKK3n00T4Jtf6u1mjP5uh
+B53O7WJRcpH47qkoKr7ydyb/od5cYfez0/hBiD2ix/+4vqW3jS10EUtnl4jS9BDDhkbtDuAAcOwi
+YBkGOX89+9g3hxiu3Ub16wYLqoQJ+o9zv9XyGognlGMXQ2WEBTduIvSxeu25iiBy+yPeb80LVzv/
+fKoszmrastjUXLUDrGcCLkCX
+</rawitemdata></item></note>
+

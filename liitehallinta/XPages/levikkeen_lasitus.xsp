@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.put("edit", true);
+//Edux.getEsikatselu().tulosta_kokoonpanoluettelo();}]]></xp:this.afterPageLoad>
+	<xc:cc_navigointipalkki_levikkeen_lasitus></xc:cc_navigointipalkki_levikkeen_lasitus>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+
+	<div class="col-lg-8">
+		<xp:repeat id="repeat2" rows="1000" var="asetus">
+
+			<xp:this.value><![CDATA[#{javascript:var url = context.getUrl();
+var tilausID = url.getParameter('TID');
+var oviID = url.getParameter('OID');
+var type = url.getParameter('type');
+return Edux.getEsikatselu().getPiirto_asetus(oviID, type);}]]></xp:this.value>
+
+			<div class="row">
+				<div class="col-md-6">
+
+					<div class="panel panel-default">
+						<div class="panel-heading">
+							<div class="row">
+								<div class="col-md-6">
+									Pystyjana (ylhäältä alas)
+								</div>
+								<div class="col-md-6 text-right">
+									<xp:button value="" id="button7"
+										styleClass="btn btn-success">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:asetus.uusi_pystymuoto();}]]></xp:this.action>
+										</xp:eventHandler>
+										<span
+											class="glyphicon glyphicon-plus" style="margin-left:4px;">
+										</span>
+									</xp:button>
+								</div>
+							</div>
+						</div>
+						<div class="panel-body">
+							<div class="row">
+								<div class="col-lg-4">Piirto-ohje</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:repeat id="repeat4" rows="100"
+										value="#{javascript:return asetus.hae_piirto_ohjeet_pysty();}"
+										var="pystyohje" indexVar="pystyohje_index">
+
+										<div class="row">
+											<div class="col-lg-4">
+												<xp:comboBox
+													id="comboBox8"
+													value="#{pystyohje.dokumentin_kentat.teksti.stringValue}">
+													<xp:selectItem
+														itemLabel="Ikkuna" itemValue="">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Puolikas ovilehden korkeus lisämitalla"
+														itemValue="ovikorkeus_kahdella_jaettuna_ja_lisamitta">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vapaa tila" itemValue="vapaa_tila">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Kiinteä mitta (mm)"
+														itemValue="kiintea_mitta">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vaakarunkopuun leveys"
+														itemValue="runkopuun_leveys">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Jakopuun leveys" itemValue="jakopuun_leveys">
+													</xp:selectItem>
+
+													<xp:eventHandler
+														event="onchange" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:asetus.aseta_valoaukkoid(pystyohje);}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:comboBox>
+											</div>
+											<div class="col-lg-4">
+
+												<xp:inputText
+													id="inputText12"
+													value="#{pystyohje.dokumentin_kentat.mitta.doubleValue}">
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number">
+														</xp:convertNumber>
+													</xp:this.converter>
+													<xp:this.rendered><![CDATA[#{javascript:if("kiintea_mitta".equals(pystyohje.getDokumentin_kentat().get("teksti").getStringValue())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+												</xp:inputText>
+
+											</div>
+											<div class="col-lg-4">
+												<xp:button value=""
+													id="button4">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:asetus.liikuta_ylos(pystyohje);}]]></xp:this.action>
+													</xp:eventHandler>
+													<span
+														class="glyphicon glyphicon-arrow-up">
+													</span>
+												</xp:button>
+												<xp:button value=""
+													id="button10" styleClass="btn btn-danger">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:asetus.poista_muoto(pystyohje);}]]></xp:this.action>
+													</xp:eventHandler>
+													<span
+														class="glyphicon glyphicon-trash">
+													</span>
+												</xp:button>
+											</div>
+										</div>
+									</xp:repeat>
+								</div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="panel panel-default">
+						<div class="panel-heading">
+							<div class="row">
+								<div class="col-md-6">
+									Vaakajana (vasemmalta oikealle)
+								</div>
+								<div class="col-md-6 text-right">
+									<xp:button value="" id="button1"
+										styleClass="btn btn-success">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:asetus.uusi_vaakamuoto();
+//asetus.uusi_vaakamuoto_alareunaan();}]]></xp:this.action>
+										</xp:eventHandler>
+										<span
+											class="glyphicon glyphicon-plus" style="margin-left:4px;">
+										</span>
+									</xp:button>
+								</div>
+							</div>
+						</div>
+						<div class="panel-body">
+							<div class="row">
+								<div class="col-lg-4">Piirto-ohje</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:repeat id="repeat3" rows="100"
+										value="#{javascript:return asetus.hae_piirto_ohjeet_vaaka();}"
+										var="vaakaohje" indexVar="vaakaohje_index">
+										<div class="row">
+											<div class="col-lg-4">
+												<xp:comboBox
+													id="comboBox9"
+													value="#{vaakaohje.dokumentin_kentat.teksti.stringValue}">
+													<xp:selectItem
+														itemLabel="Ikkuna" itemValue="">
+													</xp:selectItem>
+
+
+													<xp:selectItem
+														itemLabel="Puolikas ovilehden korkeus lisämitalla"
+														itemValue="ovikorkeus_kahdella_jaettuna_ja_lisamitta">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Vapaa tila" itemValue="vapaa_tila">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Kiinteä mitta (mm)"
+														itemValue="kiintea_mitta">
+													</xp:selectItem>
+													<xp:selectItem
+														itemLabel="Pystyrunkopuun leveys"
+														itemValue="runkopuun_leveys">
+													</xp:selectItem>
+
+													<xp:eventHandler
+														event="onchange" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:asetus.aseta_valoaukkoid(vaakaohje);}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:comboBox>
+											</div>
+											<div class="col-lg-4">
+												<xp:inputText
+													id="inputText10"
+													value="#{vaakaohje.dokumentin_kentat.mitta.doubleValue}">
+													<xp:this.converter>
+														<xp:convertNumber
+															type="number">
+														</xp:convertNumber>
+													</xp:this.converter>
+													<xp:this.rendered><![CDATA[#{javascript:if("kiintea_mitta".equals(vaakaohje.getDokumentin_kentat().get("teksti").getStringValue())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+												</xp:inputText>
+
+											</div>
+											<div class="col-lg-4">
+												<xp:button value=""
+													id="button11">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:asetus.liikuta_vasemmalle(vaakaohje);}]]></xp:this.action>
+													</xp:eventHandler>
+													<span
+														class="glyphicon glyphicon-arrow-left">
+													</span>
+												</xp:button>
+												<xp:button value=""
+													id="button8" styleClass="btn btn-danger">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:asetus.poista_muoto(vaakaohje);}]]></xp:this.action>
+													</xp:eventHandler>
+													<span
+														class="glyphicon glyphicon-trash">
+													</span>
+												</xp:button>
+											</div>
+										</div>
+									</xp:repeat>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+
+
+
+			</div>
+		</xp:repeat>
+
+		<div class="row">	
+	<div class="col-lg-12">
+		<div class="panel panel-default">
+
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-md-2">Valoaukon mitoitus</div>
+					<div class="col-md-2">Leveys (mm)</div>
+					<div class="col-md-2">Korkeus (mm)</div>
+					<div class="col-md-2">Halkaisija (mm)</div>
+					<div class="col-md-2">Kpl</div>
+				</div>
+
+				<xp:repeat id="repeat1" rows="1000"
+					var="valoaukko_asetus">
+
+					<xp:this.value><![CDATA[#{javascript:var url = context.getUrl();
+var tilausID = url.getParameter('TID');
+var oviID = url.getParameter('OID');
+var type = url.getParameter('type');
+return Edux.getEsikatselu().getValoaukko_asetus(oviID, type);}]]></xp:this.value>
+					<div class="row">
+						<div class="col-md-2">
+							<xp:comboBox id="radioGroup3"
+								value="#{valoaukko_asetus.dokumentin_kentat.kiinnitystyyppi.stringValue}">
+								<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+								<xp:selectItem itemLabel="Ei lasia"
+									itemValue="Ei valittu">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Vakiokorkeus ja -leveys"
+									itemValue="fiksattu_koko">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Vakiokorkeus, liukuvamittainen leveys"
+									itemValue="vakiokorkeus_liukuvamittainen_leveys">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Vakiokokoinen neliö 45 astetta"
+									itemValue="vakionelio_45_astetta">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Vakiokorkeus, ovilehden leveyden mukaan muuttuva leveys"
+									itemValue="riippuu_ovileveydesta">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Korkeus syötetty pronetissä, sivut ja yläosa ovirunkoa vasten"
+									itemValue="karmissa_kiinni">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Pyöreä lasi"
+									itemValue="pyorea_lasi">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Puolipyöreä lasi" itemValue="puolipyorea_lasi">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Erikoislasi Kauko" itemValue="erikoislasi_kauko">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Liukuvamittainen leveys ja korkeus"
+									itemValue="liukuvamittainen_leveys_ja_korkeus">
+								</xp:selectItem>
+								<xp:selectItem itemLabel="Ellipsi"
+									itemValue="ellipsi">
+								</xp:selectItem>
+								<xp:selectItem
+									itemLabel="Vakioleveys, liukuvamittainen korkeus"
+									itemValue="vakioleveys_liukuvamittainen_korkeus">
+								</xp:selectItem>
+								<xp:eventHandler event="onchange"
+									submit="true" refreshMode="partial"
+									refreshId="panel_lasitiedot">
+								</xp:eventHandler>
+							</xp:comboBox>
+						</div>
+						<xp:panel id="panel_lasitiedot">
+							<div class="col-md-2">
+								<xp:inputText
+									value="#{valoaukko_asetus.dokumentin_kentat.lasileveys1.doubleValue}">
+									<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+									<xp:this.rendered><![CDATA[#{javascript:var naytettavat = [];
+naytettavat.push("fiksattu_koko");
+naytettavat.push("vakionelio_45_astetta");
+naytettavat.push("ellipsi");
+naytettavat.push("vakioleveys_liukuvamittainen_korkeus");
+
+for(var i = 0; i < naytettavat.length; ++i){
+	if(naytettavat[i].equals(valoaukko_asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+		return true;
+	}
+}
+return false;}]]></xp:this.rendered>
+								</xp:inputText>
+							</div>
+							<div class="col-md-2">
+								<xp:inputText
+									value="#{valoaukko_asetus.dokumentin_kentat.lasikorkeus1.doubleValue}">
+									<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+									<xp:this.rendered><![CDATA[#{javascript:
+var naytettavat = [];
+naytettavat.push("fiksattu_koko");
+naytettavat.push("vakionelio_45_astetta");
+naytettavat.push("ellipsi");
+naytettavat.push("vakiokorkeus_liukuvamittainen_leveys");
+naytettavat.push("riippuu_ovileveydesta");
+naytettavat.push("erikoislasi_kauko");
+
+for(var i = 0; i < naytettavat.length; ++i){
+	if(naytettavat[i].equals(valoaukko_asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+		return true;
+	}
+}
+
+return false;}]]></xp:this.rendered>
+								</xp:inputText>
+							</div>
+							<div class="col-md-2">
+								<xp:inputText
+									value="#{valoaukko_asetus.dokumentin_kentat.halkaisija.doubleValue}">
+									<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+									<xp:this.rendered><![CDATA[#{javascript:if("pyorea_lasi".equals(valoaukko_asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+	return true;
+}
+if("puolipyorea_lasi".equals(valoaukko_asetus.getDokumentin_kentat().get("kiinnitystyyppi").getStringValue())){
+	return true;
+}
+
+return false;}]]></xp:this.rendered>
+								</xp:inputText>
+							</div>
+							<div class="col-md-2">
+								<xp:inputText
+									value="#{valoaukko_asetus.dokumentin_kentat.kpl.doubleValue}"
+									id="inputText1">
+									<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+							<div class="col-md-2">
+								<xp:button value="Tallenna" id="button6"
+									rendered="false">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:valoaukko_asetus.tallenna_kaikki_tiedot();}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</div>
+						</xp:panel>
+					</div>
+				</xp:repeat>
+
+
+			</div>
+
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-2">Sisäkehä</div>
+					<div class="col-md-2">Ulkokehä</div>
+
+				</div>
+
+				<xp:repeat id="repeat5" rows="1000" var="keha_asetus">
+
+					<xp:this.value><![CDATA[#{javascript:var url = context.getUrl();
+var tilausID = url.getParameter('TID');
+var oviID = url.getParameter('OID');
+var type = url.getParameter('type');
+return Edux.getEsikatselu().getKeha_asetus(oviID, type);}]]></xp:this.value>
+
+					<div class="row">
+						<div class="col-md-2">
+							<xp:comboBox id="comboBox1"
+								value="#{keha_asetus.dokumentin_kentat.sisakeha.stringValue}">
+
+								<xp:selectItem
+									itemLabel="Yleisestä säännöstä" itemValue="Ei valittu">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:Edux.getKeha_asetushallinta().getValintalistat().get("kehavaihtoehdot");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-md-2">
+							<xp:comboBox id="comboBox3"
+								value="#{keha_asetus.dokumentin_kentat.ulkokeha.stringValue}">
+
+								<xp:selectItem
+									itemLabel="Yleisestä säännöstä" itemValue="Ei valittu">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:Edux.getKeha_asetushallinta().getValintalistat().get("kehavaihtoehdot");}]]></xp:this.value>
+								</xp:selectItems>
+							</xp:comboBox>
+						</div>
+						<div class="col-md-2">
+							<xp:button value="Tallenna" id="button9"
+								rendered="false">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:keha_asetus.tallenna_kaikki_tiedot();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+
+					</div>
+
+				</xp:repeat>
+
+			</div>
+			
+
+			<div class="panel-footer">
+				<div class="row">
+					<div class="col-md-2">Lasirakenne</div>
+
+				</div>
+
+				<xp:repeat id="repeat6" rows="1000" var="rakenneasetus">
+
+					<xp:this.value><![CDATA[#{javascript:var url = context.getUrl();
+var tilausID = url.getParameter('TID');
+var oviID = url.getParameter('OID');
+var type = url.getParameter('type');
+return Edux.getEsikatselu().getLasirakenneasetus(oviID, type);}]]></xp:this.value>
+
+					<div class="row">
+						<div class="col-md-2">
+							<xp:comboBox id="comboBox2"
+								value="#{rakenneasetus.dokumentin_kentat.rakenne.stringValue}">
+
+								<xp:selectItem
+									itemLabel="Yleisestä säännöstä" itemValue="Ei valittu">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:Edux.getEsikatselu().getValintalistat().get("lasirakennevalinta");}]]></xp:this.value>
+								</xp:selectItems>
+								
+							</xp:comboBox>
+						</div>
+						<div class="col-md-2">
+						
+						 <xp:comboBox id="comboBox4"
+								value="#{rakenneasetus.dokumentin_kentat.lasitus.stringValue}">
+								<xp:selectItem itemLabel="Valitse lasitus"></xp:selectItem>
+								<xp:selectItem itemLabel="Kirkas" itemValue="kirkas"></xp:selectItem>
+								<xp:selectItem itemLabel="Stippolyte" itemValue="stippolyte"></xp:selectItem>
+								<xp:selectItem itemLabel="Satiini" itemValue="satiini"></xp:selectItem>
+								<xp:selectItem itemLabel="Cotswold" itemValue="cotswold"></xp:selectItem>
+								<xp:selectItem itemLabel="Savulasi" itemValue="harmaa"></xp:selectItem><xp:this.rendered><![CDATA[#{javascript:var o= Edux.getEsikatselu().getOvi(url.getParameter('OID'));
+if(o != null){
+	if("".equals(o.getDokumenttiin_kuulumattomat_kentat().get("lasitus").getStringValue())){
+		return true;
+	}
+}
+return false;}]]></xp:this.rendered>
+							</xp:comboBox>
+							   
+						</div>
+						<div class="col-md-2">
+							<xp:button value="Tallenna" id="button3"
+								rendered="false">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:rakenneasetus.tallenna_kaikki_tiedot();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+
+					</div>
+
+				</xp:repeat>
+
+			</div>
+
+		</div>
+	</div>
+	</div>
+			
+	</div>
+
+	<div class="col-lg-4">
+	
+					<div class="panel panel-default">
+						<div class="panel-heading">
+		<div class="row text-center">
+			
+				<xp:text escape="true" id="computedField2"
+					style="font-size:12pt;color:rgb(255,0,0);font-weight:bold">
+					<xp:this.value><![CDATA[${javascript:return  "Tulosta kokoonpanoluettelo tuotantoon aina työlaput-sivulta!";}]]></xp:this.value>
+				</xp:text>
+															<xp:button
+																id="button2" styleClass="btn btn-block"
+																value="Päivitä kuva">
+																<xp:eventHandler
+																	event="onclick" submit="true" refreshMode="complete">
+
+
+																	<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+																	<xp:this.action><![CDATA[#{javascript:
+																	Edux.getEsikatselu().tallenna_kaikki_tiedot();
+																	Edux.getEsikatselu().tulosta_kokoonpanoluettelo();}]]></xp:this.action>
+																</xp:eventHandler>
+																<span
+																	class="glyphicon glyphicon-refresh">
+																</span>
+															</xp:button>
+		</div>
+						</div>
+						<div class="panel-heading">
+		<xp:panel id="esikatselu">
+	<xp:text escape="false" id="computedField1">
+		<xp:this.value><![CDATA[#{javascript:
+		
+		var url = Edux.getEsikatselu().getUrl();
+		if("notfound".equals(url)){
+			Edux.getEsikatselu().tulosta_kokoonpanoluettelo();
+			url = Edux.getEsikatselu().getUrl();
+		}
+var tag = '';
+tag = tag + '<iframe src="';
+tag = tag + url;
+tag = tag + '" width="470" height="700"';
+tag = tag + '" type="application/pdf"></iframe>';
+return tag;}]]></xp:this.value>
+	</xp:text>
+	</xp:panel>
+	</div>
+	</div>
+	</div>
+
+
+</xp:view>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='131a' unid='672F31959ABD1804C2258EBA003B035A' sequence='3'>
+<created><datetime>20261125T124434,82+02</datetime></created>
+<modified><datetime>20261125T124632,84+02</datetime></modified>
+<revised><datetime>20261125T124632,83+02</datetime></revised>
+<lastaccessed><datetime>20261125T124632,84+02</datetime></lastaccessed>
+<addedtofile><datetime>20261125T124434,85+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>(ListakatkontaByOviID)</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+mAAFAGIAXgAIAAUACwAMAAUACQATAAkABABvdmlpZHRpbGF1c3NhcmphdGlsYXVzbnVtZXJvbWl0
+dGFrdWl0dGFhamFrdWl0dGF1c2Fpa2FfdGVrc3RpJENvbmZsaWN0JFJFRgQABAAAACIABQAEAEZv
+cm0BAA0ATGlzdGFrYXRrb250YQAKAgMABwAOAAgACUwxUzJTM1M=
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+EgABAABEAGYAAAAFAG92aWlk
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQAGAAYACAAAAFZDAQAFAAUAAAAAAFAAAQAACgAAAAAAAAAAAAICAAAAVkMAAAsACwAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAABWQwAADAAMAAAAAABQAAEAAAoAAAAAAAAAAAACAgAAAFZDAAAFAAUA
+AAAAAFAAAQAACgAAAAAAAAAAAAICAAAAVkMAAAkACQAAAAAAUAABAAAKAAAAAAAAAAAAAgIAAABW
+QwAAEwATAAAAAABQAAEAAAoAAAAAAAAAAAACAgAAAG92aWlkb3ZpaWR0aWxhdXNzYXJqYXRpbGF1
+c3NhcmphdGlsYXVzbnVtZXJvdGlsYXVzbnVtZXJvbWl0dGFtaXR0YWt1aXR0YWFqYWt1aXR0YWFq
+YWt1aXR0YXVzYWlrYV90ZWtzdGlrdWl0dGF1c2Fpa2FfdGVrc3RpJgABAAAAAQEACQEAAAoBAQ4K
+AAABAK0rAQABAAEAAAAAAAAAAABXQwEBAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAA
+AAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAA//8AAAAAAAAAAAAAAAAAAFdD
+AQEACQAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAP//AAAAAAAAAAAAAAAAAABXQwEBAAkAAAAAAAAA
+AAAAAAAAAAAAAAAEAAAAAAD//wAAAAAAAAAAAAAAAAAAV0MBAQAJAAAAAAAAAAAAAAAAAAAAAAAA
+BAAAAAAA//8AAAAAAAAAAAAAAAAAAFdDAQEACQAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAP//AAAA
+AAAAAAAAAAAAAABCAAAAAAABAP///wAFAP///wABAAAAAAAAAAAAAAAAAAEA////AAEA////AAAA
+AQAAAAAAAQAAAAAAAQAAAAAAAAAIAAAAAAABAA==
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$Flags'><text>PY</text></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item></note>
+

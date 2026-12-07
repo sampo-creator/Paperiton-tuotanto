@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.resources>
+		<xp:script src="https://www.gstatic.com/charts/loader.js"
+			clientSide="true">
+		</xp:script>
+	</xp:this.resources>
+
+	<xp:text escape="true" id="computedField38" rendered="false">
+		<xp:this.value><![CDATA[#{javascript:return "Viikkokuorma";}]]></xp:this.value>
+	</xp:text>
+	<!--  
+<div class="col-lg-12">
+					<div class="panel panel-success">
+							<div class="panel-heading">
+							<xp:text escape="true"
+								id="computedField38">
+								<xp:this.value><![CDATA[#{javascript:return "Viikkokuorma";}]]></xp:this.value>
+							</xp:text>
+							</div>
+							-->
+				<div id="chart_div"></div>
+				<xp:text escape="false" id="computedField36">
+					<xp:this.value><![CDATA[#{javascript:var tag = '<script>';
+
+tag+= "google.charts.load('current', {'packages':['corechart']});";
+tag+= "google.charts.setOnLoadCallback(drawAnnotations);";
+tag+= "function drawAnnotations() {";
+tag+= "var data = google.visualization.arrayToDataTable([";
+tag+= "[ {label: 'Vko', id: 'Vko'}, {label: 'Työt', id: 'Työt', type: 'number'}, {label: 'Kokoonpanon kokonaiskapasiteetti', id: 'Kapasiteetti', type: 'number'}]"; 
+	
+	var veetee = To.viikkotaulukko();
+	var max = 11;
+	var i = 0;
+	for(var avain in veetee.keySet()) {
+	 	var viikkokapasiteetti = To.hae_viikkokapasiteetti(avain);
+		i++;
+	 	if (i<max) {
+	 	
+		 	tag+= ",['" +avain+ "',";
+		  	var d = parseInt(veetee.get(avain));
+		 	tag+= d +"," + viikkokapasiteetti + "]";
+		 	 }
+	}
+
+tag+= "],false);";
+
+tag+= "var options = {";
+tag+= "width: 300";
+tag+= ",height: 200";
+tag+= ",legend: { position: 'none'";
+tag+= ",maxLines: 3 }";
+tag+= ",tooltip: {isHtml: true}";
+tag+= ",seriesType: 'bars'";
+tag+= ",series: {1: {type: 'line'}}";
+tag+= ",bar: { groupWidth: '75%' }"
+//tag+= ",isStacked: true";
+tag+= "};";
+
+tag+= "var element = dojo.byId('chart_div');";
+tag+= "var chart = new google.visualization.ComboChart(element);";
+tag+= "chart.draw(data, options);";
+tag+= "}";
+
+
+tag+= '</script>';
+
+return tag;}]]></xp:this.value>
+				</xp:text>
+				<!--
+					</div>
+					  
+				</div>
+				-->
+</xp:view>

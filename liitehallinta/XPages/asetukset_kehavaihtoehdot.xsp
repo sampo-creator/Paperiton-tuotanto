@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.put("edit", true);}]]></xp:this.afterPageLoad>
+	
+	
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+	
+	
+		<div class="col-lg-3">
+	<xp:repeat id="repeat1" rows="30" var="uusi_asetus"
+		value="#{javascript:return Edux.getKeha_asetushallinta().getUusi_kehavaihtoehto();}">
+
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					Uusi kehävaihtoehto
+
+
+				</div>
+
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="table-responsive">
+
+
+
+								<div class="row">
+
+									<div class="col-xs-12 col-sm-12">
+										<xp:label id="label5"
+											value="Nimi">
+										</xp:label>
+										<xp:inputText
+											id="inputText2"
+											value="#{uusi_asetus.dokumentin_kentat.nimi.stringValue}">
+										</xp:inputText>
+									</div></div>
+
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="panel-footer">
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:button id="button1"
+								styleClass="btn btn-success">
+
+								<span
+									class="glyphicon glyphicon-plus">
+								</span>
+								
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{
+	Edux.getKeha_asetushallinta().tallenna_uusi_kehavaihtoehto();
+	Edux.getKeha_asetushallinta().setNaytettavat_asetukset(null);
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+								</xp:eventHandler></xp:button>
+						</div>
+					</div>
+
+
+
+
+					<div class="row">
+						<div class="col-xs-12 col-sm-12">
+
+
+
+						</div>
+					</div>
+
+
+
+
+				</div>
+			</div>
+	</xp:repeat>
+		</div>
+	<div class="col-lg-6">
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<div class="row"><div class="col-md-8">Kehävaihtoehdot</div>
+					<div class="col-md-2">
+						<xp:button value="Muokkaa" id="button4"
+							styleClass="btn btn-block" rendered="false">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:var edit = viewScope.get("edit");
+viewScope.put("edit", !edit);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+					<div class="col-md-2">
+						<xp:button value="Tallenna" id="button2" styleClass="btn btn-block btn-success">
+							<xp:eventHandler event="onclick"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:return Edux.getKeha_asetushallinta().tallenna_kehavaihtoehdot();}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:button>
+					</div>
+				</div>
+
+
+			</div>
+
+			<div class="panel-body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="table-responsive">
+							<table class="table table-condensed">
+								<tr>
+									<th>Kehävaihtoehdon nimi</th></tr>
+								<xp:repeat id="repeat2" rows="1000"
+									var="asetus"
+									value="#{javascript:return Edux.getKeha_asetushallinta().getNaytettavat_kehavaihtoehdot();}">
+									<xp:panel id="valoaukkopanel">
+										<tr>
+											<td>
+												<xp:inputText
+													id="inputText1"
+													value="#{asetus.dokumentin_kentat.nimi.stringValue}">
+													<xp:this.readonly><![CDATA[#{javascript:return !viewScope.get("edit");}]]></xp:this.readonly>
+													
+												</xp:inputText>
+											</td>
+											
+										<td>
+										<xp:button value="poista"
+											id="button5">
+										<xp:eventHandler event="onclick"
+											submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:asetus.poista_kaikki_tiedot();
+											Edux.getKeha_asetushallinta().setNaytettavat_asetukset(null);}]]></xp:this.action>
+										</xp:eventHandler></xp:button>
+										</td>
+										</tr>
+									</xp:panel>
+								</xp:repeat>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</xp:view>

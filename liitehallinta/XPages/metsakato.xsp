@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:Edux.clear_UI();
+}]]></xp:this.beforePageLoad>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var nts = sessionScope.get("naytettava_tilaussarja");
+	if(sessionScope.kustomoidun_oven_tilaussarja != null){
+		viewScope.valittu_tilaussarjaid = kustomoidun_oven_tilaussarja;
+		Liitehallinta_uusi.haku(viewScope.valittu_tilaussarjaid);
+		sessionScope.kustomoidun_oven_tilaussarja = null;
+	}
+	}]]>
+	</xp:this.afterPageLoad>
+
+
+	
+	
+
+	<div class="col-lg-12">
+		<div class="panel panel-info">
+			<div class="panel-heading">
+				<div class="row">
+					<div class="col-lg-2">
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true" id="computedField14" style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return "Työlaput";}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+						<hr></hr>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true" id="computedField2">
+									<xp:this.value><![CDATA[#{javascript:return "Tilausnumero";}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:inputText id="tilausnumerohaku"></xp:inputText>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Hae tilaussarjat" id="button15"
+									styleClass="btn btn-block">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:var tilausnumero = getComponent("tilausnumerohaku").getValue();
+var tilaussarja = Liitehallinta_uusi.etsi_oven_tilaussarja_uusi(tilausnumero);
+viewScope.put("haettu_tilaussarja", tilaussarja);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:text escape="true" id="computedField1"
+									value="#{viewScope.haettu_tilaussarja}">
+								</xp:text>
+							</div>
+						</div>
+
+						<!--
+							<div class="row"> <div class="col-lg-12"> <xp:comboBox
+							id="comboBox1"> <xp:selectItem itemLabel="Näytä lisävarusteden
+							määrät"> </xp:selectItem><xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return
+							Liitehallinta_uusi.getLisavarustevalintalista();}]]></xp:this.value>
+							</xp:selectItems> </xp:comboBox> </div> </div>
+						-->
+					</div>
+					<div class="col-lg-2">
+
+
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Karmitilaus (ulko- ja sisäovet)" id="button4"
+									styleClass="btn btn-block btn-primary">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:try{
+	Liitehallinta_uusi.karmitilaus_EXCEL_edux();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+										<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									</xp:eventHandler>
+									<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+								</xp:button>
+							</div>
+						</div>
+
+					
+					
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Karmitilaus (kooste)" id="button25"
+									styleClass="btn btn-block btn-info" rendered="false">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:
+								try{
+	Liitehallinta_uusi.karmitilauskooste();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+										<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									</xp:eventHandler>
+									<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+								</xp:button>
+							</div>
+						</div>
+
+					</div>
+					<div class="col-lg-2">
+
+						<xp:button value="Kehätilaus UUSI" id="button19"
+							styleClass="btn btn-block btn-primary">
+							<xp:eventHandler event="onclick" submit="true"
+								refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{
+	Liitehallinta_uusi.kehatilaus_EXCEL_uusi();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+					<div class="col-lg-2">
+						<xp:button value="Kehätilaus" id="button3"
+							styleClass="btn btn-block btn-primary" rendered="false">
+							<xp:eventHandler event="onclick" submit="true"
+								refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{
+	Liitehallinta_uusi.kehatilaus_EXCEL();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;">
+							</span>
+						</xp:button>
+						<xp:button value="Lasitilaus" id="button2"
+							styleClass="btn btn-block btn-primary">
+							<xp:eventHandler event="onclick" submit="true"
+								refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:try{
+	Liitehallinta_uusi.lasitilaus_EXCEL_uusi();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+							</xp:eventHandler>
+							<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+						</xp:button>
+					</div>
+					<div class="col-lg-2">
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Kokoonpanoluettelo" id="button7"
+									styleClass="btn btn-block btn-primary">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:try{
+			Liitehallinta_uusi.kokoonpanoluetteloPDF();
+		}
+		catch(e){
+			print(e);
+		}}]]></xp:this.action>
+										<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									</xp:eventHandler>
+									<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+								</xp:button>
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Kansilehti" id="button16"
+									styleClass="btn btn-block btn-primary">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:try{
+			Liitehallinta_uusi.kansilehtiPDF();
+		}
+		catch(e){
+			print(e);
+		}}]]></xp:this.action>
+										<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									</xp:eventHandler>
+									<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+								</xp:button>
+							</div>
+						</div>
+
+					</div>
+					<div class="col-lg-2">
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Katkaisuluettelo" id="button1"
+									styleClass="btn btn-block btn-primary">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:try{
+				Liitehallinta_uusi.katkaisuluetteloPDF_paneeliovet();
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+										<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									</xp:eventHandler>
+									<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+								</xp:button>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-lg-12">
+								<xp:button value="Levyluettelo" id="button6"
+									styleClass="btn btn-block btn-primary">
+									<xp:eventHandler event="onclick" submit="true"
+										refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:try{
+				Liitehallinta_uusi.levyluetteloEXCEL_ulko_ovet();
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+										<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									</xp:eventHandler>
+									<span class="glyphicon glyphicon-download-alt" style="margin-right:4px;"></span>
+								</xp:button>
+							</div>
+						</div>
+
+		
+						
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-12">
+						<xp:text escape="true" id="computedField10"
+							value="#{javascript:return Liitehallinta_uusi.getVirheviesti();}"
+							style="color:rgb(255,0,0);font-weight:bold;font-style:italic">
+						</xp:text>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-lg-12">
+						<xp:text escape="true" id="computedField3"
+							value="#{javascript:return Liitehallinta_uusi.tilaussarjan_kokovaroitus();}"
+							style="color:rgb(255,0,0);font-weight:bold;font-style:italic"
+							rendered="false">
+						</xp:text>
+					</div>
+				</div>
+			</div>
+			<div class="panel-body">
+				<xc:cc_tyolaput_metsakato></xc:cc_tyolaput_metsakato>
+			</div>
+			<div class="panel-footer">
+				<div class="row">
+				<div class="col-lg-2">
+				</div>
+				<div class="col-lg-8">
+					<xp:repeat id="repeat1" rows="30" var="entryset"
+						value="#{javascript:return Liitehallinta_uusi.hae_sarjan_varastosisalto().entrySet();}">
+						<div class="col-lg-12">
+							<div class="row" style="margin-top:20px;">
+								<div class="col-lg-12">
+									<xp:text escape="true" id="computedField5"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return entryset.getKey().toUpperCase();}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+							
+							<div class="row" style="margin-top:5px;">
+								<div class="col-lg-4">
+									<xp:text escape="true" id="computedField8"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Varastoartikkeli";}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true" id="computedField9"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Metsäkatokoodi";}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-2">
+									<xp:text escape="true" id="computedField12"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Ovitunniste";}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true" id="computedField11"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Määrä";}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true" id="computedField17"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Yksikkö";}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-1">
+									<xp:text escape="true" id="computedField15"
+										style="color:rgb(0,0,0);font-weight:bold">
+										<xp:this.value><![CDATA[#{javascript:return "Vähennetty varastosta";}]]></xp:this.value>
+									</xp:text>
+								</div>
+							</div>
+							<xp:repeat id="repeat2" rows="30"
+								value="#{javascript:return entryset.getValue();}"
+								var="varastorivi">
+								<div class="row">
+									<div class="col-lg-4">
+										<xp:text escape="true"
+											id="computedField4" style="color:rgb(0,0,0)">
+											<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumentin_kentat().get("tuotenimi").getStringValue();}]]></xp:this.value>
+										</xp:text>
+									</div>
+									<div class="col-lg-2">
+										<xp:text escape="true"
+											id="computedField7" style="color:rgb(0,0,0)">
+											<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumentin_kentat().get("metsakatokoodi").getStringValue();}]]></xp:this.value>
+										</xp:text>
+									</div>
+									<div class="col-lg-2">
+										<xp:text escape="true"
+											id="computedField13" style="color:rgb(0,0,0)">
+											<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("ovitunniste").getStringValue();}]]></xp:this.value>
+										</xp:text>
+									</div>
+									<div class="col-lg-1">
+										<xp:text escape="true"
+											id="computedField6" style="color:rgb(0,0,0)">
+											<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("maara").getDoubleValue();}]]></xp:this.value>
+											<xp:this.converter>
+												<xp:convertNumber
+													type="number" integerOnly="true">
+												</xp:convertNumber>
+											</xp:this.converter>
+										</xp:text>
+									</div>
+									<div class="col-lg-2">
+										<xp:text escape="true"
+											id="computedField18" style="color:rgb(0,0,0)">
+											<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("yksikko").getStringValue();}]]></xp:this.value>
+										</xp:text>
+									</div>
+									<div class="col-lg-1">
+										<xp:text escape="true"
+											id="computedField16" style="color:rgb(0,0,0)">
+											<xp:this.value><![CDATA[#{javascript:return varastorivi.getDokumenttiin_kuulumattomat_kentat().get("vahennetty_yhteensa").getDoubleValue();}]]></xp:this.value>
+											<xp:this.converter>
+												<xp:convertNumber
+													type="number" integerOnly="true">
+												</xp:convertNumber>
+											</xp:this.converter>
+											<xp:this.rendered><![CDATA[#{javascript:if(varastorivi.getDokumenttiin_kuulumattomat_kentat().get("vahennetty_yhteensa").getDoubleValue() > 0.1){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+</div>
+<hr></hr>
+</xp:repeat>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+</xp:view>

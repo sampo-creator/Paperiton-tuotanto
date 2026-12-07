@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+	<div style="font-family:monospace; padding:20px;">
+		<h4>Maxtech-henkilöt ryhmittäin</h4>
+		<xp:repeat id="repeat1" rows="500"
+			value="#{javascript:fi.edux.Maxtech.listaa_henkilot_ryhmittain();}" var="rivi">
+			<xp:text escape="true" value="#{javascript:rivi}"></xp:text>
+			<xp:br></xp:br>
+		</xp:repeat>
+	</div>
+</xp:view>

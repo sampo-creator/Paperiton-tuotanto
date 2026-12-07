@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+	<xp:text escape="true" id="computedField1">
+		<xp:this.value><![CDATA[#{javascript:
+var paivia = 7;
+var alkaen = 0;
+var p = context.getUrlParameter("paivia");
+var a = context.getUrlParameter("alkaen");
+if (p != null && !"".equals(p)) { paivia = parseInt(p); }
+if (a != null && !"".equals(a)) { alkaen = parseInt(a); }
+var tk = new fi.edux.Tilauskanta();
+tk.laske_tunnit_taaksepain(alkaen, paivia);
+return "Valmis " + new Date() + " (alkaen=" + alkaen + ", paivia=" + paivia + ")";}]]></xp:this.value>
+	</xp:text>
+</xp:view>

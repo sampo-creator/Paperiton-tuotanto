@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='622' unid='8E830E44D60765B2C22582E9003EB612' sequence='11'>
+<created><datetime dst='true'>20180814T142458,42+03</datetime></created>
+<modified><datetime dst='true'>20260820T160339,41+03</datetime></modified>
+<revised><datetime dst='true'>20210627T183206,62+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160339,41+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160339,41+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name='$FormulaClass' sign='true'><text>1</text></item>
+<item name='$TITLE' sign='true'><text>Levikekohtaiset_piirtoasetukset</text></item>
+<item name='$Index' sign='true'><text/></item>
+<item name='$Formula' summary='true' sign='true'><formula compiled='true'>
+rAACAC4AAgAkMgUABQBvdmlJRAAFABQAa2F5bnRpX3RhaV9sZXZpa2VvdmkiAgMABQA2ADEABAAC
+ABYACQAEACQybXVvdG9qZW5fcGlpcnRvX29oamVldCRDb25mbGljdCRSRUYABAAEAAAANAAFAAQA
+Rm9ybQEAHABPdmlrb2h0YWlzZXRfcGlpcnRvYXNldHVrc2V0CgIEAAQAAwAHAA4ACAAJTDFTNFM1
+Uw==
+</formula></item>
+<item name='$Collation' summary='true'>
+<rawitemdata type='2'>
+DwABAABEAGYAAAACACQy
+</rawitemdata></item>
+<item name='$ViewFormat' summary='true' sign='true'>
+<rawitemdata type='5'>
+AQACAAMACAAAAFZDAQACAAUAPAAAAEcBAQAACgAAAAAAAAAAAAICAAAAVkMAABYADQAAAAAAUAAB
+AAAKAAAAAAAAAAAAAgIAAAAkMm92aWlkPAACAC4AAgAkMgUABQBvdmlJRAAFABQAa2F5bnRpX3Rh
+aV9sZXZpa2VvdmkiAgMABwAMAAUACTFTMlMAbXVvdG9qZW5fcGlpcnRvX29oamVldHBpaXJ0by1v
+aGplZXQmAAEAAAABAQAJAQAACgEBDgoAAAEArSsBAAEAAQAAAAAAAAAAAFdDAQEACQAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAP//AAAAAAAAAAAAAAAAAABXQwEBAAkAAAAAAAAAAAAAAAAAAAAAAAAE
+AAAAAAD//wAAAAAAAAAAAAAAAAAAQgAAAAAAAQD///8ABQD///8AAQAAAAAAAAAAAAAAAAABAP//
+/wABAP///wAAAAEAAAAAAAEAAAAAAAEAAAAAAAAACAAAAAAAAQA=
+</rawitemdata></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
+<item name='$Flags'><text>Yw</text></item></note>
+

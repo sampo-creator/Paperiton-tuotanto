@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='1c2' unid='106DE32B81CEC1B5C22581410040B755' sequence='9'>
+<created><datetime dst='true'>20170616T144652,37+03</datetime></created>
+<modified><datetime dst='true'>20260820T160333,03+03</datetime></modified>
+<revised><datetime dst='true'>20240430T091013,70+03</datetime></revised>
+<lastaccessed><datetime dst='true'>20260820T160333,03+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160333,03+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>Tilaussarja</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>Tilaussarja</text></item>
+<item name='materiaalien_tilaaja' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='toivottu_tuotantopaiva' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lukittu_tuotantoviikko' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lukittu_tuotantovuosi' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='tavarat_tilattu' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='vanha' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='TilaussarjaID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Nimi' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Authors' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>Authors</text><text>Nimi</text><text
+>TilaussarjaID</text><text>vanha</text><text>tavarat_tilattu</text><text>lukittu_tuotantovuosi</text><text
+>lukittu_tuotantoviikko</text><text>toivottu_tuotantopaiva</text><text>materiaalien_tilaaja</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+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
+AAAAAAAA3gYAAIr/hf8IAAEAAAo=
+</rawitemdata></item></note>
+

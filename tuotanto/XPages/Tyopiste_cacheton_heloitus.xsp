@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.tyopisteid = "117ACFED7AA7EA0CC22584D5002EF93B";
+	if(Toc.nayta_edellisen_tyopisteen_tyot(viewScope.tyopisteid)){
+		viewScope.edellisen_tyopisteen_tyot = Toc.hae_edellisen_tyopisteen_tyot(viewScope.tyopisteid);
+		viewScope.edellisen_tyopisteen_toiden_maara = Toc.edellisen_tyopisteen_toiden_maara(viewScope.edellisen_tyopisteen_tyot);
+		Toc.paivita_aihiomaara(viewScope.tyopisteid,viewScope.edellisen_tyopisteen_toiden_maara);
+	}
+	viewScope.viikkoraportti = Toc.hae_viikkoraportti(viewScope.tyopisteid);
+	viewScope.tyolistat = Toc.hae_tyolista(viewScope.tyopisteid);
+	//Toc.setValittupiste(viewScope.tyopisteid);
+	//viewScope.tyyppi = context.getUrlParameter("tyyppi");
+	viewScope.toiminto = "Kuittaus";
+	
+	
+	if(sessionScope.get(viewScope.tyopisteid + "viivakoodikuittauspvm") != null){
+		viewScope.pvm = sessionScope.get(viewScope.tyopisteid + "viivakoodikuittauspvm");
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "kuittaus") != null){
+		viewScope.toiminto = "Kuittaus";
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "kuittauslaajuus") != null){
+		viewScope.kuittauslaajuus = sessionScope.get(viewScope.tyopisteid + "kuittauslaajuus");
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "peruutus") != null){
+		viewScope.toiminto = "Peruutus";
+	}
+	if(sessionScope.get(viewScope.tyopisteid + "palautus") != null){
+		viewScope.toiminto = "Palautus";
+	}
+	}]]></xp:this.afterPageLoad><!--
+	
+	<xp:this.resources>
+		<xp:styleSheet href="/spinner.css"></xp:styleSheet>
+	</xp:this.resources>
+	
+	--><xp:this.beforePageLoad><![CDATA[#{javascript:if(sessionScope.viimeisimmat_kuittaukset == null){
+sessionScope.viimeisimmat_kuittaukset = [];
+}}]]></xp:this.beforePageLoad>
+	<xc:navbar
+		title="#{javascript:Toc.tyopistenimi(viewScope.tyopisteid);}">
+	</xc:navbar>
+	<div class="row">
+		<div class="col-lg-1"></div>
+		<div class="col-lg-10">
+			<div style="margin-top:20px;margin-bottom:20px;display:none;" class="loader" id="loader-1">
+			<xp:text escape="true" id="computedField2"
+				style="font-size:26pt;color:rgb(128,0,0);font-weight:bold">
+				<xp:this.value><![CDATA[#{javascript:return "Kuitataan...";}]]></xp:this.value>
+			</xp:text>
+			</div>
+		</div>
+	</div>
+	<xp:panel id="panel1">
+	
+	<div class="row">
+		<div class="col-lg-4">
+		
+			<xc:cc_tyolista></xc:cc_tyolista>
+		</div>
+		<div class="col-lg-4">
+		<div class="panel-heading">
+			<xc:cc_mittari_reaaliaikainen></xc:cc_mittari_reaaliaikainen>
+		</div>
+		<div class="panel-body">
+			<div class="row">
+				<div class="col-lg-4">
+					<xp:div id="button1">
+						<xp:this.styleClass><![CDATA[#{javascript:if("Kuittaus".equals(viewScope.toiminto) && viewScope.kuittauslaajuus == null){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField4">
+							<xp:this.value><![CDATA[#{javascript:return "Kuittaus";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.toiminto = "Kuittaus";
+							
+		sessionScope.put(viewScope.tyopisteid + "palautus",null);
+							sessionScope.put(viewScope.tyopisteid + "peruutus",null);
+sessionScope.put(viewScope.tyopisteid + "kuittaus","Kyllä");
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus",null);
+viewScope.put("kuittauslaajuus",null);
+							
+Toc.getReklamoitava_solutyo().clear();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+
+					<xp:div id="div2">
+								<xp:this.styleClass><![CDATA[#{javascript:if("Kuittaus".equals(viewScope.toiminto) && viewScope.kuittauslaajuus == "sarja"){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+								
+								<xp:text escape="true"
+									id="computedField7">
+									<xp:this.value><![CDATA[#{javascript:return "Kuittaus (koko sarja)";}]]></xp:this.value>
+								</xp:text>
+
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action>
+
+										<xp:actionGroup>
+
+
+											<xp:confirm
+												message="Haluatko siirtyä kuittaamaan koko sarjan valmiiksi? (Viivakoodikenttään voi syöttää minkä tahansa sarjaan kuuluvan oven viivakoodin)">
+											</xp:confirm>
+											<xp:executeScript>
+												<xp:this.script><![CDATA[#{javascript:viewScope.toiminto = "Kuittaus";
+							
+		sessionScope.put(viewScope.tyopisteid + "palautus",null);
+							sessionScope.put(viewScope.tyopisteid + "peruutus",null);
+sessionScope.put(viewScope.tyopisteid + "kuittaus","Kyllä");
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus","sarja");
+viewScope.put("kuittauslaajuus","sarja");
+							
+Toc.getReklamoitava_solutyo().clear();}]]></xp:this.script>
+											</xp:executeScript>
+										</xp:actionGroup>
+									</xp:this.action>
+								</xp:eventHandler>
+							</xp:div>
+					</div>
+				<div class="col-lg-4">
+					<xp:div id="button2">
+						<xp:this.styleClass><![CDATA[#{javascript:if("Peruutus".equals(viewScope.toiminto)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField3">
+							<xp:this.value><![CDATA[#{javascript:return "Peruutus";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.toiminto = "Peruutus";
+							sessionScope.put(viewScope.tyopisteid + "palautus",null);
+							sessionScope.put(viewScope.tyopisteid + "peruutus","Kyllä");
+							sessionScope.put(viewScope.tyopisteid + "kuittaus",null);
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus",null);
+viewScope.put("kuittauslaajuus",null);
+							
+Toc.getReklamoitava_solutyo().clear();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+				<div class="col-lg-4">
+					<xp:div id="div1">
+						<xp:this.styleClass><![CDATA[#{javascript:if("Palautus".equals(viewScope.toiminto)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-info btn-block";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="computedField5">
+							<xp:this.value><![CDATA[#{javascript:return "Palautus";}]]></xp:this.value>
+						</xp:text>
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.toiminto = "Palautus";
+							sessionScope.put(viewScope.tyopisteid + "palautus","Kyllä");
+							sessionScope.put(viewScope.tyopisteid + "peruutus",null);
+							sessionScope.put(viewScope.tyopisteid + "kuittaus","null");
+sessionScope.put(viewScope.tyopisteid + "kuittauslaajuus",null);
+viewScope.put("kuittauslaajuus",null);
+							}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+			</div>
+		</div>
+		<div class="card-header">
+		</div>
+		<div class="card-body">
+		</div>
+		<xp:repeat id="repeat2" rows="30" var="tyyppi">
+			<xp:text escape="true" id="computedField6"
+				value="#{tyyppi}">
+			</xp:text>
+			<xp:this.value><![CDATA[#{javascript:return ["ovi","karmi","kynnys"];}]]></xp:this.value>
+		<xp:inputText id="inputText14"
+				rendered="#{javascript:
+				if('Kuittaus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;
+				;}">
+				<xp:this.attrs>
+					<xp:attr name="placeholder"
+						value="Oven viivakoodi">
+					</xp:attr>
+
+					
+					<xp:attr>
+
+						<xp:this.value><![CDATA[#{javascript:if(tyyppi.equals(sessionScope.cncheloitus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.cncheloitus_viimeisin_kuittausinput == null && "ovi".equals(tyyppi)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.value>
+						<xp:this.name><![CDATA[#{javascript:
+if(tyyppi.equals(sessionScope.cncheloitus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.cncheloitus_viimeisin_kuittausinput == null && "ovi".equals(tyyppi)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.name>
+					</xp:attr>
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText14").getValue();
+
+if(viewScope.get("kuittauslaajuus") == null){
+	var kuittausviesti = Toc.kuittaa_yksi_ovi_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi);
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviesti);
+}
+else{
+	var kuittausviestit = Toc.kuittaa_koko_sarja_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi);
+	for(var i = 0; i < kuittausviestit.size(); ++i){
+		sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviestit.get(i));
+	}
+}
+
+//var kuittausviesti = Toc.kuittaa_yksi_ovi_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi);
+//sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviesti);
+//Toc.getViimeisimmat_kuittaukset().add(0,kuittausviesti);
+getComponent("inputText14").setValue("");
+sessionScope.cncheloitus_viimeisin_kuittausinput = tyyppi;
+facesContext.getExternalContext().redirect(context.getUrl().toString());
+}]]></xp:this.action>
+					<xp:this.script><![CDATA[
+					var x1 = document.getElementById("loader-1");
+//var x2 = document.getElementById("inputText14");
+x1.style.display = "block";
+//x2.style.display = "none";
+]]></xp:this.script>
+				</xp:eventHandler>
+		</xp:inputText>
+
+
+			<xp:inputText id="inputText1"
+			
+				rendered="#{javascript:if('Peruutus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;
+				;}"
+			>
+				<xp:this.attrs>
+					<xp:attr name="placeholder"
+						value="Oven viivakoodi">
+					</xp:attr>
+					
+					<xp:attr>
+
+						<xp:this.value><![CDATA[#{javascript:if(tyyppi.equals(sessionScope.cncheloitus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.cncheloitus_viimeisin_kuittausinput == null && "ovi".equals(tyyppi)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.value>
+						<xp:this.name><![CDATA[#{javascript:
+if(tyyppi.equals(sessionScope.cncheloitus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.cncheloitus_viimeisin_kuittausinput == null && "ovi".equals(tyyppi)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.name>
+					</xp:attr>
+
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText1").getValue();
+var kuittausviesti = Toc.peru_yksi_ovi_viivakoodilla(viivakoodi,viewScope.tyopisteid,tyyppi);
+
+sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + kuittausviesti);
+//Toc.getViimeisimmat_kuittaukset().add(0,kuittausviesti);
+getComponent("inputText14").setValue("");
+sessionScope.cncheloitus_viimeisin_kuittausinput = tyyppi;
+facesContext.getExternalContext().redirect(context.getUrl().toString());
+}]]></xp:this.action>
+					<xp:this.script><![CDATA[
+					var x1 = document.getElementById("loader-1");
+//var x2 = document.getElementById("inputText14");
+x1.style.display = "block";
+//x2.style.display = "none";
+]]></xp:this.script>
+				</xp:eventHandler>
+			</xp:inputText>
+			
+			
+			<xp:inputText id="inputText2"
+			
+				rendered="#{javascript:if('Palautus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;
+				;}"
+			>
+				<xp:this.attrs>
+					<xp:attr name="placeholder"
+						value="Oven viivakoodi">
+					</xp:attr>
+					
+					<xp:attr>
+
+						<xp:this.value><![CDATA[#{javascript:if(tyyppi.equals(sessionScope.cncheloitus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.cncheloitus_viimeisin_kuittausinput == null && "ovi".equals(tyyppi)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.value>
+						<xp:this.name><![CDATA[#{javascript:
+if(tyyppi.equals(sessionScope.cncheloitus_viimeisin_kuittausinput)){
+	return "autofocus";
+}
+if(sessionScope.cncheloitus_viimeisin_kuittausinput == null && "ovi".equals(tyyppi)){
+	return "autofocus";
+}
+return "";
+}]]></xp:this.name>
+					</xp:attr>
+
+				</xp:this.attrs>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:var viivakoodi = getComponent("inputText2").getValue();
+Toc.hae_solutyo(viivakoodi,viewScope.tyopisteid,tyyppi);
+sessionScope.cncheloitus_viimeisin_kuittausinput = tyyppi;
+if(Toc.getReklamoitava_solutyo().size() < 1){
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Viivakoodilla " + viivakoodi + " ei löytynyt työtä!");
+}
+else if(Toc.getPalautusvaiheet(Toc.getReklamoitava_solutyo().get(0)).size() < 1){
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Työllä ei ole palautusvaiheita!");
+}
+
+	getComponent("inputText2").setValue("");
+}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:inputText>
+			</xp:repeat>
+
+
+		<hr></hr>
+	<xc:cc_reklamaatiot>
+		<xc:this.rendered><![CDATA[#{javascript:if('Palautus'.equals(viewScope.toiminto)){
+					return true;
+				}
+				return false;}]]></xc:this.rendered>
+	</xc:cc_reklamaatiot>
+	<xc:cc_tehdyt_tyot></xc:cc_tehdyt_tyot>
+	<xp:repeat id="repeat1" rows="30" var="kuittaus">
+		<xp:this.value><![CDATA[#{javascript:return sessionScope.viimeisimmat_kuittaukset;
+//return Toc.getViimeisimmat_kuittaukset();}]]></xp:this.value>
+		<div class="row">
+			<div class="col-lg-12">
+				<xp:text escape="true" id="computedField1"
+					value="#{kuittaus}">
+				</xp:text>
+			</div>
+		</div>
+	</xp:repeat>
+		</div>
+		<div class="col-lg-4">
+	<xc:cc_reklamaatiot_1></xc:cc_reklamaatiot_1>
+		</div>
+		</div>
+	</xp:panel>
+
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:Toc.blankRefresh();}">
+	</xp:text>
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+			<![CDATA[
+                      XSP.addOnLoad(function(){
+                      setInterval(function(){
+                    XSP.partialRefreshPost("#{id:keepSessionAlive}", {});
+                      }, 600000)
+                      })]]>
+		</xp:this.value>
+	</xp:scriptBlock>
+
+	<xp:panel>
+
+	</xp:panel>
+
+
+</xp:view>

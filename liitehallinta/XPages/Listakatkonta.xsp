@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Listakatkonta - kynnysten alumiinilistojen katkaisulista ja kuittaus
+
+		Bean: Listakatkonta (fi.edux.Listakatkonta). Lista lasketaan tilaussarjojen ovista:
+		Etureuna = kynnyksen pituus, Kulutuslista = kynnyksen pituus - karmityypin vähennys
+		(säännöt luokan alussa). 2-lehtiselle POA:lle vain kulutuslista.
+		Katkoja valitsee tuotantoviikon ja kuittaa rivit katkotuiksi. Kuittaus tallentuu
+		Listakatkonta-dokumenttiin (kuka ja milloin) ja sen voi perua.
+	-->
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.lk_kayttaja = @Name("[CN]", session.getEffectiveUserName());
+	viewScope.lk_kuitatut = "false";
+	viewScope.lk_sarja = "Kaikki";
+	// avataan suoraan kuluva viikko, jos sille on sarjoja
+	viewScope.lk_viikko = Listakatkonta.getKuluva_viikkovalinta();
+	if(!"".equals(viewScope.lk_viikko)){
+		Listakatkonta.hae_viikko(viewScope.lk_viikko);
+	}
+	}]]></xp:this.afterPageLoad>
+
+	<xp:this.resources>
+		<xp:styleSheet href="/listakatkonta.css"></xp:styleSheet>
+	<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+
+	<div class="col-lg-12 lk-page">
+
+		<!-- ================= VALINNAT ================= -->
+		<div class="panel panel-default lk-panel">
+			<div class="panel-body lk-top">
+				<div class="lk-title">Listakatkonta</div>
+
+				<div class="lk-field">
+					<label>Tuotantoviikko</label>
+					<xp:comboBox id="viikko" value="#{viewScope.lk_viikko}" styleClass="form-control input-lg">
+						<xp:selectItem itemLabel="— valitse viikko —" itemValue=""></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Listakatkonta.getViikkovalintalista();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.lk_sarja = "Kaikki";
+Listakatkonta.hae_viikko(viewScope.lk_viikko);}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="lk-user">
+					<xp:text escape="true" value="#{viewScope.lk_kayttaja}"></xp:text>
+				</div>
+			</div>
+		</div>
+
+		<!-- ================= LISTA ================= -->
+		<xp:panel id="lista" styleClass="panel panel-default lk-panel">
+
+			<div class="panel-heading lk-filters">
+				<div class="lk-field">
+					<label>Tilaussarja</label>
+					<xp:comboBox id="sarja" value="#{viewScope.lk_sarja}" styleClass="form-control input-lg">
+						<xp:selectItem itemLabel="Kaikki sarjat" itemValue="Kaikki"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Listakatkonta.getSarjavalintalista();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="lista"></xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="lk-check">
+					<xp:checkBox id="kuitatut" text="Näytä myös katkotut" value="#{viewScope.lk_kuitatut}" checkedValue="true" uncheckedValue="false">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista"></xp:eventHandler>
+					</xp:checkBox>
+				</div>
+
+				<div class="lk-field lk-field-btn">
+					<xp:button id="kuittaaNakyvat" styleClass="btn btn-success btn-lg">
+						<xp:this.value><![CDATA[#{javascript:
+	var n = Listakatkonta.kuitattavia(Listakatkonta.hae_rivit('true'.equals('' + viewScope.lk_kuitatut), viewScope.lk_sarja));
+	if("Kaikki".equals(viewScope.lk_sarja) || viewScope.lk_sarja == null){
+		return "Kuittaa kaikki näkyvät (" + n + ")";
+	}
+	return "Kuittaa sarja katkotuksi (" + n + ")";}]]></xp:this.value>
+						<xp:this.disabled><![CDATA[#{javascript:return Listakatkonta.kuitattavia(Listakatkonta.hae_rivit('true'.equals('' + viewScope.lk_kuitatut), viewScope.lk_sarja)) == 0;}]]></xp:this.disabled>
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+							<xp:this.action><![CDATA[#{javascript:
+	var nakyvat = Listakatkonta.hae_rivit('true'.equals('' + viewScope.lk_kuitatut), viewScope.lk_sarja);
+	Listakatkonta.kuittaa_rivit(nakyvat, viewScope.lk_kayttaja);}]]></xp:this.action>
+							<xp:this.script><![CDATA[return confirm("Kuitataanko kaikki listalla näkyvät avoimet rivit katkotuiksi?");]]></xp:this.script>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<div class="lk-field lk-field-btn">
+					<xp:button value="Päivitä" id="paivita" styleClass="btn btn-default btn-lg">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+							<xp:this.action><![CDATA[#{javascript:Listakatkonta.paivita();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<div class="lk-count">
+					<xp:text escape="true" id="tilanne">
+						<xp:this.value><![CDATA[#{javascript:
+	if("".equals(Listakatkonta.getHaettu_viikko())){
+		return "Valitse tuotantoviikko.";
+	}
+	var t = "Avoinna " + Listakatkonta.getAvoimia() + " / " + Listakatkonta.getRiveja() + " riviä ("
+		+ Listakatkonta.getAvoimia_kpl() + " kpl)";
+	return t;}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</div>
+
+			<xp:panel styleClass="lk-alert" rendered="#{javascript:!''.equals(Listakatkonta.getVirheviesti())}">
+				<xp:text escape="true" value="#{javascript:Listakatkonta.getVirheviesti()}"></xp:text>
+			</xp:panel>
+
+			<xp:panel styleClass="lk-warn" rendered="#{javascript:Listakatkonta.getSaanto_puuttuu_lkm() > 0}">
+				<xp:text escape="true">
+					<xp:this.value><![CDATA[#{javascript:return Listakatkonta.getSaanto_puuttuu_lkm() + " riviä, joiden karmityypille ei ole määritelty vähennystä (merkitty ?). Niitä ei voi kuitata ennen kuin sääntö on lisätty.";}]]></xp:this.value>
+				</xp:text>
+			</xp:panel>
+
+			<div class="lk-table-wrap">
+				<table class="table lk-table">
+					<thead>
+						<tr>
+							<th>Tilaussarja</th>
+							<th>Tilaus / rivi</th>
+							<th>Merkki</th>
+							<th>Karmi / kynnys</th>
+							<th class="num">Etureuna</th>
+							<th class="num">Kulutuslista</th>
+							<th class="num">Kpl</th>
+							<th class="lk-c-action"></th>
+						</tr>
+					</thead>
+					<tbody>
+						<xp:repeat id="rivit" var="r" indexVar="rivi_nro" rows="1000"
+							value="#{javascript:return Listakatkonta.hae_rivit('true'.equals('' + viewScope.lk_kuitatut), viewScope.lk_sarja);}">
+							<tr class="#{javascript:r.getRiviluokka() + (rivi_nro % 2 == 1 ? ' lk-alt' : '')}">
+								<td class="lk-nowrap"><xp:text escape="true" value="#{r.tilaussarja}"></xp:text></td>
+								<td class="lk-nowrap"><xp:text escape="true" value="#{r.tilaus}"></xp:text></td>
+								<td><xp:text escape="true" value="#{r.merkki}"></xp:text></td>
+								<td>
+									<xp:text escape="true" value="#{r.karmityyppi}" styleClass="lk-karmi"></xp:text>
+									<xp:text escape="true" value="#{r.kynnys}" styleClass="lk-sub"></xp:text>
+								</td>
+								<td class="num lk-mitta"><xp:text escape="true" value="#{r.etureuna_teksti}"></xp:text></td>
+								<td class="num">
+									<xp:text escape="true" value="#{r.mitta_teksti}" styleClass="lk-mitta"></xp:text>
+									<xp:text escape="true" value="#{r.laskenta}" styleClass="lk-calc"></xp:text>
+								</td>
+								<td class="num lk-kpl"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
+								<td class="lk-c-action">
+									<xp:button value="Katkottu" id="kuittaa" styleClass="btn btn-success btn-lg lk-btn"
+										rendered="#{javascript:!r.isKuitattu() &amp;&amp; !r.isSaanto_puuttuu()}">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+											<xp:this.action><![CDATA[#{javascript:Listakatkonta.kuittaa(r, viewScope.lk_kayttaja);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+									<xp:panel rendered="#{javascript:r.isKuitattu()}" styleClass="lk-done">
+										<span class="glyphicon glyphicon-ok"></span>
+										<xp:text escape="true" value="#{r.kuittaustieto}" styleClass="lk-done-text"></xp:text>
+										<xp:button value="Peru" id="peru" styleClass="btn btn-default btn-lg lk-undo">
+											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+												<xp:this.action><![CDATA[#{javascript:Listakatkonta.peru_kuittaus(r, viewScope.lk_kayttaja);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+									</xp:panel>
+								</td>
+							</tr>
+						</xp:repeat>
+					</tbody>
+				</table>
+			</div>
+
+			<xp:panel styleClass="lk-empty"
+				rendered="#{javascript:!''.equals(Listakatkonta.getHaettu_viikko()) &amp;&amp; Listakatkonta.getAvoimia() == 0 &amp;&amp; Listakatkonta.getRiveja() > 0 &amp;&amp; !'true'.equals('' + viewScope.lk_kuitatut)}">
+				Kaikki viikon listat on katkottu.
+			</xp:panel>
+			<xp:panel styleClass="lk-empty"
+				rendered="#{javascript:!''.equals(Listakatkonta.getHaettu_viikko()) &amp;&amp; Listakatkonta.getRiveja() == 0}">
+				Viikon sarjoissa ei ole ovia, joille katkotaan lista.
+			</xp:panel>
+		</xp:panel>
+
+	</div>
+
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+</xp:view>

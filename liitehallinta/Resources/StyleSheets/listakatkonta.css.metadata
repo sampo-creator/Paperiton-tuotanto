@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="131e" sequence="10" unid="EDC764CFB2B5B47CC2258EBA003DF566">
+<created><datetime>20261125T131645,18+02</datetime></created>
+<modified><datetime>20261125T141134,07+02</datetime></modified>
+<revised><datetime>20261125T141134,06+02</datetime></revised>
+<lastaccessed><datetime>20261125T141134,07+02</datetime></lastaccessed>
+<addedtofile><datetime>20261125T131645,21+02</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$MimeType" sign="true"><text>text/css</text></item>
+<item name="$Flags"><text>34C=Q</text></item>
+<item name="$MimeCharSet" sign="true"><text>UTF-8</text></item>
+<item name="$TITLE" sign="true"><text>listakatkonta.css</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>listakatkonta.css</text></item></note>

@@ -1,0 +1,1859 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.data>
+		<xp:dominoView var="lavat_view3" viewName="lavasijoitusbylavaid">
+		</xp:dominoView>
+		<xp:dominoView var="lavat_view" viewName="lavasijoitusbyoviid">
+		</xp:dominoView>
+		<xp:dominoView var="lavat_view2" viewName="lavatbytilausnumero">
+		</xp:dominoView>
+	</xp:this.data>
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:viewScope.modalMessage = null;
+}]]></xp:this.beforePageLoad>
+
+	<xc:navbar title="#{javascript:To.tyopistenimi(To.getValittupiste());}">
+	</xc:navbar>
+	<div class="row">
+		<div class="col-lg-1"></div>
+		<div class="col-lg-2">
+			<xp:comboBox id="comboBox3" value="#{To.valittupiste}">
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		//Käyttäjän omat pisteet
+		return To.getKayttajapisteet();
+} else {
+	return To.getSuodatus_tyopiste();
+}}]]></xp:this.value>
+				</xp:selectItems>
+				<xp:selectItem itemLabel="Valitse työpiste" itemValue="Valitse">
+				</xp:selectItem>
+
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+				</xp:eventHandler>
+			</xp:comboBox>
+
+			<xp:checkBox text="Näytä valmiit" id="checkBox1"
+				value="#{Kayttaja.naytavalmiit}" checkedValue="1">
+				<xp:this.uncheckedValue><![CDATA[#{javascript:return "";}]]></xp:this.uncheckedValue>
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+				</xp:eventHandler>
+			</xp:checkBox>
+
+			<xp:comboBox id="comboBox13"
+				value="#{sessionScope.viivakoodikuittaus_tyontekija}" rendered="false">
+
+				<xp:selectItem itemLabel="Valitse työntekijä"
+					itemValue="">
+				</xp:selectItem>
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return @DbColumn("","tyontekijalista",5);}]]></xp:this.value>
+				</xp:selectItems>
+
+			</xp:comboBox>
+			<xp:inputText id="inputText14">
+				<xp:this.attrs>
+					<xp:attr name="placeholder"
+						value="Oven viivakoodi">
+					</xp:attr>
+				</xp:this.attrs>
+
+			</xp:inputText>
+			<xp:button value="Kuittaa viivakoodilla" id="button26"
+				styleClass="btn btn-sm btn-block">
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="partial" refreshId="alert_panel">
+					<xp:this.action><![CDATA[#{javascript:var vts = To.getValittusarja();
+var vt = To.getValittutilaus();
+var vth = To.getHaku(); 
+
+var viivakoodi = getComponent("inputText14").getValue();
+//var kuittaaja = getComponent("comboBox13").getValue();
+var kuittausviesti = To.kuittaa_tyo_viivakoodilla(viivakoodi,"","");
+viewScope.modalMessage = kuittausviesti;
+getComponent("inputText14").setValue("");
+
+To.setValittusarja(vts);
+To.setValittutilaus(vt);
+To.setHaku(vth);
+}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+			<xp:panel id="alert_panel">
+				<xp:panel id="panel34">
+					<xp:panel>
+						<xp:this.rendered><![CDATA[#{javascript:if(viewScope.modalMessage != null){
+		if(viewScope.modalMessage.indexOf("onnistui") > -1){
+			return true;
+		}
+}
+return false;}]]></xp:this.rendered>
+						<xp:text escape="false" id="computedField21">
+							<xp:this.value><![CDATA[#{javascript:
+			
+			var ovitunniste = viewScope.modalMessage.substring(viewScope.modalMessage.indexOf("|") + 1,viewScope.modalMessage.length);
+			var tag = "";
+tag += "<script>";
+tag += "alert(\"Kuittaus onnistui " + ovitunniste + "\");";
+tag += "window.location.href = \"https://pronet.edux.fi/edux/tuotanto.nsf/tyopiste.xsp\";";
+tag += "</script>";
+}]]></xp:this.value>
+						</xp:text>
+					</xp:panel>
+
+					<xp:panel>
+						<xp:this.rendered><![CDATA[#{javascript:if("tyontekija_virheellinen".equals(viewScope.modalMessage)){
+	return true;
+}
+return false;
+}]]></xp:this.rendered>
+						<script>
+							alert("Valitse työntekijä ennen kuittausta!");
+							window.location.href = "https://pronet.edux.fi/edux/tuotanto.nsf/tyopiste.xsp";
+						</script>
+					</xp:panel>
+
+					<xp:panel>
+						<xp:this.rendered><![CDATA[#{javascript:if("viivakoodilla_ei_loytynyt_tyota".equals(viewScope.modalMessage)){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+						<script>
+							alert("Viivakoodilla ei löytynyt työtä");
+							window.location.href = "https://pronet.edux.fi/edux/tuotanto.nsf/tyopiste.xsp";
+						</script>
+					</xp:panel>
+					<xp:panel>
+						<xp:this.rendered><![CDATA[#{javascript:if("muu_virhe".equals(viewScope.modalMessage)){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+						<script>
+							alert("Virhe kuittauksen yhteydessä. Kuitattavaa työtä ei löytynyt.");
+							window.location.href =
+							"https://pronet.edux.fi/edux/tuotanto.nsf/tyopiste.xsp";
+		</script>
+					</xp:panel>
+				</xp:panel>
+				
+			</xp:panel>
+
+		</div>
+		<div class="col-lg-1">
+			<xp:link escape="true" text="" id="link4" styleClass="btn btn-md btn-default">
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kayttaja.setValittupiste(To.getValittupiste());
+Kayttaja.Tallenna();
+viewScope.naytapiste = null;}]]></xp:this.action>
+				</xp:eventHandler>
+
+				<i class="fa fa-save fa-lg"></i>
+			</xp:link>
+
+		</div>
+		<div class="col-lg-3 text-center">
+			<ul class="pagination">
+				<li>
+					<xp:link escape="true" id="link2" text=" ">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.miinusviikko()}]]></xp:this.action>
+						</xp:eventHandler>
+						<span aria-hidden="true">&#171;</span>
+					</xp:link>
+				</li>
+				<li class="active">
+					<xp:link escape="true" text="#{javascript:To.getValittuvko();}"
+						id="link7">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.resetviikko();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:link>
+				</li>
+				<li>
+					<xp:link escape="true" id="link3" text=" ">
+
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.plusviikko()}]]></xp:this.action>
+						</xp:eventHandler>
+						<span aria-hidden="true">&#187;</span>
+					</xp:link>
+				</li>
+			</ul>
+		</div>
+		<div class="col-lg-1"></div>
+		<div class="col-lg-2">
+
+
+
+			<div class="row">
+				<div class="col-lg-12">
+					<xp:comboBox id="comboBox6" value="#{To.valittusarja}">
+						<xp:selectItem itemLabel="Kaikki tuotantosarjat"
+							itemValue="Kaikki">
+						</xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:
+						var naytavalmiit = "1".equals(Kayttaja.getNaytavalmiit());
+						
+						return To.tuotantosarjalista(naytavalmiit);}]]></xp:this.value>
+						</xp:selectItems>
+
+						<xp:eventHandler event="onchange" submit="true"
+							refreshMode="partial" refreshId="repeat2">
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+			</div>
+
+
+			<div class="row">
+				<div class="col-lg-12">
+					<xp:comboBox id="comboBox1" value="#{To.valittupolku}">
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:To.getPolkulista()}]]></xp:this.value>
+						</xp:selectItems>
+
+						<xp:selectItem itemLabel="HDF- kaikki" itemValue="HDF- kaikki">
+						</xp:selectItem>
+
+						<xp:selectItem itemLabel="Kaikki tuoteryhmät"
+							itemValue="Valitse">
+						</xp:selectItem>
+						<xp:eventHandler event="onchange" submit="true"
+							refreshMode="complete">
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-lg-12">
+					<div class="input-group">
+						<xp:inputText id="inputText2" styleClass="form-control"
+							value="#{To.haku}">
+							<xp:this.attrs>
+								<xp:attr name="placeholder" value="Hae hakusanalla...">
+								</xp:attr>
+							</xp:this.attrs>
+
+							<xp:eventHandler event="onchange" submit="true"
+								refreshMode="complete">
+							</xp:eventHandler>
+						</xp:inputText>
+						<div class="input-group-btn">
+							<xp:button value="Hae" id="button12" styleClass="btn-primary">
+								<!--						<i class="fa fa-search fa-lg" />-->
+								<xp:eventHandler event="onclick" submit="true"
+									refreshMode="complete">
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<xp:div id="polkudiv">
+
+
+		<div class="row">
+			<div class="col-lg-1"></div>
+			<div class="col-lg-9">
+				<xp:div>
+					<xp:this.rendered><![CDATA[#{javascript:var ehto1 = ((!"".equals(To.getValittusarja())) || (!"".equals(To.getValittutilaus())) || (!"".equals(To.getHaku())));
+var ehto2 = !"Kaikki".equals(To.getValittusarja());
+if(ehto1 && ehto2){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+					<xp:button value="Näytä kaikki" id="button10"
+						styleClass="btn-primary btn-sm">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:To.setValittutilaus("");
+To.setValittusarja("");
+To.setHaku("");}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</xp:div>
+
+				<xp:repeat id="repeat1" rows="30"
+					value="#{javascript:return To.reklamaatiolista();}" var="rekku">
+					<div class="row">
+						<div class="col-sm-12">
+							<div
+								class="panel panel-default panel-body">
+								<span class="text-muted pull-right">
+									Reklamaatio
+									<xp:label value="#{rekku.pvm}"
+										id="label9" style="margin-left:5.0px">
+									</xp:label>
+									<xp:label
+										value="#{rekku.palauttaja}" id="label10"
+										style="margin-left:5.0px">
+									</xp:label>
+								</span>
+								<xp:label id="label8">
+									<xp:this.value><![CDATA[#{javascript:var tsid = rekku.getSarjaid();
+var txt = To.sarjaotsikko_kappalemaaralla(tsid);
+ 
+
+var era = To.getEracache().get(rekku.getTilausid());
+if (era!=null) {
+txt+= ": " + era.getKuvaus();
+}
+return txt;}]]></xp:this.value>
+								</xp:label>
+
+								<xp:label value="#{rekku.ovinumero}"
+									id="label7" style="font-weight:bold;margin-left:5.0px">
+								</xp:label>
+								<xp:label id="label11"
+									style="font-weight:bold;margin-left:5.0px">
+									<xp:this.value><![CDATA[#{javascript:return rekku.getKpl().toFixed(0) + " kpl";}]]></xp:this.value>
+								</xp:label>
+								<hr></hr>
+								<div class="row">
+									<div class="col-sm-6">
+										<xp:text escape="true"
+											id="computedField16" style="font-weight:bold">
+											<xp:this.value><![CDATA[#{javascript:return "Vaadittavat kuittaukset:";}]]></xp:this.value>
+										</xp:text>
+										<xp:repeat id="repeat10"
+											rows="30"
+											value="#{javascript:return rekku.kuittauslista(To);}"
+											var="rekkukuittaus">
+											<xp:text escape="true"
+												id="computedField14"
+												value="#{javascript:return rekkukuittaus;}">
+											</xp:text>
+											<br />
+										</xp:repeat>
+									</div>
+									<div class="col-sm-6">
+										<xp:panel
+											id="rekkukommenttipanel">
+											<div class="row">
+												<div class="col-sm-6">
+													<xp:inputTextarea
+														id="inputText1">
+														<xp:this.attrs>
+															<xp:attr
+																name="placeholder" value="kommentti">
+															</xp:attr>
+														</xp:this.attrs>
+													</xp:inputTextarea>
+												</div>
+												<div class="col-sm-6">
+													<xp:button
+														value="Tallenna kommentti" id="button18"
+														styleClass="btn btn-sm btn-success">
+
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="partial"
+															refreshId="rekkukommenttipanel">
+															<xp:this.action>
+
+																<xp:actionGroup>
+																	<xp:confirm
+																		message="Tallennetaanko kommentti?">
+																	</xp:confirm>
+																	<xp:executeScript>
+																		<xp:this.script><![CDATA[#{javascript:var reklamaatiokommentti = getComponent("inputText1").value;
+										rekku.lisaa_kommentti(reklamaatiokommentti, To);
+										getComponent("inputText1").setValue("");
+										}]]></xp:this.script>
+																	</xp:executeScript>
+																</xp:actionGroup>
+															</xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+												</div>
+											</div>
+											<hr></hr>
+											<xp:repeat id="repeat11"
+												rows="30" value="#{javascript:return rekku.getKommentit();}"
+												var="rekkukommentti">
+												<div class="row">
+													<div
+														class="col-sm-12">
+														<xp:text
+															escape="true" id="computedField15"
+															value="#{rekkukommentti}">
+														</xp:text>
+													</div>
+												</div>
+											</xp:repeat>
+										</xp:panel>
+									</div>
+								</div>
+								<hr></hr>
+								<xp:label value="#{rekku.syy}"
+									id="label5">
+								</xp:label>
+								<xp:button value="Valmis" id="button14"
+									styleClass="btn-primary btn-sm" style="margin-left:7.0px">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:rekku.kuittaa(To.getValittupiste());}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:button>
+							</div>
+						</div>
+					</div>
+				</xp:repeat>
+
+				<div class="row">
+					<xp:repeat id="repeat2" rows="100" var="paiva">
+						<xp:this.value><![CDATA[#{javascript:var naytavalmiit = "1".equals(Kayttaja.getNaytavalmiit());
+if(To.on_pakkausvaihe()){
+	naytavalmiit = true;
+}
+return To.tyopisteviikkolista(naytavalmiit,false).entrySet();}]]></xp:this.value>
+						<div class="row">
+							<div class="col-sm-12">
+								<xp:text escape="false"
+									id="computedField5">
+									<xp:this.value><![CDATA[#{javascript:
+var otsikko = paiva.getKey();
+//var kpl = To.paivakplyht2(paiva.getValue());
+//var kpl = To.paivakplyht(paiva.getValue());
+//if("Kaikki".equals(To.getValittusarja()) || "".equals(To.getValittusarja())){
+//return otsikko + " (" + kpl.toFixed(0)+ " kpl)";
+//}
+//else{
+return otsikko;
+//}
+
+
+}]]></xp:this.value>
+								</xp:text>
+							</div>
+						</div>
+						<table class="table table-condensed">
+
+							<xp:repeat id="repeat3" rows="100"
+								var="tyoera" value="#{javascript:return paiva.getValue();}">
+								<xp:panel>
+									<xp:this.rendered><![CDATA[#{javascript:
+
+if(!naytavalmiit){
+	return tyoera.aktiivinen();
+}
+
+return true;}]]></xp:this.rendered>
+									<tr>
+										<td>
+											<xp:text escape="false"
+												id="computedField4">
+												<xp:this.value><![CDATA[#{javascript:var txt = "<i class=\"fa fa-square fa-lg";
+var lisatyyli="";
+if (tyoera.getTila().equals("Aloitettu")) {
+	lisatyyli =" text-warning"
+}
+if (tyoera.getTila().equals("Valmis")) {
+	lisatyyli =" text-success"
+}
+if (tyoera.getKeskeytetty() != null) {
+	lisatyyli =" text-danger"
+}
+return txt + lisatyyli + "\"></i>";
+
+
+}]]></xp:this.value>
+											</xp:text>
+										</td>
+										<td>
+											<xp:repeat id="repeat8"
+												rows="30"
+												value="#{javascript:return To.hae_keskeytyskommentit(tyoera.getOviid());}"
+												var="kekeytyskommentti">
+												<div class="row">
+													<div class="col">
+														<xp:text
+															escape="true" id="computedField9"
+															value="#{javascript:return kekeytyskommentti}"
+															style="font-weight:bold;color:rgb(255,0,0);font-size:10pt">
+
+														</xp:text>
+													</div>
+												</div>
+											</xp:repeat>
+											<xp:label id="label2">
+												<xp:this.value><![CDATA[#{javascript:var otsikkoteksti = To.tyopolkunimi(tyoera.getTuotantopolkuid()) +": "+ To.haeTehtavanimi(tyoera.getTuotantopolkuid(),tyoera.getTuotantostepid());
+return otsikkoteksti;}]]></xp:this.value>
+											</xp:label>
+											<br />
+											<xp:label id="label1"
+												styleClass="btn btn-link"
+												style="color:rgb(0,0,0);font-size:12pt;padding-left:0px;padding-top:0px;">
+												<xp:this.value><![CDATA[#{javascript:var tsid = tyoera.getTuotantosarjaid();
+return "Sarja: "+ To.sarjaotsikko_kappalemaaralla(tsid);}]]></xp:this.value>
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:if("Kaikki".equals(To.getValittusarja()) || "".equals(To.getValittusarja())){
+	To.setValittusarja(tyoera.getTuotantosarjaid());
+}
+else{
+	To.setValittusarja("Kaikki");
+}
+}]]></xp:this.action>
+													<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+												</xp:eventHandler>
+											</xp:label>
+											<br />
+
+											<xp:panel>
+												<xp:this.rendered><![CDATA[#{javascript:if("Kaikki".equals(To.getValittusarja())){
+	return false;
+}
+if("".equals(To.getValittusarja())){
+	return false;
+}
+return true;
+}]]></xp:this.rendered>
+												<xp:label id="label6">
+													<xp:this.value><![CDATA[#{javascript:return tyoera.getOvinumero() + " " + tyoera.getKpl().toFixed(0)+" kpl";}]]></xp:this.value>
+
+												</xp:label>
+												<br />
+
+												<xp:label id="label3">
+
+													<xp:this.value><![CDATA[#{javascript:var era = To.getEracache().get(tyoera.getTilausid());
+if (era!=null) {
+return "Merkki: " + era.getKuvaus();
+}}]]></xp:this.value>
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:To.setValittutilaus(tyoera.getTilausid());}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:label>
+												<xp:panel>
+													<!--
+														
+														<xp:inputText id="inputText66"> <xp:this.attrs> <xp:attr
+														name="placeholder" value="Nimikirjaimet"> </xp:attr>
+														</xp:this.attrs> </xp:inputText>
+													-->
+													<xp:text
+														escape="true" id="computedField17">
+														<xp:this.value><![CDATA[#{javascript:if(Kayttaja.getNimi().contains("Trukki")){
+	if(getComponent("inputText66").getValue() == null || "".equals(getComponent("inputText66").getValue())){
+		getComponent("inputText66").setValue("Vuorela Juho");
+	}
+}}]]></xp:this.value>
+													</xp:text>
+													<xp:comboBox
+														id="inputText66">
+
+														<xp:selectItem
+															itemLabel="Valitse työntekijä" itemValue="">
+														</xp:selectItem>
+														<xp:selectItems>
+															<xp:this.value><![CDATA[#{javascript:return @DbColumn("","tyontekijalista",5);}]]></xp:this.value>
+														</xp:selectItems>
+
+													</xp:comboBox>
+													<xp:text
+														escape="true" id="computedField1"
+														style="font-weight:bold;color:rgb(255,0,0);font-style:italic">
+														<xp:this.value><![CDATA[#{javascript:return "Nimikirjaimet pakolliset kun kuittaat rivejä valmiiksi, teet palautuksen, keskeytyksen tai lisäät kommentin!";}]]></xp:this.value>
+													</xp:text>
+												</xp:panel>
+
+												<xp:comboBox
+													id="comboBox2" styleClass="input-sm">
+													<xp:this.rendered><![CDATA[#{javascript:if ("Aloitettu".equals(tyoera.getTila())){
+	return (!To.getKuittausmerkit(tyoera).isEmpty());
+} else {
+return false;
+}}]]></xp:this.rendered>
+													<xp:selectItem
+														itemLabel="Valitse kone">
+													</xp:selectItem>
+													<xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:To.getKuittausmerkit(tyoera);}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+												<xp:div
+													styleClass="input-group input-group-sm">
+													<xp:this.rendered><![CDATA[#{javascript:return ("Aloitettu".equals(tyoera.getTila()));}]]></xp:this.rendered>
+
+													<xp:inputText
+														id="inputText3" rendered="false" required="true">
+														<xp:this.attrs>
+															<xp:attr
+																name="placeholder" value="Nimik.">
+															</xp:attr>
+														</xp:this.attrs>
+													</xp:inputText>
+												</xp:div>
+											</xp:panel>
+
+										</td>
+
+										<xp:panel>
+											<xp:this.rendered><![CDATA[#{javascript:if("Kaikki".equals(To.getValittusarja())){
+	return false;
+}
+if("".equals(To.getValittusarja())){
+	return false;
+}
+return true;
+}]]></xp:this.rendered>
+											<td>
+
+
+												<xp:div
+													styleClass="input-group input-group-sm">
+													<xp:this.rendered><![CDATA[#{javascript:return ("Aloitettu".equals(tyoera.getTila()) || To.on_vastaanottovaihe());}]]></xp:this.rendered>
+
+													<xp:button
+														value="Koko sarja valmis" id="button6"
+														styleClass="btn-success btn-sm btn-block"
+														rendered="#{javascript:return !To.on_pakkausvaihe();}">
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:var nimmari = getComponent("inputText66").getValue();
+if (!To.getKuittausmerkit(tyoera).isEmpty()){
+	var kone = getComponent("comboBox2").getValue();
+	tyoera.Kuittaasarja(nimmari,kone);
+} 
+else {
+	tyoera.Kuittaasarja(nimmari);
+}
+
+getComponent("inputText66").setValue("");
+}]]></xp:this.action>
+
+															<xp:this.script><![CDATA[
+if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}
+
+]]></xp:this.script>
+														</xp:eventHandler>
+													</xp:button>
+												</xp:div>
+												<xp:div
+													styleClass="input-group input-group-sm">
+													<xp:this.rendered><![CDATA[#{javascript:if("Aloitettu".equals(tyoera.getTila()) && !To.on_pakkausvaihe()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+													<xp:button
+														value="Koko tilaus valmis" id="button16"
+														styleClass="btn-success btn-sm btn-block">
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:var nimmari = getComponent("inputText66").getValue();
+if (!To.getKuittausmerkit(tyoera).isEmpty()){
+var kone = getComponent("comboBox2").getValue();
+tyoera.Kuittaatilaus(nimmari,kone);
+} else {
+tyoera.Kuittaatilaus(nimmari);
+}
+
+getComponent("inputText66").setValue("");
+}]]></xp:this.action>
+															<xp:this.script><![CDATA[if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}]]></xp:this.script>
+														</xp:eventHandler>
+													</xp:button>
+
+												</xp:div>
+												<xp:div
+													styleClass="input-group input-group-sm">
+													<xp:this.rendered><![CDATA[#{javascript:if("Aloitettu".equals(tyoera.getTila()) && !To.on_pakkausvaihe()){
+	return true;
+}
+if(To.on_vastaanottovaihe()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+													<xp:div>
+														<xp:button
+															value="Rivi valmis" id="button2"
+															styleClass="btn-success btn-sm btn-block">
+															<xp:eventHandler
+																event="onclick" submit="true" refreshMode="complete">
+																<xp:this.action><![CDATA[#{javascript:var nimmari = getComponent("inputText66").getValue();
+if (!To.getKuittausmerkit(tyoera).isEmpty()){
+var kone = getComponent("comboBox4").getValue();
+tyoera.Kuittaa(nimmari,kone);
+} else {
+tyoera.Kuittaa(nimmari);
+}
+
+getComponent("inputText66").setValue("");
+}]]></xp:this.action>
+																<xp:this.script><![CDATA[if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}]]></xp:this.script>
+															</xp:eventHandler>
+														</xp:button>
+													</xp:div>
+
+												</xp:div>
+												<xp:div
+													styleClass="input-group input-group-sm">
+													<xp:this.rendered><![CDATA[#{javascript:if("Aloitettu".equals(tyoera.getTila()) && !To.on_pakkausvaihe()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+													<xp:div>
+														<xp:this.rendered><![CDATA[#{javascript:if("Aloitettu".equals(tyoera.getTila()) && !To.on_pakkausvaihe()){
+	if(tyoera.getKpl() > 1){
+		return true;
+	}
+}
+return false;}]]></xp:this.rendered>
+
+														<xp:comboBox
+															id="comboBox5"
+															defaultValue="#{javascript:return tyoera.getValmiina_kpl_string();}">
+															<xp:selectItems>
+																<xp:this.value><![CDATA[#{javascript:var limit = tyoera.getKpl();
+options = [];
+for(var i = 0; i  < tyoera.getKpl(); ++i){
+	var selite = "Valmiina " + i.toString();
+	options.push(selite + "|" + i.toString());
+}
+return options;}]]></xp:this.value>
+															</xp:selectItems>
+														</xp:comboBox>
+														<xp:text
+															escape="true" id="computedField10">
+
+															<xp:this.value><![CDATA[#{javascript:return "Kuitattu valmiiksi " + tyoera.getValmiina_kpl_string() + "kpl";}]]></xp:this.value>
+															<xp:this.rendered><![CDATA[#{javascript:if(tyoera.getValmiina_kpl() > 0){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+														</xp:text>
+														<xp:button
+															value="Rivi osittain valmis" id="button15"
+															styleClass="btn-success btn-sm  btn-block">
+															<xp:eventHandler
+																event="onclick" submit="true" refreshMode="complete">
+																<xp:this.action><![CDATA[#{javascript:
+kpl = getComponent("comboBox5").getValue();
+nimmari = getComponent("inputText66").getValue();
+kpl = parseInt(kpl);
+if (!To.getKuittausmerkit(tyoera).isEmpty()){
+var kone = getComponent("comboBox2").getValue();
+tyoera.Kuittaa_osittainen(nimmari,kone,kpl);
+} else {
+tyoera.Kuittaa_osittainen(nimmari,kpl);
+}
+To.osittainen_palautus_valimuistissa(tyoera.getId(), kpl);
+
+getComponent("inputText66").setValue("");
+}]]></xp:this.action>
+																<xp:this.script><![CDATA[if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}]]></xp:this.script>
+															</xp:eventHandler>
+														</xp:button>
+													</xp:div>
+												</xp:div>
+											</td>
+											<td>
+												<xp:panel>
+													<xp:this.rendered><![CDATA[#{javascript:if(tyoera.getKeskeytetty() == null && !To.on_vastaanottovaihe()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+													<xp:button
+														value="Aloita koko sarja" id="button5"
+														styleClass="btn-warning btn-sm btn-block">
+														<xp:this.rendered><![CDATA[#{javascript:return ("".equals(tyoera.getTila()));}]]></xp:this.rendered>
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:tyoera.Aloitasarja();}]]></xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+													<xp:button
+														value="Aloita rivi" id="button1"
+														styleClass="btn-warning btn-sm btn-block">
+														<xp:this.rendered><![CDATA[#{javascript:return ("".equals(tyoera.getTila()));}]]></xp:this.rendered>
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:tyoera.Aloita();}]]></xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+												</xp:panel>
+												<xp:comboBox
+													id="comboBox4" styleClass="input-sm">
+													<xp:this.rendered><![CDATA[#{javascript:if ("Aloitettu".equals(tyoera.getTila())){
+	return (!To.getKuittausmerkit(tyoera).isEmpty());
+} else {
+return false;
+}}]]></xp:this.rendered>
+													<xp:selectItem
+														itemLabel="Valitse kone">
+													</xp:selectItem>
+													<xp:selectItems>
+														<xp:this.value><![CDATA[#{javascript:To.getKuittausmerkit(tyoera);}]]></xp:this.value>
+													</xp:selectItems>
+												</xp:comboBox>
+
+												<xp:button
+													value="Peru kuittaus" id="button3"
+													styleClass="btn-danger btn-sm btn-block">
+													<xp:this.rendered><![CDATA[#{javascript:return ("Valmis".equals(tyoera.getTila()));
+
+
+}]]></xp:this.rendered>
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:tyoera.Perukuittaus();}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+												<xp:button
+													value="Peru aloitus" id="button4"
+													styleClass="btn-danger btn-sm btn-block">
+													<xp:this.rendered><![CDATA[#{javascript:return ("Aloitettu".equals(tyoera.getTila()));
+}]]></xp:this.rendered>
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:tyoera.Perualoitus();}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+												<xp:repeat id="repeat4"
+													rows="30" value="#{javascript:tyoera.getKommentit();}"
+													var="mr">
+													<div class="row">
+														<div
+															class="col-12">
+															<xp:label
+																value="#{javascript:return mr;}" id="label4"
+																styleClass="ml-2 mr-2 small text-muted">
+															</xp:label>
+
+														</div>
+													</div>
+												</xp:repeat>
+												<xp:panel>
+													<xp:this.rendered><![CDATA[#{javascript:if(!To.on_pakkausvaihe() && !To.on_vastaanottovaihe()){
+return true;
+}
+return false;}]]></xp:this.rendered>
+													<xp:div
+														styleClass="row">
+														<div
+															class="col-sm-12">
+															Kommentti
+														</div>
+													</xp:div>
+													<xp:div
+														styleClass="row">
+
+														<div
+															class="col-sm-12">
+															<xp:inputTextarea
+																id="inputTextarea1" value="#{tyoera.kommentti}" rows="3"
+																styleClass="input-sm">
+															</xp:inputTextarea>
+														</div>
+													</xp:div>
+
+													<xp:button
+														value="Keskeytä" id="button7"
+														styleClass="btn-danger btn-sm btn-block"
+														rendered="#{javascript:return (tyoera.getKeskeytetty()==null);}">
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:
+													var nimmari = getComponent("inputText66").getValue();
+													tyoera.Keskeyta(nimmari);
+													getComponent("inputText66").setValue("");
+													}]]></xp:this.action>
+															<xp:this.script><![CDATA[if(XSP.getElementById('#{id:inputText66}').value == "" && XSP.getElementById('#{id:inputTextarea1}').value == ""){
+	alert("Nimikirjaimet ja kommentti puuttuu!");
+}
+else if(XSP.getElementById('#{id:inputTextarea1}').value == ""){
+	alert("Kommentti puuttuu!");
+}
+else if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}]]></xp:this.script>
+														</xp:eventHandler>
+													</xp:button>
+													<xp:button
+														value="Tallenna kommentti" id="button8"
+														styleClass="btn-primary btn-sm btn-block"
+														rendered="#{javascript:return (tyoera.getKeskeytetty()!=null);}">
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:
+													var nimmari = getComponent("inputText66").getValue();
+tyoera.lisaaKommentti(nimmari);
+
+getComponent("inputText66").setValue("");
+}]]></xp:this.action>
+															<xp:this.script><![CDATA[if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}]]></xp:this.script>
+														</xp:eventHandler>
+													</xp:button>
+													<xp:button
+														value="Jatka työtä" id="button9"
+														styleClass="btn-danger btn-sm btn-block"
+														rendered="#{javascript:return (tyoera.getKeskeytetty()!=null);}">
+														<xp:eventHandler
+															event="onclick" submit="true" refreshMode="complete">
+															<xp:this.action><![CDATA[#{javascript:tyoera.Jatka();}]]></xp:this.action>
+														</xp:eventHandler>
+													</xp:button>
+
+												</xp:panel>
+											</td>
+											<td><xp:div
+													id="lavasijoituspanel">
+													<xp:this.rendered><![CDATA[#{javascript:if("Aloitettu".equals(tyoera.getTila()) && To.on_pakkausvaihe()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+													<div class="row">
+														<div
+															class="col-lg-3">
+															<xp:text
+																escape="true" id="computedField2"
+																style="font-weight:bold">
+																<xp:this.value><![CDATA[#{javascript:return "Lava";}]]></xp:this.value>
+															</xp:text>
+														</div>
+														<div
+															class="col-lg-3">
+															<xp:text
+																escape="true" id="computedField7"
+																style="font-weight:bold">
+																<xp:this.value><![CDATA[#{javascript:return "Ovia (kpl)";}]]></xp:this.value>
+															</xp:text>
+														</div>
+													</div>
+													<hr></hr>
+													<xp:repeat
+														id="repeat5" rows="30" var="lavasijoitus">
+
+														<xp:this.value><![CDATA[#{javascript:return To.hae_lavasijoitukset(tyoera.getOviid());
+//return lavat_view.getAllDocumentsByKey(tyoera.getOviid(), true);}]]></xp:this.value>
+														<xp:panel
+															rendered="#{javascript:return !lavasijoitus.getUniversalID().equals(viewScope.muokattava_lavasijoitus)}">
+
+
+															<div
+																class="row">
+																<div
+																	class="col-lg-3">
+																	<xp:comboBox
+																		id="comboBox8" value="#{lavasijoitus.lava}"
+																		readonly="true">
+
+																		<xp:selectItem
+																			itemLabel="Valitse lava" itemValue="">
+																		</xp:selectItem>
+																		<xp:selectItems>
+																			<xp:this.value><![CDATA[#{javascript:
+																	
+																	var lavavalintalista = [];
+																	var lavavalintalistadc = lavat_view2.getAllDocumentsByKey(tyoera.hae_tilausnumero_pitka(),true);
+																	var lavavalintalistadoc = lavavalintalistadc.getFirstDocument();
+																	var lavavalintalistadoc_next = null;
+																	while(lavavalintalistadoc != null){
+																		var lavanimi = lavavalintalistadoc.getItemValueString("lavanumero");
+																		var lavaunid = lavavalintalistadoc.getItemValueString("id");
+																		lavavalintalista.push(lavanimi + "|" + lavaunid);
+																		lavavalintalistadoc = lavavalintalistadc.getNextDocument(lavavalintalistadoc);
+																	}
+																	return lavavalintalista;
+																	
+																	}]]></xp:this.value>
+																		</xp:selectItems>
+
+																	</xp:comboBox>
+																</div>
+																<div
+																	class="col-lg-3">
+																	<xp:text
+																		escape="true" id="computedField13"
+																		value="#{lavasijoitus.kpl}">
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:text>
+																</div>
+																<div
+																	class="col-lg-3">
+																	<xp:button
+																		value="Muokkaa" id="button17"
+																		styleClass="btn btn-sm btn-block">
+																		<xp:eventHandler
+																			event="onclick" submit="true"
+																			refreshMode="complete">
+																			<xp:this.action><![CDATA[#{javascript:viewScope.muokattava_lavasijoitus = lavasijoitus.getUniversalID();}]]></xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</div>
+															</div>
+
+														</xp:panel>
+														<xp:panel
+															rendered="#{javascript:return lavasijoitus.getUniversalID().equals(viewScope.muokattava_lavasijoitus)}">
+
+
+															<div
+																class="row">
+																<div
+																	class="col-lg-3">
+																	<xp:comboBox
+																		id="comboBox12" value="#{lavasijoitus.lava}">
+
+																		<xp:selectItem
+																			itemLabel="Valitse lava" itemValue="">
+																		</xp:selectItem>
+																		<xp:selectItems>
+																			<xp:this.value><![CDATA[#{javascript:
+																	
+																	var lavavalintalista = [];
+																	var lavavalintalistadc = lavat_view2.getAllDocumentsByKey(tyoera.hae_tilausnumero_pitka(),true);
+																	var lavavalintalistadoc = lavavalintalistadc.getFirstDocument();
+																	var lavavalintalistadoc_next = null;
+																	while(lavavalintalistadoc != null){
+																		var lavanimi = lavavalintalistadoc.getItemValueString("lavanumero");
+																		var lavaunid = lavavalintalistadoc.getItemValueString("id");
+																		lavavalintalista.push(lavanimi + "|" + lavaunid);
+																		lavavalintalistadoc = lavavalintalistadc.getNextDocument(lavavalintalistadoc);
+																	}
+																	return lavavalintalista;
+																	
+																	}]]></xp:this.value>
+																		</xp:selectItems>
+
+																	</xp:comboBox>
+																</div>
+																<div
+																	class="col-lg-3">
+																	<xp:inputText
+																		id="inputText12" value="#{lavasijoitus.kpl}"
+																		>
+																		<xp:this.attrs>
+																			<xp:attr
+																				name="placeholder" value="Ovia lavalla">
+																			</xp:attr>
+																		</xp:this.attrs>
+																		<xp:this.converter>
+																			<xp:convertNumber
+																				type="number" integerOnly="true">
+																			</xp:convertNumber>
+																		</xp:this.converter>
+																	</xp:inputText>
+																</div>
+																<div
+																	class="col-lg-3">
+																	<xp:button
+																		value="Tallenna" id="button11"
+																		styleClass="btn btn-success btn-sm btn-block">
+																		<xp:eventHandler
+																			event="onclick" submit="true"
+																			refreshMode="complete">
+																			<xp:this.action>
+
+																				<xp:actionGroup>
+																					<xp:confirm
+																						message="Tallennetaanko lavan tiedot?">
+																					</xp:confirm>
+
+																					<xp:executeScript>
+																						<xp:this.script><![CDATA[#{javascript:try {
+	
+	var dc = lavat_view.getAllDocumentsByKey(tyoera.getOviid(), true);
+	var doc = dc.getFirstDocument();
+	var next_doc = null;
+	//var kpl_ehdotus = lavasijoitus.getItemValueInteger("kpl");
+	var kpl_ehdotus = lavasijoitus.getKpl_int();
+	var kpl_yhteensa = 0;
+	while(doc != null){
+		var kpl = doc.getItemValueInteger("kpl");
+		if(!lavasijoitus.getUniversalID().equals(doc.getUniversalID())){
+			kpl_yhteensa = kpl_yhteensa + kpl;
+		}
+		next_doc = dc.getNextDocument(doc);
+		doc = next_doc;
+	}
+	//To.tallenna_lavasijoitus(lavasijoitus.getUniversalID(),lavasijoitus.getItemValueString("lava"),getComponent("inputText12").getValue());
+	//lavasijoitus.save();
+	lavasijoitus.tallenna();
+	
+	lavasijoitus.recycle();
+	viewScope.muokattava_lavasijoitus = null;
+	
+	var rivi_valmis = false;
+	if(Math.abs(kpl_yhteensa + kpl_ehdotus - tyoera.getKpl()) < 0.1){
+		rivi_valmis = true;
+	}
+	if(rivi_valmis){
+		var nimmari = "TUOTANTO";
+		//var nimmari = getComponent("inputText66").getValue();
+		if (!To.getKuittausmerkit(tyoera).isEmpty()){
+			var kone = getComponent("comboBox4").getValue();
+			tyoera.Kuittaa(nimmari,kone);
+		} else {
+			tyoera.Kuittaa(nimmari);
+		}
+	}
+} catch (e) {
+	print(e);
+}
+lavat_view.refresh();
+}]]></xp:this.script>
+																					</xp:executeScript>
+																				</xp:actionGroup>
+																			</xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</div>
+																<div
+																	class="col-lg-3">
+																	<xp:button
+																		value="Poista" id="button25"
+																		styleClass="btn btn-sm btn-danger btn-block">
+																		<xp:eventHandler
+																			event="onclick" submit="true"
+																			refreshMode="complete">
+
+																			<xp:this.action>
+																				<xp:actionGroup>
+																					<xp:confirm
+																						message="Poistetaanko ovet lavalta?">
+																					</xp:confirm>
+																					<xp:executeScript>
+																						<xp:this.script><![CDATA[#{javascript:lavasijoitus.replaceItemValue("form","poisto");
+																lavasijoitus.replaceItemValue("original_form","lavasijoitus");
+																lavasijoitus.save();
+																lavat_view.refresh();
+																lavat_view2.refresh();
+																viewScope.muokattava_lavasijoitus = null;
+																}]]></xp:this.script>
+																					</xp:executeScript>
+																				</xp:actionGroup>
+																			</xp:this.action>
+																		</xp:eventHandler>
+																	</xp:button>
+																</div>
+															</div>
+
+														</xp:panel>
+													</xp:repeat>
+													<hr></hr>
+													<div class="row">
+														<div
+															class="col-lg-6">
+															<xp:text
+																escape="true" id="computedField6"
+																style="font-weight:bold;font-size:16pt">
+																<xp:this.value><![CDATA[#{javascript:var dc = lavat_view.getAllDocumentsByKey(tyoera.getOviid(), true);
+	var doc = dc.getFirstDocument();
+	var next_doc = null;
+	var kpl_yhteensa = 0;
+	while(doc != null){
+		var kpl = doc.getItemValueInteger("kpl");
+		kpl_yhteensa = kpl_yhteensa + kpl;
+		
+		next_doc = dc.getNextDocument(doc);
+		doc = next_doc;
+	}
+	var lavoittamatta = tyoera.getKpl() - kpl_yhteensa;
+
+return "Ovia lavoittamatta " + lavoittamatta + "kpl";}]]></xp:this.value>
+															</xp:text>
+														</div>
+														<div
+															class="col-lg-3">
+															<xp:button
+																value="Uusi merkkaus" id="button19"
+																styleClass="btn btn-sm btn-primary btn-block">
+																<xp:eventHandler
+																	event="onclick" submit="true" refreshMode="partial"
+																	refreshId="repeat5">
+																	<xp:this.action><![CDATA[#{javascript:var uusi_lavamerkkaus = database.createDocument();
+uusi_lavamerkkaus.replaceItemValue("form","lavasijoitus");
+uusi_lavamerkkaus.replaceItemValue("lavaleveys","60");
+uusi_lavamerkkaus.replaceItemValue("oviid",tyoera.getOviid());
+uusi_lavamerkkaus.computeWithForm(false,false);
+uusi_lavamerkkaus.save();
+viewScope.muokattava_lavasijoitus = uusi_lavamerkkaus.getUniversalID();
+lavat_view.refresh();}]]></xp:this.action>
+																</xp:eventHandler>
+															</xp:button>
+														</div>
+													</div>
+												</xp:div>
+
+												<xp:div>
+													<xp:this.rendered><![CDATA[#{javascript:if("Aloitettu".equals(tyoera.getTila()) && !To.on_pakkausvaihe()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+													<xp:panel>
+														<xp:this.rendered><![CDATA[#{javascript:if(To.getPalautusvaiheet(tyoera).size() > 0){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+														<div
+															class="row">
+															<div
+																class="col-lg-8">
+																<xp:inputText
+																	id="pal_syy">
+																	<xp:this.attrs>
+																		<xp:attr
+																			name="placeholder" value="Palautuksen syy">
+																		</xp:attr>
+																	</xp:this.attrs>
+																</xp:inputText>
+															</div>
+															<div
+																class="col-lg-4">
+																<xp:comboBox
+																	id="pal_kpl">
+																	<xp:selectItems>
+																		<xp:this.value><![CDATA[#{javascript:To.getKplvalikko2(tyoera);}]]></xp:this.value>
+																	</xp:selectItems>
+																</xp:comboBox>
+															</div>
+														</div>
+														<div
+															class="row">
+															<div
+																class="col-lg-12">
+																<xp:comboBox
+																	id="palautus_pikasyy">
+
+																	<xp:this.defaultValue><![CDATA[#{javascript:return "";}]]></xp:this.defaultValue>
+																	<xp:selectItem
+																		itemLabel="Valitse syy" itemValue="">
+																	</xp:selectItem>
+																	<xp:selectItem
+																		itemLabel="Hionta">
+																	</xp:selectItem>
+																	<xp:selectItem
+																		itemLabel="Koneistusvirhe">
+																	</xp:selectItem>
+																	<xp:selectItem
+																		itemLabel="Toinen puoli maalaamatta">
+																	</xp:selectItem>
+																	<xp:selectItem
+																		itemLabel="Muu syy (kirjoita palautuksen syy- kenttään)"
+																		itemValue="muu syy">
+																	</xp:selectItem>
+
+																</xp:comboBox>
+																<xp:comboBox
+																	id="pal_vaiheid">
+
+																	<xp:selectItem
+																		itemLabel="Valitse työvaihe" itemValue="Valitse">
+																	</xp:selectItem>
+																	<xp:selectItems>
+																		<xp:this.value><![CDATA[#{javascript:To.getPalautusvaiheet(tyoera);}]]></xp:this.value>
+																	</xp:selectItems>
+
+																</xp:comboBox>
+																<xp:div
+																	styleClass="input-group input-group-sm">
+																	<xp:button
+																		value="Palauta valittuun vaiheeseen" id="button13"
+																		styleClass="btn-primary btn-sm">
+																		<xp:eventHandler
+																			event="onclick" submit="true"
+																			refreshMode="complete">
+																			<xp:this.action>
+
+
+																				<xp:actionGroup>
+																					<xp:actionGroup>
+
+																						<xp:confirm
+																							message="Haluatko varmasti palauttaa työn?">
+																						</xp:confirm>
+																						<xp:executeScript>
+																							<xp:this.script><![CDATA[#{javascript:
+																				
+																				var syy = getComponent("pal_syy").getValue();
+
+var pikasyy = getComponent("palautus_pikasyy").getValue();
+/*
+if(!"muu syy".equals(pikasyy) && !"".equals(pikasyy)){
+	syy = pikasyy;
+}
+*/
+if(!"".equals(tyoera.kommentti) && !"".equals(pikasyy) && !"muu syy".equals(pikasyy)){
+	syy = pikasyy + " (" + tyoera.kommentti + ")";
+}
+else if(!"".equals(tyoera.kommentti) && "muu syy".equals(pikasyy) && !"".equals(syy)){
+	syy = syy + " (" + tyoera.kommentti + ")";
+}
+else if(!"muu syy".equals(pikasyy) && !"".equals(pikasyy)){
+	syy = pikasyy
+}
+																				
+var palauttaja = getComponent("inputText66").getValue();
+var kpl = getComponent("pal_kpl").getValue();
+var vaiheid = getComponent("pal_vaiheid").getValue();
+
+if(To.palautaTyo(tyoera,syy,palauttaja,kpl,vaiheid)){
+	getComponent("palautus_pikasyy").setValue("");
+	getComponent("pal_vaiheid").setValue("");
+	getComponent("pal_syy").setValue("");
+	getComponent("inputText66").setValue("");
+
+}
+tyoera.setTmpnaytapalautus(!tyoera.isTmpnaytapalautus());
+}]]></xp:this.script>
+																						</xp:executeScript>
+
+																					</xp:actionGroup>
+																				</xp:actionGroup>
+																			</xp:this.action>
+
+																			<xp:this.script>
+																				<xp:executeClientScript>
+																					<xp:this.script><![CDATA[/*
+if(
+XSP.getElementById('#{id:inputText66}').value == ""
+&&
+XSP.getElementById('#{id:pal_syy}').value == ""
+&&
+XSP.getElementById('#{id:palautus_pikasyy}').value == ""
+){
+	alert("Nimikirjaimet ja palautuksen syy puuttuvat!");
+}
+else if(
+XSP.getElementById('#{id:pal_syy}').value == ""
+&&
+XSP.getElementById('#{id:palautus_pikasyy}').value == ""
+){
+	alert("Palautuksen syy puuttuu!");
+}
+else if(XSP.getElementById('#{id:inputText66}').value == ""){
+	alert("Nimikirjaimet puuttuu!");
+}
+else{
+	alert("Palautus tehty");
+}
+*/
+
+var syy = XSP.getElementById('#{id:pal_syy}').value;
+
+var pikasyy = XSP.getElementById('#{id:palautus_pikasyy}').value;
+if("muu syy" != pikasyy && "" != pikasyy){
+	syy = pikasyy;
+}
+if(XSP.getElementById('#{id:inputText66}').value == ""
+|| syy == ""
+|| XSP.getElementById('#{id:pal_vaiheid}').value == "Valitse"
+){
+	alert("Nimikirjaimet, palautuksen syy ja palautusvaihe ovat pakollisia tietoja!");
+}
+else{
+	//alert("Palautus tehty");
+}]]></xp:this.script>
+																				</xp:executeClientScript>
+																			</xp:this.script>
+																		</xp:eventHandler>
+																	</xp:button>
+																</xp:div>
+															</div>
+														</div>
+													</xp:panel>
+												</xp:div>
+											</td>
+										</xp:panel>
+									</tr>
+								</xp:panel>
+							</xp:repeat>
+						</table>
+
+					</xp:repeat>
+				</div>
+
+			</div>
+			<xp:div>
+				<xp:this.rendered><![CDATA[#{javascript:if(To.on_pakkausvaihe() && !"Kaikki".equals(To.getValittusarja()) && !"".equals(To.getValittusarja())){
+											
+	return true;
+}
+return false;}]]></xp:this.rendered>
+				<div class="col-lg-2">
+					<xp:repeat id="repeat6" rows="30"
+						value="#{javascript:return To.getTilaussarjan_tilausnumerot();}"
+						var="tilaussarjan_tilausnumero">
+						<div class="panel-default"
+							styleClass="margin-top:40px">
+							<div class="panel-heading">
+								<xp:text escape="true"
+									id="computedField8" style="font-weight:bold">
+									<xp:this.value><![CDATA[#{javascript:return "Tilausnumero: " + tilaussarjan_tilausnumero;}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="panel-body">
+								<xp:repeat id="repeat9" rows="30"
+									value="#{javascript:return lavat_view2.getAllDocumentsByKey(tilaussarjan_tilausnumero,true);}"
+									var="lava_asetus">
+									<div class="row">
+										<div class="col-lg-4">
+											<xp:link escape="true"
+												id="link1">
+												<xp:this.text><![CDATA[#{javascript:return lava_asetus.getItemValueString("lavanumero");}]]></xp:this.text>
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:viewScope.muokattava_lava = lava_asetus.getUniversalID();}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:link>
+										</div>
+										<div class="col-lg-8">
+											<xp:text escape="true"
+												id="computedField11">
+
+												<xp:this.value><![CDATA[#{javascript:
+var number = lava_asetus.getItemValueString("lavanumero");
+var width = lava_asetus.getItemValueString("lavaleveys");
+var length = lava_asetus.getItemValueString("lavapituus");
+var height = lava_asetus.getItemValueString("lavakorkeus");
+var other_width = lava_asetus.getItemValueString("muu_leveys");
+var extra_info = lava_asetus.getItemValueString("lisatiedot");
+var extra = "";
+if("".equals(length)){
+	length = "?"
+}
+if("".equals(height)){
+	height = "?"
+}
+if(!"".equals(extra_info)){
+	extra = " (" + extra_info + ")";
+}
+if(!"muu".equals(width)){
+	return width + "x" + length + "x" + height + extra;
+}
+else{
+	return other_width + "x" + length + "x" + height + extra;
+}
+}]]></xp:this.value>
+											</xp:text>
+										</div>
+									</div>
+
+									<xp:panel>
+										<xp:this.rendered><![CDATA[#{javascript:return lava_asetus.getUniversalID().equals(viewScope.get("muokattava_lava"));}]]></xp:this.rendered>
+
+										<xp:panel
+											id="lavaleveyspanel2">
+											<div class="row">
+												<div class="col-lg-6">
+													Lavaleveys (cm)
+												</div>
+												<div class="col-lg-6">
+
+													<xp:comboBox
+														id="comboBox9" value="#{lava_asetus.lavaleveys}">
+														<xp:selectItem
+															itemLabel="Muu" itemValue="muu">
+														</xp:selectItem>
+														<xp:selectItem
+															itemLabel="60" itemValue="60">
+														</xp:selectItem>
+														<xp:selectItem
+															itemLabel="80" itemValue="80">
+														</xp:selectItem>
+														<xp:selectItem
+															itemLabel="100" itemValue="100">
+														</xp:selectItem>
+														<xp:selectItem
+															itemLabel="120" itemValue="120">
+														</xp:selectItem>
+
+														<xp:eventHandler
+															event="onchange" submit="true" refreshMode="partial"
+															refreshId="lavaleveyspanel2">
+														</xp:eventHandler>
+													</xp:comboBox>
+													<xp:inputText
+														id="inputText7" value="#{lava_asetus.muu_leveys}">
+														<xp:this.rendered><![CDATA[#{javascript:if("muu".equals(getComponent("comboBox9").getValue())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+													</xp:inputText>
+												</div>
+											</div>
+										</xp:panel>
+										<div class="row">
+											<div class="col-lg-6">
+												Lavapituus (cm)
+											</div>
+											<div class="col-lg-6">
+												<xp:inputText
+													id="inputText8" value="#{lava_asetus.lavapituus}">
+												</xp:inputText>
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-lg-6">
+												Lavakorkeus (cm)
+											</div>
+											<div class="col-lg-6">
+												<xp:inputText
+													id="inputText9" value="#{lava_asetus.lavakorkeus}">
+												</xp:inputText>
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-lg-12">
+												Lisätiedot
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-lg-12">
+												<xp:inputTextarea
+													id="inputTextarea3" value="#{lava_asetus.lisatiedot}">
+												</xp:inputTextarea>
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-lg-4">
+												<xp:button
+													value="Tallenna" id="button22"
+													styleClass="btn btn-success">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:lava_asetus.save();
+
+}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+											</div>
+											<div class="col-lg-4">
+												<xp:button value="Sulje"
+													id="button23" styleClass="btn btn-default">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action><![CDATA[#{javascript:viewScope.muokattava_lava = null;}]]></xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+											</div>
+											<div class="col-lg-4">
+												<xp:button
+													value="Poista" id="button24" styleClass="btn btn-danger">
+													<xp:eventHandler
+														event="onclick" submit="true" refreshMode="complete">
+														<xp:this.action>
+
+															<xp:actionGroup>
+																<xp:confirm
+																	message="Poistetaanko lava?">
+																</xp:confirm>
+																<xp:executeScript>
+																	<xp:this.script><![CDATA[#{javascript:lavadc2 = lavat_view3.getAllDocumentsByKey(lava_asetus.getUniversalID(),true);
+
+lavadc2_doc = lavadc2.getFirstDocument();
+lavadc2_next_doc = null;
+while(lavadc2_doc != null){
+	lavadc2_next_doc = lavadc2.getNextDocument(lavadc2_doc);
+	lavadc2_doc.replaceItemValue("form","poisto");
+	lavadc2_doc.replaceItemValue("previous_form","lavasijoitus");
+	lavadc2_doc.save();
+	lavadc2_doc = lavadc2_next_doc;
+}
+lava_asetus.replaceItemValue("form","poisto");
+lava_asetus.replaceItemValue("previous_form","lava");
+lava_asetus.save();
+
+lavat_view.refresh();
+lavat_view3.refresh();
+lavat_view2.refresh();
+viewScope.muokattava_lava = null;
+}]]></xp:this.script>
+																</xp:executeScript>
+															</xp:actionGroup>
+														</xp:this.action>
+													</xp:eventHandler>
+												</xp:button>
+											</div>
+										</div>
+										<hr></hr>
+									</xp:panel>
+								</xp:repeat>
+								<xp:repeat id="repeat7" rows="30"
+									value="#{javascript:return lavat_view2.getAllDocumentsByKey(tilaussarjan_tilausnumero,true);}"
+									var="lava_asetus" rendered="false">
+									<div class="row">
+										<div class="col-lg-6">
+											<xp:text escape="true"
+												id="computedField3" value="#{lava_asetus.lavanumero}"
+												style="font-weight:bold">
+											</xp:text>
+										</div>
+										<div class="col-lg-6">
+											<xp:button value="Tallenna"
+												id="button21"
+												styleClass="btn btn-sm btn-success btn-block">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:lava_asetus.save();}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-6">
+											Lavaleveys (cm)
+										</div>
+										<div class="col-lg-6">
+
+											<xp:comboBox id="comboBox7"
+												value="#{lava_asetus.lavaleveys}">
+												<xp:selectItem
+													itemLabel="Muu" itemValue="muu">
+												</xp:selectItem>
+												<xp:selectItem
+													itemLabel="60" itemValue="60">
+												</xp:selectItem>
+												<xp:selectItem
+													itemLabel="80" itemValue="80">
+												</xp:selectItem>
+												<xp:selectItem
+													itemLabel="100" itemValue="100">
+												</xp:selectItem>
+												<xp:selectItem
+													itemLabel="120" itemValue="120">
+												</xp:selectItem>
+
+												<xp:eventHandler
+													event="onchange" submit="true" refreshMode="partial"
+													refreshId="repeat5">
+												</xp:eventHandler>
+											</xp:comboBox>
+											<xp:inputText
+												id="inputText4" value="#{lava_asetus.muu_leveys}">
+												<xp:this.rendered><![CDATA[#{javascript:if("muu".equals(getComponent("comboBox7").getValue())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-6">
+											Lavapituus (cm)
+										</div>
+										<div class="col-lg-6">
+											<xp:inputText
+												id="inputText5" value="#{lava_asetus.lavapituus}">
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-6">
+											Lavakorkeus (cm)
+										</div>
+										<div class="col-lg-6">
+											<xp:inputText
+												id="inputText6" value="#{lava_asetus.lavakorkeus}">
+											</xp:inputText>
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											Lisätiedot
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-lg-12">
+											<xp:inputTextarea
+												id="inputTextarea2" value="#{lava_asetus.lisatiedot}">
+											</xp:inputTextarea>
+										</div>
+									</div>
+									<hr></hr>
+									
+								</xp:repeat>
+
+							</div>
+						</div>
+					</xp:repeat>
+					<hr></hr>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:text escape="true" id="computedField12"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "UUSI LAVA";}]]></xp:this.value>
+							</xp:text>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-6">Tilausnumero</div>
+						<div class="col-lg-6">
+							<xp:comboBox id="comboBox11">
+								<xp:selectItem
+									itemLabel="Valitse tilausnumero">
+								</xp:selectItem>
+								<xp:selectItems>
+									<xp:this.value><![CDATA[#{javascript:return To.getTilaussarjan_tilausnumerot();}]]></xp:this.value>
+								</xp:selectItems>
+
+							</xp:comboBox>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-12">
+							<xp:panel id="leveysvalinta">
+								<div class="row">
+									<div class="col-lg-6">
+										Lavaleveys (cm)
+									</div>
+									<div class="col-lg-6">
+
+										<xp:comboBox id="comboBox10">
+											<xp:selectItem
+												itemLabel="Muu" itemValue="muu">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="60" itemValue="60">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="80" itemValue="80">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="100" itemValue="100">
+											</xp:selectItem>
+											<xp:selectItem
+												itemLabel="120" itemValue="120">
+											</xp:selectItem>
+
+											<xp:eventHandler
+												event="onchange" submit="true" refreshMode="partial"
+												refreshId="leveysvalinta">
+											</xp:eventHandler>
+										</xp:comboBox>
+										<xp:inputText
+											id="inputText13">
+											<xp:this.rendered><![CDATA[#{javascript:if("muu".equals(getComponent("comboBox10").getValue())){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+										</xp:inputText>
+									</div>
+								</div>
+							</xp:panel>
+							<div class="row">
+								<div class="col-lg-6">
+									Lavapituus (cm)
+								</div>
+								<div class="col-lg-6">
+									<xp:inputText id="inputText10">
+									</xp:inputText>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-6">
+									Lavakorkeus (cm)
+								</div>
+								<div class="col-lg-6">
+									<xp:inputText id="inputText11">
+									</xp:inputText>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">Lisätiedot</div>
+							</div>
+							<div class="row">
+								<div class="col-lg-12">
+									<xp:inputTextarea
+										id="inputTextarea4">
+									</xp:inputTextarea>
+								</div>
+							</div>
+							<hr></hr>
+							<xp:button value="Tallenna" id="button20"
+								styleClass="btn btn-success">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+var pallet_width = getComponent("comboBox10").getValue();
+var order_number = getComponent("comboBox11").getValue();
+var pallet_length = getComponent("inputText10").getValue();
+var pallet_height = getComponent("inputText11").getValue();
+var other_width = getComponent("inputText13").getValue();
+var additional_info = getComponent("inputTextarea4").getValue();
+var lavat2_coll = lavat_view2.getAllDocumentsByKey(order_number,true);
+var lavanumero_lisatty = lavat2_coll.getCount() + 1;
+if(
+!"".equals(pallet_width)
+&&
+!"".equals(order_number)
+&&
+!"".equals(pallet_length)
+&&
+!"".equals(pallet_height)
+&&
+!"".equals(pallet_width)
+){
+uusi_lava = database.createDocument();
+uusi_lava.replaceItemValue("form","lava");
+uusi_lava.replaceItemValue("lavaleveys",pallet_width);
+uusi_lava.replaceItemValue("muu_leveys",other_width);
+uusi_lava.replaceItemValue("lavapituus",pallet_length);
+uusi_lava.replaceItemValue("lavakorkeus",pallet_height);
+uusi_lava.replaceItemValue("lisatiedot",additional_info);
+uusi_lava.replaceItemValue("tilausnumero",order_number);
+uusi_lava.replaceItemValue("lavanumero","Lava " + lavanumero_lisatty);
+uusi_lava.computeWithForm(false,false);
+uusi_lava.save();
+lavat_view2.refresh();
+}}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</div>
+
+			</xp:div>
+		</div>
+	</xp:div>
+
+	<xp:text id="keepSessionAlive" escape="true"
+		value="#{javascript:To.blankRefresh();}">
+	</xp:text>
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value>
+                      <![CDATA[
+                      XSP.addOnLoad(function(){
+                      setInterval(function(){
+                    XSP.partialRefreshPost("#{id:keepSessionAlive}", {});
+                      }, 600000)
+                      })]]>
+		</xp:this.value>
+	</xp:scriptBlock>
+
+	<xp:panel>
+
+	</xp:panel>
+</xp:view>

@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C22584A1002D01D9'>
+<noteinfo noteid='282' unid='DF215E980C33F27DC22580DE002516C6' sequence='9'>
+<created><datetime>20170309T084506,62+02</datetime></created>
+<modified><datetime>20261207T095824,76+02</datetime></modified>
+<revised><datetime>20261207T095824,75+02</datetime></revised>
+<lastaccessed><datetime>20261207T095824,76+02</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260820T160334,53+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>Asetus</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>Asetus</text></item>
+<item name='Multivaluefield' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Avain' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Arvo' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='AsetusID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Jarjestysnumero' summary='false'><number>0</number></item>
+<item name='Lukijat' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>Lukijat</text><text>jarjestysnumero</text><text
+>AsetusID</text><text>Arvo</text><text>Avain</text><text>Multivaluefield</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+gQKC/1oAAQAAAAAAAAAAAKAFAACgBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAABAAAAAJSHAAAAAAAAAAAAAAAAAQAAAAQAAACDBAEAhf8SAAEAAApNdWx0aXZhbHVl
+3QYAAIr//v9QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAB4AAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACK/zQAigABBQQwAgAAAAAAAAIBAAAKAAAAAAAA
+AAAPAAAAAABNdWx0aXZhbHVlZmllbGQAYg4BAIQAAAAAAAAAAADeBgAAiv+F/wgAAQAACoECgwQB
+AIX/DgABAAAKQXZhaW4g3QYAAIr//v9QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAeAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACK/yoAigAABQAwAgAA
+AAAAAAIBAAAKAAAAAAAAAAAFAAAAAABBdmFpbgBiDgEAhAAAAAAAAAAAAN4GAACK/4X/CAABAAAK
+gQKDBAEAhf8NAAEAAApBcnZvIADdBgAAiv/+/1AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAB4AHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIr/KACKAAAF
+ADACAAAAAAAAAgEAAAoAAAAAAAAAAAQAAAAAAEFydm9iDgEAhAAAAAAAAAAAAN4GAACK/4X/CAAB
+AAAKgQKDBAEAhf8QAAEAAApBc2V0dXNJRN0GAACK//7/UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAHgAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiv9E
+AIoAAAUAMAIAAAAAAAACAQAAChgAAAAAAAAACAAAAAAAGAAAAAoAkABWAQMABwAMAAUACTBTMEUA
+QXNldHVzSURiDgEAhAAAAAAAAAAAAN4GAACK/4X/CAABAAAKgQKDBAEAhf8XAAEAAApKhHJqZXN0
+eXNudW1lcm8A3QYAAIr//v9QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAB4
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACK/zQAigAAAwAwAgAAAAAAAAIB
+AAAKAAAAAAAAAAAPAAAAAABqYXJqZXN0eXNudW1lcm8A3gYAAIr/hf8IAAEAAAqBAoMEAQCF/xAA
+AQAACkx1a2lqYXQg3QYAAIr//v9QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+eAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACK/7QAnAEBBQIgAgAAAAAA
+AAIBAAAKiAAAAAAAAAAHAAAAAACIAAAAagAFAAUAQXZhaW4AYQEBAAYAbXlzcWxfRgKvAEoAPgAB
+AAcAW0FkbWluXQABABIATG9jYWxEb21haW5TZXJ2ZXJzHwIBAA0AU2VudGF0ZWwvRWR1eAAfAq4A
+DAABAAAArgAEALUDAwAHABwAFQAJOVMxMlMxM1MxNFMxNVMxNlMxOFMATHVraWphdADeBgAAiv+F
+/wgAAQAACg==
+</rawitemdata></item></note>
+

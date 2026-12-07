@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+	<xc:navbar></xc:navbar>
+	
+	<div class="col-lg-1">
+	</div>
+	<div class="col-lg-10">
+	<div class="panel panel-default" style="margin-top:10px;">
+		<div class="panel-heading">
+			<xp:text escape="true" id="computedField1"
+				style="font-weight:bold;font-size:12pt">
+				<xp:this.value><![CDATA[#{javascript:return "Linkit viivakoodikuittaussivuille";}]]></xp:this.value>
+			</xp:text>
+		</div>
+		<div class="panel-body">
+	<div class="row">
+	<xp:repeat id="repeat2" rows="30" var="aikataulunumero">
+		<xp:this.value><![CDATA[#{javascript:return [-5,-4,-3,-2,-1,0];}]]></xp:this.value>
+			<div class="col-lg-2">
+	<xp:repeat id="repeat1" rows="100" var="tyopiste"
+		value="#{javascript:return Toc.tyopistelista2();}">
+			<xp:panel
+				rendered="#{javascript:return (tyopiste.getAikataulu() == aikataulunumero);}">
+			<div class="col-lg-12">
+			<xp:div id="button1"
+				style="color:rgb(0,0,0);font-size:10pt;margin-top:5.0px">
+				<xp:text escape="true" id="computedField2">
+					<xp:this.value><![CDATA[#{javascript:if(tyopiste.getKone() == null){
+return tyopiste.getNimi();
+}
+else{
+return tyopiste.getKone();
+}}]]></xp:this.value>
+				</xp:text>
+				<xp:this.rendered><![CDATA[#{javascript:if(tyopiste.onovipiste()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+				<xp:this.styleClass><![CDATA[#{javascript:if(tyopiste.getAikataulu() == 0){
+	return "btn btn-block btn-success";
+}
+if(tyopiste.getAikataulu() == -1){
+	return "btn btn-block btn-info";
+}
+if(tyopiste.getAikataulu() == -2){
+	return "btn btn-block btn-warning";
+}
+if(tyopiste.getAikataulu() == -3){
+	return "btn btn-block btn-danger";
+}
+if(tyopiste.getAikataulu() == -4){
+	return "btn btn-block btn-success";
+}
+if(tyopiste.getAikataulu() == -5){
+	return "btn btn-block btn-primary";
+}
+}]]></xp:this.styleClass>
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:sessionScope.reklamaatiohakusana_tyopistesivulla = null;
+						
+						if("21128F16384F7F61C22584D5002ED9BE".equals(tyopiste.getTyopisteid())){
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/hoylantyolista.xsp");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/hoylantyolista.xsp");
+
+}
+}
+else if("3E2A79F83412980EC22588590027119C".equals(tyopiste.getTyopisteid())){
+var koneindeksi = Toc.konelista(tyopiste.getTyopisteid()).indexOf(tyopiste.getKone());
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton_kokoonpano.xsp?kone=" + koneindeksi);
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton_kokoonpano.xsp?kone=" + koneindeksi);
+
+}
+}
+else if("163393AC50E16BB5C22584D500301BDE".equals(tyopiste.getTyopisteid())){
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton_katkonta.xsp");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton_katkonta.xsp");
+
+}
+}
+else if("117ACFED7AA7EA0CC22584D5002EF93B".equals(tyopiste.getTyopisteid())){
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton_heloitus.xsp");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton_heloitus.xsp");
+
+}
+}
+else if("C1904AEA353AC2BCC22584D5002F11EA".equals(tyopiste.getTyopisteid())){
+var koneindeksi = Toc.konelista(tyopiste.getTyopisteid()).indexOf(tyopiste.getKone());
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton_maalaus.xsp?kone=" + koneindeksi);
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton_maalaus.xsp?kone=" + koneindeksi);
+
+}
+}
+else if("14B8E51AA6BE9B79C22584E900436784".equals(tyopiste.getTyopisteid())){
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton_cnc.xsp");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton_cnc.xsp");
+
+}
+}
+else{
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton.xsp?tyopisteid=" + tyopiste.getTyopisteid()+ "&tyyppi=ovi");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton.xsp?tyopisteid=" + tyopiste.getTyopisteid()+ "&tyyppi=ovi");
+
+}
+}}]]></xp:this.action>
+					<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+				</xp:eventHandler>
+			</xp:div>
+
+			<xp:div id="button2"
+					style="color:rgb(0,0,0);font-size:10pt;margin-top:5.0px">
+					<xp:this.rendered><![CDATA[#{javascript:if(tyopiste.onpakkauspiste()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+					
+				<xp:this.styleClass><![CDATA[#{javascript:if(tyopiste.getAikataulu() == 0){
+	return "btn btn-block btn-success";
+}
+if(tyopiste.getAikataulu() == -1){
+	return "btn btn-block btn-info";
+}
+if(tyopiste.getAikataulu() == -2){
+	return "btn btn-block btn-warning";
+}
+if(tyopiste.getAikataulu() == -3){
+	return "btn btn-block btn-danger";
+}
+if(tyopiste.getAikataulu() == -4){
+	return "btn btn-block btn-success";
+}
+if(tyopiste.getAikataulu() == -5){
+	return "btn btn-block btn-primary";
+}
+}]]></xp:this.styleClass>
+
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:sessionScope.reklamaatiohakusana_tyopistesivulla = null;
+
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/lavakuittaus.xsp");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/lavakuittaus.xsp");
+
+}}]]></xp:this.action>
+					<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+				</xp:eventHandler>
+
+				<xp:text escape="true" id="computedField3">
+						<xp:this.value><![CDATA[#{javascript:
+return tyopiste.getNimi();}]]></xp:this.value>
+					</xp:text>
+				</xp:div>
+
+				<xp:div id="button3"
+					style="color:rgb(0,0,0);font-size:10pt;margin-top:5.0px">
+					<xp:text escape="true" id="computedField4">
+						<xp:this.value><![CDATA[#{javascript:
+return tyopiste.getNimi();}]]></xp:this.value>
+					</xp:text>
+					<xp:this.rendered><![CDATA[#{javascript:if(tyopiste.onkarmipiste()){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+
+				<xp:this.styleClass><![CDATA[#{javascript:if(tyopiste.getAikataulu() == 0){
+	return "btn btn-block btn-success";
+}
+if(tyopiste.getAikataulu() == -1){
+	return "btn btn-block btn-info";
+}
+if(tyopiste.getAikataulu() == -2){
+	return "btn btn-block btn-warning";
+}
+if(tyopiste.getAikataulu() == -3){
+	return "btn btn-block btn-danger";
+}
+if(tyopiste.getAikataulu() == -4){
+	return "btn btn-block btn-success";
+}
+if(tyopiste.getAikataulu() == -5){
+	return "btn btn-block btn-primary";
+}
+}]]></xp:this.styleClass>
+				<xp:eventHandler event="onclick" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:sessionScope.reklamaatiohakusana_tyopistesivulla = null;
+
+if(database.getFilePath().indexOf("template")>0){
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/Tyopiste_cacheton.xsp?tyopisteid=" + tyopiste.getTyopisteid()+ "&tyyppi=karmi");
+}
+else{
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/Tyopiste_cacheton.xsp?tyopisteid=" + tyopiste.getTyopisteid()+ "&tyyppi=karmi");
+
+}}]]></xp:this.action>
+					<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+				</xp:eventHandler>
+				</xp:div>
+
+			</div>
+			</xp:panel>
+	</xp:repeat>
+			</div>
+	</xp:repeat>
+	</div>
+	
+		</div>
+	</div>
+	</div>
+</xp:view>

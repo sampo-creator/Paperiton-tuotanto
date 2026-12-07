@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="656" sequence="98" unid="F2390FDB56F6C814C2258838002925EC">
+<created><datetime dst="true">20220504T102926,84+03</datetime></created>
+<modified><datetime dst="true">20260818T150118,19+03</datetime></modified>
+<revised><datetime>20250203T101550,20+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T150118,19+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T150118,19+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>gC~4K</text></item>
+<item name="$TITLE" sign="true"><text>Tyopiste_cacheton_katkonta.xsp</text></item>
+
+
+
+<item name="$FileNames" sign="true"><text>Tyopiste_cacheton_katkonta.xsp</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+
+
+</note>

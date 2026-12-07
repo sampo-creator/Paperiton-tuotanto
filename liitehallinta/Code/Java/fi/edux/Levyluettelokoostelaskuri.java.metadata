@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="1102" sequence="17" unid="A2FEB2D6198A6221C22588A600438EB2">
+<created><datetime dst="true">20220822T151754,42+03</datetime></created>
+<modified><datetime dst="true">20260820T160410,68+03</datetime></modified>
+<revised><datetime>20250203T101429,29+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160410,68+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160410,68+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$Flags"><text>34567Cg~[</text></item>
+<item name="$TITLE"><text>fi/edux/Levyluettelokoostelaskuri.java</text></item>
+
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fi/edux/Levyluettelokoostelaskuri.java</text></item>
+
+</note>

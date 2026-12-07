@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="filter" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="676" sequence="53" unid="FA6D5B00497D916DC2258833003A92D2">
+<created><datetime dst="true">20220429T133946,74+03</datetime></created>
+<modified><datetime>20261207T083341,15+02</datetime></modified>
+<revised><datetime>20261207T083341,14+02</datetime></revised>
+<lastaccessed><datetime>20261207T083341,15+02</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T150119,99+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE" sign="true"><text>Näkymät</text></item>
+<item name="$Flags"><text>s34Q</text></item>
+<item name="$PublicAccess" sign="true"><text>1</text></item>
+<item name="$DesignerVersion"><text>8.5.3</text></item>
+
+</note>

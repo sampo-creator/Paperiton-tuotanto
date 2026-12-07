@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C22584A1002D01D9" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="636" sequence="3" unid="6CD66305CBFC8D19C22582E3002186ED">
+<created><datetime dst="true">20180808T090612,29+03</datetime></created>
+<modified><datetime dst="true">20260820T160339,51+03</datetime></modified>
+<revised><datetime>20251031T102921,74+02</datetime></revised>
+<lastaccessed><datetime dst="true">20260820T160339,51+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260820T160339,51+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Iisakki Kamula/O=Sentatel Oy</name><name>CN=eduxsrv01/O=Edux</name><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>Kerrostaso-ovi lasiaukollaS.jpg</text></item>
+<item name="$FlagsExt" sign="true"><text>D</text></item>
+<item name="$ImagesWide" sign="true"><number>1</number></item>
+<item name="$ImagesHigh" sign="true"><number>1</number></item>
+<item name="$ImagesColorize" sign="true"><number>0</number></item>
+
+
+<item name="$MimeType" sign="true"><text>image/jpeg</text></item>
+<item name="$FileModDT" sign="true"><datetime>20160310T160354,00+02</datetime></item>
+<item name="$ImageNames" sign="true"><text>Kerrostaso-ovi lasiaukollaS.jpg</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+<item name="$EditFilePath"><text>C:\Users\User\AppData\Local\Temp\notes90C43B\~Kerrostaso-ovi%20lasiaukollaS.jpg</text></item>
+<item name="$Flags"><text>D34CiQ$</text></item></note>

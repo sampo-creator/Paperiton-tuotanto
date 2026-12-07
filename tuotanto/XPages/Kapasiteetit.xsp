@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+
+	<xc:navbar title="Kapasiteetit"></xc:navbar>
+
+	<!-- Suodattimet: vaihto tallentaa ensin muuttuneet viikot, sitten lataa uudet -->
+	<div class="row">
+		<div class="col-sm-2">
+		</div>
+		<div class="col-sm-2">
+			<xp:comboBox id="comboBox1" value="#{Kapasiteettihallinta.valittuvuosi}"
+				styleClass="input-sm">
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return Kapasiteettihallinta.vuosivalikko();}]]></xp:this.value>
+				</xp:selectItems>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kapasiteettihallinta.TallennaJaPaivita();}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:comboBox>
+		</div>
+		<div class="col-sm-2">
+			<xp:comboBox id="comboBox2"
+				value="#{Kapasiteettihallinta.valittukvartaali}" styleClass="input-sm">
+
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kapasiteettihallinta.TallennaJaPaivita();}]]></xp:this.action>
+				</xp:eventHandler>
+				<xp:selectItem itemLabel="1"></xp:selectItem>
+				<xp:selectItem itemLabel="2"></xp:selectItem>
+				<xp:selectItem itemLabel="3"></xp:selectItem>
+				<xp:selectItem itemLabel="4"></xp:selectItem>
+			</xp:comboBox>
+		</div>
+		<div class="col-sm-2">
+			<xp:comboBox id="comboBox3" value="#{Kapasiteettihallinta.valittuluokka}"
+				styleClass="input-sm">
+
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kapasiteettihallinta.TallennaJaPaivita();}]]></xp:this.action>
+				</xp:eventHandler>
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return Kapasiteettihallinta.luokkavalikko();}]]></xp:this.value>
+				</xp:selectItems>
+			</xp:comboBox>
+		</div>
+		<div class="col-sm-4" style="padding-top:6px;color:#777;font-size:11px;">
+			Ylempi kenttä = koko linjan kapasiteetti, alempi = siitä Norjalle varattu osuus.
+			Suomen osuus = kapasiteetti − Norja.
+		</div>
+	</div>
+
+	<!-- Tayta kaikki + Tallenna -->
+	<div class="row" style="margin-top:8px;">
+		<div class="col-sm-2">
+		</div>
+		<div class="col-sm-6 form-inline">
+			<span style="color:#777;font-size:11px;margin-right:6px;">Täytä kaikki viikot:</span>
+			<xp:inputText id="tayttoKap" value="#{Kapasiteettihallinta.taytto_kapasiteetti}"
+				styleClass="input-sm" style="width:70px;" title="Kapasiteetti">
+				<xp:this.converter>
+					<xp:convertNumber type="number"></xp:convertNumber>
+				</xp:this.converter>
+			</xp:inputText>
+			<span style="color:#777;font-size:11px;margin:0 6px;">Norja</span>
+			<xp:inputText id="tayttoNorja" value="#{Kapasiteettihallinta.taytto_norja}"
+				styleClass="input-sm" style="width:70px;" title="Norjan kiintiö">
+				<xp:this.converter>
+					<xp:convertNumber type="number"></xp:convertNumber>
+				</xp:this.converter>
+			</xp:inputText>
+			<xp:button id="btnTayta" value="Täytä" styleClass="btn btn-default btn-sm"
+				style="margin-left:6px;">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kapasiteettihallinta.TaytaKaikki();}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+		</div>
+		<div class="col-sm-3 text-right">
+			<xp:text escape="true" id="viesti" style="margin-right:10px;color:#777;font-size:11px;"
+				value="#{Kapasiteettihallinta.viesti}">
+			</xp:text>
+			<xp:button id="btnTallenna" value="Tallenna" styleClass="btn btn-success btn-sm">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:Kapasiteettihallinta.TallennaKaikki();}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+		</div>
+	</div>
+
+	<div class="row" style="margin-top:8px;">
+		<div class="col-sm-1">
+		</div>
+		<div class="col-sm-10">
+			<table class="table table-condensed table-striped">
+				<tr>
+					<xp:repeat id="repeat1" rows="30"
+						value="#{javascript:return Kapasiteettihallinta.getYksikot().entrySet();}"
+						var="yksikko">
+						<td>
+
+						<xp:label value="#{yksikko.key}" id="label1"></xp:label>
+						<xp:inputText id="inputText1" value="#{yksikko.value.kapasiteetti}"
+							styleClass="input-sm" title="Kapasiteetti yhteensä">
+							<xp:this.converter>
+								<xp:convertNumber type="number"></xp:convertNumber>
+							</xp:this.converter>
+						</xp:inputText>
+						<div style="font-size:10px;color:#777;margin-top:2px;">Norja</div>
+						<xp:inputText id="inputText2" value="#{yksikko.value.kapasiteettiNorja}"
+							styleClass="input-sm" title="Norjan kiintiö kapasiteetista">
+							<xp:this.converter>
+								<xp:convertNumber type="number"></xp:convertNumber>
+							</xp:this.converter>
+						</xp:inputText>
+						</td>
+					</xp:repeat>
+				</tr>
+			</table>
+		</div>
+	</div>
+
+	<!-- Varoitus jos sivulta poistutaan tallentamatta -->
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value><![CDATA[
+(function () {
+	var likainen = false;
+	document.addEventListener("input", function (e) {
+		if (e.target && e.target.tagName === "INPUT" && e.target.type === "text") {
+			likainen = true;
+		}
+	}, true);
+	document.addEventListener("submit", function () {
+		likainen = false;
+	}, true);
+	window.addEventListener("beforeunload", function (e) {
+		if (likainen) {
+			e.preventDefault();
+			e.returnValue = "";
+		}
+	});
+})();
+		]]></xp:this.value>
+	</xp:scriptBlock>
+
+</xp:view>

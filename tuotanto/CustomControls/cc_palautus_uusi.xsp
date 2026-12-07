@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<!-- ===============================================================
+	     TESTITILA: nakyy vain template-kannassa tai [JOHTO]-roolilla.
+	     Rakentaa keinotekoisen Solutyon (TESTIOVI) oikealla tuotanto-
+	     polulla, jotta palautuslomake saadaan nakyviin ilman viivakoodia.
+	     HUOM: jos testissa painaa "Palauta valittuun vaiheeseen",
+	     syntyy oikea Reklamaatio-dokumentti ovinumerolla TESTIOVI -
+	     poista se testin jalkeen Reklamaatiot-sivulta/Notesista.
+	     =============================================================== -->
+	<xp:panel id="testitila_panel">
+		<xp:this.rendered><![CDATA[#{javascript:if(database.getFilePath().toLowerCase().contains("template")){
+	return true;
+}
+return database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]');}]]></xp:this.rendered>
+		<div class="row" style="margin-bottom:8px;">
+			<div class="col-lg-6">
+				<xp:button value="TESTI: avaa palautuslomake" id="btnTestiAvaa"
+					styleClass="btn btn-warning btn-sm btn-block">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:if(sessionScope.viimeisimmat_kuittaukset == null){
+	sessionScope.viimeisimmat_kuittaukset = [];
+}
+var polut = Toc.getTuotantopolut();
+var it = polut.keySet().iterator();
+var valittu = null;
+while(it.hasNext()){
+	var tp = polut.get(it.next());
+	var lista = tp.getSteplista();
+	if(lista != null && lista.size() > 1){
+		var viimeinen = lista.get(lista.size() - 1);
+		var st = new fi.edux.Solutyo();
+		st.setOvinumero("TESTIOVI");
+		st.setOviid("TESTIOVI");
+		st.setTilausid("TESTI");
+		st.setTuotantosarjaid("TESTI");
+		st.setKpl(2);
+		st.setPariovi("");
+		st.setKommentti("");
+		st.setTuotantopolkuid(tp.getId());
+		st.setTuotantostepid(viimeinen.getId());
+		st.setTyopisteid(viimeinen.getTyopisteid());
+		if(Toc.getPalautusvaiheet(st).size() > 0){
+			valittu = st;
+			break;
+		}
+	}
+}
+Toc.getReklamoitava_solutyo().clear();
+if(valittu != null){
+	Toc.getReklamoitava_solutyo().add(valittu);
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " TESTITILA: palautuslomake avattu (TESTIOVI, polku: " + Toc.getTuotantopolut().get(valittu.getTuotantopolkuid()).getNimi() + ")");
+}
+else{
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " TESTITILA: palautusvaiheellista tuotantopolkua ei löytynyt");
+}}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<div class="col-lg-6">
+				<xp:button value="TESTI: tyhjennä" id="btnTestiTyhjenna"
+					styleClass="btn btn-default btn-sm btn-block">
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:Toc.getReklamoitava_solutyo().clear();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+	</xp:panel>
+
+
+				<xp:repeat id="repeat2_u" rows="30" var="tyoera"
+					value="#{javascript:return Toc.getReklamoitava_solutyo();}">
+
+				<xp:panel>
+													<xp:this.rendered><![CDATA[#{javascript:if(Toc.getPalautusvaiheet(tyoera).size() > 0){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+<div class="row">
+<div class="col-lg-12">
+
+										<xp:text escape="true"
+											id="computedField1_u" value="#{tyoera.ovinumero}"
+											style="font-weight:bold;font-size:14pt">
+										</xp:text>
+</div>
+</div>
+													<div class="row">
+														
+														<div
+															class="col-lg-4">
+															<xp:comboBox
+																id="pal_kpl_u">
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:Toc.getKplvalikko2(tyoera);}]]></xp:this.value>
+																</xp:selectItems>
+															</xp:comboBox>
+														</div>
+														<div
+															class="col-lg-8">
+																<xp:comboBox
+																id="palautus_pikasyy_u">
+
+																<xp:this.defaultValue><![CDATA[#{javascript:return "Valitse syy";}]]></xp:this.defaultValue>
+																<xp:selectItem
+																	itemLabel="Valitse syy" itemValue="">
+																</xp:selectItem>
+																<!--
+																	<xp:selectItem
+																	itemLabel="Hionta">
+																	</xp:selectItem>
+																	<xp:selectItem
+																	itemLabel="Koneistusvirhe">
+																	</xp:selectItem>
+																	<xp:selectItem
+																	itemLabel="Toinen puoli maalaamatta">
+																	</xp:selectItem>
+																-->
+																<xp:selectItem
+																	itemLabel="Muu syy (kirjoita palautuksen syy- kenttään)"
+																	itemValue="muu syy">
+																</xp:selectItem>
+
+
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:// Juurisyy-lista valimuistista, ettei @DbLookup aja joka renderoinnilla
+var nyt = new Date().getTime();
+var lista = applicationScope.get("edux_juurisyy_lista");
+var ts = applicationScope.get("edux_juurisyy_ts");
+if(lista == null || ts == null || (nyt - ts) > 600000){
+	try{
+		lista = @DbLookup(@DbName(), "AsetuksetByAvain", "Juurisyy", 2);
+	}catch(e){
+		lista = [];
+	}
+	if(lista == null){ lista = []; }
+	if(typeof lista == "string"){ lista = [lista]; }
+	applicationScope.put("edux_juurisyy_lista", lista);
+	applicationScope.put("edux_juurisyy_ts", nyt);
+}
+return lista;}]]></xp:this.value>
+																</xp:selectItems>
+
+																<xp:eventHandler event="onchange" submit="false">
+															<xp:this.script><![CDATA[eduxTaytaSyy2('#{id:palautus_pikasyy2_u}', XSP.getElementById('#{id:palautus_pikasyy_u}').value);]]></xp:this.script>
+														</xp:eventHandler>
+															</xp:comboBox>
+														</div>
+													</div>
+													<div class="row">
+														<div
+															class="col-lg-12">
+														
+															<!--<xp:comboBox
+																id="palautus_pikasyy2_u"
+														disableValidators="true" style="display:none">
+
+
+
+
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:var pikasyy = getComponent("palautus_pikasyy_u").getValue();
+@DbLookup(@DbName(), "AsetuksetByAvain", pikasyy, 2);}]]></xp:this.value>
+																</xp:selectItems>
+															</xp:comboBox>
+															-->
+															<xp:div
+																id="palautus_pikasyy2div_u">
+																<xp:comboBox
+																	id="palautus_pikasyy2_u">
+																	<xp:selectItem
+																		itemLabel="Valitse tarkentava syy" itemValue="">
+																	</xp:selectItem>
+																	<xp:selectItems>
+																		<xp:this.value><![CDATA[#{javascript:// Palvelinpuolen optiot = kaikkien paasyiden tarkenteiden unioni
+// (nakyvat optiot suodatetaan selaimessa eduxTaytaSyy2-funktiolla).
+var nyt = new Date().getTime();
+var unioni = applicationScope.get("edux_syy2_unioni");
+var ts = applicationScope.get("edux_syy2_unioni_ts");
+if(unioni == null || ts == null || (nyt - ts) > 600000){
+	var kaikki = new java.util.LinkedHashSet();
+	var syyt = applicationScope.get("edux_juurisyy_lista");
+	if(syyt == null){
+		try{ syyt = @DbLookup(@DbName(), "AsetuksetByAvain", "Juurisyy", 2); }catch(e){ syyt = []; }
+	}
+	if(syyt == null){ syyt = []; }
+	if(typeof syyt == "string"){ syyt = [syyt]; }
+	for(var i = 0; i < syyt.length; i++){
+		var avain = syyt[i] + "";
+		var p = avain.indexOf("|");
+		if(p > -1){ avain = avain.substring(p + 1); }
+		try{
+			var alit = @DbLookup(@DbName(), "AsetuksetByAvain", avain, 2);
+			if(alit != null){
+				if(typeof alit == "string"){ alit = [alit]; }
+				for(var j = 0; j < alit.length; j++){ kaikki.add(alit[j] + ""); }
+			}
+		}catch(e){}
+	}
+	unioni = kaikki.toArray();
+	applicationScope.put("edux_syy2_unioni", unioni);
+	applicationScope.put("edux_syy2_unioni_ts", nyt);
+}
+return unioni;}]]></xp:this.value>
+																	</xp:selectItems>
+																</xp:comboBox>
+																<xp:inputText
+																	id="pal_syy_u">
+																	<xp:this.attrs>
+																		<xp:attr
+																			name="placeholder" value="Tarkenne / muu syy">
+																		</xp:attr>
+																	</xp:this.attrs>
+																	
+																</xp:inputText>
+															</xp:div>
+
+
+															<xp:comboBox
+																id="pal_vaiheid_u">
+
+																<xp:selectItem
+																	itemLabel="Valitse työvaihe" itemValue="Valitse">
+																</xp:selectItem>
+																<xp:selectItems>
+																	<xp:this.value><![CDATA[#{javascript:Toc.getPalautusvaiheet(tyoera);}]]></xp:this.value>
+																</xp:selectItems>
+
+															</xp:comboBox>
+															<xp:comboBox
+																id="comboBox1_u">
+																<xp:this.rendered><![CDATA[#{javascript:return tyoera.getPariovi().contains("pariovi");}]]></xp:this.rendered>
+																<xp:selectItem
+																	itemLabel="Ovilehti: Käyntiovi" itemValue="kayntiovi">
+																</xp:selectItem>
+																<xp:selectItem
+																	itemLabel="Ovilehti: Vasikka" itemValue="vasikka">
+																</xp:selectItem>
+															</xp:comboBox>
+															<xp:div
+																styleClass="input-group input-group-sm">
+																<xp:button
+																	value="Palauta valittuun vaiheeseen" id="button13_u"
+																	styleClass="btn-primary">
+																	<xp:eventHandler
+																		event="onclick" submit="true"
+																		refreshMode="complete">
+																		<xp:this.action>
+
+
+																			<xp:actionGroup>
+																				<xp:actionGroup>
+
+
+
+
+
+
+
+
+
+																					<xp:executeScript>
+																						<xp:this.script><![CDATA[#{javascript:var vapaa_syy = getComponent("pal_syy_u").getValue();
+if(vapaa_syy == null){ vapaa_syy = ""; }
+vapaa_syy = vapaa_syy.trim();
+var pikasyy = getComponent("palautus_pikasyy_u").getValue();
+if(pikasyy == null){ pikasyy = ""; }
+var pikasyy2 = getComponent("palautus_pikasyy2_u").getValue();
+if(pikasyy2 == null){ pikasyy2 = ""; }
+
+var kpl = getComponent("pal_kpl_u").getValue();
+var vaiheid = getComponent("pal_vaiheid_u").getValue();
+var palauttaja = "-";
+
+// Rakennetaan pääsyy (Syy) niin, että luokkatieto säilyy aina:
+// - valikosta valittu syy sellaisenaan
+// - "muu syy" -> "Muu syy (vapaa teksti)", jolloin raportointi niputtaa
+//   sen luokkaan "Muu syy" mutta selite säilyy sulkeissa
+var lopullinen_syy = "";
+var lopullinen_syy2 = pikasyy2;
+var validi = true;
+
+if("".equals(pikasyy)){
+	validi = false;
+}
+else if("muu syy".equals(pikasyy)){
+	lopullinen_syy2 = "";
+	if("".equals(vapaa_syy)){
+		validi = false;
+	}
+	else{
+		lopullinen_syy = "Muu syy (" + vapaa_syy + ")";
+	}
+}
+else{
+	lopullinen_syy = pikasyy;
+	if(!"".equals(vapaa_syy)){
+		lopullinen_syy = lopullinen_syy + " (" + vapaa_syy + ")";
+	}
+	else if(!"".equals(tyoera.kommentti)){
+		lopullinen_syy = lopullinen_syy + " (" + tyoera.kommentti + ")";
+	}
+}
+
+if(vaiheid == null || "Valitse".equals(vaiheid) || "".equals(vaiheid)){
+	validi = false;
+}
+
+if(!validi){
+	sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautusta ei tehty: valitse syy valikosta (Muu syy vaatii selitteen) ja palautusvaihe!");
+}
+else{
+	var ovipuoli = null;
+	if(tyoera.getPariovi().contains("pariovi")){
+		ovipuoli = getComponent("comboBox1_u").getValue();
+		getComponent("comboBox1_u").setValue("");
+	}
+
+	var reklamaatioid = Toc.palautaTyo(tyoera, lopullinen_syy, palauttaja, kpl, vaiheid, ovipuoli, lopullinen_syy2);
+
+	if(reklamaatioid != null){
+		getComponent("palautus_pikasyy_u").setValue("");
+		getComponent("palautus_pikasyy2_u").setValue("");
+		getComponent("pal_vaiheid_u").setValue("");
+		getComponent("pal_syy_u").setValue("");
+		sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautus tehty!");
+	}
+	else{
+		sessionScope.viimeisimmat_kuittaukset.unshift(Toc.hae_aika() + " " + "Palautus epäonnistui!");
+	}
+
+	tyoera.setTmpnaytapalautus(!tyoera.isTmpnaytapalautus());
+	Toc.getReklamoitava_solutyo().clear();
+	Toc.tallenna_kuittaus_lokiin_reklamaatio2(tyoera, kpl, reklamaatioid);
+}
+}]]></xp:this.script>
+																					</xp:executeScript>
+																				</xp:actionGroup>
+																			</xp:actionGroup>
+																		</xp:this.action>
+
+																		<xp:this.script>
+																			<xp:executeClientScript>
+																				<xp:this.script><![CDATA[var pikasyy = XSP.getElementById('#{id:palautus_pikasyy_u}').value;
+var vapaa = XSP.getElementById('#{id:pal_syy_u}').value;
+var vaihe = XSP.getElementById('#{id:pal_vaiheid_u}').value;
+
+if(pikasyy == null || pikasyy == ""){
+	alert("Valitse palautuksen syy valikosta! Jos sopivaa ei löydy, valitse \"Muu syy\" ja kirjoita selite.");
+	return false;
+}
+if(pikasyy == "muu syy" && (vapaa == null || vapaa.trim() == "")){
+	alert("Muu syy vaatii selitteen Tarkenne / muu syy -kenttään!");
+	return false;
+}
+if(vaihe == "Valitse" || vaihe == null || vaihe == ""){
+	alert("Valitse palautusvaihe!");
+	return false;
+}
+return true;]]></xp:this.script>
+																			</xp:executeClientScript>
+																		</xp:this.script>
+																	</xp:eventHandler>
+																</xp:button>
+															</xp:div>
+														</div>
+													</div>
+				<hr></hr>
+												</xp:panel>
+
+				</xp:repeat>
+
+	<!-- Tarkenne-valikon data ladataan kerran sivun mukana; vaihto on puhdasta selain-JS:aa -->
+	<xp:scriptBlock id="scriptSyy2Map">
+		<xp:this.value><![CDATA[#{javascript:var nyt = new Date().getTime();
+var json = applicationScope.get("edux_syy2map_json");
+var ts = applicationScope.get("edux_syy2map_ts");
+if(json == null || ts == null || (nyt - ts) > 600000){
+	var esc = function(x){
+		x = x + "";
+		x = x.replace(/\\/g, "\\\\");
+		x = x.replace(/"/g, "\\\"");
+		x = x.replace(/[\r\n]/g, " ");
+		x = x.replace(/</g, "\\u003c");
+		return x;
+	};
+	var syyt = applicationScope.get("edux_juurisyy_lista");
+	if(syyt == null){
+		try{ syyt = @DbLookup(@DbName(), "AsetuksetByAvain", "Juurisyy", 2); }catch(e){ syyt = []; }
+	}
+	if(syyt == null){ syyt = []; }
+	if(typeof syyt == "string"){ syyt = [syyt]; }
+	var osat = [];
+	for(var i = 0; i < syyt.length; i++){
+		var avain = syyt[i] + "";
+		var p = avain.indexOf("|");
+		if(p > -1){ avain = avain.substring(p + 1); }
+		var arr = [];
+		try{
+			var alit = @DbLookup(@DbName(), "AsetuksetByAvain", avain, 2);
+			if(alit != null){
+				if(typeof alit == "string"){ alit = [alit]; }
+				for(var j = 0; j < alit.length; j++){ arr.push('"' + esc(alit[j]) + '"'); }
+			}
+		}catch(e){}
+		osat.push('"' + esc(avain) + '":[' + arr.join(",") + ']');
+	}
+	json = "{" + osat.join(",") + "}";
+	applicationScope.put("edux_syy2map_json", json);
+	applicationScope.put("edux_syy2map_ts", nyt);
+}
+var js = "var EDUX_SYY2MAP = " + json + ";\n";
+js += "function eduxTaytaSyy2(selId, syy){\n";
+js += " var sel = XSP.getElementById(selId);\n";
+js += " if(!sel){ return; }\n";
+js += " var lista = (EDUX_SYY2MAP && EDUX_SYY2MAP[syy]) ? EDUX_SYY2MAP[syy] : [];\n";
+js += " sel.options.length = 0;\n";
+js += " var o = document.createElement('option'); o.value=''; o.text='Valitse tarkentava syy'; sel.add(o);\n";
+js += " for(var i = 0; i < lista.length; i++){\n";
+js += "  var raw = lista[i] + ''; var lbl = raw; var val = raw;\n";
+js += "  var p = raw.indexOf('|'); if(p > -1){ lbl = raw.substring(0, p); val = raw.substring(p + 1); }\n";
+js += "  var oo = document.createElement('option'); oo.value = val; oo.text = lbl; sel.add(oo);\n";
+js += " }\n";
+js += " sel.value = '';\n";
+js += " var nayta = (syy && syy != '' && syy != 'muu syy' && lista.length > 0);\n";
+js += " sel.style.display = nayta ? '' : 'none';\n";
+js += "}";
+return js;}]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>

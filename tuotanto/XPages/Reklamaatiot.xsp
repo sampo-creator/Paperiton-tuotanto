@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xp:this.resources>
+		<xp:script src="bootstrap-datepicker/js/bootstrap-datepicker.min.js"
+			clientSide="true">
+		</xp:script>
+		<xp:styleSheet
+			href="bootstrap-datepicker/css/bootstrap-datepicker3.min.css">
+		</xp:styleSheet>
+		<!-- Google Charts -->
+		<xp:headTag tagName="script">
+			<xp:this.attributes>
+				<xp:parameter name="type" value="text/javascript" />
+				<xp:parameter name="src" value="https://www.gstatic.com/charts/loader.js" />
+			</xp:this.attributes>
+		</xp:headTag>
+	</xp:this.resources>
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+	<xc:navbar title="Reklamaatiot"></xc:navbar>
+	<div class="container-fluid">
+	<div class="row">
+	<div class="col-sm-2">
+	Alku:
+	</div>
+	<div class="col-sm-2">
+	Loppu:
+	</div>
+	</div>
+<div class="row">
+	<div class="col-sm-2">
+<xp:inputText id="inputText17"
+						value="#{Reklamaatioraportti.alku}"
+						styleClass="datepicker" autocomplete="off">
+						<xp:this.converter>
+							<xp:convertDateTime type="date"
+								dateStyle="short">
+							</xp:convertDateTime>
+						</xp:this.converter>
+						<xp:this.attrs>
+							<xp:attr name="placeholder"
+								value="pp.kk.vvvv">
+							</xp:attr>
+						</xp:this.attrs>
+					</xp:inputText>
+	</div>
+	<div class="col-sm-2">
+<xp:inputText id="inputText1"
+						value="#{Reklamaatioraportti.loppu}"
+						styleClass="datepicker" autocomplete="off">
+						<xp:this.converter>
+							<xp:convertDateTime type="date"
+								dateStyle="short">
+							</xp:convertDateTime>
+						</xp:this.converter>
+						<xp:this.attrs>
+							<xp:attr name="placeholder"
+								value="pp.kk.vvvv">
+							</xp:attr>
+						</xp:this.attrs>
+					</xp:inputText>
+	</div>
+			<xp:comboBox id="comboBox2"
+				value="#{Reklamaatioraportti.tyopiste}" rendered="false">
+				<xp:selectItem itemLabel="Oma työpiste" itemValue="">
+				</xp:selectItem>
+				<xp:selectItems>
+					<xp:this.value><![CDATA[#{javascript:return Toc.tyopistevalintalista();}]]></xp:this.value>
+				</xp:selectItems>
+				<xp:eventHandler event="onchange" submit="true"
+					refreshMode="complete">
+				</xp:eventHandler>
+				<xp:selectItem itemLabel="Kokoonpano"
+					itemValue="0491EF91074E55EEC22587430034A004">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano"
+					itemValue="1A3AE1302CB5BCBAC22584D5002FD1DF">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano"
+					itemValue="2A80D7ABD149E765C22584E90044A66C">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano"
+					itemValue="63EB92D1491AD26AC225856500283794">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano"
+					itemValue="C18A2D907D94C38DC22586110040E61B">
+				</xp:selectItem>
+				<xp:selectItem itemLabel="Kokoonpano"
+					itemValue="C5FEEA072A8A8E2EC22584E900439980">
+				</xp:selectItem>
+			</xp:comboBox>
+			<xp:text escape="true" id="computedField2"
+				value="#{Reklamaatioraportti.tyopiste}">
+			</xp:text>
+	<div class="col-sm-2">
+	<xp:button value="Hae" id="button1">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Reklamaatioraportti.Hae();}]]></xp:this.action>
+		</xp:eventHandler></xp:button>
+	</div>
+	<div class="col-sm-2">
+		<xp:button value="EXCEL" id="button6"
+			styleClass="btn btn-primary">
+			<xp:eventHandler event="onclick" submit="true"
+				refreshMode="complete">
+				<xp:this.action><![CDATA[#{javascript:try{
+				Reklamaatioraportti.tulosta_raportti(To);
+			}
+			catch(e){
+				print(e);
+			}}]]></xp:this.action>
+				<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+			</xp:eventHandler>
+			<span class="glyphicon glyphicon-download-alt"
+				style="margin-right:4px;">
+			</span>
+		</xp:button>
+	</div>
+	<div class="col-sm-2">
+		<xp:checkBox text="Painota kpl-määrällä" id="chkKpl"
+			value="#{Reklamaatioraportti.kpl_painotus}"
+			checkedValue="true" uncheckedValue="false">
+			<xp:eventHandler event="onchange" submit="true"
+				refreshMode="complete">
+			</xp:eventHandler>
+		</xp:checkBox>
+	</div>
+</div>
+
+	<!-- KAAVIOT -->
+	<div class="row" style="margin-top:15px;">
+		<div class="col-md-6">
+			<h4>Reklamaatiot syyn mukaan</h4>
+			<div id="syy_chart_div" style="width:100%;height:320px;"></div>
+		</div>
+		<div class="col-md-6">
+			<h4>Tarkentava syy</h4>
+			<div id="syy2_chart_div" style="width:100%;height:320px;"></div>
+		</div>
+	</div>
+
+	<table class="table table-condensed table-striped">
+	<thead>
+		<tr>
+		<th>
+			Vko
+			</th>
+		<th>Aika</th>
+		<th>Ovi</th>
+		<th>Kpl</th>
+		<th>Palautettu pisteeseen</th>
+		<th>Palautettu pisteestä</th>
+		<th>Syy</th>
+		<th>Tarkentava syy</th>
+		<th>Kuitattu valmiiksi</th>
+		<th>
+			Hinta
+			</th>
+		</tr>
+	</thead>
+	
+	<tbody>
+			<xp:pager layout="Previous Group Next" partialRefresh="true"
+				id="pager1" for="repeat1">
+			</xp:pager>
+			<xp:repeat id="repeat1" rows="200"
+		value="#{Reklamaatioraportti.rivit}" var="rivi">
+		<tr>
+		<td>
+			<xp:label id="label1">
+				<xp:this.value><![CDATA[#{javascript:if (rivi.getPvm()!=null) {
+return  rivi.hae_viikko();
+}}]]></xp:this.value>
+			</xp:label>
+		</td>
+		<td><xp:label id="label2">
+				<xp:this.value><![CDATA[#{javascript:if (rivi.getPvm()!=null) {
+return  I18n.toString(rivi.getPvm(),"dd.MM.yyyy HH:mm");
+}}]]></xp:this.value>
+			</xp:label></td>
+			<td>
+			<xp:label value="#{rivi.ovinumero}" id="label8"></xp:label>
+		</td>
+		<td><xp:label value="#{rivi.kpl}" id="label4"></xp:label></td>
+		<td><xp:label
+				value="#{javascript:return To.haeTehtavanimi(rivi.getTuotantopolkuid(),rivi.getPalautusvaiheid());}"
+				id="label7">
+			</xp:label></td>
+		<td>
+			<xp:label
+				value="#{javascript:return To.haeTehtavanimi(rivi.getTuotantopolkuid(),rivi.getPalautettuvaiheesta());}"
+				id="label6">
+			</xp:label>
+		</td>
+		<td>
+			<xp:label value="#{rivi.syy}" id="label3"></xp:label>
+		</td>
+		<td>
+			<xp:label value="#{rivi.syy2}" id="label9"></xp:label>
+		</td>
+		<td>
+			<xp:label
+				value="#{javascript:return rivi.hae_valmisaika();}" id="label5">
+			</xp:label></td>
+		<td>
+			<xp:inputText id="inputText2" value="#{rivi.hinta}">
+				<xp:this.converter>
+					<xp:convertNumber type="number"></xp:convertNumber>
+				</xp:this.converter>
+			</xp:inputText></td>
+		<td>
+			<xp:button value="Tallenna" id="button2"
+				styleClass="btn btn-block btn-success">
+			<xp:eventHandler event="onclick" submit="true"
+				refreshMode="partial" refreshId="button2">
+				<xp:this.action>
+					<xp:actionGroup>
+						<xp:executeScript
+							script="#{javascript:rivi.tallenna_hinta();}">
+						</xp:executeScript>
+						<xp:confirm message="Hinta tallennettu"></xp:confirm>
+					</xp:actionGroup>
+				</xp:this.action></xp:eventHandler></xp:button>
+		</td>
+		</tr>
+	</xp:repeat>
+	<xp:text
+    escape="true"
+    id="computedField1"
+    value="#{javascript:getComponent('repeat1').getRowCount() }">
+</xp:text>
+	</tbody>
+	</table>
+	</div>
+	<xp:scriptBlock id="scriptBlock1">
+		<xp:this.value><![CDATA[$(document).ready(function() {
+	$('.datepicker').datepicker({
+		format: "dd.mm.yyyy",
+		autoclose: true,
+		weekStart: 1,
+		daysOfWeekDisabled: [0,6],
+    	language: "fi",
+		todayHighlight: true
+	});
+});]]></xp:this.value>
+	</xp:scriptBlock>
+
+	<!-- Piirakkakaaviot: data lasketaan palvelimella Reklamaatioraportti-luokassa -->
+	<xp:scriptBlock id="scriptSyyChart">
+		<xp:this.value><![CDATA[#{javascript:
+var tag = "";
+tag += "google.charts.load('current', {'packages':['corechart']});";
+tag += "google.charts.setOnLoadCallback(drawReklamaatioCharts);";
+tag += "function drawReklamaatioCharts() {";
+tag += "  var options = {";
+tag += "    pieHole: 0.35,";
+tag += "    chartArea: {width:'92%', height:'88%'},";
+tag += "    legend: {position:'right', textStyle:{fontSize:12}},";
+tag += "    pieSliceText: 'value',";
+tag += "    tooltip: {text:'both'}";
+tag += "  };";
+tag += "  var d1 = google.visualization.arrayToDataTable(" + Reklamaatioraportti.syyjakauma_json() + ");";
+tag += "  new google.visualization.PieChart(document.getElementById('syy_chart_div')).draw(d1, options);";
+tag += "  var d2 = google.visualization.arrayToDataTable(" + Reklamaatioraportti.syy2jakauma_json() + ");";
+tag += "  new google.visualization.PieChart(document.getElementById('syy2_chart_div')).draw(d2, options);";
+tag += "}";
+return tag;
+}]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>

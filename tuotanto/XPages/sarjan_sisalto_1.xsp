@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:this.data>
+		<xp:dominoView var="view1" viewName="tyotbytilaussarjaid"></xp:dominoView>
+		<xp:dominoView var="view2"
+			databaseName="eduxsrv01/Edux!!tuotannon_ohjaus.nsf"
+			viewName="TilaussarjatByTilaussarjaID">
+		</xp:dominoView>
+		<xp:dominoView var="view3"
+			databaseName="eduxsrv01/Edux!!edux/ovihallinta.nsf"
+			viewName="(ovetbyOviID)">
+		</xp:dominoView>
+		<xp:dominoView var="view4"
+			databaseName="eduxsrv01/Edux!!edux/ovihallinta.nsf"
+			viewName="(tilauksetbyTilausID)">
+		</xp:dominoView>
+	</xp:this.data>
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	var doc2 = view2.getDocumentByKey(context.getUrlParameter("documentId"));
+	if(doc2 != null){
+		viewScope.sarjan_nimi = doc2.getItemValueString("nimi");
+	}
+	viewScope.valitut_tyot = [];
+	view1.refresh();
+	var ovia_yhteensa = 0;
+	var kynnyksia_yhteensa = 0;
+	var karmeja_yhteensa = 0;
+	var sarja = [];
+	var tilaussarjaid = context.getUrlParameter("documentId");
+	viewScope.tilaussarjaid = tilaussarjaid;
+	var dc = view1.getAllDocumentsByKey(tilaussarjaid,true);
+	var tyodoc = dc.getFirstDocument();
+	var next_tyodoc = null;
+	while(tyodoc != null){
+		var tyo = {};
+		var nro = tyodoc.getItemValueString("nro");
+		var oviid = tyodoc.getItemValueString("oviid");
+		var tyyppi = "ovi";
+		if(oviid.indexOf("kynnys") > -1){
+			oviid = oviid.substring(0,oviid.indexOf("kynnys"));
+			tyyppi = "kynnys";
+		}
+		if(oviid.indexOf("karmi") > -1){
+			oviid = oviid.substring(0,oviid.indexOf("karmi"));
+			tyyppi = "karmi";
+		}
+		var ovidoc = view3.getDocumentByKey(oviid,true);
+		if(ovidoc != null && tyyppi == "ovi"){ 
+			var oviid = ovidoc.getItemValueString("oviid");
+	var kpl = ovidoc.getItemValueDouble("kpl");
+			if("kynnys" == tyyppi){
+				kynnyksia_yhteensa += kpl;
+			}
+			if("karmi" == tyyppi){
+				karmeja_yhteensa += kpl;
+			}
+			if("ovi" == tyyppi){
+				ovia_yhteensa += kpl;
+			}
+			var viivakoodi = ovidoc.getItemValueString("viivakoodi");
+			var tilausid = ovidoc.getItemValueString("tilausid");
+			var tilausdoc = view4.getDocumentByKey(tilausid,true);
+			if(tilausdoc != null){
+			var merkki = tilausdoc.getItemValueString("merkki");
+				tyo["nro"] = nro;
+				tyo["tyyppi"] = tyyppi;
+				tyo["merkki"] = merkki;
+				tyo["viivakoodi"] = viivakoodi;
+				tyo["kpl"] = kpl;
+				tyo["oviid"] = oviid;
+				tyo["valittu"] = "";
+				sarja.push(tyo);
+			} 
+		}
+		next_tyodoc = dc.getNextDocument(tyodoc);
+		tyodoc.recycle();
+		tyodoc = next_tyodoc;
+	}
+	viewScope.put("sarja",sarja);
+	viewScope.put("ovia_yhteensa",ovia_yhteensa);
+	viewScope.put("karmeja_yhteensa",karmeja_yhteensa);
+	viewScope.put("kynnyksia_yhteensa",kynnyksia_yhteensa);
+	
+	}]]></xp:this.afterPageLoad>
+	<div class="row">
+		<div class="col-lg-2">
+		</div>
+		<div class="col-lg-8">
+			<div class="panel panel-default">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField2">
+								<xp:this.value><![CDATA[#{javascript:
+return viewScope.sarjan_nimi;
+;}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-4">
+							
+						</div>
+						<div class="col-lg-2">
+							
+						</div>
+						<div class="col-lg-2">
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							<xp:button value="Sijoita uuteen sarjaan"
+								id="button2" styleClass="btn btn-warning">
+	<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+		<xp:this.action>
+
+			<xp:actionGroup>
+				<xp:confirm
+					message="Sijoitetaanko ovet uuteen sarjaan?">
+				</xp:confirm>
+
+				<xp:executeScript>
+					<xp:this.script><![CDATA[#{javascript:Toc.sijoita_uuteen_sarjaan(viewScope.get("valitut_tyot"),viewScope.sarjan_nimi,To);
+facesContext.getExternalContext().redirect(context.getUrl().toString());}]]></xp:this.script>
+				</xp:executeScript>
+			</xp:actionGroup>
+		</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+						<div class="col-lg-2">
+							<xp:button value="Sulje" id="button1"
+								styleClass="btn btn-primary btn-block">
+								
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+								<xp:this.action>
+									<xp:openPage
+										name="/Sarjasuunnittelu.xsp">
+									</xp:openPage>
+								</xp:this.action></xp:eventHandler></xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+						<div class="row">
+							<div class="col-lg-1">
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField22"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Ovitunniste";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-3">
+						<xp:text escape="true" id="computedField20"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Merkki";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField19"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Viivakoodi";}]]></xp:this.value>
+						</xp:text>
+							</div>
+							<div class="col-lg-1">
+						<xp:text escape="true" id="computedField12"
+							style="font-weight:bold">
+							<xp:this.value><![CDATA[#{javascript:return "Kpl";}]]></xp:this.value>
+						</xp:text>
+							</div>
+						</div>
+						<hr></hr>
+					<xp:repeat id="repeat1" rows="30" var="solutyo">
+						<xp:this.value><![CDATA[#{javascript:return viewScope.get("sarja");}]]></xp:this.value>
+						<div class="row">
+						  
+							<div class="col-lg-1">
+								<xp:checkBox text=""
+									id="checkBox1">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:var oven_id = solutyo["oviid"];
+var indeksi_listalla = viewScope.get("valitut_tyot").indexOf(oven_id);
+if(indeksi_listalla > -1){
+	var paivitetty_lista = [];
+	for(var j = 0; j  < viewScope.get("valitut_tyot").size(); ++j){
+		var arvo = viewScope.get("valitut_tyot").get(j);
+		if(indeksi_listalla != j){
+			paivitetty_lista.push(arvo);
+		}
+	}
+	viewScope.valitut_tyot = paivitetty_lista;
+}
+else{
+	viewScope.valitut_tyot.push(oven_id);
+}}]]></xp:this.action>
+								</xp:eventHandler></xp:checkBox>
+							</div>
+						
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									id="computedField4">
+									<xp:this.value><![CDATA[#{javascript:return solutyo["nro"];
+									
+									}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-3">
+								<xp:text escape="true"
+									id="computedField3">
+									<xp:this.value><![CDATA[#{javascript:return solutyo["merkki"];
+									
+									}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									id="computedField5">
+									<xp:this.value><![CDATA[#{javascript:return solutyo["viivakoodi"];
+									
+									}]]></xp:this.value>
+								</xp:text>
+							</div>
+							<div class="col-lg-1">
+								<xp:text escape="true"
+									id="computedField6">
+									<xp:this.value><![CDATA[#{javascript:return solutyo["kpl"];
+									
+									}]]></xp:this.value>
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:text>
+							</div>
+							<div class="col-lg-4">
+								<xp:button value="Label" id="button3" rendered="false">
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:var redirecturl = "";
+var tilausid = "130D40374007FD2AC22586BF00299F67";
+if(database.getFilePath().indexOf("template") > -1){
+	redirecturl = "https://pronet.edux.fi/edux/ovikehitys.nsf/Varusteet.xsp?action=editDocument&documentId=" + tilausid;
+}
+else{
+	redirecturl = "https://pronet.edux.fi/edux/ovihallinta.nsf/Varusteet.xsp?action=editDocument&documentId=" + tilausid;
+}
+facesContext.getExternalContext().redirect(redirecturl);}]]></xp:this.action>
+									</xp:eventHandler></xp:button>
+							</div>
+						</div>
+						<hr></hr>
+					</xp:repeat>
+					
+					<div class="row">
+						<div class="col-lg-9">
+						</div>
+						<div class="col-lg-3">
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-lg-6">
+						Yhteensä
+						</div>
+						<div class="col-lg-6">
+							<xp:text escape="true" id="computedField8"
+								value="#{viewScope.ovia_yhteensa}">
+								<xp:this.converter>
+									<xp:convertNumber type="number"
+										integerOnly="true">
+									</xp:convertNumber>
+								</xp:this.converter>
+							</xp:text>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</xp:view>

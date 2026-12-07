@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.put("edit", true);
+
+var url = context.getUrl();
+var ID = url.getParameter('ID');
+//ID = "11420-0";
+Edux.getEsikatselu().tulosta_kokoonpanoluettelo(ID);}]]></xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<div class="col-lg-4">
+	</div>
+
+	<div class="col-lg-4">
+	
+		<xp:panel id="esikatselu">
+	<xp:text escape="false" id="computedField1">
+		<xp:this.value><![CDATA[#{javascript:
+		
+		var url = Edux.getEsikatselu().getUrl();
+		if("notfound".equals(url)){
+			Edux.getEsikatselu().tulosta_kokoonpanoluettelo(context.getUrl().getParameter('ID'));
+			url = Edux.getEsikatselu().getUrl();
+		}
+var tag = '';
+tag = tag + '<iframe src="';
+tag = tag + url;
+tag = tag + '" width="470" height="700"';
+tag = tag + '" type="application/pdf"></iframe>';
+return tag;}]]></xp:this.value>
+	</xp:text>
+	</xp:panel>
+	</div>
+
+
+</xp:view>

@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C225862C00364D59'>
+<noteinfo noteid='156' unid='8A98DA58F730F2AFC2258321001FBE4B' sequence='11'>
+<created><datetime dst='true'>20181009T084643,31+03</datetime></created>
+<modified><datetime dst='true'>20260818T145246,59+03</datetime></modified>
+<revised><datetime>20220323T143152,95+02</datetime></revised>
+<lastaccessed><datetime dst='true'>20260818T145246,59+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260818T145246,59+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>Tyopiste</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>Tyopiste</text></item>
+<item name='poistettu' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='TyopisteID' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Nimi' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Paivakapasiteetti' summary='false'><number>0</number></item>
+<item name='Aikataulu' summary='false'><number>0</number></item>
+<item name='NaytaLakanassa' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='Lakanajarjestys' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='ryhma' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>ryhma</text><text>Lakanajarjestys</text><text
+>NaytaLakanassa</text><text>Aikataulu</text><text>Paivakapasiteetti</text><text
+>Nimi</text><text>TyopisteID</text><text>poistettu</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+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
+AIQAAAAAAAAAAADeBgAAiv+F/wgAAQAACg==
+</rawitemdata></item></note>
+

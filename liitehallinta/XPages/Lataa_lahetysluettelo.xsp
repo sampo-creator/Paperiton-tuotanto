@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+
+	<xp:this.beforeRenderResponse><![CDATA[#{javascript:
+	try{
+		print("lahetysluettelo.xsp - ");
+		var tilausid = context.getUrl().getParameter("documentId")
+		Unifaun.lahetysluettelo_PDF(tilausid,context.getUrl().toString());
+	}
+	catch(e){
+		print(e);
+	}
+}]]></xp:this.beforeRenderResponse>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+</xp:view>

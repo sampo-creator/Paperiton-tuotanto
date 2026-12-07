@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.data>
+		<xp:dominoDocument var="dataimport_doc" formName="Liite"></xp:dominoDocument>
+	</xp:this.data>
+	<xp:fileUpload id="fileUpload1" value="#{dataimport_doc.Body}">
+		<xp:eventHandler event="onchange" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:
+			try{
+				//LADATAAN TIEDOT
+				
+				dataimport_doc.save();
+
+				Dataimport.lasirakenneimport(dataimport_doc.getDocument());
+				dataimport_doc.removeAllAttachments("Body");
+				
+			}
+			catch(e){
+				print(e);
+			}
+			}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:fileUpload>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+</xp:view>

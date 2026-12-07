@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+				<xp:panel rendered="false">
+					<div class="panel panel-default">
+						<div class="panel-heading">
+							<div class="row">
+								<div class="col-lg-6">
+									<xp:text escape="true"
+										id="computedField3" rendered="false">
+										<xp:this.value><![CDATA[#{javascript:return "Päivän työvuorojen kuittaukset";}]]></xp:this.value>
+									</xp:text>
+								</div>
+								<div class="col-lg-6">
+									<xp:comboBox id="comboBox1">
+										<xp:selectItem
+											itemLabel="Oma työpiste" itemValue="">
+										</xp:selectItem>
+										<xp:selectItems>
+											<xp:this.value><![CDATA[#{javascript:return Toc.tyopistevalintalista();}]]></xp:this.value>
+										</xp:selectItems>
+
+										<xp:eventHandler
+											event="onchange" submit="true" refreshMode="complete">
+										</xp:eventHandler>
+									</xp:comboBox>
+								</div>
+							</div>
+						</div>
+						<div class="panel-body">
+							<div class="row">
+								<div class="col-lg-6">Tilaussarja</div>
+								<div class="col-lg-6">Tehty</div>
+							</div>
+							<xp:repeat id="repeat1" rows="30"
+								var="lokirivi">
+								<xp:this.value><![CDATA[#{javascript:
+						var seurattava_tyopiste = viewScope.tyopisteid;
+						if(getComponent("comboBox1").getValue() != null && !"".equals(getComponent("comboBox1").getValue())){
+							seurattava_tyopiste = getComponent("comboBox1").getValue();
+							return Toc.hae_paivaraportti(seurattava_tyopiste);
+						}
+						else{
+							return Toc.hae_paivaraportti_viikkoraportista(viewScope.viikkoraportti);
+						}
+						}]]></xp:this.value>
+								<div class="row">
+									<div class="col-lg-6">
+
+
+										<xp:link escape="true"
+											text="#{javascript:return lokirivi.getTilaussarjan_nimi();}"
+											style="font-weight:bold;color:rgb(0,0,0);"
+											id="link1">
+											<xp:eventHandler
+												event="onclick" submit="true" refreshMode="complete">
+												<xp:this.action><![CDATA[#{javascript:
+sessionScope.sarjan_sisalto_paluusivu = context.getUrl().toString();
+
+						var seurattava_tyopiste = viewScope.tyopisteid;
+						if(getComponent("comboBox1").getValue() != null && !"".equals(getComponent("comboBox1").getValue())){
+							seurattava_tyopiste = getComponent("comboBox1").getValue();
+						}
+if(database.getFilePath().indexOf("template") > 0){
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/tuotannon_template.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + lokirivi.getTilaussarjaid() + "&tyopiste=" + seurattava_tyopiste);
+}
+else{
+	facesContext.getExternalContext().redirect("https://pronet.edux.fi/edux/tuotanto.nsf/sarjan_sisalto.xsp?action=openDocument&documentId=" + lokirivi.getTilaussarjaid() + "&tyopiste=" + seurattava_tyopiste);
+}
+}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:link>
+									</div>
+									<div class="col-lg-6">
+										<xp:text escape="true"
+											id="computedField7"
+											value="#{javascript:return lokirivi.getKpl();}">
+											<xp:this.converter>
+												<xp:convertNumber
+													type="number">
+												</xp:convertNumber>
+											</xp:this.converter>
+										</xp:text>
+									</div>
+								</div>
+							</xp:repeat>
+						</div>
+					</div>
+				</xp:panel>
+</xp:view>

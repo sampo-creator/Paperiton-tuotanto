@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?><note class="form" maintenanceversion="1.0" replicaid="C225862C00364D59" version="9.0" xmlns="http://www.lotus.com/dxl">
+<noteinfo noteid="31a" sequence="14" unid="53DCF76E7E7A5241C225832200244B2A">
+<created><datetime dst="true">20181010T093625,38+03</datetime></created>
+<modified><datetime dst="true">20260818T145248,98+03</datetime></modified>
+<revised><datetime dst="true">20210627T183147,94+03</datetime></revised>
+<lastaccessed><datetime dst="true">20260818T145248,98+03</datetime></lastaccessed>
+<addedtofile><datetime dst="true">20260818T145248,98+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name>CN=eduxsrv01/O=Edux</name></updatedby>
+<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<item name="$TITLE"><text>fontawesome.theme</text></item>
+<item name="$Flags"><text>34567Cg~`</text></item>
+<item name="$DesignerVersion" sign="true"><text>8.5.3</text></item>
+
+
+<item name="$FileNames" sign="true"><text>fontawesome.theme</text></item></note>

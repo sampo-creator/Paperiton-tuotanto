@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+    <xp:this.data>
+        <xp:dominoView var="view1" viewName="lavatbytilausnumerolahetyslupa2"></xp:dominoView>
+        <xp:dominoView var="view3" viewName="lavatbytilausnumerolahetyslupa3"></xp:dominoView>
+    </xp:this.data>
+
+<xp:this.beforePageLoad>
+    <![CDATA[
+        #{javascript:
+            try {
+                var entries = view1.getAllEntries();
+                var grouped = {};
+
+                var entry = entries.getFirstEntry();
+                while (entry != null) {
+                    var cols = entry.getColumnValues();
+
+                    // Määritä sarakeindeksit näkymän mukaan
+                    var tilaus = cols.get(1);
+                    var lava   = cols.get(2);
+                    var merkki = cols.get(3);  // Lisäys
+                    
+
+                    if (lava != null) {
+                        // Poista sana "Lava" (tai "LAVA") ja ylimääräiset välilyönnit
+                        lava = lava.replace(/(?i)lava\s*/g, "").trim();
+                    }
+
+                    if (tilaus != null && tilaus != "") {
+            			if (!grouped[tilaus]) {
+                		grouped[tilaus] = {
+                    	merkki: merkki,
+                    	lavat: []
+                		};
+            			}
+            		grouped[tilaus].lavat.push(lava);
+        			}
+
+                    var nextEntry = entries.getNextEntry(entry);
+                    try { entry.recycle(); } catch(e) {}
+                    entry = nextEntry;
+                }
+
+                var list = [];
+                for (var key in grouped) {
+                    // Lajitellaan lavat numerojärjestykseen
+                    var lavat = grouped[key].lavat;
+                    lavat.sort(function(a, b) {
+                        var numA = parseInt(a, 10);
+                        var numB = parseInt(b, 10);
+                        if (isNaN(numA) || isNaN(numB)) {
+                            return a.localeCompare(b); // fallback tekstilajitteluun
+                        }
+                        return numA - numB;
+                    });
+
+                    list.push({
+                        tilaus: key,
+                        merkki: grouped[key].merkki,
+                        lavat: lavat.join(", ")
+                    });
+                }
+
+                viewScope.put("groupedData", list);
+
+            } catch(e) {
+                viewScope.put("groupedData", []);
+            }
+            
+            
+ var entries3 = view3.getAllEntries();
+var grouped3 = {};
+
+var entry3 = entries3.getFirstEntry();
+while (entry3 != null) {
+    var cols3 = entry3.getColumnValues();
+
+    var tilaus3 = cols3.get(1);
+    var lava3   = cols3.get(2);
+    var merkki3 = cols3.get(3);
+
+    if (lava3 != null) {
+        lava3 = lava3.replace(/(?i)lava\s*/g, "").trim();
+    }
+
+    if (tilaus3 != null && tilaus3 != "") {
+        if (!grouped3[tilaus3]) {
+            grouped3[tilaus3] = {
+                merkki: merkki3,
+                lavat: []
+            };
+        }
+        grouped3[tilaus3].lavat.push(lava3);
+    }
+
+    var nextEntry3 = entries3.getNextEntry(entry3);
+    try { entry3.recycle(); } catch(e) {}
+    entry3 = nextEntry3;
+}
+
+var list3 = [];
+for (var key3 in grouped3) {
+    var lavat3 = grouped3[key3].lavat;
+    lavat3.sort(function(a, b) {
+        var numA = parseInt(a, 10);
+        var numB = parseInt(b, 10);
+        if (isNaN(numA) || isNaN(numB)) {
+            return a.localeCompare(b);
+        }
+        return numA - numB;
+    });
+
+    list3.push({
+        tilaus: key3,
+        merkki: grouped3[key3].merkki,
+        lavat: lavat3.join(", ")
+    });
+}
+
+viewScope.put("groupedData3", list3);
+
+        }
+    ]]>
+</xp:this.beforePageLoad>
+
+	<xp:panel id="panelRepeats">
+
+		<xp:div styleClass="container" id="container">
+			<xp:label value="Lähetyslupa annettu" id="label1"
+				style="font-family:Cascadia Code SemiBold,serif;font-size:24pt" />
+			<xp:br />
+
+			<xp:repeat id="repeat1" var="trivi"
+				value="#{viewScope.groupedData}">
+
+				<xp:link escape="true" text="" id="link1">
+
+					<xp:div
+						styleClass="btn btn-lg btn-success btn-block"
+						style="margin-right:30px;margin-top:20px">
+
+						<xp:text value="#{trivi.tilaus}"
+							id="labelTilaus"
+							style="font-family:serif;font-size:24pt;font-weight:bold" />
+
+						<xp:label value="-" id="label4"
+							style="margin-left:5.0px;margin-right:5.0px;font-size:24pt;font-weight:bold">
+						</xp:label>
+						<xp:text value="#{trivi.merkki}"
+							id="computedField3"
+							style="font-family:serif;font-size:24pt;font-weight:bold" />
+						<hr></hr>
+						<xp:label value="Lavat: " id="label3"
+							style="font-family:serif;font-size:12pt;font-weight:bold">
+						</xp:label>
+						<xp:text value="#{trivi.lavat}" id="labelLavat"
+							style="font-size:12pt" />
+					</xp:div>
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="partial" refreshId="panelRepeats">
+						<xp:this.action>
+
+							<xp:actionGroup>
+							<xp:executeScript>
+    <xp:this.script><![CDATA[#{javascript:
+        try {
+            var tilaus = trivi.tilaus;   // Toistosta tuleva tilausnumero
+            var db = session.getCurrentDatabase();
+            var view = db.getView("lavatbytilausnumerolahetyslupa2");
+
+            // Haetaan kaikki dokumentit, joiden avain = tilausnumero
+            var docs = view.getAllDocumentsByKey(tilaus, true);
+
+            var count = 0;
+            var doc = docs.getFirstDocument();
+            while (doc != null) {
+                doc.replaceItemValue("lahetyslupa", "keratty");
+
+                // *** LISÄTTY OSA: keräyspäivämäärän tallennus ***
+                var nyt = session.createDateTime(new Date());
+                doc.replaceItemValue("kerayspvm", nyt);
+                // **********************************************
+
+                doc.save();
+                count++;
+
+                var nextDoc = docs.getNextDocument(doc);
+                try { doc.recycle(); } catch(e) {}
+                doc = nextDoc;
+            }
+
+            // Siivous
+            try { docs.recycle(); } catch(e) {}
+            try { view.recycle(); } catch(e) {}
+
+            // Näytetään ilmoitus
+            facesContext.addMessage("", 
+                new javax.faces.application.FacesMessage(
+                    "Tilaus " + tilaus + ": merkittiin " + count + " lavaa kerätyiksi."
+                )
+            );
+
+        } catch(e) {
+            facesContext.addMessage("", 
+                new javax.faces.application.FacesMessage("Virhe: " + e.toString()));
+        }
+    }]]></xp:this.script>
+</xp:executeScript>
+								<xp:openPage
+									name="/Lahetettavat.xsp">
+								</xp:openPage>
+							</xp:actionGroup>
+						</xp:this.action></xp:eventHandler>
+				</xp:link>
+			</xp:repeat>
+			<xp:label value="Tänään kerätyt" id="label2"
+				style="font-family:Cascadia Code SemiBold,serif;font-size:24pt" />
+			<xp:br />
+
+			<xp:repeat id="repeat2" var="krivi"
+				value="#{viewScope.groupedData3}">
+
+				<xp:link escape="true" text="" id="link2">
+
+					<xp:div
+						styleClass="btn btn-lg btn-primary btn-block"
+						style="margin-right:30px;margin-top:20px">
+
+						<xp:text value="#{krivi.tilaus}"
+							id="computedField1"
+							style="font-family:serif;font-size:24pt;font-weight:bold" />
+							<xp:label value="-" id="label5"
+							style="margin-left:5.0px;margin-right:5.0px;font-size:24pt;font-weight:bold">
+						</xp:label>
+							<xp:text value="#{krivi.merkki}"
+							id="computedField4"
+							style="font-family:serif;font-size:24pt;font-weight:bold" />
+						<hr></hr>
+						<xp:text value="#{krivi.lavat}"
+							id="computedField2" style="margin-left:15px;font-size:12pt" />
+					</xp:div>
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="partial" refreshId="container">
+						<xp:this.action>
+
+							<xp:actionGroup>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+                    try {
+                        var tilaus = krivi.tilaus;   // Toistosta tuleva tilausnumero
+                        var db = session.getCurrentDatabase();
+                        var view = db.getView("lavatbytilausnumerolahetyslupa3");
+
+                        // Haetaan kaikki dokumentit, joiden avain = tilausnumero
+                        var docs = view.getAllDocumentsByKey(tilaus, true);
+
+                        var count = 0;
+                        var doc = docs.getFirstDocument();
+                        while (doc != null) {
+                            doc.replaceItemValue("lahetyslupa", "saa lähettää");
+                            doc.save();
+                            count++;
+
+                            var nextDoc = docs.getNextDocument(doc);
+                            try { doc.recycle(); } catch(e) {}
+                            doc = nextDoc;
+                        }
+
+                        // Siivous
+                        try { docs.recycle(); } catch(e) {}
+                        try { view.recycle(); } catch(e) {}
+
+                        // Näytetään ilmoitus
+                        facesContext.addMessage("", 
+                            new javax.faces.application.FacesMessage(
+                                "Tilaus " + tilaus + ": merkittiin " + count + " lavaa lähetetyiksi."
+                            )
+                        );
+
+                    } catch(e) {
+                        facesContext.addMessage("", 
+                            new javax.faces.application.FacesMessage("Virhe: " + e.toString()));
+                    }
+                }]]></xp:this.script>
+								</xp:executeScript>
+								<xp:openPage
+									name="/Lahetettavat.xsp">
+								</xp:openPage>
+							</xp:actionGroup>
+						</xp:this.action></xp:eventHandler>
+				</xp:link>
+			</xp:repeat>
+		</xp:div>
+	</xp:panel>
+</xp:view>

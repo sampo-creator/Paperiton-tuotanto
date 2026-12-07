@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  kuittaa_maalaus.xsp
+  =====================================================================
+  TULEE Edux/tuotanto.nsf:aan (sama NSF jossa Tuotannonohjaus_cacheton on).
+
+  Ajaa maalattujen ovien kuittauksen kun sivu ladataan. Ajastettu
+  agentti avaa taman sivun HTTP:lla saannollisesti.
+
+  Kutsuu suoraan staattista Maalaus_kuittaus_agentti.aja() -metodia,
+  joten beania ei tarvitse muokata. Koska sivu ajetaan tassa NSF:ssa,
+  Tuotannonohjaus_cacheton loytyy ja kuittaus toimii samoin kuin
+  kayttoliittymasta.
+  =====================================================================
+-->
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+		var tulos = fi.edux.Maalaus_kuittaus_agentti.aja();
+		print(tulos);
+	}]]></xp:this.beforePageLoad>
+	OK
+</xp:view>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<xp:button value="Testi" id="button1">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.varastosiirto(true);}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	
+	<xp:button value="Tuotanto" id="button2">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.varastosiirto(false);}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	
+	<xp:button value="Viivakoodituplien haku" id="button3"
+		rendered="false">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.viivakoodituplien_haku();}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+</xp:view>

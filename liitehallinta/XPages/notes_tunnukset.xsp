@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	Käyttäjätunnus
+	<xp:inputText id="inputText1"></xp:inputText>
+	Salasana
+	<xp:inputText id="inputText2"></xp:inputText>
+	<xp:button value="Luo käyttäjätunnus" id="button1">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:var kt = getComponent("inputText1").getValue();
+var ss = getComponent("inputText2").getValue();
+Edux.getAsetushallinta().luo_notes_tunnus(kt,ss);}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	<xp:button value="Vaihda salasana" id="button2">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:var kt = getComponent("inputText1").getValue();
+var ss = getComponent("inputText2").getValue();
+Edux.getAsetushallinta().paivita_notes_salasana(kt,ss);}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+</xp:view>

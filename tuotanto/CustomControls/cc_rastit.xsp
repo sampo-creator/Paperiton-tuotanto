@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:this.data>
+		<xp:dominoView var="view5" viewName="(rastit4)"></xp:dominoView>
+	</xp:this.data>
+	
+	<div class="col-lg-1">
+		<xp:label value="Rästi" id="label1"></xp:label>
+	</div>
+	<xp:repeat id="repeat1" rows="30" value="#{view5}" var="rowdata">
+	
+	
+					<div class="col-lg-2 text-uppercase">
+		<xp:text escape="true" id="computedField1"
+			value="#{rowdata.Luokka}">
+		</xp:text>
+		
+		<xp:text escape="true" id="computedField2"
+			value="#{rowdata.Rasti}" style="margin-left:3.0px">
+			<xp:this.converter>
+				<xp:convertNumber type="number" integerOnly="true"></xp:convertNumber>
+			</xp:this.converter>
+		</xp:text>
+
+					</div>
+		
+		
+		
+	</xp:repeat>
+	
+	
+
+	</xp:view>

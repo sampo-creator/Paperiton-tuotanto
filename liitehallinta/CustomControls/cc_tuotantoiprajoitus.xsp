@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<!--
+		ccTuotantoIPRajaus v2
+		=====================
+		Estää listatuilta tuotantotunnuksilta pääsyn muualta kuin
+		sallituista IP-osoitteista. Sallittuihin voi laittaa sekä
+		sisäverkkoalueita (etuliitteinä) että yksittäisiä julkisia
+		IP-osoitteita (esim. tehtaan nettiliittymän kiinteä IP).
+
+		Käyttö: lisää jokaisen suojattavan XPagen alkuun:
+			<xc:ccTuotantoIPRajaus />
+
+		MUISTA: päivitä SALLITUT_IPT vastaamaan omia osoitteitanne!
+	-->
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+try {
+
+	// ============================================================
+	// ASETUKSET
+	// ============================================================
+
+	// Tunnukset, joita rajaus koskee (common name -muodossa)
+	var ESTETYT_TUNNUKSET = [
+		"Edux Höylähalli",
+		"Edux Karmikasaus",
+		"Edux Katkonta",
+		"Edux Kokoonpano",
+		"Edux Kokoonpanohalli",
+		"Edux Maalaamot",
+		"Edux Trukki",
+		"Edux Tuotanto Testitunnus",
+		"Sampo",
+		"Sampo Kämäräinen"
+	];
+
+	// Sallitut IP:t ja IP-alueet. Vertailu tehdään "alkaa merkkijonolla"
+	// -periaatteella, joten:
+	//   - Yksittäinen IP:  "82.141.104.114"   (tehtaan julkinen IP)
+	//     HUOM: yksittäisen IP:n perään kannattaa jättää pisteetön muoto,
+	//     tarkistus alla varmistaa täsmäävyyden erikseen.
+	//   - Kokonainen alue: "192.168.10."    (koko 192.168.10.0/24)
+	// PÄIVITÄ NÄMÄ!
+	var SALLITUT_TASMALLISET = [
+		"82.141.104.114"          // <-- VAIHDA: tehtaan julkinen IP
+	];
+	var SALLITUT_ALUEET = [
+		"192.168.10.",             // <-- VAIHDA: sisäverkon alueet
+		"10.",
+		"127.0.0.1"
+	];
+
+	// Minne estetty käyttäjä ohjataan (kantariippumaton polku)
+	var ESTOSIVU = "/" + database.getFilePath().replace("\\", "/") + "/estetty.html";
+
+	// ============================================================
+	// TARKISTUSLOGIIKKA
+	// ============================================================
+
+	var kayttaja = @Name("[CN]", session.getEffectiveUserName());
+
+	var onEstetty = false;
+	for (var i = 0; i < ESTETYT_TUNNUKSET.length; i++) {
+		if (kayttaja.equalsIgnoreCase(ESTETYT_TUNNUKSET[i])) {
+			onEstetty = true;
+			break;
+		}
+	}
+
+	if (onEstetty) {
+		var req = facesContext.getExternalContext().getRequest();
+		var ip = req.getRemoteAddr();
+
+		var sallittu = false;
+
+		// Täsmälliset IP:t: pitää olla merkilleen sama
+		for (var j = 0; j < SALLITUT_TASMALLISET.length; j++) {
+			if (ip == SALLITUT_TASMALLISET[j]) {
+				sallittu = true;
+				break;
+			}
+		}
+
+		// IP-alueet: riittää että osoite alkaa etuliitteellä
+		if (!sallittu) {
+			for (var k = 0; k < SALLITUT_ALUEET.length; k++) {
+				if (ip.startsWith(SALLITUT_ALUEET[k])) {
+					sallittu = true;
+					break;
+				}
+			}
+		}
+
+		if (!sallittu) {
+			print("ccTuotantoIPRajaus: ESTETTY - kayttaja=" + kayttaja
+				+ " ip=" + ip
+				+ " sivu=" + view.getPageName());
+
+			facesContext.getExternalContext().redirect(ESTOSIVU);
+			facesContext.responseComplete();
+		}
+	}
+
+} catch (e) {
+	print("ccTuotantoIPRajaus: VIRHE tarkistuksessa: " + e.toString());
+	facesContext.getExternalContext().redirect(
+		"/" + database.getFilePath().replace("\\", "/") + "/estetty.html");
+	facesContext.responseComplete();
+}
+}]]></xp:this.beforePageLoad>
+
+</xp:view>

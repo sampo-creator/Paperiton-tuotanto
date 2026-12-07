@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+<xp:this.data>
+		<xp:dominoView var="view1" viewName="paivittaisraportti"
+			databaseName="eduxsrv01/Edux!!paivittaisraportointi.nsf">
+		</xp:dominoView>
+</xp:this.data>
+	
+	<xp:this.afterPageLoad><![CDATA[#{javascript:viewScope.viikon_tilanne = Toc.viikon_tilanne();}]]></xp:this.afterPageLoad>
+	<head>
+		<script type="text/javascript"
+			src="https://www.gstatic.com/charts/loader.js">
+		</script>
+
+	</head>
+
+<div class="row">
+		<xp:text escape="true" id="computedField1" rendered="false">
+			<xp:this.value><![CDATA[#{javascript:var rr = viewScope.viikon_tilanne;
+if(rr != null){
+	return "Kokoonpanon viikon tilanne: " + Math.ceil(rr.getKuitattu()) + "/" + Math.ceil(rr.getTavoite());
+}}]]></xp:this.value>
+		</xp:text>
+
+		<xp:text escape="false" id="computedField11" rendered="false">
+			<xp:this.value><![CDATA[#{javascript:var tag = "";
+var rr = viewScope.viikon_tilanne;
+if(rr != null){
+var valmis = Math.ceil(100*rr.getKuitattu()/rr.getTavoite());
+tag = tag + "<div class=\"progress\">";
+tag = tag + "<div class=\"progress-bar\" role=\"progressbar\" aria-valuenow=\"" + valmis + "\" aria-valuemin=\"0\" aria-valuemax=\"100\" style=\"width: " + valmis + "%;\">";
+tag = tag + "</div>";
+tag = tag + "</div>";
+
+return tag;
+}}]]></xp:this.value>
+		</xp:text>
+
+</div>
+
+<div class="row">
+			<div class="col-lg-12">
+				<xp:text escape="true" id="computedField7"
+					style="font-size:16pt;font-weight:bold;color:rgb(255,0,0)">
+					<xp:this.value><![CDATA[#{javascript:return Toc.hae_mittarin_aika(viewScope.tyopisteid);}]]></xp:this.value>
+				</xp:text>
+			</div>
+</div>
+<div class="row">
+			<div class="col-lg-3">
+			
+				<div id="div1"></div>
+			</div>
+			<div class="col-lg-3">
+			
+				<div id="div2"></div>
+			</div>
+			<div class="col-lg-3">
+			
+				<div id="div3"></div>
+			</div>
+			<div class="col-lg-3">
+			
+				<div id="div4"></div>
+			</div>
+		</div>
+
+			
+			
+
+
+		
+
+	<body>
+
+	
+	
+
+	<xp:text escape="false" id="computedField2">
+			<xp:this.value><![CDATA[#{javascript:
+			try{
+var d = new Date();
+var day = d.getDate();
+if(day < 10){
+	day = "0" + day;
+}
+var month = d.getMonth() + 1;
+if(month < 10){
+	month = "0" + month;
+}
+var date = day + "." + month + "." + d.getFullYear();
+			
+var vec = view1.getAllEntriesByKey(date,true);
+var ve = vec.getFirstEntry();
+var next_ve = null;
+var counter = 0;
+var tag = "";
+while(ve != null){
+	if(ve.isDocument()){
+		var doc = ve.getDocument();
+		if(viewScope.tyopisteid === doc.getItemValueString("tyopisteid")){
+			var tavoite = doc.getItemValueInteger("tavoite");
+			var lim = tavoite * 0.95;
+			var lim2 = tavoite * 0.8;
+			var kuitattu = doc.getItemValueInteger("kuitattu");
+			prosentti = kuitattu/tavoite*100;
+			var tyopisteen_nimi = doc.getItemValueString("tyopisteen_nimi");
+			counter++;
+			var tyopistedata = "['" + tyopisteen_nimi + "', " + kuitattu + "]";
+			
+			
+			tag = tag + "<script type=\"text/javascript\">";
+			tag = tag + "google.charts.load('current', {'packages':['gauge']});";
+			tag = tag + "google.charts.setOnLoadCallback(drawChart);";
+			
+			tag = tag + "function drawChart() {";
+			
+			
+			tag = tag + "var data = google.visualization.arrayToDataTable([";
+			
+			tag = tag + "['Label', 'Value'],";
+			
+			tag = tag + tyopistedata;
+			tag = tag + "]);";
+	
+			tag = tag + "var options = {";
+			tag = tag + "width: 140, height: 140,";
+			
+			tag = tag + "greenFrom: " + lim + ", greenTo: " + tavoite + ",";
+			//tag = tag + "redFrom: 0, redTo: " + lim + ",";
+			tag = tag + "yellowFrom:" + lim2 + ", yellowTo: " + lim + ",";
+			tag = tag + "min: 0, max: " + tavoite + ",";
+			tag = tag + "minorTicks: 15";
+			
+			tag = tag + "};";
+			
+			tag = tag + "var chart = new google.visualization.Gauge(document.getElementById('div" + counter + "'));";
+			
+			tag = tag + "chart.draw(data, options);";
+			tag = tag + "}";
+			tag = tag + "</script>";
+		}
+		
+	}
+	next_ve = vec.getNextEntry(ve);
+	ve.recycle();
+	ve = next_ve;
+}
+//tag = tag + "</div>";
+return tag;
+			}
+			
+			catch(e){
+				print(e);
+			}
+}
+
+]]></xp:this.value>
+		</xp:text>
+
+	</body>
+</xp:view>

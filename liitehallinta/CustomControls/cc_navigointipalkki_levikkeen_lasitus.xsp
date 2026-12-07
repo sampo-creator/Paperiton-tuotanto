@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<div class="navbar navbar-default navbar-fixed-top" 
+		role="navigation">
+
+		
+		<div class="collapse navbar-collapse">
+			<ul class="nav navbar-nav navbar-left">
+				<li style="margin-top:10px;margin-left:13px">
+				<xp:text escape="true" id="computedField1"
+					style="font-size:14pt">
+					<xp:this.value><![CDATA[${javascript:if(context.getUrl().toString().indexOf("kayntiovi") > 0){
+	return "Käyntioven lasitussäännöt";
+}
+return "Levikeoven lasitussäännöt";}]]></xp:this.value>
+				</xp:text>
+				</li>
+			</ul>
+			<ul class="nav navbar-nav navbar-right">
+				<li>
+												
+															<xp:link
+																id="link3" styleClass=""
+																text=" Työlaput- sivulle ">
+																<span
+																	class="glyphicon glyphicon-arrow-left">
+																</span>
+																<xp:eventHandler
+																	event="onclick" submit="true" refreshMode="complete">
+																	<xp:this.action><![CDATA[#{javascript:
+																	var o= Edux.getEsikatselu().getOvi(url.getParameter('OID'));
+																	if(o != null){
+																	sessionScope.put("kustomoidun_oven_tilaussarja", o.getDokumentin_kentat().get('tilaussarjaid').getStringValue());
+}
+context.redirectToPage("tyolaput");}]]></xp:this.action>
+																</xp:eventHandler></xp:link>
+				</li>
+				<li>
+												
+															<xp:link
+																id="button5" styleClass=""
+																text=" Tallenna ">
+																<xp:eventHandler
+																	event="onclick" submit="true" refreshMode="complete">
+																	<xp:this.action><![CDATA[#{javascript:
+																	Edux.getEsikatselu().tallenna_kaikki_tiedot();
+																	Edux.getEsikatselu().tulosta_kokoonpanoluettelo();
+																	}]]></xp:this.action>
+																</xp:eventHandler>
+																<span
+																	class="glyphicon glyphicon-floppy-save">
+																</span>
+															</xp:link>
+				</li>
+				<li>
+												
+															<xp:link
+																id="link1" styleClass=""
+																text=" Poista ">
+																<xp:eventHandler
+																	event="onclick" submit="true" refreshMode="complete">
+																	<xp:this.action><![CDATA[#{javascript:
+																	Edux.getEsikatselu().poista_kaikki_tiedot();
+																	context.redirectToPage("tyolaput.xsp");
+																	}]]></xp:this.action>
+																</xp:eventHandler>
+																<span
+																	class="glyphicon glyphicon-trash">
+																</span>
+															</xp:link>
+				</li>
+				<li>
+					<xp:link text="Kirjaudu ulos" value="./?logout" id="link2">
+						<i class="fa fa-sign-out fa-lg" />
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:clearMap(sessionScope);}]]></xp:this.action>
+						</xp:eventHandler></xp:link>
+
+				</li>
+			</ul>
+		</div>
+	</div>
+</xp:view>

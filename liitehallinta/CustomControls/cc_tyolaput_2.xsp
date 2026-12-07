@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+
+
+	<table class="table table-condensed">
+	
+				<div class="row">
+					<div class="col-lg-6">
+					Tilaussarja
+					</div>
+					<div class="col-lg-6">
+					Karmitilaus
+					
+					</div>
+				</div>
+				<hr></hr>
+
+		<xp:panel id="ovipaneeli">
+			<xp:repeat id="repeat1" rows="1000" var="tilaussarja2"
+				indexVar="index2">
+				<xp:this.value><![CDATA[#{javascript:
+				
+				return Edux.getLiitehallinta().tilaussarjat_karmitilauksittain();
+				//return Edux.getLiitehallinta().ryhmitellyt_tilaussarjat();
+
+}]]></xp:this.value>
+
+				<xp:panel>
+					<xp:this.rendered><![CDATA[#{javascript:if(index2 > 0 && tilaussarja2.getDokumenttiin_kuulumattomat_kentat().get("separator") != null){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+					<hr></hr>
+				</xp:panel>
+				<div class="row">
+					<div class="col-lg-1">
+						<xp:checkBox text="" id="checkBox1"
+							checkedValue="Kyllä" uncheckedValue="Ei"
+							value="#{tilaussarja2.dokumenttiin_kuulumattomat_kentat.valittu.stringValue}">
+							<xp:eventHandler event="onchange"
+								submit="true" refreshMode="complete">
+								<xp:this.action><![CDATA[#{javascript:var loytyi = false;
+var tilaussarjaid = tilaussarja2.getFormID();
+for(var i = 0; i < viewScope.vapautettavat_sarjat.length; ++i){
+	if(tilaussarjaid == viewScope.vapautettavat_sarjat[i]){
+		loytyi = true;
+	}
+}
+if(loytyi){
+	viewScope.vapautettavat_sarjat.remove(tilaussarjaid);
+}
+else{
+	viewScope.vapautettavat_sarjat.push(tilaussarjaid);
+}}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:checkBox>
+
+					</div>
+					<div class="col-lg-6">
+						<xp:text escape="true" id="computedField2">
+							<xp:this.value><![CDATA[#{javascript:
+							return tilaussarja2.getDokumentin_kentat().get("nimi").getStringValue();
+							}]]></xp:this.value>
+						</xp:text>
+					</div>
+					<div class="col-lg-45">
+						<xp:text escape="true" id="computedField1">
+							<xp:this.value><![CDATA[#{javascript:
+							return tilaussarja2.getDokumenttiin_kuulumattomat_kentat().get("karmitilaus_luotu").getDateValue();
+							}]]></xp:this.value>
+							<xp:this.converter>
+								<xp:convertDateTime
+									pattern="dd.MM.yyyy HH:mm:ss">
+								</xp:convertDateTime>
+							</xp:this.converter>
+							<xp:this.rendered><![CDATA[#{javascript:if(tilaussarja2.getDokumenttiin_kuulumattomat_kentat().get("separator") != null){
+	return true;
+}
+return false;}]]></xp:this.rendered>
+						</xp:text>
+					</div>
+				</div>
+			</xp:repeat>
+		</xp:panel>
+	</table>
+	<div class="row">
+		<div class="col-lg-12">
+			<xp:pager partialRefresh="true" id="pager1" for="repeat1"
+				panelPosition="left" styleClass="bootstrapPager"
+				style="font-size:14pt">
+				<xp:pagerControl type="Previous" id="pagerControl4"
+					styleClass="bootstrapPagerPrevious">
+					<xp:this.value><![CDATA[«]]></xp:this.value>
+				</xp:pagerControl>
+				<xp:pagerControl type="Group" id="pagerControl5"
+					styleClass="bootstrapPagerMiddle">
+				</xp:pagerControl>
+				<xp:pagerControl type="Next" id="pagerControl6"
+					styleClass="bootstrapPagerNext">
+					<xp:this.value><![CDATA[»]]></xp:this.value>
+					<xp:eventHandler event="onclick" submit="true"
+						refreshMode="complete">
+					</xp:eventHandler></xp:pagerControl>
+			</xp:pager>
+		</div>
+	</div>
+</xp:view>

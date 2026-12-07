@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+	Edux.clear_UI();}]]></xp:this.beforePageLoad>
+	
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.put("naytettava_vaihe", "vaihe1");
+	}]]>
+	</xp:this.afterPageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+		<div class="col-lg-12">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:text escape="true"
+								id="computedField14" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tuotannon ohjaus";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<xp:repeat id="repeat2" rows="30"
+							var="vaiheotsikko">
+							<xp:this.value><![CDATA[#{javascript:return ["vaihe1","vaihe2","vaihe3","vaihe4"]}]]></xp:this.value>
+							<div class="col-lg-2">
+								<xp:link id="button2"
+									text="#{javascript:return vaiheotsikko;}">
+									<xp:this.styleClass><![CDATA[#{javascript:if(viewScope.get("naytettava_vaihe").equals(vaiheotsikko)){
+	return "btn btn-primary btn-block";
+}
+return "btn btn-default btn-block";}]]></xp:this.styleClass>
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:viewScope.put("naytettava_vaihe", vaiheotsikko);}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:link>
+							</div>
+						</xp:repeat>
+					</div>
+				</div>
+				<div class="panel-body">
+<!--  
+					<div class="row">
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField3" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tilausnumero ja -merkki";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField5" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Toimitusaika ja tarjousPVM";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField6" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tyyppi, Rakenne";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField16" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Malli, väri, lkm";}]]></xp:this.value>
+							</xp:text></div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField15" style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Oviaukon mitat ja karmisyvyys";}]]></xp:this.value>
+							</xp:text></div>
+						<div class="col-lg-2">
+							<xp:text escape="true" id="computedField12" style="font-weight:bold" rendered="false">
+								<xp:this.value><![CDATA[#{javascript:return "Tuotannon vaihe";}]]></xp:this.value>
+							</xp:text></div>
+					</div>
+					-->
+					
+					<xp:panel id="ovipaneeli">
+					<table class="table table-condensed">
+					<xc:cc_ovisuodattimet_tuotannon_ohjaus nayta_suodattimet="false"></xc:cc_ovisuodattimet_tuotannon_ohjaus>
+
+					<xp:repeat id="repeat1" rows="30"
+									var="ovi">
+									<xp:this.value><![CDATA[#{javascript:
+return Edux.getTuotannon_seuranta().hae_vaiheen_ovet(viewScope.get("naytettava_vaihe"));
+}]]></xp:this.value>
+<xc:cc_ovi_repeatissa_tuotannon_ohjaus>
+</xc:cc_ovi_repeatissa_tuotannon_ohjaus>
+
+<!--  
+									<div class="row">
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField7" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var tilausnumero = ovi.getDokumentin_kentat().get("tilausnumero").getStringValue();
+var merkki = ovi.getDokumentin_kentat().get("merkki").getStringValue();
+return tilausnumero + ", " + merkki;}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField8" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:return ovi.getDokumentin_kentat().get("toimitusaikatiedot").getStringValue();}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField1" style="font-size:9pt">
+
+												<xp:this.value><![CDATA[#{javascript:var luokka = ovi.getDokumentin_kentat().get("oviluokka").getStringValue();
+var rakenne = ovi.getDokumenttiin_kuulumattomat_kentat().get("ovirakenne").getStringValue();
+var pariovi = ovi.getDokumentin_kentat().get("pariovi").getStringValue();
+
+var luokkajarakenne = luokka + ",  " + rakenne;
+if(!"".equals(pariovi)){
+	luokkajarakenne = luokkajarakenne + ", " + pariovi;
+}
+return luokkajarakenne;}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true"
+												id="computedField2" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript:var ovimalli = ovi.getDokumenttiin_kuulumattomat_kentat().get("ovimalli").getStringValue();
+var vari = ovi.getDokumenttiin_kuulumattomat_kentat().get("vari").getStringValue();
+var kpl = ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
+
+return  ovimalli + ", " + vari + ", " + kpl + "kpl"}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+											<xp:text escape="true" id="computedField4" style="font-size:9pt">
+												<xp:this.value><![CDATA[#{javascript://return ovi.getDokumentin_kentat().get("ovimitat").getStringValue();
+
+var ovileveys = ovi.getDokumentin_kentat().get("ovileveys").getStringValue();
+var ovikorkeus = ovi.getDokumentin_kentat().get("ovikorkeus").getStringValue();
+var karmisyvyys = ovi.getDokumenttiin_kuulumattomat_kentat().get("karmisyvyys").getStringValue();
+return ovileveys + " X " + ovikorkeus + ", " + karmisyvyys;}]]></xp:this.value>
+											</xp:text>
+										</div>
+										<div class="col-lg-2">
+
+											<xp:comboBox
+												id="tuotannon_vaihevalinta_cbox"
+												value="#{ovi.dokumentin_kentat.tuotannon_vaihe.stringValue}"
+												readonly="true" rendered="false">
+
+												<xp:selectItem
+													itemLabel="Ei valittu" itemValue="Ei valittu">
+												</xp:selectItem>
+												<xp:selectItems>
+													<xp:this.value><![CDATA[#{javascript:return ["vaihe1","vaihe2","vaihe3","vaihe4","vaihe5"];}]]></xp:this.value>
+												</xp:selectItems>
+												<xp:eventHandler
+													event="onchange" submit="true" refreshMode="partial"
+													refreshId="repeat1">
+													<xp:this.action><![CDATA[#{javascript:ovi.tallenna_kaikki_tiedot();}]]></xp:this.action>
+												</xp:eventHandler>
+
+											</xp:comboBox>
+											<xp:button value="Valmis"
+												id="button1" styleClass="btn btn-success">
+												<xp:eventHandler
+													event="onclick" submit="true" refreshMode="complete">
+													<xp:this.action><![CDATA[#{javascript:var vaihe = ovi.getDokumentin_kentat().get("tuotannon_vaihe").getStringValue();
+if(vaihe.contains("1")){
+	ovi.getDokumentin_kentat().get("tuotannon_vaihe").setStringValue("vaihe2");
+}
+if(vaihe.contains("2")){
+	ovi.getDokumentin_kentat().get("tuotannon_vaihe").setStringValue("vaihe3");
+}
+if(vaihe.contains("3")){
+	ovi.getDokumentin_kentat().get("tuotannon_vaihe").setStringValue("vaihe4");
+}
+if(vaihe.contains("4")){
+	ovi.getDokumentin_kentat().get("tuotannon_vaihe").setStringValue("vaihe5");
+}
+ovi.tallenna_kaikki_tiedot();}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+										</div>
+									</div>-->
+								</xp:repeat>
+					</table>
+					</xp:panel>
+								<div class="row">
+									<div class="col-lg-12">
+										<xp:pager partialRefresh="true"
+											id="pager1" for="repeat1" panelPosition="left"
+											styleClass="bootstrapPager" style="font-size:14pt">
+											<xp:pagerControl
+												type="Previous" id="pagerControl4"
+												styleClass="bootstrapPagerPrevious">
+												<xp:this.value><![CDATA[«]]></xp:this.value>
+											</xp:pagerControl>
+											<xp:pagerControl
+												type="Group" id="pagerControl5"
+												styleClass="bootstrapPagerMiddle">
+											</xp:pagerControl>
+											<xp:pagerControl type="Next"
+												id="pagerControl6" styleClass="bootstrapPagerNext">
+												<xp:this.value><![CDATA[»]]></xp:this.value>
+											</xp:pagerControl>
+										</xp:pager>
+									</div>
+								</div>  
+				</div>
+			</div>
+		</div>
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+	</xp:view>

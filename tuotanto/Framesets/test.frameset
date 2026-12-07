@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C225862C00364D59'>
+<noteinfo noteid='522' unid='B9E41B177A692F8FC2258959003F0002' sequence='2'>
+<created><datetime>20230217T132807,70+02</datetime></created>
+<modified><datetime dst='true'>20260818T145548,13+03</datetime></modified>
+<revised><datetime>20230217T132807,77+02</datetime></revised>
+<lastaccessed><datetime dst='true'>20260818T145548,13+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260818T145548,13+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$TITLE' sign='true'><text>test</text></item>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$FrameSet' sign='true'>
+<rawitemdata type='1'>
+7/8YAAIAAwAAAAAAAAAAAAAAAAAAAAAA8P8+AAAAAAABAAAAAAAMAAwAAAAAAAUAAAAAAAUAAAAA
+AAEAAgAAAAAABQAAAAAAAAADAAEAAgAUAAIAUADx/zQAAAAAAABAAQADAAEAAQAAAAAAAAAAAAAA
+AQAAAAAAAAABAP///wABAAAKAQAAAAAA8f80AAAAAAAAQAEAAwABAAEAAAAAAAAAAAAAAAEAAAAA
+AAAAAQD///8AAQAACgEAAAAAAA==
+</rawitemdata></item>
+<item name='$Flags'><text>#34CQ</text></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item></note>
+

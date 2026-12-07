@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+		<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+		}}]]></xp:this.beforePageLoad>
+		
+	<xp:this.resources>
+		<xp:script src="https://www.gstatic.com/charts/loader.js"
+			clientSide="true">
+		</xp:script>
+	</xp:this.resources>
+	<xc:navbar title="Seuranta"></xc:navbar>
+
+	<xc:cc_taulukko otsikko="Tuotannon kuormitus"></xc:cc_taulukko>
+
+</xp:view>

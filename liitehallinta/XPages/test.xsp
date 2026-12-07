@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+<!--  
+	<xp:this.afterPageLoad><![CDATA[#{javascript:Edux.varastosiirto();
+facesContext.getExternalContext().redirect("https://pronet.edux.fi/varastohallinta.nsf/Varastohallinta.xsp");}]]></xp:this.afterPageLoad>
+
+	Päivitetään saldovarauksia, odota hetki
+-->	
+	
+
+
+	<xp:button value="JSON test" id="button1">
+		<xp:eventHandler event="onclick" submit="true"
+			refreshMode="complete">
+			<xp:this.action><![CDATA[#{javascript:Edux.tallenna_json();}]]></xp:this.action>
+		</xp:eventHandler></xp:button>
+	
+</xp:view>

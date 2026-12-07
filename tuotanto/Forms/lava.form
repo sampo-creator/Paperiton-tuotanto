@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note class='form' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
+ replicaid='C225862C00364D59'>
+<noteinfo noteid='472' unid='F62B7EF5F717E00AC22586870031F168' sequence='16'>
+<created><datetime>20210225T110530,64+02</datetime></created>
+<modified><datetime dst='true'>20260818T145251,17+03</datetime></modified>
+<revised><datetime>20251106T142147,02+02</datetime></revised>
+<lastaccessed><datetime dst='true'>20260818T145251,17+03</datetime></lastaccessed>
+<addedtofile><datetime dst='true'>20260818T145251,17+03</datetime></addedtofile></noteinfo>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$Comment' sign='true'><text/></item>
+<item name='$HTMLCode' sign='true'>
+<rawitemdata type='1'>
+X/8QAAIADwAHAAAAAAAAAA==
+</rawitemdata></item>
+<item name='$TITLE'><text>lava</text></item>
+<item name='$Info' sign='true'>
+<rawitemdata type='1'>
+hhgBAIAAAAAAgAAAAQABAP///wAQAAAA
+</rawitemdata></item>
+<item name='$Flags'><text/></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$$ScriptName' summary='false' sign='true'><text>lava</text></item>
+<item name='luontiaika' summary='false'>
+<rawitemdata type='400'>
+AAAAAAAAAAA=
+</rawitemdata></item>
+<item name='luontiaika_string' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lavapituus' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lisatiedot' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='muu_leveys' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lavakorkeus' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lavapaino' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lahetyslupa' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lavaleveys' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='id' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='tilausnumero' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='lavanumero' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='merkki' placeholder='true'>
+<rawitemdata type='0'>
+</rawitemdata></item>
+<item name='$Fields'><textlist><text>merkki</text><text>lavanumero</text><text
+>tilausnumero</text><text>id</text><text>lavaleveys</text><text>lahetyslupa</text><text
+>lavapaino</text><text>lavakorkeus</text><text>muu_leveys</text><text>lisatiedot</text><text
+>lavapituus</text><text>luontiaika_string</text><text>luontiaika</text></textlist></item>
+<item name='$Body' sign='true'>
+<rawitemdata type='1'>
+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
+</rawitemdata></item></note>
+

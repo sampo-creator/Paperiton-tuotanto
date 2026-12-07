@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<xp:button value="Testaa MySQL-yhteys" id="testaaMysql">
+		<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mysqlTulos">
+			<xp:this.action><![CDATA[#{javascript:viewScope.mysqlTulos = fi.edux.MySQLYhteys.testaa_yhteys();}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	<xp:br />
+	<xp:text escape="true" id="mysqlTulos" value="#{viewScope.mysqlTulos}" />
+</xp:view>

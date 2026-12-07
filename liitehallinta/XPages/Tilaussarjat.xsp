@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:try{
+	Edux.clear_UI();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.beforePageLoad>
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xc:cc_navigointipalkki><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return true;
+	}
+}
+return false;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki>
+	<xc:cc_navigointipalkki_esa><xc:this.rendered><![CDATA[#{javascript:var roolit = Edux.hae_kaytto_oikeudet_tuotannon_ohjaus();
+for(var i = 0; i < roolit.size(); ++i){
+	var rooli = roolit.get(i);
+	if(rooli.equals("[ADMIN]")){
+		return false;
+	}
+}
+return true;}]]></xc:this.rendered>
+	</xc:cc_navigointipalkki_esa>
+
+	<div class="row">
+		<div class="col-lg-3"></div>
+		<div class="col-lg-6">
+			<div class="panel panel-info">
+				<div class="panel-heading">
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:text escape="true" id="computedField1"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Tilaussarjat";}]]></xp:this.value>
+							</xp:text>
+						</div>
+						<div class="col-lg-6">
+							<xp:button value="Tallenna" id="button1"
+								styleClass="btn btn-block btn-success">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:
+	Edux.getSarjoituksen_hallinta().tallenna_tilaussarjat();
+}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</div>
+				<div class="panel-body">
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:button value="Uusi tilaussarja"
+								id="button6" styleClass="btn btn-link">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{
+	Edux.getSarjoituksen_hallinta().uusi_tilaussarja();
+}
+catch(e){
+	print(e);
+}}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+					<hr></hr>
+					<div class="row">
+						<div class="col-lg-6">
+							<xp:text escape="true" id="computedField2"
+								style="font-weight:bold">
+								<xp:this.value><![CDATA[#{javascript:return "Nimi";}]]></xp:this.value>
+							</xp:text>
+						</div>
+					</div>
+					<xp:repeat id="repeat1" rows="30"
+						value="#{javascript:return Edux.getSarjoituksen_hallinta().getSisalto().get(Edux.tilaussarja_ENUM());}"
+						var="tilaussarja">
+						<div class="row">
+							<div class="col-lg-3">
+								<xp:inputText id="inputText1"
+									value="#{tilaussarja.dokumentin_kentat.nimi.stringValue}">
+								</xp:inputText>
+							</div>
+							<div class="col-lg-3">
+								<xp:inputText id="inputText2"
+									value="#{tilaussarja.dokumentin_kentat.jarjestysnumero.doubleValue}">
+									<xp:this.converter>
+										<xp:convertNumber type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+								</xp:inputText>
+							</div>
+							<div class="col-lg-3">
+								<xp:button value="Poista"
+									id="button2">
+								<xp:eventHandler event="onclick"
+									submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:tilaussarja.poista_kaikki_tiedot();}]]></xp:this.action>
+								</xp:eventHandler></xp:button>
+							</div>
+							<div class="col-lg-3">
+								<xp:link escape="true" text="Avaa"
+									id="link1" value="/Liitteet.xsp">
+									<xp:this.rendered><![CDATA[#{javascript:
+return false;}]]></xp:this.rendered>
+									<xp:eventHandler event="onclick"
+										submit="true" refreshMode="complete">
+										<xp:this.action><![CDATA[#{javascript:sessionScope.put("naytettava_tilaussarja", tilaussarja.getTilaussarjaID());}]]></xp:this.action>
+									</xp:eventHandler>
+								</xp:link>
+							</div>
+						</div>
+					</xp:repeat>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-3"></div>
+	</div>
+</xp:view>

@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" themeId="bootstrap"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+	<xc:cc_bestglass_block></xc:cc_bestglass_block>
+	<xp:repeat id="repeat1" rows="30" var="lomake"
+		value="#{javascript:return Unifaun.getLomake();}">
+
+		<div id="contact" class="container">
+			<div class="row">
+
+				<div class="col-md-3">
+				</div>
+
+				<div class="col-md-9" style="background-color:rgb(245,245,245)">
+					<div class="row">
+						<br></br>
+						<div class="col-xs-12 col-sm-12">
+							<xp:button id="button4" styleClass="btn btn-default btn-block">
+								<span class="glyphicon glyphicon-home">
+								</span>
+								<xp:label value=" Palaa aloitussivulle" id="label8">
+								</xp:label>
+
+							</xp:button>
+						</div>
+					</div>
+
+					<p class="text-left">
+						<em>
+							Rahdin toimittaja
+						</em>
+						<xp:comboBox id="comboBox5" value="#{lomake.valittu_rahtipalvelu}">
+							<xp:selectItem itemLabel="- valitse rahdinhuolitsija-">
+							</xp:selectItem>
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:return Unifaun.toimittajavaihtoehdot();}]]></xp:this.value>
+							</xp:selectItems>
+							<xp:eventHandler event="onchange" submit="true"
+								refreshMode="complete">
+							</xp:eventHandler>
+						</xp:comboBox>
+
+					</p>
+
+					<div class="row">
+						<div class="col-sm-3 form-group">
+							<xp:inputText id="inputText11" styleClass="form-control"
+								value="#{lomake.katuosoite}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Katuosoite 1">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+
+						</div>
+						<div class="col-sm-3 form-group">
+							<xp:inputText id="inputText2" styleClass="form-control"
+								value="#{lomake.katuosoite2}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Katuosoite 2">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+
+						</div>
+						<div class="col-sm-2 form-group">
+							<xp:inputText id="inputText12" styleClass="form-control"
+								value="#{lomake.postinumero}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Postinumero">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+						</div>
+						<div class="col-sm-4 form-group">
+							<xp:inputText id="inputText13" styleClass="form-control"
+								value="#{lomake.toimipaikka}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Postitoimipaikka">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+						</div>
+
+
+
+					</div>
+					<div class="row">
+						<div class="col-sm-6 form-group">
+							<xp:inputText id="inputText20" styleClass="form-control"
+								value="#{lomake.vastaanottajan_nimi}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Vastaanottajan nimi">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+						</div>
+						<div class="col-sm-3 form-group">
+							<xp:inputText id="inputText21" styleClass="form-control"
+								value="#{lomake.puhelin}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Puhelin">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+						</div>
+						<div class="col-sm-3 form-group">
+							<xp:inputText id="inputText1" styleClass="form-control"
+								value="#{lomake.fax}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Fax">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-sm-3 form-group">
+							Sisällön kuvaus
+							<xp:inputTextarea id="inputTextarea4" style="height:50px"
+								value="#{lomake.sisalto}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Lisätietoja...">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputTextarea>
+						</div>
+						<div class="col-sm-3 form-group">
+							Lisätietoja
+							<xp:inputTextarea id="inputTextarea1" style="height:50px"
+								value="#{lomake.lisatietoja}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Lisätietoja...">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputTextarea>
+						</div>
+						<div class="col-sm-3 form-group">
+							Kuljetusohje
+							<xp:inputTextarea id="inputTextarea2" style="height:50px"
+								value="#{lomake.kuljetusohje}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Kuljetusohje...">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputTextarea>
+						</div>
+						<div class="col-sm-3 form-group">
+							Vastaanottajan viite
+							<xp:inputTextarea id="inputTextarea3" style="height:50px"
+								value="#{lomake.vastaanottajan_viite}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Vastaanottajan viite...">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputTextarea>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-xs-6 col-sm-2">
+							<xp:button value="Lisää kolli" id="button2">
+								<xp:eventHandler event="onclick" submit="true"
+									refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:lomake.add_parcel();}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+
+					<xp:repeat id="repeat2" rows="30" var="parcel"
+						value="#{javascript:return lomake.getParcelForms();}">
+
+						<div class="row">
+							<div class="col-xs-6 col-sm-2">
+								<xp:label id="label2" value="Pituus">
+								</xp:label>
+								<xp:inputText id="inputText6" styleClass="form-control"
+									value="#{parcel.length}">
+									<xp:this.converter>
+										<xp:convertNumber pattern="0.00" type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+
+
+								</xp:inputText>
+							</div>
+							<div class="col-xs-6 col-sm-2">
+								<xp:label id="label23" value="Leveys">
+								</xp:label>
+								<xp:inputText id="inputText3" styleClass="form-control"
+									value="#{parcel.width}">
+									<xp:this.converter>
+										<xp:convertNumber pattern="0.00" type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+
+
+								</xp:inputText>
+							</div>
+							<div class="col-xs-6 col-sm-2">
+								<xp:label id="label1" value="Korkeus">
+								</xp:label>
+								<xp:inputText id="inputText5" styleClass="form-control"
+									value="#{parcel.height}">
+									<xp:this.converter>
+										<xp:convertNumber pattern="0.00" type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+
+
+								</xp:inputText>
+							</div>
+							<div class="col-xs-6 col-sm-2">
+								<xp:label id="label24" value="Kollit">
+								</xp:label>
+
+								<xp:inputText id="inputText15" styleClass="form-control"
+									value="#{parcel.kpl}">
+									<xp:this.converter>
+										<xp:convertNumber pattern="0.00" type="number"
+											integerOnly="true">
+										</xp:convertNumber>
+									</xp:this.converter>
+
+
+									<xp:this.validators>
+										<xp:validateLongRange minimum="1">
+										</xp:validateLongRange>
+									</xp:this.validators>
+								</xp:inputText>
+							</div>
+
+							<div class="col-xs-6 col-sm-2">
+								<xp:label id="label29" value="Kollityyppi">
+								</xp:label>
+
+								<xp:comboBox id="kollityyppi_combobox" style="width:116px"
+									value="#{parcel.kollityyppi}">
+
+
+
+
+									<xp:selectItem itemLabel="-- Valitse --">
+									</xp:selectItem>
+									<xp:selectItems>
+										<xp:this.value><![CDATA[#{javascript:return Unifaun.pakettivaihtoehdot(lomake.getValittu_rahtipalvelu());}]]></xp:this.value>
+									</xp:selectItems>
+								</xp:comboBox>
+							</div>
+							<div class="col-xs-6 col-sm-2">
+								<xp:label id="label28" value="Paino (kg)">
+								</xp:label>
+								<xp:inputText id="inputText17" styleClass="form-control"
+									value="#{parcel.kilot}">
+									<xp:this.converter>
+										<xp:convertNumber pattern="0.00" type="number">
+										</xp:convertNumber>
+									</xp:this.converter>
+
+								</xp:inputText>
+							</div>
+						</div>
+					</xp:repeat>
+
+
+
+					<div class="row">
+
+						<div class="col-sm-3 form-group">
+							<xp:checkBox text=" Asiakas maksaa rahdin" id="checkBox1"
+								checkedValue="Kylla" style="font-family:Arial;font-size:8pt"
+								value="#{lomake.asiakas_maksaa_rahdin}" uncheckedValue="Ei">
+							</xp:checkBox>
+						</div>
+						<div class="col-sm-3 form-group">
+							<xp:inputText id="inputText7" styleClass="form-control"
+								value="#{lomake.asiakkaan_sopimusnumero}">
+								<xp:this.attrs>
+									<xp:attr name="placeholder" value="Asiakkaan sopimusnumero">
+									</xp:attr>
+								</xp:this.attrs>
+							</xp:inputText>
+						</div>
+
+
+
+					</div>
+
+					<div class="row">
+						<div class="col-sm-6">
+
+
+							<xp:button value="Lähetä" id="button1">
+								<xp:eventHandler event="onclick" submit="true"
+									refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:Unifaun.laheta_lomake(lomake);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+
+						</div>
+					</div>
+
+				</div>
+
+			</div>
+</div>
+	</xp:repeat>
+
+</xp:view>
+
+
+
+
+
