@@ -166,6 +166,11 @@ public class Tyolappu implements Serializable {
 		private String littera = "";
 		private String asiakas = "";
 		private String saranat = "";
+		private String karmivari = "";
+		/** oven mallikuvan osoite (Image-resurssi), "" jos ei ole */
+		private String mallikuva = "";
+		/** mittakuva data-URI:na (PNG), "" jos ei ole */
+		private String mittakuva = "";
 		private String ulkovari = "";
 		private String sisavari = "";
 		private String ulkovari_hex = "";
@@ -179,12 +184,23 @@ public class Tyolappu implements Serializable {
 		public String getLittera() { return littera; }
 		public String getAsiakas() { return asiakas; }
 		public String getSaranat() { return saranat; }
+		public String getKarmivari() { return karmivari; }
+		public String getMallikuva() { return mallikuva; }
+		public String getMittakuva() { return mittakuva; }
+		public boolean isMallikuvallinen() { return !"".equals(mallikuva); }
+		public boolean isMittakuvallinen() { return !"".equals(mittakuva); }
 		public String getUlkovari() { return ulkovari; }
 		public String getSisavari() { return sisavari; }
 		public String getUlkovari_hex() { return ulkovari_hex; }
 		public String getSisavari_hex() { return sisavari_hex; }
-		public String getUlkovari_avain() { return varin_avain(ulkovari); }
-		public String getSisavari_avain() { return varin_avain(sisavari); }
+		public String getUlkovari_avain() { return vihjeavain(ulkovari); }
+		public String getSisavari_avain() { return vihjeavain(sisavari); }
+
+		/** Merkki-tekstin tyyliluokka: pitkä merkki (esim. taloyhtiön nimi) pienemmällä fontilla. */
+		public String getMerkki_luokka() {
+			String m = rivi == null ? "" : rivi.merkki;
+			return m.length() > 12 ? "tl-big-merkki tl-big-merkki-pitka" : "tl-big-merkki";
+		}
 		public List<String> getHuomiot() { return huomiot; }
 
 		/** "Kerrostaso-ovi lasiaukolla · 990 × 2090" */
@@ -515,6 +531,13 @@ public class Tyolappu implements Serializable {
 		t.littera = kentta(ovi, "littera");
 		t.asiakas = kentta(ovi, "jmasiakkaan_nimi");
 		t.saranat = lisakentta(ovi, "saranat");
+		t.karmivari = lisakentta(ovi, "karmivari");
+		try {
+			t.mallikuva = kuvan_osoite(Liite_kokoonpanoluettelo_PDF.mallikuvan_nimi(ovi));
+		}
+		catch(Throwable e){
+			t.mallikuva = "";
+		}
 
 		HashMap<String, String> varit = Apufunktiot.aseta_pintakasittelyvarit(ovi, true);
 		t.ulkovari = siisti_teksti(varit.get("ulkovari"));
@@ -525,7 +548,12 @@ public class Tyolappu implements Serializable {
 		// Jos kokoonpanotietojen haku kaatuu, ovi avataan silti ja virhe näytetään keltaisena.
 		try {
 			lataa_lasirakenteet();
-			PdfPTable taulukko = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_taulukko(ovi, lasirakenteet_uudet, lasirakenteet_vanhat);
+			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, true);
+			PdfPTable taulukko = (PdfPTable) tulos[0];
+			byte[] png = (byte[]) tulos[1];
+			if(png != null && png.length > 0){
+				t.mittakuva = "data:image/png;base64," + javax.xml.bind.DatatypeConverter.printBase64Binary(png);
+			}
 			if(taulukko != null){
 				lue_taulukko(taulukko, t);
 			}
@@ -563,8 +591,8 @@ public class Tyolappu implements Serializable {
 
 	/**
 	 * Käy läpi kokoonpanoluettelon taulukon solut järjestyksessä.
-	 * Lyhyt lihavoitu teksti ilman kaksoispistettä = uusi osio (esim. "Karmit").
-	 * Muu lihavoitu teksti (Lisätiedot, oma tieto) = huomio, joka näytetään keltaisena.
+	 * Pieni (8) lihavoitu teksti ilman kaksoispistettä = uusi osio (esim. "Karmit").
+	 * Iso (10) tai muu lihavoitu teksti (Lisätiedot, oma tieto) = huomio, joka näytetään keltaisena.
 	 * Tavallinen teksti = tietorivi; "Otsikko: arvo" jaetaan kahtia.
 	 */
 	static void lue_taulukko(PdfPTable taulukko, Ovitiedot t) {
@@ -592,7 +620,9 @@ public class Tyolappu implements Serializable {
 				}
 				int tyyli = p.getFont() == null ? Font.UNDEFINED : p.getFont().getStyle();
 				boolean lihavoitu = tyyli != Font.UNDEFINED && (tyyli & Font.BOLD) == Font.BOLD;
-				if(lihavoitu && teksti.indexOf(':') < 0 && teksti.length() <= 40){
+				// Lisätiedot ja oma tieto tulostetaan isommalla fontilla (10) kuin osioiden otsikot (8)
+				boolean iso = p.getFont() != null && p.getFont().getSize() >= 9.5f;
+				if(lihavoitu && !iso && teksti.indexOf(':') < 0 && teksti.length() <= 40){
 					Osio osio = new Osio();
 					osio.otsikko = teksti;
 					t.osiot.add(osio);
@@ -612,8 +642,16 @@ public class Tyolappu implements Serializable {
 						k.otsikko = teksti.substring(0, kp).trim();
 						k.arvo = teksti.substring(kp + 2).trim();
 					}
+					else if(teksti.endsWith(":")){
+						// "Lukko:" ilman arvoa
+						k.otsikko = teksti.substring(0, teksti.length() - 1).trim();
+						k.arvo = "";
+					}
 					else {
 						k.arvo = teksti;
+					}
+					if(on_tyhja_arvo(k.arvo)){
+						continue;	// esim. "Painike: ()" tai "Lukko:" - ei näytetä tyhjiä rivejä
 					}
 					t.osiot.get(t.osiot.size() - 1).kohdat.add(k);
 				}
@@ -621,9 +659,38 @@ public class Tyolappu implements Serializable {
 		}
 	}
 
+	/** Image-resurssin osoite sivulta katsottuna: välit ja ääkköset koodattuna. "" jos nimi on tyhjä. */
+	static String kuvan_osoite(String nimi) {
+		if(nimi == null || "".equals(nimi.trim())){
+			return "";
+		}
+		try {
+			return java.net.URLEncoder.encode(nimi, "UTF-8").replace("+", "%20");
+		}
+		catch(Exception e){
+			return "";
+		}
+	}
+
+	/** true, jos arvossa ei ole muuta kuin välimerkkejä, esim. "", "()", "-", ",". */
+	static boolean on_tyhja_arvo(String arvo) {
+		return arvo == null || arvo.replaceAll("[\\s()\\[\\],.:;\\-]", "").length() == 0;
+	}
+
 	// ------------------------------------------------------------------
 	// Värit
 	// ------------------------------------------------------------------
+
+	/**
+	 * Avain, joka näytetään vihjeenä, kun väri puuttuu listasta. Vain värikoodeille (sisältää numeron,
+	 * esim. RAL 7016), ei puulajeille tai lakoille, joille värilaattaa ei tarvita.
+	 */
+	static String vihjeavain(String vari) {
+		if(vari == null || !vari.matches(".*[0-9].*")){
+			return "";
+		}
+		return varin_avain(vari);
+	}
 
 	/** Asetus-dokumentin avain värille: "RAL 7016" -> "vari_ral_7016". "" jos väri puuttuu. */
 	public static String varin_avain(String vari) {

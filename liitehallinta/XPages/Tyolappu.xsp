@@ -203,16 +203,25 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 
 				<div class="tl-door-main">
 					<!-- Vasen sarake: tunnistetiedot ja värit -->
+					<div class="tl-left">
 					<div class="tl-card tl-ident">
-						<div class="tl-ident-top">
-							<xp:text escape="true" styleClass="tl-big-merkki" value="#{javascript:Tyolappu.getAvattu().getRivi().getMerkki()}"></xp:text>
-							<xp:text escape="true" styleClass="tl-kpl" value="#{javascript:Tyolappu.getAvattu().getRivi().getKpl() + ' kpl'}"></xp:text>
-						</div>
-						<div class="tl-model">
-							<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getMalli_teksti()}"></xp:text>
-						</div>
-						<div class="tl-hand">
-							<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
+						<div class="tl-ident-head">
+							<div class="tl-ident-text">
+								<div class="tl-ident-top">
+									<xp:text escape="true" styleClass="#{javascript:Tyolappu.getAvattu().getMerkki_luokka()}" value="#{javascript:Tyolappu.getAvattu().getRivi().getMerkki()}"></xp:text>
+								</div>
+								<xp:text escape="true" styleClass="tl-kpl" value="#{javascript:Tyolappu.getAvattu().getRivi().getKpl() + ' kpl'}"></xp:text>
+								<div class="tl-model">
+									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getMalli_teksti()}"></xp:text>
+								</div>
+								<div class="tl-hand">
+									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
+								</div>
+							</div>
+							<!-- Oven mallikuva: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä. Puuttuva kuva piilotetaan. -->
+							<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMallikuvallinen()}" styleClass="tl-modelimg">
+								<img src="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva" onerror="this.parentNode.style.display='none'" />
+							</xp:panel>
 						</div>
 
 						<div class="tl-colors">
@@ -246,7 +255,15 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							<div class="tl-fact-wide"><span>Asiakas</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getAsiakas()}"></xp:text></div>
 							<div><span>Rakenne</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getRakenne()}"></xp:text></div>
 							<div><span>Saranat</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getSaranat()}"></xp:text></div>
+							<div class="tl-fact-wide"><span>Karmin väri</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKarmivari()}"></xp:text></div>
 						</div>
+					</div>
+
+					<!-- Mittakuva: sama piirros kuin PDF:ssä (ovilehti, lasiaukot, mitat) -->
+					<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMittakuvallinen()}" styleClass="tl-card tl-drawing">
+						<span class="tl-card-title">Mittakuva</span>
+						<img src="#{javascript:Tyolappu.getAvattu().getMittakuva()}" alt="Oven mittakuva" />
+					</xp:panel>
 					</div>
 
 					<!-- Oikea sarake: lisätiedot ja työpisteen tiedot -->
