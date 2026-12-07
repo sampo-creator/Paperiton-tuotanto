@@ -88,7 +88,7 @@ Tyolappu.hae_viikko(viewScope.tl_viikko);}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:inputText>
 						<xp:button value="Avaa" id="avaaViivakoodi" styleClass="btn btn-primary tl-btn tl-btn-block">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 								<xp:this.action><![CDATA[#{javascript:Tyolappu.avaa_viivakoodilla(viewScope.tl_viivakoodi);
 viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							</xp:eventHandler>
@@ -159,7 +159,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 									<tr class="#{javascript:r.riviluokka(sessionScope.tl_vaihe)}">
 										<td class="tl-merkki">
 											<xp:link id="avaa" text="#{javascript:''.equals(r.getMerkki()) ? '(ei merkkiä)' : r.getMerkki()}" styleClass="tl-open">
-												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+												<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 													<xp:this.action><![CDATA[#{javascript:Tyolappu.avaa_ovi(r.getOviid());}]]></xp:this.action>
 												</xp:eventHandler>
 											</xp:link>
@@ -275,20 +275,20 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 				<div class="tl-footer">
 					<xp:button id="jonoon" styleClass="btn btn-default tl-btn tl-btn-big">
 						<xp:this.value><![CDATA[‹ Jonoon]]></xp:this.value>
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 							<xp:this.action><![CDATA[#{javascript:Tyolappu.sulje_ovi();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
 					<xp:link id="pdf" styleClass="btn btn-default tl-btn tl-btn-big" target="_blank" text="Kokoonpanoluettelo (PDF)"
 						rendered="#{javascript:!''.equals(Tyolappu.getAvattu().getRivi().getViivakoodi())}"
-						value="#{javascript:'kokoonpanolapun_tulostus_viivakoodilla.xsp?viivakoodi=' + encodeURIComponent(Tyolappu.getAvattu().getRivi().getViivakoodi())}">
+						value="#{javascript:Tyolappu.getAvattu().getRivi().getPdf_osoite()}">
 					</xp:link>
 					<div class="tl-spacer"></div>
 
 					<xp:button id="kuittaaOvi" styleClass="btn tl-btn tl-btn-done"
 						rendered="#{javascript:!Tyolappu.getAvattu().getRivi().onKuitattu(sessionScope.tl_vaihe)}">
 						<xp:this.value><![CDATA[✓ Kuittaa valmiiksi]]></xp:this.value>
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 							<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
@@ -298,13 +298,13 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							<xp:text escape="true" value="#{javascript:'✓ Kuitattu ' + Tyolappu.getAvattu().getRivi().kuittaustieto(sessionScope.tl_vaihe)}"></xp:text>
 						</div>
 						<xp:button value="Peru" id="peruOvi" styleClass="btn btn-default tl-btn tl-btn-big">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
 						<xp:button id="seuraava" styleClass="btn btn-primary tl-btn tl-btn-big">
 							<xp:this.value><![CDATA[Seuraava ovi ›]]></xp:this.value>
-							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 								<xp:this.action><![CDATA[#{javascript:if(!Tyolappu.avaa_seuraava(sessionScope.tl_vaihe)){
 	Tyolappu.sulje_ovi();
 }}]]></xp:this.action>

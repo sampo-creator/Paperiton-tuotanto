@@ -112,6 +112,16 @@ public class Tyolappu implements Serializable {
 		public int getKpl() { return kpl; }
 		public String getViivakoodi() { return viivakoodi; }
 
+		/** Nykyisen kokoonpanoluettelon PDF tälle ovelle (varalla). */
+		public String getPdf_osoite() {
+			try {
+				return "kokoonpanolapun_tulostus_viivakoodilla.xsp?viivakoodi=" + java.net.URLEncoder.encode(viivakoodi, "UTF-8");
+			}
+			catch(Exception e){
+				return "kokoonpanolapun_tulostus_viivakoodilla.xsp?viivakoodi=" + viivakoodi;
+			}
+		}
+
 		public boolean onKuitattu(String vaihe) {
 			return kuittaukset.containsKey(vaihe);
 		}
@@ -448,9 +458,10 @@ public class Tyolappu implements Serializable {
 			avattu = muodosta_ovitiedot(ovi, rivi);
 			return true;
 		}
-		catch(Exception e){
+		catch(Throwable e){
 			e.printStackTrace();
 			virheviesti = "Oven avaus epäonnistui: " + e;
+			avattu = null;
 			return false;
 		}
 	}
@@ -501,10 +512,20 @@ public class Tyolappu implements Serializable {
 		t.ulkovari_hex = hae_varikoodi(t.ulkovari);
 		t.sisavari_hex = hae_varikoodi(t.sisavari);
 
-		lataa_lasirakenteet();
-		PdfPTable taulukko = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_taulukko(ovi, lasirakenteet_uudet, lasirakenteet_vanhat);
-		if(taulukko != null){
-			lue_taulukko(taulukko, t);
+		// Jos kokoonpanotietojen haku kaatuu, ovi avataan silti ja virhe näytetään keltaisena.
+		try {
+			lataa_lasirakenteet();
+			PdfPTable taulukko = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_taulukko(ovi, lasirakenteet_uudet, lasirakenteet_vanhat);
+			if(taulukko != null){
+				lue_taulukko(taulukko, t);
+			}
+			else {
+				t.huomiot.add("Ovityypille ei löytynyt kokoonpanotietoja. Käytä PDF-kokoonpanoluetteloa.");
+			}
+		}
+		catch(Throwable e){
+			e.printStackTrace();
+			t.huomiot.add("Kokoonpanotietojen haku epäonnistui (" + e + "). Käytä PDF-kokoonpanoluetteloa.");
 		}
 		// tyhjät osiot pois
 		for(int i = t.osiot.size() - 1; i >= 0; --i){
