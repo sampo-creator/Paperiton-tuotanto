@@ -50,6 +50,11 @@ return true;}]]></xc:this.rendered>
 		<!-- OTSIKKO JA TILAUSNUMEROHAKU -->
 		<div class="pn-head">
 			<h1 class="pn-title">Työlaput</h1>
+			<!-- NÄKYMÄKYTKIN: Päivä (tämä sivu) / Viikko (Tyolaput_viikko.xsp) -->
+			<div class="btn-group" role="group" aria-label="Näkymä" style="white-space:nowrap;">
+				<xp:link id="nakymaPaiva" text="Päivä" value="/tyolaput.xsp" styleClass="btn btn-primary active"></xp:link>
+				<xp:link id="nakymaViikko" text="Viikko" value="/Tyolaput_viikko.xsp" styleClass="btn btn-default"></xp:link>
+			</div>
 			<div class="pn-search">
 				<div class="pn-field">
 					<xp:label value="Missä sarjassa tilaus on?" id="labelTilausnumerohaku" for="tilausnumerohaku"></xp:label>

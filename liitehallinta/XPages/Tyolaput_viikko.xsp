@@ -50,6 +50,12 @@ sessionScope.remove("Tyolaput_viikko");}]]></xp:this.beforePageLoad>
 			<div class="panel-body tl-top">
 				<div class="tl-title">Työlaput viikoittain</div>
 
+				<!-- NÄKYMÄKYTKIN: Päivä (tyolaput.xsp) / Viikko (tämä sivu) -->
+				<div class="btn-group" role="group" aria-label="Näkymä" style="white-space:nowrap;">
+					<xp:link id="nakymaPaiva" text="Päivä" value="/tyolaput.xsp" styleClass="btn btn-default"></xp:link>
+					<xp:link id="nakymaViikko" text="Viikko" value="/Tyolaput_viikko.xsp" styleClass="btn btn-primary active"></xp:link>
+				</div>
+
 				<div class="tl-field">
 					<label>Toimitusviikko</label>
 					<xp:comboBox id="viikkovalinta" value="#{viewScope.tlv_viikko}" styleClass="form-control">
