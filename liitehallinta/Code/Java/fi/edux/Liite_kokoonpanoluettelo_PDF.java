@@ -695,6 +695,46 @@ public class Liite_kokoonpanoluettelo_PDF{
 
 }
 	
+/**
+ * Tyolappu.xsp (tabletti, 7.12.2026): palauttaa oven kokoonpanotiedot samana taulukkona,
+ * joka kokoonpanoluettelon PDF:aan tulostetaan oven kuvan alle (ovilevy, pinnat, taytto,
+ * karmit, lasit, helat, lukkotyosto, muut, lisatiedot). PDF:aa ei muodosteta.
+ * Sama logiikka kuin kokoonpanoluettelo()-metodissa, joten tabletti ja paperi pysyvat samoina.
+ */
+public static PdfPTable kokoonpanotiedot_taulukko(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat){
+	HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId = TietokantaKasittelyHelper.muodosta_listasta_map_valitulla_kenttanimella(Asetushallinta.hae_kaikki_ovimallikohtaiset_lasikoot(), "ovimalli");
+	boolean on_kiintea_levike = Oviluonti.on_kiintea_levike(ovi);
+	Image check_list = null;
+	PdfPTable table = null;
+
+	List<Tietokantaolio> ovimallikohtaiset_lasikoot = Liite_lasitilaus_EXCEL.hae_ovimallikohtaiset_lasikoot(ovi);
+	Tietokantaolio valoaukko_asetus = TietokantaKasittely.hae_olio_nakymasta_hakusanalla(ovi.getFormID() + "kayntiovi", TIETOKANTALUOKKA.OVIKOHTAISET_VALOAUKKOASETUKSET, TietokantaluokatTuotannon_ohjaus.VIEW_POIKKEAVAT_VALOAUKKOASETUKSET, TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+	if(valoaukko_asetus != null){
+		ovimallikohtaiset_lasikoot.clear();
+		ovimallikohtaiset_lasikoot.add(valoaukko_asetus);
+	}
+	Liite_kehatilaus_EXCEL2.tayta_kehavalinnat(ovimallikohtaiset_lasikoot, ovi, "");
+	ovimallikohtaiset_lasikoot = Liite_lasitilaus_EXCEL.hae_lasirakenteet(lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat,"kayntiovi", ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId);
+
+	OVILUOKKA oviluokka_rakenteesta = Oviluonti.oviluokka_rakenteen_perusteella(ovi);
+	if(ENUMS.OVILUOKKA.MUUT.equals(ovi.getOviluokka()) && !on_kiintea_levike){
+		table = ikkunan_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
+	}
+	if(ENUMS.OVILUOKKA.PANEELIOVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.PANEELIOVI.equals(oviluokka_rakenteesta)){
+		table = paneelioven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
+	}
+	if(ENUMS.OVILUOKKA.PARVEKEOVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.PARVEKEOVI.equals(oviluokka_rakenteesta)){
+		table = parvekeoven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
+	}
+	if(ENUMS.OVILUOKKA.SISAOVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.SISAOVI.equals(oviluokka_rakenteesta)){
+		table = sisa_oven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
+	}
+	if(ENUMS.OVILUOKKA.ULKO_OVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.ULKO_OVI.equals(oviluokka_rakenteesta)){
+		table = ulko_oven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
+	}
+	return table;
+}
+
 public static String hae_tilaussarja(List<Ovi2> tilatut_ovet) {
 
 	//M‰‰ritet‰‰n tilaussarja
