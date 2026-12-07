@@ -46,6 +46,7 @@ import testipackage.ENUMS.RAKENNE;
  *  - ovet ryhmitellään tilaussarjoittain ja jokaisen sarjan alkuun tulee sarjan nimi otsikkoriviksi
  *  - sarjan nimi on lisäksi jokaisella lasirivillä omassa sarakkeessaan (viimeisenä), jotta sen saa tarraan
  *  - esitietojen Tilaussarja-rivillä on lyhyt nimi "Vk51" / "Vk51 POA", ei sarjojen luetteloa
+ *  - esitietojen Toimitusviikko on tuotantoviikkoa edeltävä viikko (lasit talossa ennen valmistusta)
  *
  * Lasien mitat, rakenteet ja rivien sisältö lasketaan edelleen Liite_lasitilaus_EXCEL-luokan
  * metodeilla, joten niihin tehdyt korjaukset (esim. 2-lehtinen POA) ovat voimassa myös tässä.
@@ -93,6 +94,36 @@ public class Liite_lasitilaus_viikko_EXCEL {
 	}
 
 	/**
+	 * Tilauksen toimitusviikko tekstinä "viikko / vuosi": tuotantoviikkoa edeltävä ISO-viikko,
+	 * koska tavaran pitää olla talossa ennen valmistusviikkoa. Vuodenvaihde huomioidaan:
+	 * tuotantoviikko 1 / 2027 -> toimitus 53 / 2026 (tai 52, jos vuodessa on 52 viikkoa).
+	 * Sama laskenta kuin Automaattisarjoitus.tuotantoviikko (toimitusviikko -> tuotantoviikko).
+	 * Jos arvoja ei voi tulkita numeroiksi, palautetaan ne sellaisinaan.
+	 * Käytetään myös viikon kehätilauksessa (Liite_kehatilaus_viikko_EXCEL).
+	 */
+	static String toimitusviikko_ennen(String tuotantovuosi, String tuotantoviikko){
+		try{
+			int viikko = Integer.parseInt(tuotantoviikko.trim());
+			int vuosi = Integer.parseInt(tuotantovuosi.trim());
+			--viikko;
+			if(viikko < 1){
+				--vuosi;
+				//28.12. kuuluu aina vuoden viimeiseen ISO-viikkoon
+				Calendar k = Calendar.getInstance();
+				k.setFirstDayOfWeek(Calendar.MONDAY);
+				k.setMinimalDaysInFirstWeek(4);
+				k.clear();
+				k.set(vuosi, Calendar.DECEMBER, 28);
+				viikko = k.get(Calendar.WEEK_OF_YEAR);
+			}
+			return viikko + " / " + vuosi;
+		}
+		catch(Exception e){
+			return tuotantoviikko + " / " + tuotantovuosi;
+		}
+	}
+
+	/**
 	 * @param ovet lasilliset ovet (kaikki viikon valitut ovet, useasta tilaussarjasta)
 	 * @param viikko tuotantoviikko, esim. "48"
 	 * @param vuosi tuotantovuosi, esim. "2026"
@@ -101,7 +132,9 @@ public class Liite_lasitilaus_viikko_EXCEL {
 		try {
 			//Sarjat omiksi ryhmikseen (sarjan nimen mukaan), sarjan sisällä tilausnumerojärjestys
 			Collections.sort(ovet, SARJA_JA_TILAUSNUMERO);
-			String toimitusviikko = viikko + " / " + vuosi;
+			//Lasien pitää olla talossa ennen valmistusviikkoa: toimitusviikko = tuotantoviikko - 1
+			//(lomaviikkojen poikkeukset muutetaan edelleen Exceliin käsin)
+			String toimitusviikko = toimitusviikko_ennen(vuosi, viikko);
 
 			//Tiedoston nimi viikon mukaan, esim. Lasitilaus_vko48_2026.xlsx
 			String workbookName = "Lasitilaus_vko" + viikko + "_" + vuosi;

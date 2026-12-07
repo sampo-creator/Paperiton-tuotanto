@@ -50,7 +50,7 @@ import testipackage.Ovi2;
  *    lihavoituna otsikkorivinä, sarjojen väliin tyhjä rivi
  *  - sarjan nimi on lisäksi jokaisella kehärivillä omassa Tilaussarja-sarakkeessaan (viimeisenä)
  *  - esitietojen Tilaussarja-rivillä on lyhyt nimi "Vk1", ei yksittäisen sarjan nimeä
- *  - esitietojen Toimitusviikko on haettu viikko, esim. "1 / 2027"
+ *  - esitietojen Toimitusviikko on haettua tuotantoviikkoa edeltävä viikko, esim. vko 1 / 2027 -> "53 / 2026"
  *
  * Kehien nimet, mitat, värit ja määrät lasketaan edelleen Liite_kehatilaus_EXCEL2-luokan
  * metodeilla (myös uudet kehäsäännöt), joten niihin tehdyt korjaukset ovat voimassa myös tässä.
@@ -100,7 +100,9 @@ public class Liite_kehatilaus_viikko_EXCEL {
 				sarjan_ovet.add(ovi);
 			}
 
-			String toimitusviikko = viikko + " / " + vuosi;
+			//Kehien pitää olla talossa ennen valmistusviikkoa: toimitusviikko = tuotantoviikko - 1
+			//(sama laskenta kuin viikon lasitilauksessa; lomaviikot muutetaan käsin)
+			String toimitusviikko = Liite_lasitilaus_viikko_EXCEL.toimitusviikko_ennen(vuosi, viikko);
 			//Tiedoston nimi viikon mukaan, esim. Kehatilaus_vko1_2027.xlsx
 			String workbookName = "Kehatilaus_vko" + viikko + "_" + vuosi;
 			String sheetName = "Kehätilaus";
