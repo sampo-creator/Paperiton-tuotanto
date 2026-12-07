@@ -640,6 +640,30 @@ viewScope.put("raahaus_tilaus", null);
 				</xp:eventHandler>
 			</xp:button>
 
+			<!-- Kaikkien alustavien sarjojen vahvistus kerralla -->
+			<div class="as-rivi" style="margin-bottom:12px;">
+				<xp:button value="Vahvista kaikki alustavat sarjat" id="btnVahvistaKaikki"
+					styleClass="as-nappi as-nappi-vahvista">
+					<xp:this.rendered><![CDATA[#{javascript:
+return fi.edux.Automaattisarjoitus.hae_alustavat_sarjat(Sarjoituksen_hallinta).size() > 0;}]]></xp:this.rendered>
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action>
+							<xp:actionGroup>
+								<xp:confirm
+									message="Vahvistetaanko KAIKKI alustavat sarjat? Jokaiselle sarjalle ajetaan MySQL-siirto ja tilaukset siirretään tuotantoon. Tätä ei voi perua. Tarkista ensin, että ylisuuret ja keskeneräiset sarjat ovat kunnossa.">
+								</xp:confirm>
+								<xp:executeScript>
+									<xp:this.script><![CDATA[#{javascript:
+var tulos = fi.edux.Automaattisarjoitus.vahvista_kaikki_alustavat(Sarjoituksen_hallinta);
+viewScope.put("raahaus_viesti", tulos);
+}]]></xp:this.script>
+								</xp:executeScript>
+							</xp:actionGroup>
+						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+
 			<xp:text escape="true" id="raahausViesti" styleClass="as-viesti"
 				style="margin:0 0 12px 0;" value="#{viewScope.raahaus_viesti}">
 				<xp:this.rendered><![CDATA[#{javascript:
