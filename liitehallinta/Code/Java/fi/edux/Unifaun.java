@@ -35,6 +35,12 @@ import fi.sentatel.notesorm.Tietokantaolio;
 public class Unifaun implements Serializable {
 	private static final long serialVersionUID = 1L;
 	
+	// Unifaunin API-avain ja salaisuus luetaan Asetus-dokumenteista
+	// (Avain = unifaun_api_key ja unifaun_api_secret), ei koskaan koodista.
+	private static String unifaun_tunnus() throws Exception {
+		return Asetukset.hae("unifaun_api_key") + ":" + Asetukset.hae("unifaun_api_secret");
+	}
+
 	private static String KIITOLINJA = "kiitolinja";
 	private static String KAUKOKIITO = "kaukokiito";
 
@@ -267,7 +273,7 @@ public class Unifaun implements Serializable {
         try {
         	String charset = "UTF-8";
             URL url = new URL (url_endpoint);
-            String encoding = DatatypeConverter.printBase64Binary("UNIFAUN_AVAIN:UNIFAUN_SALAISUUS_POISTETTU".getBytes(charset));
+            String encoding = DatatypeConverter.printBase64Binary(unifaun_tunnus().getBytes(charset));
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
             connection.setDoOutput(true);
@@ -336,7 +342,7 @@ public class Unifaun implements Serializable {
         try {
         	String charset = "UTF-8";
             URL url = new URL ("https://api.unifaun.com/rs-extapi/v1" + endpoint);
-            String encoding = DatatypeConverter.printBase64Binary("UNIFAUN_AVAIN:UNIFAUN_SALAISUUS_POISTETTU".getBytes(charset));
+            String encoding = DatatypeConverter.printBase64Binary(unifaun_tunnus().getBytes(charset));
             HttpURLConnection connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod(call_type);
             connection.setDoOutput(true);
