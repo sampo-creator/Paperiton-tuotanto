@@ -7,10 +7,11 @@
 		Bean: Karmilista (fi.edux.Karmilista). Lista lasketaan valitun tuotantoviikon
 		tilaussarjojen ovista (sama sisältö kuin karmitilauksen Kynnykset-välilehdellä)
 		ja ryhmitellään karmityypin, karmisyvyyden ja kynnyksen mukaan.
-		Työntekijä valitsee työvaiheen (Katkonta / Höylä) ja kuittaa rivit tai koko ryhmän
+		Työntekijä kuittaa rivit tai koko ryhmän
 		valmiiksi. Kuittaus tallentuu Karmilista-dokumenttiin (kuka ja milloin) ja sen voi perua.
 
-		Työvaiheen voi antaa osoitteessa, esim. Karmilista.xsp?vaihe=Höylä (tabletin kirjanmerkki).
+		Aluksi yksi yhteinen kuittaus. Jos Karmilista.TYOVAIHEET-listaan lisätään vaiheita, sivulle
+		tulee työvaihevalinta, ja vaiheen voi antaa myös osoitteessa, esim. Karmilista.xsp?vaihe=Höylä.
 	-->
 
 	<xp:this.afterPageLoad><![CDATA[#{javascript:
@@ -55,7 +56,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 					</xp:comboBox>
 				</div>
 
-				<div class="km-field">
+				<xp:panel styleClass="km-field" rendered="#{javascript:Karmilista.isUseita_vaiheita()}">
 					<label>Työvaihe</label>
 					<xp:comboBox id="vaihe" value="#{sessionScope.km_vaihe}" styleClass="form-control input-lg">
 						<xp:selectItems>
@@ -63,7 +64,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 						</xp:selectItems>
 						<xp:eventHandler event="onchange" submit="true" refreshMode="complete"></xp:eventHandler>
 					</xp:comboBox>
-				</div>
+				</xp:panel>
 
 				<div class="km-check">
 					<xp:checkBox id="hdf" text="Vain HDF-sarjat" value="#{viewScope.km_hdf}" checkedValue="true" uncheckedValue="false">
@@ -115,7 +116,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 	if("".equals(Karmilista.getHaettu_viikko())){
 		return "Valitse tuotantoviikko.";
 	}
-	return sessionScope.km_vaihe + ": avoinna " + Karmilista.avoimia(sessionScope.km_vaihe) + " / "
+	return (Karmilista.isUseita_vaiheita() ? sessionScope.km_vaihe + ": a" : "A") + "voinna " + Karmilista.avoimia(sessionScope.km_vaihe) + " / "
 		+ Karmilista.getRiveja() + " riviä (" + Karmilista.avoimia_kpl(sessionScope.km_vaihe) + " kpl)";}]]></xp:this.value>
 					</xp:text>
 				</div>
@@ -200,7 +201,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 
 			<xp:panel styleClass="km-empty"
 				rendered="#{javascript:!''.equals(Karmilista.getHaettu_viikko()) &amp;&amp; Karmilista.getRiveja() > 0 &amp;&amp; Karmilista.avoimia(sessionScope.km_vaihe) == 0 &amp;&amp; !'true'.equals('' + viewScope.km_kuitatut)}">
-				Kaikki viikon karmit ja kynnykset on kuitattu tässä työvaiheessa.
+				Kaikki viikon karmit ja kynnykset on kuitattu valmiiksi.
 			</xp:panel>
 			<xp:panel styleClass="km-empty"
 				rendered="#{javascript:!''.equals(Karmilista.getHaettu_viikko()) &amp;&amp; Karmilista.getRiveja() == 0}">

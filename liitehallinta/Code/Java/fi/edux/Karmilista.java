@@ -56,8 +56,13 @@ import fi.sentatel.notesorm.Tietokantaolio;
 public class Karmilista implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	/** Työvaiheet, joille listan voi kuitata. Lisää tähän, jos vaiheita tulee lisää. */
-	public static final String[] TYOVAIHEET = { "Katkonta", "H\u00f6yl\u00e4" };
+	/**
+	 * Työvaiheet, joille listan voi kuitata. Aluksi käytössä on vain yksi yhteinen kuittaus.
+	 * Erilliset kuittaukset saa käyttöön lisäämällä vaiheet, esim. { "Katkonta", "Höylä" }:
+	 * sivulle tulee silloin työvaihevalinta automaattisesti. Huom: vaiheen nimi tallentuu
+	 * kuittausdokumenttiin, joten nimen vaihtaminen myöhemmin "unohtaa" vanhat kuittaukset.
+	 */
+	public static final String[] TYOVAIHEET = { "Valmis" };
 
 	/** Oletuksena näytetään vain tilaussarjat, joiden nimi alkaa tällä. */
 	public static final String SARJAN_ETULIITE = "HDF";
@@ -200,6 +205,11 @@ public class Karmilista implements Serializable {
 
 	public String getVirheviesti() { return virheviesti; }
 	public String getHaettu_viikko() { return haettu_viikko; }
+
+	/** true, jos työvaiheita on useampi kuin yksi (sivulla näytetään silloin vaihevalinta). */
+	public boolean isUseita_vaiheita() {
+		return TYOVAIHEET.length > 1;
+	}
 
 	public List<String> getTyovaiheet() {
 		List<String> l = new Vector<String>();
