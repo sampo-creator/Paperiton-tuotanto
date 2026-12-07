@@ -205,7 +205,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 					<!-- Vasen sarake: tunnistetiedot ja värit -->
 					<div class="tl-card tl-ident">
 						<div class="tl-ident-top">
-							<xp:text escape="true" styleClass="tl-big-merkki" value="#{javascript:Tyolappu.getAvattu().getRivi().getMerkki()}"></xp:text>
+							<xp:text escape="true" styleClass="#{javascript:Tyolappu.getAvattu().getMerkki_luokka()}" value="#{javascript:Tyolappu.getAvattu().getRivi().getMerkki()}"></xp:text>
 							<xp:text escape="true" styleClass="tl-kpl" value="#{javascript:Tyolappu.getAvattu().getRivi().getKpl() + ' kpl'}"></xp:text>
 						</div>
 						<div class="tl-model">

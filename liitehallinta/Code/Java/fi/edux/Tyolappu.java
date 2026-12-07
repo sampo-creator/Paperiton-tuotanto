@@ -183,8 +183,14 @@ public class Tyolappu implements Serializable {
 		public String getSisavari() { return sisavari; }
 		public String getUlkovari_hex() { return ulkovari_hex; }
 		public String getSisavari_hex() { return sisavari_hex; }
-		public String getUlkovari_avain() { return varin_avain(ulkovari); }
-		public String getSisavari_avain() { return varin_avain(sisavari); }
+		public String getUlkovari_avain() { return vihjeavain(ulkovari); }
+		public String getSisavari_avain() { return vihjeavain(sisavari); }
+
+		/** Merkki-tekstin tyyliluokka: pitkä merkki (esim. taloyhtiön nimi) pienemmällä fontilla. */
+		public String getMerkki_luokka() {
+			String m = rivi == null ? "" : rivi.merkki;
+			return m.length() > 12 ? "tl-big-merkki tl-big-merkki-pitka" : "tl-big-merkki";
+		}
 		public List<String> getHuomiot() { return huomiot; }
 
 		/** "Kerrostaso-ovi lasiaukolla · 990 × 2090" */
@@ -612,8 +618,16 @@ public class Tyolappu implements Serializable {
 						k.otsikko = teksti.substring(0, kp).trim();
 						k.arvo = teksti.substring(kp + 2).trim();
 					}
+					else if(teksti.endsWith(":")){
+						// "Lukko:" ilman arvoa
+						k.otsikko = teksti.substring(0, teksti.length() - 1).trim();
+						k.arvo = "";
+					}
 					else {
 						k.arvo = teksti;
+					}
+					if(on_tyhja_arvo(k.arvo)){
+						continue;	// esim. "Painike: ()" tai "Lukko:" - ei näytetä tyhjiä rivejä
 					}
 					t.osiot.get(t.osiot.size() - 1).kohdat.add(k);
 				}
@@ -621,9 +635,25 @@ public class Tyolappu implements Serializable {
 		}
 	}
 
+	/** true, jos arvossa ei ole muuta kuin välimerkkejä, esim. "", "()", "-", ",". */
+	static boolean on_tyhja_arvo(String arvo) {
+		return arvo == null || arvo.replaceAll("[\\s()\\[\\],.:;\\-]", "").length() == 0;
+	}
+
 	// ------------------------------------------------------------------
 	// Värit
 	// ------------------------------------------------------------------
+
+	/**
+	 * Avain, joka näytetään vihjeenä, kun väri puuttuu listasta. Vain värikoodeille (sisältää numeron,
+	 * esim. RAL 7016), ei puulajeille tai lakoille, joille värilaattaa ei tarvita.
+	 */
+	static String vihjeavain(String vari) {
+		if(vari == null || !vari.matches(".*[0-9].*")){
+			return "";
+		}
+		return varin_avain(vari);
+	}
 
 	/** Asetus-dokumentin avain värille: "RAL 7016" -> "vari_ral_7016". "" jos väri puuttuu. */
 	public static String varin_avain(String vari) {
