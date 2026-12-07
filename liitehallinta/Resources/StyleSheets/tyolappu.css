@@ -52,7 +52,13 @@
 
 /* ---------- Työlappu ---------- */
 .tl-door-main { display: flex; gap: 16px; align-items: flex-start; padding-bottom: 110px; }
-.tl-ident { width: 360px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.tl-left { width: 400px; flex: none; display: flex; flex-direction: column; gap: 12px; }
+.tl-ident { display: flex; flex-direction: column; gap: 10px; }
+.tl-ident-head { display: flex; gap: 12px; align-items: flex-start; }
+.tl-ident-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tl-modelimg { flex: none; }
+.tl-modelimg img { display: block; max-width: 130px; max-height: 230px; border: 1px solid #d9dde3; border-radius: 6px; }
+.tl-drawing img { display: block; width: 100%; height: auto; }
 .tl-ident-top { display: flex; justify-content: space-between; align-items: baseline; }
 .tl-big-merkki { font-size: 38px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
 .tl-big-merkki-pitka { font-size: 26px; }
@@ -95,6 +101,6 @@
 /* Kapeampi näyttö: sarakkeet allekkain */
 @media (max-width: 1100px) {
 	.tl-queue, .tl-door-main { flex-direction: column; }
-	.tl-side, .tl-ident { width: 100%; }
+	.tl-side, .tl-left { width: 100%; }
 	.tl-sections { column-count: 1; }
 }

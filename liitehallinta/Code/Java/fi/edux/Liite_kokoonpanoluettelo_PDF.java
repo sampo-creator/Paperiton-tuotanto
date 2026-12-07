@@ -702,6 +702,16 @@ public class Liite_kokoonpanoluettelo_PDF{
  * Sama logiikka kuin kokoonpanoluettelo()-metodissa, joten tabletti ja paperi pysyvat samoina.
  */
 public static PdfPTable kokoonpanotiedot_taulukko(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat){
+	return (PdfPTable) kokoonpanotiedot_ja_mittakuva(ovi, lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, false)[0];
+}
+
+/**
+ * Tyolappu.xsp: kuten kokoonpanotiedot_taulukko(), mutta palauttaa lis‰ksi oven mittakuvan
+ * (sama Piirto3-piirros kuin PDF:ss‰: ovilehti, lasiaukot ja mitat) PNG-kuvana.
+ * @return { PdfPTable taulukko, byte[] mittakuva_png }; kumpikin voi olla null
+ */
+public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, boolean tee_mittakuva){
+	byte[] mittakuva = null;
 	HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId = TietokantaKasittelyHelper.muodosta_listasta_map_valitulla_kenttanimella(Asetushallinta.hae_kaikki_ovimallikohtaiset_lasikoot(), "ovimalli");
 	boolean on_kiintea_levike = Oviluonti.on_kiintea_levike(ovi);
 	Image check_list = null;
@@ -715,6 +725,16 @@ public static PdfPTable kokoonpanotiedot_taulukko(Ovi2 ovi, List<Tietokantaolio>
 	}
 	Liite_kehatilaus_EXCEL2.tayta_kehavalinnat(ovimallikohtaiset_lasikoot, ovi, "");
 	ovimallikohtaiset_lasikoot = Liite_lasitilaus_EXCEL.hae_lasirakenteet(lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat,"kayntiovi", ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId);
+
+	// mittakuva piirret‰‰n ennen taulukkoa, samassa j‰rjestyksess‰ kuin PDF:ss‰
+	if(tee_mittakuva){
+		try {
+			mittakuva = mittakuva_png(ovi, ovimallikohtaiset_lasikoot);
+		}
+		catch(Throwable e){
+			System.out.println("mittakuva_png: " + e);
+		}
+	}
 
 	OVILUOKKA oviluokka_rakenteesta = Oviluonti.oviluokka_rakenteen_perusteella(ovi);
 	if(ENUMS.OVILUOKKA.MUUT.equals(ovi.getOviluokka()) && !on_kiintea_levike){
@@ -732,7 +752,102 @@ public static PdfPTable kokoonpanotiedot_taulukko(Ovi2 ovi, List<Tietokantaolio>
 	if(ENUMS.OVILUOKKA.ULKO_OVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.ULKO_OVI.equals(oviluokka_rakenteesta)){
 		table = ulko_oven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
 	}
-	return table;
+	return new Object[]{ table, mittakuva };
+}
+
+/**
+ * Tyolappu.xsp: piirt‰‰ oven mittakuvan (Piirto3) omalle PDF-sivulleen muistiin, muuttaa sivun
+ * kuvaksi (pdf-renderer.jar) ja rajaa tyhj‰n reunan pois. Palauttaa PNG:n tai null, jos mit‰‰n ei piirtynyt.
+ */
+public static byte[] mittakuva_png(Ovi2 ovi, List<Tietokantaolio> ovimallikohtaiset_lasikoot) throws Exception {
+	final float sivun_leveys = 700f, sivun_korkeus = 480f;
+	final double skaala = 2.5;
+
+	ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+	Document pdfdoc = new Document(new Rectangle(sivun_leveys, sivun_korkeus), 0, 0, 0, 0);
+	PdfWriter writer = PdfWriter.getInstance(pdfdoc, pdf);
+	pdfdoc.open();
+	// oven alareuna korkeudelle 100, jotta myˆs alapuolelle piirtyv‰t mitat mahtuvat
+	new Piirto3(ovi, 135).piirra_ovi_muotoineen(writer.getDirectContent(), ovi, ovimallikohtaiset_lasikoot);
+	pdfdoc.close();
+
+	com.sun.pdfview.PDFFile tiedosto = new com.sun.pdfview.PDFFile(java.nio.ByteBuffer.wrap(pdf.toByteArray()));
+	com.sun.pdfview.PDFPage sivu = tiedosto.getPage(1);
+	int leveys = (int) (sivun_leveys * skaala);
+	int korkeus = (int) (sivun_korkeus * skaala);
+	java.awt.Image piirros = sivu.getImage(leveys, korkeus,
+			new java.awt.Rectangle(0, 0, (int) sivun_leveys, (int) sivun_korkeus), null, true, true);
+	BufferedImage kuva = new BufferedImage(leveys, korkeus, BufferedImage.TYPE_INT_RGB);
+	Graphics2D g = kuva.createGraphics();
+	g.setColor(Color.WHITE);
+	g.fillRect(0, 0, leveys, korkeus);
+	g.drawImage(piirros, 0, 0, null);
+	g.dispose();
+
+	// rajataan piirretyn alueen mukaan
+	int x0 = leveys, y0 = korkeus, x1 = -1, y1 = -1;
+	for(int y = 0; y < korkeus; ++y){
+		for(int x = 0; x < leveys; ++x){
+			int rgb = kuva.getRGB(x, y);
+			if((rgb & 0xff) < 0xe0 || ((rgb >> 8) & 0xff) < 0xe0 || ((rgb >> 16) & 0xff) < 0xe0){
+				if(x < x0){ x0 = x; }
+				if(x > x1){ x1 = x; }
+				if(y < y0){ y0 = y; }
+				if(y > y1){ y1 = y; }
+			}
+		}
+	}
+	if(x1 < 0){
+		return null;
+	}
+	int reuna = 12;
+	x0 = Math.max(0, x0 - reuna);
+	y0 = Math.max(0, y0 - reuna);
+	x1 = Math.min(leveys - 1, x1 + reuna);
+	y1 = Math.min(korkeus - 1, y1 + reuna);
+	BufferedImage rajattu = kuva.getSubimage(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+
+	ImageIO.setUseCache(false);	// ei v‰liaikaistiedostoja palvelimen levylle
+	ByteArrayOutputStream png = new ByteArrayOutputStream();
+	ImageIO.write(rajattu, "png", png);
+	return png.toByteArray();
+}
+
+/**
+ * Tyolappu.xsp: oven mallikuvan (Image-resurssi) tiedostonimi, sama valinta kuin kokoonpanoluettelon
+ * PDF:ss‰ (ovimalli + "S", levikkeet, s‰hkˆpieli, umpi-POA, kerrostaso-ovet). "" jos kuvaa ei n‰ytet‰.
+ */
+public static String mallikuvan_nimi(Ovi2 ovi){
+	boolean on_kiintea_levike = Oviluonti.on_kiintea_levike(ovi);
+	if(OVILUOKKA.MUUT.equals(ovi.getOviluokka()) && !on_kiintea_levike){
+		return "";
+	}
+	String varikuvahaku = ovi.getDokumenttiin_kuulumattomat_kentat().get("ovimalli").getStringValue() + "S";
+	// "levike 10" ja "levike 11" tarkistetaan ennen "levike 1":t‰, ensimm‰inen osuma j‰‰ voimaan
+	int[] levikkeet = { 10, 11, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+	for(int i = 0; i < levikkeet.length; ++i){
+		if(varikuvahaku.toLowerCase().contains("levike " + levikkeet[i])){
+			varikuvahaku = "Levike" + levikkeet[i];
+			break;
+		}
+	}
+	if(varikuvahaku.toLowerCase().contains("s\u00e4hk\u00f6")){
+		varikuvahaku = "sahkopieli";
+	}
+	double lasiaukkokorkeus = ovi.getDokumentin_kentat().get("lasiaukkokorkeus").getDoubleValue();
+	if((RAKENNE.POA_SA.equals(ovi.getRakenne()) || RAKENNE.POA_UA.equals(ovi.getRakenne())) && lasiaukkokorkeus < 0.1){
+		varikuvahaku = "UmpiS";
+	}
+	if(varikuvahaku.toLowerCase().contains("kerrostaso-ovi lasiaukolla") && lasiaukkokorkeus < 1500){
+		varikuvahaku = "Kerrostaso-ovi lasiaukollaS";
+	}
+	if(varikuvahaku.toLowerCase().contains("kerrostaso-ovi lasiaukolla") && lasiaukkokorkeus > 1500){
+		varikuvahaku = "Kerrostaso-ovi lasiaukolla_taysiS";
+	}
+	if(RAKENNE.CLT_KERROSPUUOVI.equals(ovi.getRakenne())){
+		varikuvahaku = "Kerrostaso-oviS";
+	}
+	return varikuvahaku.replace("SA ", "") + ".jpg";
 }
 
 public static String hae_tilaussarja(List<Ovi2> tilatut_ovet) {
