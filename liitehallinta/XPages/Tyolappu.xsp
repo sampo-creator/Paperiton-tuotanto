@@ -4,6 +4,10 @@
 	<!--
 		Tyolappu - paperiton työlappu tabletille (15" vaakanäyttö, kosketus)
 
+		NOPEUS: sivu ei laske mitään. Työlaput luodaan valmiiksi Työlaput-sivuilla painikkeesta
+		"Tabletin työlaput" (fi.edux.Tyolappu_luonti), ja tämä sivu vain avaa tallennetut dokumentit.
+		Sivun sisältö vaihdetaan osittaisella päivityksellä (refreshId="sisalto").
+
 		Bean: Tyolappu (fi.edux.Tyolappu). Kaksi näkymää samalla sivulla:
 		  Jono:     valitun tuotantoviikon ovet tilaussarjoittain. Rivin voi kuitata valmiiksi
 		            yksi kerrallaan tai koko sarjan kerralla. Oven voi avata viivakoodilla.
@@ -22,13 +26,13 @@
 	sessionScope.tl_vaihe = Tyolappu.tarkista_vaihe(sessionScope.tl_vaihe);
 	viewScope.tl_kuitatut = "false";
 	viewScope.tl_sarja = sessionScope.tl_sarja == null ? "Kaikki" : sessionScope.tl_sarja;
-	// avataan suoraan kuluva viikko, jos sille on sarjoja
+	// avataan suoraan kuluva viikko, jos sille on luotu työlappuja (muuten uusin viikko)
 	viewScope.tl_viikko = sessionScope.tl_viikko != null ? sessionScope.tl_viikko : Tyolappu.getKuluva_viikkovalinta();
 	if(!"".equals(viewScope.tl_viikko)){
-		Tyolappu.hae_viikko(viewScope.tl_viikko);
+		Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);
 	}
 	if(param.viivakoodi != null && !"".equals(param.viivakoodi)){
-		Tyolappu.avaa_viivakoodilla(param.viivakoodi);
+		Tyolappu.avaa_viivakoodilla(param.viivakoodi, sessionScope.tl_vaihe);
 	}
 	}]]></xp:this.afterPageLoad>
 
@@ -51,12 +55,12 @@
 					<xp:selectItems>
 						<xp:this.value><![CDATA[#{javascript:return Tyolappu.getViikkovalintalista();}]]></xp:this.value>
 					</xp:selectItems>
-					<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+					<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="sisalto">
 						<xp:this.action><![CDATA[#{javascript:viewScope.tl_sarja = "Kaikki";
 sessionScope.tl_sarja = "Kaikki";
 sessionScope.tl_viikko = viewScope.tl_viikko;
 Tyolappu.sulje_ovi();
-Tyolappu.hae_viikko(viewScope.tl_viikko);}]]></xp:this.action>
+Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);}]]></xp:this.action>
 					</xp:eventHandler>
 				</xp:comboBox>
 			</div>
@@ -88,8 +92,8 @@ Tyolappu.hae_viikko(viewScope.tl_viikko);}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:inputText>
 						<xp:button value="Avaa" id="avaaViivakoodi" styleClass="btn btn-primary tl-btn tl-btn-block">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:Tyolappu.avaa_viivakoodilla(viewScope.tl_viivakoodi);
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" onComplete="window.scrollTo(0,0);">
+								<xp:this.action><![CDATA[#{javascript:Tyolappu.avaa_viivakoodilla(viewScope.tl_viivakoodi, sessionScope.tl_vaihe);
 viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
@@ -124,7 +128,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 
 						<xp:button value="Päivitä" id="paivita" styleClass="btn btn-default tl-btn tl-btn-block">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-								<xp:this.action><![CDATA[#{javascript:Tyolappu.paivita();}]]></xp:this.action>
+								<xp:this.action><![CDATA[#{javascript:Tyolappu.paivita(sessionScope.tl_vaihe);}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
 					</div>
@@ -134,6 +138,9 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 					<div class="tl-count">
 						<xp:text escape="true">
 							<xp:this.value><![CDATA[#{javascript:
+	if(!Tyolappu.isViikkoja()){
+		return "Työlappuja ei ole vielä luotu. Luo ne Työlaput-sivulla painikkeesta Tabletin työlaput.";
+	}
 	if("".equals(Tyolappu.getHaettu_viikko())){
 		return "Valitse tuotantoviikko yläpalkista.";
 	}
@@ -159,8 +166,8 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 									<tr class="#{javascript:r.riviluokka(sessionScope.tl_vaihe)}">
 										<td class="tl-merkki">
 											<xp:link id="avaa" text="#{javascript:''.equals(r.getMerkki()) ? '(ei merkkiä)' : r.getMerkki()}" styleClass="tl-open">
-												<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-													<xp:this.action><![CDATA[#{javascript:Tyolappu.avaa_ovi(r.getOviid());}]]></xp:this.action>
+												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" onComplete="window.scrollTo(0,0);">
+													<xp:this.action><![CDATA[#{javascript:Tyolappu.avaa_ovi(r.getOviid(), sessionScope.tl_vaihe);}]]></xp:this.action>
 												</xp:eventHandler>
 											</xp:link>
 										</td>
@@ -255,6 +262,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							<div class="tl-fact-wide"><span>Asiakas</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getAsiakas()}"></xp:text></div>
 							<div><span>Rakenne</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getRakenne()}"></xp:text></div>
 							<div><span>Saranat</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getSaranat()}"></xp:text></div>
+							<div class="tl-fact-wide"><span>Työlappu luotu</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getLuotu()}"></xp:text></div>
 							<div class="tl-fact-wide"><span>Karmin väri</span><xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKarmivari()}"></xp:text></div>
 						</div>
 					</div>
@@ -292,7 +300,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 				<div class="tl-footer">
 					<xp:button id="jonoon" styleClass="btn btn-default tl-btn tl-btn-big">
 						<xp:this.value><![CDATA[‹ Jonoon]]></xp:this.value>
-						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" onComplete="window.scrollTo(0,0);">
 							<xp:this.action><![CDATA[#{javascript:Tyolappu.sulje_ovi();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
@@ -305,7 +313,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 					<xp:button id="kuittaaOvi" styleClass="btn tl-btn tl-btn-done"
 						rendered="#{javascript:!Tyolappu.getAvattu().getRivi().onKuitattu(sessionScope.tl_vaihe)}">
 						<xp:this.value><![CDATA[✓ Kuittaa valmiiksi]]></xp:this.value>
-						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
 							<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
@@ -315,13 +323,13 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							<xp:text escape="true" value="#{javascript:'✓ Kuitattu ' + Tyolappu.getAvattu().getRivi().kuittaustieto(sessionScope.tl_vaihe)}"></xp:text>
 						</div>
 						<xp:button value="Peru" id="peruOvi" styleClass="btn btn-default tl-btn tl-btn-big">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
 								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
 						<xp:button id="seuraava" styleClass="btn btn-primary tl-btn tl-btn-big">
 							<xp:this.value><![CDATA[Seuraava ovi ›]]></xp:this.value>
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" onComplete="window.scrollTo(0,0);">
 								<xp:this.action><![CDATA[#{javascript:if(!Tyolappu.avaa_seuraava(sessionScope.tl_vaihe)){
 	Tyolappu.sulje_ovi();
 }}]]></xp:this.action>

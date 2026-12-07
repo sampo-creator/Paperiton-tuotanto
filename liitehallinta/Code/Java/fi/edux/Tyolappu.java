@@ -1,60 +1,43 @@
 package fi.edux;
 
 import java.io.Serializable;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
 import java.util.Vector;
 
 import lotus.domino.Database;
-import lotus.domino.DateTime;
 import lotus.domino.Document;
-import lotus.domino.DocumentCollection;
+import lotus.domino.Item;
 
-import testipackage.ENUMS;
-import testipackage.Ovi2;
-
-import com.lowagie.text.Font;
-import com.lowagie.text.Phrase;
-import com.lowagie.text.pdf.PdfPCell;
-import com.lowagie.text.pdf.PdfPRow;
-import com.lowagie.text.pdf.PdfPTable;
-
-import fi.customer.notesorm.Apufunktiot;
-import fi.customer.notesorm.TietokantaluokatTuotannon_ohjaus;
-import fi.customer.notesorm.Tietokantaoliovalinta.TIETOKANTALUOKKA;
 import fi.sentatel.notesorm.Basics;
-import fi.sentatel.notesorm.Dokumentin_kentta;
-import fi.sentatel.notesorm.TietokantaKasittely;
-import fi.sentatel.notesorm.Tietokantaolio;
 
 /**
  * Paperiton työlappu tabletille - Tyolappu.xsp-sivun bean.
  *
- * Korvaa paperisen kokoonpanoluettelon kokoonpanossa. Sivulla on kaksi näkymää:
- *  1) Jono: valitun tuotantoviikon ovet tilaussarjoittain. Rivin voi kuitata valmiiksi
- *     yksi kerrallaan tai koko sarjan kerralla. Oven voi avata myös viivakoodilla.
- *  2) Työlappu: yhden oven tiedot isolla tekstillä, värit, lisätiedot ja kuittaus.
+ * NOPEUS: tämä luokka ei laske mitään ovista. Työlaput luodaan valmiiksi Työlaput-sivuilla
+ * (painike "Tabletin työlaput", luokka Tyolappu_luonti) ja tallennetaan tähän tietokantaan.
+ * Tabletti vain avaa tallennetut dokumentit suoraan tunnisteella (UNID), ilman näkymiä ja hakuja:
  *
- * Oven tiedot ovat samat kuin kokoonpanoluettelon PDF:ssä: ne luetaan
- * Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_taulukko()-metodista, joten paperi ja
- * tabletti näyttävät aina samaa. Taulukon lihavoidut solut ovat otsikoita (Karmit, Helat ...).
+ *   Form TyolappuHakemisto  1 kpl        viikot, joille työlappuja on luotu
+ *   Form TyolappuViikko     1 / viikko   viikon tilaussarjat
+ *   Form TyolappuSarja      1 / sarja    sarjan ovirivit (jono)
+ *   Form TyolappuOvi        1 / ovi      oven työlappu: tiedot, värit, mittakuva
+ *   Form TyolappuKuittaus   1 / sarja ja työvaihe   kuitatut ovet (kuka ja milloin)
  *
- * Kuittaukset tallennetaan tähän tietokantaan omina dokumentteinaan:
- *   Form = "Tyolappu", kentät avain (oviid|vaihe), oviid, vaihe, tilaussarjaid, tilaussarja,
- *   tilausnumero, merkki, kpl, kuitattu ("Kyllä"/""), kuittaaja, kuittausaika,
- *   kuittausaika_teksti, peruttu
+ * Dokumentin UNID lasketaan avaimesta (MD5), esim. "ovi|<oviid>", joten dokumentti löytyy
+ * yhdellä getDocumentByUNID-kutsulla.
  *
- * Värit: värilaatta näytetään, jos värille on Asetus-dokumentti, jonka Avain on
- * "vari_" + väriteksti pienillä kirjaimilla, välit ja muut merkit alaviivoiksi,
- * esim. RAL 7016 -> vari_ral_7016, TEKNOS T1504 -> vari_teknos_t1504, Arvo = #383E42.
- * Puuttuvan värin avain näkyy sivulla, joten listaa on helppo täydentää.
+ * Jos tilaus muuttuu luonnin jälkeen, työlaput luodaan uudelleen Työlaput-sivulla.
+ * Työlapulla näkyy, milloin se on luotu.
  *
  * faces-config.xml: managed bean "Tyolappu", luokka fi.edux.Tyolappu, scope view.
  */
@@ -68,14 +51,13 @@ public class Tyolappu implements Serializable {
 	 */
 	public static final String[] TYOVAIHEET = { "Kokoonpano" };
 
-	private static final String FORM = "Tyolappu";
-	private static final String KYLLA = "Kyllä";
-	private static final long LASIRAKENTEET_VALIMUISTI_MS = 10L * 60 * 1000;
-
-	// Lasirakennetiedot ovat isoja näkymähakuja, joten ne pidetään muistissa (ei viewScopessa).
-	private static List<Tietokantaolio> lasirakenteet_uudet = null;
-	private static List<Tietokantaolio> lasirakenteet_vanhat = null;
-	private static long lasirakenteet_luettu = 0;
+	static final String FORM_HAKEMISTO = "TyolappuHakemisto";
+	static final String FORM_VIIKKO = "TyolappuViikko";
+	static final String FORM_SARJA = "TyolappuSarja";
+	static final String FORM_OVI = "TyolappuOvi";
+	static final String FORM_KUITTAUS = "TyolappuKuittaus";
+	/** Viikkoavain sarjoille, joilla ei ole lukittua tuotantoviikkoa. */
+	static final String EI_VIIKKOA = "muut";
 
 	// ------------------------------------------------------------------
 	// Rivi, kohta, osio ja oven tiedot
@@ -85,19 +67,19 @@ public class Tyolappu implements Serializable {
 	public static class Rivi implements Serializable {
 		private static final long serialVersionUID = 1L;
 
-		private String oviid = "";
-		private String tilaussarjaid = "";
-		private String tilaussarja = "";
-		private String tilausnumero = "";
-		private int rivinumero;
-		private String merkki = "";
-		private String ovimalli = "";
-		private String koko = "";
-		private String katisyys = "";
-		private int kpl;
-		private String viivakoodi = "";
+		String oviid = "";
+		String tilaussarjaid = "";
+		String tilaussarja = "";
+		String tilausnumero = "";
+		int rivinumero;
+		String merkki = "";
+		String ovimalli = "";
+		String koko = "";
+		String katisyys = "";
+		int kpl;
+		String viivakoodi = "";
 		/** vaihe -> kuittaustieto ("kuittaaja aika"); avain puuttuu = ei kuitattu */
-		private HashMap<String, String> kuittaukset = new HashMap<String, String>();
+		HashMap<String, String> kuittaukset = new HashMap<String, String>();
 
 		public String getOviid() { return oviid; }
 		public String getTilaussarjaid() { return tilaussarjaid; }
@@ -111,6 +93,42 @@ public class Tyolappu implements Serializable {
 		public String getKatisyys() { return katisyys; }
 		public int getKpl() { return kpl; }
 		public String getViivakoodi() { return viivakoodi; }
+
+		/** Rivi sarjadokumentin riviksi (sarkaimella erotellut kentät). */
+		String riviksi() {
+			return siisti(oviid) + "\t" + siisti(tilausnumero) + "\t" + rivinumero + "\t" + siisti(merkki) + "\t" + siisti(ovimalli)
+					+ "\t" + siisti(koko) + "\t" + siisti(katisyys) + "\t" + kpl + "\t" + siisti(viivakoodi);
+		}
+
+		/** Sarjadokumentin rivistä Rivi; null, jos rivi on viallinen. */
+		static Rivi rivilta(String rivi, String sarjaid, String sarjan_nimi) {
+			String[] o = rivi.split("\t", -1);
+			if(o.length < 9 || "".equals(o[0])){
+				return null;
+			}
+			Rivi r = new Rivi();
+			r.oviid = o[0];
+			r.tilaussarjaid = sarjaid;
+			r.tilaussarja = sarjan_nimi;
+			r.tilausnumero = o[1];
+			r.rivinumero = luvuksi(o[2]);
+			r.merkki = o[3];
+			r.ovimalli = o[4];
+			r.koko = o[5];
+			r.katisyys = o[6];
+			r.kpl = luvuksi(o[7]);
+			r.viivakoodi = o[8];
+			return r;
+		}
+
+		private static int luvuksi(String s) {
+			try {
+				return Integer.parseInt(s.trim());
+			}
+			catch(Exception e){
+				return 0;
+			}
+		}
 
 		/** Nykyisen kokoonpanoluettelon PDF tälle ovelle (varalla). */
 		public String getPdf_osoite() {
@@ -139,8 +157,8 @@ public class Tyolappu implements Serializable {
 	/** Yksi tietorivi: otsikko (voi olla tyhjä) ja arvo. */
 	public static class Kohta implements Serializable {
 		private static final long serialVersionUID = 1L;
-		private String otsikko = "";
-		private String arvo = "";
+		String otsikko = "";
+		String arvo = "";
 
 		public String getOtsikko() { return otsikko; }
 		public String getArvo() { return arvo; }
@@ -150,8 +168,8 @@ public class Tyolappu implements Serializable {
 	/** Otsikon alla olevat tietorivit, esim. "Karmit". */
 	public static class Osio implements Serializable {
 		private static final long serialVersionUID = 1L;
-		private String otsikko = "";
-		private List<Kohta> kohdat = new Vector<Kohta>();
+		String otsikko = "";
+		List<Kohta> kohdat = new Vector<Kohta>();
 
 		public String getOtsikko() { return otsikko; }
 		public List<Kohta> getKohdat() { return kohdat; }
@@ -160,23 +178,25 @@ public class Tyolappu implements Serializable {
 	/** Avatun oven tiedot työlappua varten. */
 	public static class Ovitiedot implements Serializable {
 		private static final long serialVersionUID = 1L;
-		private Rivi rivi;
-		private String rakenne = "";
-		private String tuotantoviikko = "";
-		private String littera = "";
-		private String asiakas = "";
-		private String saranat = "";
-		private String karmivari = "";
+		Rivi rivi;
+		String rakenne = "";
+		String tuotantoviikko = "";
+		String littera = "";
+		String asiakas = "";
+		String saranat = "";
+		String karmivari = "";
 		/** oven mallikuvan osoite (Image-resurssi), "" jos ei ole */
-		private String mallikuva = "";
+		String mallikuva = "";
 		/** mittakuva data-URI:na (PNG), "" jos ei ole */
-		private String mittakuva = "";
-		private String ulkovari = "";
-		private String sisavari = "";
-		private String ulkovari_hex = "";
-		private String sisavari_hex = "";
-		private List<String> huomiot = new Vector<String>();
-		private List<Osio> osiot = new Vector<Osio>();
+		String mittakuva = "";
+		/** milloin työlappu on luotu, esim. "7.12.2026 14:05" */
+		String luotu = "";
+		String ulkovari = "";
+		String sisavari = "";
+		String ulkovari_hex = "";
+		String sisavari_hex = "";
+		List<String> huomiot = new Vector<String>();
+		List<Osio> osiot = new Vector<Osio>();
 
 		public Rivi getRivi() { return rivi; }
 		public String getRakenne() { return rakenne; }
@@ -189,6 +209,7 @@ public class Tyolappu implements Serializable {
 		public String getMittakuva() { return mittakuva; }
 		public boolean isMallikuvallinen() { return !"".equals(mallikuva); }
 		public boolean isMittakuvallinen() { return !"".equals(mittakuva); }
+		public String getLuotu() { return luotu; }
 		public String getUlkovari() { return ulkovari; }
 		public String getSisavari() { return sisavari; }
 		public String getUlkovari_hex() { return ulkovari_hex; }
@@ -227,26 +248,28 @@ public class Tyolappu implements Serializable {
 	// Tila
 	// ------------------------------------------------------------------
 
-	private List<String> viikkovalintalista;
-	/** "2026-50" -> sarjojen id:t */
-	private HashMap<String, List<String>> sarjat_viikoittain = new HashMap<String, List<String>>();
-	/** sarjan id -> nimi */
-	private HashMap<String, String> sarjojen_nimet = new HashMap<String, String>();
-
+	/** viikkoavaimet, uusin ensin, esim. "2026-50" */
+	private List<String> viikot = new Vector<String>();
+	/** haetun viikon sarjat: id -> nimi */
+	private LinkedHashMap<String, String> sarjat = new LinkedHashMap<String, String>();
 	private List<Rivi> rivit = new Vector<Rivi>();
-	/** oviid|vaihe -> kuittausdokumentin UNID */
-	private HashMap<String, String> kuittausdokumentit = new HashMap<String, String>();
 	private String haettu_viikko = "";
 	private String virheviesti = "";
 	private Ovitiedot avattu = null;
 
 	public Tyolappu() {
 		try {
-			lataa_tilaussarjat();
+			Database db = new Basics().getDatabase();
+			Document doc = hae_dokumentti(db, "hakemisto");
+			if(doc != null){
+				viikot = lue_lista(doc, "viikot");
+				kierrata(doc);
+			}
+			Collections.sort(viikot, VIIKKOJARJESTYS);
 		}
-		catch(Exception e){
+		catch(Throwable e){
 			e.printStackTrace();
-			virheviesti = "Tilaussarjojen lataus epäonnistui: " + e;
+			virheviesti = "Viikkojen lataus epäonnistui: " + e;
 		}
 	}
 
@@ -271,105 +294,88 @@ public class Tyolappu implements Serializable {
 	}
 
 	// ------------------------------------------------------------------
-	// Viikot ja sarjat (sama kuin Karmilista)
+	// Viikot ja jono
 	// ------------------------------------------------------------------
 
-	private void lataa_tilaussarjat() {
-		List<Tietokantaolio> kaikki = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
-				TIETOKANTALUOKKA.TILAUSSARJA,
-				TietokantaluokatTuotannon_ohjaus.VIEW_TILAUSSARJABYTILAUSSAJAID,
-				TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
-		TreeMap<String, Integer> laskuri = new TreeMap<String, Integer>();
-		for(Tietokantaolio sarja: kaikki){
-			String vuosi = kentta(sarja, "lukittu_tuotantovuosi");
-			String viikko = poista_etunollat(kentta(sarja, "lukittu_tuotantoviikko"));
-			if(vuosi.length() != 4 || "".equals(viikko) || KYLLA.equals(kentta(sarja, "tyhjennetty"))){
-				continue;
-			}
-			String arvo = vuosi + "-" + viikko;
-			List<String> idt = sarjat_viikoittain.get(arvo);
-			if(idt == null){
-				idt = new Vector<String>();
-				sarjat_viikoittain.put(arvo, idt);
-			}
-			idt.add(sarja.getFormID());
-			sarjojen_nimet.put(sarja.getFormID(), kentta(sarja, "nimi"));
-
-			String avain = vuosi + "-" + (viikko.length() < 2 ? "0" + viikko : viikko);
-			Integer n = laskuri.get(avain);
-			laskuri.put(avain, new Integer(n == null ? 1 : n.intValue() + 1));
-		}
-		viikkovalintalista = new Vector<String>();
-		List<String> avaimet = new Vector<String>(laskuri.keySet());
-		Collections.reverse(avaimet);
-		for(String avain: avaimet){
-			String vuosi = avain.substring(0, 4);
-			String viikko = poista_etunollat(avain.substring(5));
-			int n = laskuri.get(avain).intValue();
-			viikkovalintalista.add("vko " + viikko + " / " + vuosi + " (" + n + (n == 1 ? " sarja" : " sarjaa") + ")|" + vuosi + "-" + viikko);
-		}
-	}
-
+	/** Viikot, joille työlappuja on luotu, uusin ensin: "vko 50 / 2026|2026-50". */
 	public List<String> getViikkovalintalista() {
-		return viikkovalintalista == null ? new Vector<String>() : viikkovalintalista;
+		List<String> lista = new Vector<String>();
+		for(String avain: viikot){
+			lista.add(viikon_nimi(avain) + "|" + avain);
+		}
+		return lista;
 	}
 
-	/** Kuluva viikko valinnan arvon muodossa, jos sille on sarjoja; muuten "". */
+	static String viikon_nimi(String avain) {
+		if(EI_VIIKKOA.equals(avain)){
+			return "Ei tuotantoviikkoa";
+		}
+		int i = avain.indexOf('-');
+		return i < 0 ? avain : "vko " + avain.substring(i + 1) + " / " + avain.substring(0, i);
+	}
+
+	/** Kuluva viikko, jos sille on luotu työlappuja; muuten uusin viikko; muuten "". */
 	public String getKuluva_viikkovalinta() {
 		Calendar cal = Calendar.getInstance(Locale.GERMAN);
 		String arvo = cal.get(Calendar.YEAR) + "-" + cal.get(Calendar.WEEK_OF_YEAR);
-		return sarjat_viikoittain.containsKey(arvo) ? arvo : "";
+		if(viikot.contains(arvo)){
+			return arvo;
+		}
+		for(String avain: viikot){
+			if(!EI_VIIKKOA.equals(avain)){
+				return avain;
+			}
+		}
+		return viikot.size() > 0 ? viikot.get(0) : "";
 	}
 
-	/** Hakee valitun viikon ("2026-50") kaikkien sarjojen ovet. */
-	public void hae_viikko(String valinta) {
+	/** Lukee valitun viikon ("2026-50") sarjat, ovirivit ja kuittaukset tallennetuista dokumenteista. */
+	public void hae_viikko(String valinta, String vaihe) {
 		rivit = new Vector<Rivi>();
-		kuittausdokumentit = new HashMap<String, String>();
+		sarjat = new LinkedHashMap<String, String>();
 		virheviesti = "";
 		haettu_viikko = valinta == null ? "" : valinta.trim();
-		List<String> sarjaidt = sarjat_viikoittain.get(haettu_viikko);
-		if(sarjaidt == null || sarjaidt.size() == 0){
+		if("".equals(haettu_viikko)){
 			return;
 		}
+		String v = tarkista_vaihe(vaihe);
 		try {
-			List<Tietokantaolio> ovet = Tyolaput_viikko.tayta_ovet_sarjoille(sarjaidt, sarjojen_nimet, null);
-			for(Tietokantaolio olio: ovet){
-				Ovi2 ovi = (Ovi2) olio;
-				if(ENUMS.OVILUOKKA.EI_TUNNISTETTU.equals(ovi.getOviluokka())){
+			Database db = new Basics().getDatabase();
+			Document viikko = hae_dokumentti(db, "viikko|" + haettu_viikko);
+			if(viikko == null){
+				return;
+			}
+			List<String> sarjarivit = lue_lista(viikko, "sarjat");
+			kierrata(viikko);
+			for(String sarjarivi: sarjarivit){
+				String[] osat = sarjarivi.split("\t", -1);
+				String sarjaid = osat[0];
+				Document sarja = hae_dokumentti(db, "sarja|" + sarjaid);
+				if(sarja == null){
 					continue;
 				}
-				rivit.add(muodosta_rivi(ovi));
+				String nimi = sarja.getItemValueString("tilaussarja");
+				sarjat.put(sarjaid, nimi);
+				for(String rivi: lue_lista(sarja, "rivit")){
+					Rivi r = Rivi.rivilta(rivi, sarjaid, nimi);
+					if(r != null){
+						rivit.add(r);
+					}
+				}
+				kierrata(sarja);
+				lataa_kuittaukset(db, sarjaid, v);
 			}
 			Collections.sort(rivit, LAJITTELU);
-			lataa_kuittaukset("@IsMember(tilaussarjaid; " + kaavalista(sarjaidt) + ")");
 		}
-		catch(Exception e){
+		catch(Throwable e){
 			e.printStackTrace();
 			virheviesti = "Jonon haku epäonnistui: " + e;
 		}
 	}
 
-	/** Päivittää nykyisen jonon (muiden tekemät kuittaukset ja sarjoitusmuutokset). */
-	public void paivita() {
-		hae_viikko(haettu_viikko);
-	}
-
-	private Rivi muodosta_rivi(Ovi2 ovi) {
-		Rivi r = new Rivi();
-		r.oviid = ovi.getFormID();
-		r.tilaussarjaid = kentta(ovi, "tilaussarjaid");
-		String nimi = sarjojen_nimet.get(r.tilaussarjaid);
-		r.tilaussarja = nimi == null ? lisakentta(ovi, "tilaussarja") : nimi;
-		r.tilausnumero = kentta(ovi, "tilausnumero");
-		r.rivinumero = (int) luku(ovi.getDokumentin_kentat().get("nro"));
-		r.merkki = kentta(ovi, "merkki");
-		r.ovimalli = lisakentta(ovi, "ovimalli");
-		r.koko = Formatointi.format4(luku(ovi.getDokumentin_kentat().get("ovileveys"))) + " × "
-				+ Formatointi.format4(luku(ovi.getDokumentin_kentat().get("ovikorkeus")));
-		r.katisyys = ovi.getOvikatisyys() == null ? "" : ovi.getOvikatisyys().toString();
-		r.kpl = (int) Math.round(luku(ovi.getDokumentin_kentat().get("kpl")));
-		r.viivakoodi = kentta(ovi, "viivakoodi");
-		return r;
+	/** Päivittää nykyisen jonon (muiden tekemät kuittaukset ja uudelleen luodut työlaput). */
+	public void paivita(String vaihe) {
+		hae_viikko(haettu_viikko, vaihe);
 	}
 
 	/** Jonon rivit; sarjaid "Kaikki" tai tilaussarjan id. */
@@ -420,6 +426,10 @@ public class Tyolappu implements Serializable {
 		return rivit.size();
 	}
 
+	public boolean isViikkoja() {
+		return viikot.size() > 0;
+	}
+
 	public int avoimia(String vaihe, String sarjaid) {
 		int n = 0;
 		for(Rivi r: rivit){
@@ -445,7 +455,7 @@ public class Tyolappu implements Serializable {
 	// ------------------------------------------------------------------
 
 	/** Avaa oven viivakoodilla. @return true, jos ovi löytyi */
-	public boolean avaa_viivakoodilla(String viivakoodi) {
+	public boolean avaa_viivakoodilla(String viivakoodi, String vaihe) {
 		virheviesti = "";
 		String koodi = viivakoodi == null ? "" : viivakoodi.trim();
 		if("".equals(koodi)){
@@ -453,35 +463,48 @@ public class Tyolappu implements Serializable {
 		}
 		for(Rivi r: rivit){
 			if(koodi.equals(r.viivakoodi)){
-				return avaa_ovi(r.oviid);
+				return avaa_ovi(r.oviid, vaihe);
 			}
 		}
-		String oviid = new Liitehallinta2().hae_oviid_viivakoodilla(koodi);
-		if(oviid == null || "".equals(oviid)){
-			virheviesti = "Viivakoodilla " + koodi + " ei löytynyt ovea.";
-			return false;
-		}
-		return avaa_ovi(oviid);
-	}
-
-	/** Avaa oven työlapun. @return true, jos ovi löytyi */
-	public boolean avaa_ovi(String oviid) {
-		virheviesti = "";
 		try {
-			Ovi2 ovi = new Liitehallinta2().getOvi(oviid);
-			if(ovi == null){
-				virheviesti = "Ovea ei löytynyt.";
+			// ovi ei ole avatulla viikolla: haetaan oven id viivakoodilla (yksi näkymähaku)
+			String oviid = new Liitehallinta2().hae_oviid_viivakoodilla(koodi);
+			if(oviid == null || "".equals(oviid)){
+				virheviesti = "Viivakoodilla " + koodi + " ei löytynyt ovea.";
 				return false;
 			}
-			Rivi rivi = etsi_rivi(oviid);
-			if(rivi == null){
-				// Ovi ei ole haetulla viikolla (esim. viivakoodi toiselta viikolta): luetaan sen kuittaukset erikseen.
-				rivi = muodosta_rivi(ovi);
-				rivit.add(rivi);
-				Collections.sort(rivit, LAJITTELU);
-				lataa_kuittaukset("oviid = \"" + oviid.replace("\"", "") + "\"");
+			return avaa_ovi(oviid, vaihe);
+		}
+		catch(Throwable e){
+			e.printStackTrace();
+			virheviesti = "Viivakoodihaku epäonnistui: " + e;
+			return false;
+		}
+	}
+
+	/** Avaa oven tallennetun työlapun. @return true, jos työlappu löytyi */
+	public boolean avaa_ovi(String oviid, String vaihe) {
+		virheviesti = "";
+		try {
+			Database db = new Basics().getDatabase();
+			Document doc = hae_dokumentti(db, "ovi|" + oviid);
+			if(doc == null){
+				virheviesti = "Tälle ovelle ei ole vielä luotu tabletin työlappua. Luo se Työlaput-sivulla (Tabletin työlaput).";
+				avattu = null;
+				return false;
 			}
-			avattu = muodosta_ovitiedot(ovi, rivi);
+			Ovitiedot t = lue_ovitiedot(doc);
+			kierrata(doc);
+			Rivi jonossa = etsi_rivi(oviid);
+			if(jonossa != null){
+				t.rivi = jonossa;
+			}
+			else {
+				// ovi toiselta viikolta (viivakoodilla): luetaan sen sarjan kuittaukset erikseen
+				avattu = t;
+				lataa_kuittaukset(db, t.rivi.tilaussarjaid, tarkista_vaihe(vaihe));
+			}
+			avattu = t;
 			return true;
 		}
 		catch(Throwable e){
@@ -507,7 +530,7 @@ public class Tyolappu implements Serializable {
 					continue;
 				}
 				if((ohitettu || kierros == 1) && r.tilaussarjaid.equals(nykyinen.tilaussarjaid) && !r.onKuitattu(v)){
-					return avaa_ovi(r.oviid);
+					return avaa_ovi(r.oviid, v);
 				}
 			}
 		}
@@ -523,158 +546,321 @@ public class Tyolappu implements Serializable {
 		return null;
 	}
 
-	private Ovitiedot muodosta_ovitiedot(Ovi2 ovi, Rivi rivi) {
+	// ------------------------------------------------------------------
+	// Kuittaus
+	// ------------------------------------------------------------------
+
+	public void kuittaa_avattu(String vaihe, String kayttaja) {
+		if(avattu != null){
+			kuittaa(avattu.rivi, vaihe, kayttaja);
+		}
+	}
+
+	public void peru_avattu(String vaihe, String kayttaja) {
+		if(avattu != null){
+			peru_kuittaus(avattu.rivi, vaihe, kayttaja);
+		}
+	}
+
+	public void kuittaa(Rivi rivi, String vaihe, String kayttaja) {
+		if(rivi == null){
+			return;
+		}
+		List<Rivi> yksi = new Vector<Rivi>();
+		yksi.add(rivi);
+		tallenna_kuittaukset(rivi.tilaussarjaid, yksi, tarkista_vaihe(vaihe), true, kayttaja);
+	}
+
+	public void peru_kuittaus(Rivi rivi, String vaihe, String kayttaja) {
+		if(rivi == null){
+			return;
+		}
+		List<Rivi> yksi = new Vector<Rivi>();
+		yksi.add(rivi);
+		tallenna_kuittaukset(rivi.tilaussarjaid, yksi, tarkista_vaihe(vaihe), false, kayttaja);
+	}
+
+	/** Kuittaa valitun sarjan kaikki avoimet ovet. @return kuitattujen rivien määrä */
+	public int kuittaa_sarja(String sarjaid, String vaihe, String kayttaja) {
+		if(sarjaid == null || "".equals(sarjaid) || "Kaikki".equals(sarjaid)){
+			return 0;
+		}
+		String v = tarkista_vaihe(vaihe);
+		List<Rivi> avoimet = new Vector<Rivi>();
+		for(Rivi r: rivit){
+			if(sarjaid.equals(r.tilaussarjaid) && !r.onKuitattu(v)){
+				avoimet.add(r);
+			}
+		}
+		if(avoimet.size() == 0){
+			return 0;
+		}
+		return tallenna_kuittaukset(sarjaid, avoimet, v, true, kayttaja);
+	}
+
+	/**
+	 * Sarjan kuittaukset ovat yhdessä dokumentissa (rivit: oviid, kuittaaja, aika).
+	 * Dokumentti luetaan tuoreena juuri ennen tallennusta. Jos toinen tabletti ehti tallentaa väliin,
+	 * tallennus ei onnistu ja yritetään uudelleen, joten kenenkään kuittaus ei katoa.
+	 */
+	private int tallenna_kuittaukset(String sarjaid, List<Rivi> kasiteltavat, String vaihe, boolean kuitattu, String kayttaja) {
+		virheviesti = "";
+		String nimi = siisti(kayttaja);
+		String aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
+		String avain = "kuittaus|" + sarjaid + "|" + vaihe;
+		Throwable virhe = null;
+		for(int yritys = 0; yritys < 4; ++yritys){
+			Document doc = null;
+			try {
+				Database db = new Basics().getDatabase();
+				doc = hae_tai_luo(db, avain, FORM_KUITTAUS);
+				LinkedHashMap<String, String> kuitatut = lue_kuittaukset(doc);
+				for(Rivi r: kasiteltavat){
+					if(kuitattu){
+						kuitatut.put(r.oviid, (nimi + " " + aika).trim());
+					}
+					else {
+						kuitatut.remove(r.oviid);
+					}
+				}
+				Vector<String> rivilista = new Vector<String>();
+				for(java.util.Map.Entry<String, String> e: kuitatut.entrySet()){
+					rivilista.add(e.getKey() + "\t" + e.getValue());
+				}
+				doc.replaceItemValue("tilaussarjaid", sarjaid);
+				doc.replaceItemValue("vaihe", vaihe);
+				kirjoita_lista(doc, "rivit", rivilista);
+				doc.replaceItemValue("muokattu", nimi + " " + aika);
+				if(doc.save(false, false)){
+					merkitse_kuittaukset(sarjaid, vaihe, kuitatut);
+					return kasiteltavat.size();
+				}
+			}
+			catch(Throwable e){
+				virhe = e;
+			}
+			finally {
+				kierrata(doc);
+			}
+		}
+		if(virhe != null){
+			virhe.printStackTrace();
+		}
+		virheviesti = "Kuittauksen tallennus epäonnistui. Yritä uudelleen." + (virhe == null ? "" : " (" + virhe + ")");
+		return 0;
+	}
+
+	private static LinkedHashMap<String, String> lue_kuittaukset(Document doc) throws Exception {
+		LinkedHashMap<String, String> kuitatut = new LinkedHashMap<String, String>();
+		for(String rivi: lue_lista(doc, "rivit")){
+			int i = rivi.indexOf('\t');
+			if(i > 0){
+				kuitatut.put(rivi.substring(0, i), rivi.substring(i + 1));
+			}
+		}
+		return kuitatut;
+	}
+
+	/** Lukee sarjan kuittaukset ja merkitsee ne riveille. */
+	private void lataa_kuittaukset(Database db, String sarjaid, String vaihe) throws Exception {
+		Document doc = hae_dokumentti(db, "kuittaus|" + sarjaid + "|" + vaihe);
+		if(doc == null){
+			return;
+		}
+		try {
+			merkitse_kuittaukset(sarjaid, vaihe, lue_kuittaukset(doc));
+		}
+		finally {
+			kierrata(doc);
+		}
+	}
+
+	private void merkitse_kuittaukset(String sarjaid, String vaihe, HashMap<String, String> kuitatut) {
+		for(Rivi r: rivit){
+			merkitse(r, sarjaid, vaihe, kuitatut);
+		}
+		if(avattu != null && avattu.rivi != null){
+			merkitse(avattu.rivi, sarjaid, vaihe, kuitatut);
+		}
+	}
+
+	private static void merkitse(Rivi r, String sarjaid, String vaihe, HashMap<String, String> kuitatut) {
+		if(!sarjaid.equals(r.tilaussarjaid)){
+			return;
+		}
+		String tieto = kuitatut.get(r.oviid);
+		if(tieto == null){
+			r.kuittaukset.remove(vaihe);
+		}
+		else {
+			r.kuittaukset.put(vaihe, tieto);
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// Tallennetut dokumentit (käyttää myös Tyolappu_luonti)
+	// ------------------------------------------------------------------
+
+	/** Dokumentin UNID avaimesta, esim. "ovi|<oviid>": MD5 heksana (32 merkkiä). */
+	static String unid(String avain) throws Exception {
+		byte[] tiiviste = MessageDigest.getInstance("MD5").digest(("tyolappu|" + avain).getBytes("UTF-8"));
+		StringBuilder s = new StringBuilder();
+		for(int i = 0; i < tiiviste.length; ++i){
+			String h = Integer.toHexString(tiiviste[i] & 0xff).toUpperCase();
+			s.append(h.length() == 1 ? "0" + h : h);
+		}
+		return s.toString();
+	}
+
+	/** Palauttaa dokumentin tai null, jos sitä ei ole. */
+	static Document hae_dokumentti(Database db, String avain) throws Exception {
+		try {
+			Document doc = db.getDocumentByUNID(unid(avain));
+			if(doc != null && (doc.isDeleted() || !doc.isValid())){
+				return null;
+			}
+			return doc;
+		}
+		catch(lotus.domino.NotesException e){
+			return null;	// ei löydy
+		}
+	}
+
+	/** Palauttaa olemassa olevan dokumentin tai luo uuden (tallentamatta) annetulla avaimella. */
+	static Document hae_tai_luo(Database db, String avain, String form) throws Exception {
+		Document doc = hae_dokumentti(db, avain);
+		if(doc != null){
+			return doc;
+		}
+		doc = db.createDocument();
+		doc.setUniversalID(unid(avain));
+		doc.replaceItemValue("Form", form);
+		doc.replaceItemValue("avain", avain);
+		// Authors-kenttä: kaikki Author-tason käyttäjät saavat muokata (kuittaus toisen tabletin jälkeen)
+		Item muokkaajat = doc.replaceItemValue("Muokkaajat", "*");
+		muokkaajat.setAuthors(true);
+		return doc;
+	}
+
+	/** Lukee moniarvoisen tekstikentän; tyhjät arvot jätetään pois. */
+	static List<String> lue_lista(Document doc, String kentta) throws Exception {
+		List<String> lista = new Vector<String>();
+		Vector<?> arvot = doc.getItemValue(kentta);
+		if(arvot != null){
+			for(Object o: arvot){
+				if(o != null && !"".equals(o.toString())){
+					lista.add(o.toString());
+				}
+			}
+		}
+		return lista;
+	}
+
+	/** Kirjoittaa moniarvoisen tekstikentän ei-summary-kenttänä (tilaa 64 kt, summary-kentässä vain 32 kt). */
+	static void kirjoita_lista(Document doc, String kentta, List<String> arvot) throws Exception {
+		Vector<String> v = new Vector<String>(arvot);
+		if(v.size() == 0){
+			v.add("");
+		}
+		Item item = doc.replaceItemValue(kentta, v);
+		item.setSummary(false);
+	}
+
+	/** Lukee oven työlapun TyolappuOvi-dokumentista. */
+	static Ovitiedot lue_ovitiedot(Document doc) throws Exception {
 		Ovitiedot t = new Ovitiedot();
-		t.rivi = rivi;
-		t.rakenne = ovi.getRakenne() == null ? "" : ovi.getRakenne().toString();
-		t.tuotantoviikko = ovi.hae_tuotantoviikko();
-		t.littera = kentta(ovi, "littera");
-		t.asiakas = kentta(ovi, "jmasiakkaan_nimi");
-		t.saranat = lisakentta(ovi, "saranat");
-		t.karmivari = lisakentta(ovi, "karmivari");
-		try {
-			t.mallikuva = kuvan_osoite(Liite_kokoonpanoluettelo_PDF.mallikuvan_nimi(ovi));
+		Rivi r = new Rivi();
+		r.oviid = doc.getItemValueString("oviid");
+		r.tilaussarjaid = doc.getItemValueString("tilaussarjaid");
+		r.tilaussarja = doc.getItemValueString("tilaussarja");
+		r.tilausnumero = doc.getItemValueString("tilausnumero");
+		r.rivinumero = doc.getItemValueInteger("rivinumero");
+		r.merkki = doc.getItemValueString("merkki");
+		r.ovimalli = doc.getItemValueString("ovimalli");
+		r.koko = doc.getItemValueString("koko");
+		r.katisyys = doc.getItemValueString("katisyys");
+		r.kpl = doc.getItemValueInteger("kpl");
+		r.viivakoodi = doc.getItemValueString("viivakoodi");
+		t.rivi = r;
+		t.rakenne = doc.getItemValueString("rakenne");
+		t.tuotantoviikko = doc.getItemValueString("tuotantoviikko");
+		t.littera = doc.getItemValueString("littera");
+		t.asiakas = doc.getItemValueString("asiakas");
+		t.saranat = doc.getItemValueString("saranat");
+		t.karmivari = doc.getItemValueString("karmivari");
+		t.mallikuva = doc.getItemValueString("mallikuva");
+		t.ulkovari = doc.getItemValueString("ulkovari");
+		t.sisavari = doc.getItemValueString("sisavari");
+		t.ulkovari_hex = doc.getItemValueString("ulkovari_hex");
+		t.sisavari_hex = doc.getItemValueString("sisavari_hex");
+		t.luotu = doc.getItemValueString("luotu");
+		t.huomiot = lue_lista(doc, "huomiot");
+		Osio osio = null;
+		for(String rivi: lue_lista(doc, "osiot")){
+			if(rivi.startsWith("#")){
+				osio = new Osio();
+				osio.otsikko = rivi.substring(1);
+				t.osiot.add(osio);
+			}
+			else if(osio != null){
+				Kohta k = new Kohta();
+				int i = rivi.indexOf('\t');
+				k.otsikko = i < 0 ? "" : rivi.substring(0, i);
+				k.arvo = i < 0 ? rivi : rivi.substring(i + 1);
+				osio.kohdat.add(k);
+			}
 		}
-		catch(Throwable e){
-			t.mallikuva = "";
-		}
-
-		HashMap<String, String> varit = Apufunktiot.aseta_pintakasittelyvarit(ovi, true);
-		t.ulkovari = siisti_teksti(varit.get("ulkovari"));
-		t.sisavari = siisti_teksti(varit.get("sisavari"));
-		t.ulkovari_hex = hae_varikoodi(t.ulkovari);
-		t.sisavari_hex = hae_varikoodi(t.sisavari);
-
-		// Jos kokoonpanotietojen haku kaatuu, ovi avataan silti ja virhe näytetään keltaisena.
-		try {
-			lataa_lasirakenteet();
-			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, true);
-			PdfPTable taulukko = (PdfPTable) tulos[0];
-			byte[] png = (byte[]) tulos[1];
+		if(doc.hasItem("mittakuva")){
+			byte[] png = doc.getItemValueCustomDataBytes("mittakuva", "png");
 			if(png != null && png.length > 0){
 				t.mittakuva = "data:image/png;base64," + javax.xml.bind.DatatypeConverter.printBase64Binary(png);
-			}
-			if(taulukko != null){
-				lue_taulukko(taulukko, t);
-			}
-			else {
-				t.huomiot.add("Ovityypille ei löytynyt kokoonpanotietoja. Käytä PDF-kokoonpanoluetteloa.");
-			}
-		}
-		catch(Throwable e){
-			e.printStackTrace();
-			t.huomiot.add("Kokoonpanotietojen haku epäonnistui (" + e + "). Käytä PDF-kokoonpanoluetteloa.");
-		}
-		// tyhjät osiot pois
-		for(int i = t.osiot.size() - 1; i >= 0; --i){
-			if(t.osiot.get(i).kohdat.size() == 0){
-				t.osiot.remove(i);
 			}
 		}
 		return t;
 	}
 
-	private static synchronized void lataa_lasirakenteet() {
-		if(lasirakenteet_uudet != null && System.currentTimeMillis() - lasirakenteet_luettu < LASIRAKENTEET_VALIMUISTI_MS){
-			return;
-		}
-		lasirakenteet_vanhat = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
-				TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
-				TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_KAIKKI,
-				TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
-		lasirakenteet_uudet = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
-				TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
-				TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_YHDISTETTY,
-				TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
-		lasirakenteet_luettu = System.currentTimeMillis();
-	}
-
-	/**
-	 * Käy läpi kokoonpanoluettelon taulukon solut järjestyksessä.
-	 * Pieni (8) lihavoitu teksti ilman kaksoispistettä = uusi osio (esim. "Karmit").
-	 * Iso (10) tai muu lihavoitu teksti (Lisätiedot, oma tieto) = huomio, joka näytetään keltaisena.
-	 * Tavallinen teksti = tietorivi; "Otsikko: arvo" jaetaan kahtia.
-	 */
-	static void lue_taulukko(PdfPTable taulukko, Ovitiedot t) {
-		List<?> rivit = taulukko.getRows();
-		for(Object o: rivit){
-			PdfPCell[] solut = ((PdfPRow) o).getCells();
-			if(solut == null){
-				continue;
-			}
-			for(PdfPCell solu: solut){
-				if(solu == null){
-					continue;
-				}
-				if(solu.getTable() != null){
-					lue_taulukko(solu.getTable(), t);
-					continue;
-				}
-				Phrase p = solu.getPhrase();
-				if(p == null){
-					continue;	// kuva tai tyhjä solu
-				}
-				String teksti = siisti_teksti(p.getContent());
-				if("".equals(teksti)){
-					continue;
-				}
-				int tyyli = p.getFont() == null ? Font.UNDEFINED : p.getFont().getStyle();
-				boolean lihavoitu = tyyli != Font.UNDEFINED && (tyyli & Font.BOLD) == Font.BOLD;
-				// Lisätiedot ja oma tieto tulostetaan isommalla fontilla (10) kuin osioiden otsikot (8)
-				boolean iso = p.getFont() != null && p.getFont().getSize() >= 9.5f;
-				if(lihavoitu && !iso && teksti.indexOf(':') < 0 && teksti.length() <= 40){
-					Osio osio = new Osio();
-					osio.otsikko = teksti;
-					t.osiot.add(osio);
-				}
-				else if(lihavoitu){
-					t.huomiot.add(teksti);
-				}
-				else {
-					if(t.osiot.size() == 0){
-						Osio osio = new Osio();
-						osio.otsikko = "Tiedot";
-						t.osiot.add(osio);
-					}
-					Kohta k = new Kohta();
-					int kp = teksti.indexOf(": ");
-					if(kp > 0 && kp <= 40){
-						k.otsikko = teksti.substring(0, kp).trim();
-						k.arvo = teksti.substring(kp + 2).trim();
-					}
-					else if(teksti.endsWith(":")){
-						// "Lukko:" ilman arvoa
-						k.otsikko = teksti.substring(0, teksti.length() - 1).trim();
-						k.arvo = "";
-					}
-					else {
-						k.arvo = teksti;
-					}
-					if(on_tyhja_arvo(k.arvo)){
-						continue;	// esim. "Painike: ()" tai "Lukko:" - ei näytetä tyhjiä rivejä
-					}
-					t.osiot.get(t.osiot.size() - 1).kohdat.add(k);
-				}
+	/** Kirjoittaa oven työlapun TyolappuOvi-dokumenttiin (ei tallenna). */
+	static void kirjoita_ovitiedot(Document doc, Ovitiedot t, byte[] mittakuva_png) throws Exception {
+		Rivi r = t.rivi;
+		doc.replaceItemValue("oviid", r.oviid);
+		doc.replaceItemValue("tilaussarjaid", r.tilaussarjaid);
+		doc.replaceItemValue("tilaussarja", r.tilaussarja);
+		doc.replaceItemValue("tilausnumero", r.tilausnumero);
+		doc.replaceItemValue("rivinumero", new Integer(r.rivinumero));
+		doc.replaceItemValue("merkki", r.merkki);
+		doc.replaceItemValue("ovimalli", r.ovimalli);
+		doc.replaceItemValue("koko", r.koko);
+		doc.replaceItemValue("katisyys", r.katisyys);
+		doc.replaceItemValue("kpl", new Integer(r.kpl));
+		doc.replaceItemValue("viivakoodi", r.viivakoodi);
+		doc.replaceItemValue("rakenne", t.rakenne);
+		doc.replaceItemValue("tuotantoviikko", t.tuotantoviikko);
+		doc.replaceItemValue("littera", t.littera);
+		doc.replaceItemValue("asiakas", t.asiakas);
+		doc.replaceItemValue("saranat", t.saranat);
+		doc.replaceItemValue("karmivari", t.karmivari);
+		doc.replaceItemValue("mallikuva", t.mallikuva);
+		doc.replaceItemValue("ulkovari", t.ulkovari);
+		doc.replaceItemValue("sisavari", t.sisavari);
+		doc.replaceItemValue("ulkovari_hex", t.ulkovari_hex);
+		doc.replaceItemValue("sisavari_hex", t.sisavari_hex);
+		doc.replaceItemValue("luotu", t.luotu);
+		kirjoita_lista(doc, "huomiot", t.huomiot);
+		List<String> osiorivit = new Vector<String>();
+		for(Osio o: t.osiot){
+			osiorivit.add("#" + siisti(o.otsikko));
+			for(Kohta k: o.kohdat){
+				osiorivit.add(siisti(k.otsikko) + "\t" + siisti(k.arvo));
 			}
 		}
-	}
-
-	/** Image-resurssin osoite sivulta katsottuna: välit ja ääkköset koodattuna. "" jos nimi on tyhjä. */
-	static String kuvan_osoite(String nimi) {
-		if(nimi == null || "".equals(nimi.trim())){
-			return "";
+		kirjoita_lista(doc, "osiot", osiorivit);
+		if(doc.hasItem("mittakuva")){
+			doc.removeItem("mittakuva");
 		}
-		try {
-			return java.net.URLEncoder.encode(nimi, "UTF-8").replace("+", "%20");
+		// kentän enimmäiskoko on 64 kt; isompi kuva jätetään pois
+		if(mittakuva_png != null && mittakuva_png.length > 0 && mittakuva_png.length < 60000){
+			doc.replaceItemValueCustomDataBytes("mittakuva", "png", mittakuva_png);
 		}
-		catch(Exception e){
-			return "";
-		}
-	}
-
-	/** true, jos arvossa ei ole muuta kuin välimerkkejä, esim. "", "()", "-", ",". */
-	static boolean on_tyhja_arvo(String arvo) {
-		return arvo == null || arvo.replaceAll("[\\s()\\[\\],.:;\\-]", "").length() == 0;
 	}
 
 	// ------------------------------------------------------------------
@@ -729,176 +915,27 @@ public class Tyolappu implements Serializable {
 	}
 
 	// ------------------------------------------------------------------
-	// Kuittaus
-	// ------------------------------------------------------------------
-
-	/** Kuittaa avatun oven valmiiksi. */
-	public void kuittaa_avattu(String vaihe, String kayttaja) {
-		if(avattu != null){
-			kuittaa(avattu.rivi, vaihe, kayttaja);
-		}
-	}
-
-	/** Peruu avatun oven kuittauksen. */
-	public void peru_avattu(String vaihe, String kayttaja) {
-		if(avattu != null){
-			peru_kuittaus(avattu.rivi, vaihe, kayttaja);
-		}
-	}
-
-	public void kuittaa(Rivi rivi, String vaihe, String kayttaja) {
-		if(rivi == null){
-			return;
-		}
-		List<Rivi> yksi = new Vector<Rivi>();
-		yksi.add(rivi);
-		tallenna_kuittaukset(yksi, tarkista_vaihe(vaihe), true, kayttaja);
-	}
-
-	public void peru_kuittaus(Rivi rivi, String vaihe, String kayttaja) {
-		if(rivi == null){
-			return;
-		}
-		List<Rivi> yksi = new Vector<Rivi>();
-		yksi.add(rivi);
-		tallenna_kuittaukset(yksi, tarkista_vaihe(vaihe), false, kayttaja);
-	}
-
-	/** Kuittaa valitun sarjan kaikki avoimet ovet. @return kuitattujen rivien määrä */
-	public int kuittaa_sarja(String sarjaid, String vaihe, String kayttaja) {
-		if(sarjaid == null || "".equals(sarjaid) || "Kaikki".equals(sarjaid)){
-			return 0;
-		}
-		String v = tarkista_vaihe(vaihe);
-		List<Rivi> avoimet = new Vector<Rivi>();
-		for(Rivi r: rivit){
-			if(sarjaid.equals(r.tilaussarjaid) && !r.onKuitattu(v)){
-				avoimet.add(r);
-			}
-		}
-		if(avoimet.size() == 0){
-			return 0;
-		}
-		return tallenna_kuittaukset(avoimet, v, true, kayttaja);
-	}
-
-	private int tallenna_kuittaukset(List<Rivi> kasiteltavat, String vaihe, boolean kuitattu, String kayttaja) {
-		DateTime dt = null;
-		int tallennettu = 0;
-		virheviesti = "";
-		String nimi = kayttaja == null ? "" : kayttaja;
-		try {
-			Database db = new Basics().getDatabase();
-			Date nyt = new Date();
-			String aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(nyt);
-			dt = db.getParent().createDateTime(nyt);
-
-			for(Rivi rivi: kasiteltavat){
-				String avain = rivi.oviid + "|" + vaihe;
-				Document doc = null;
-				try {
-					String unid = kuittausdokumentit.get(avain);
-					if(unid != null){
-						try {
-							doc = db.getDocumentByUNID(unid);
-						}
-						catch(Exception e){
-							doc = null;	//poistettu välillä
-						}
-					}
-					if(doc == null){
-						if(!kuitattu){
-							rivi.kuittaukset.remove(vaihe);
-							continue;
-						}
-						doc = db.createDocument();
-						doc.replaceItemValue("Form", FORM);
-						doc.replaceItemValue("avain", avain);
-						doc.replaceItemValue("oviid", rivi.oviid);
-						doc.replaceItemValue("vaihe", vaihe);
-					}
-					doc.replaceItemValue("tilaussarjaid", rivi.tilaussarjaid);
-					doc.replaceItemValue("tilaussarja", rivi.tilaussarja);
-					doc.replaceItemValue("tilausnumero", rivi.getTilaus());
-					doc.replaceItemValue("merkki", rivi.merkki);
-					doc.replaceItemValue("kpl", new Integer(rivi.kpl));
-					if(kuitattu){
-						doc.replaceItemValue("kuitattu", KYLLA);
-						doc.replaceItemValue("kuittaaja", nimi);
-						doc.replaceItemValue("kuittausaika", dt);
-						doc.replaceItemValue("kuittausaika_teksti", aika);
-					}
-					else{
-						doc.replaceItemValue("kuitattu", "");
-						doc.replaceItemValue("peruttu", nimi + " " + aika);
-					}
-					doc.save(true, false);
-					kuittausdokumentit.put(avain, doc.getUniversalID());
-
-					if(kuitattu){
-						rivi.kuittaukset.put(vaihe, (nimi + " " + aika).trim());
-					}
-					else{
-						rivi.kuittaukset.remove(vaihe);
-					}
-					++tallennettu;
-				}
-				finally {
-					kierrata(doc);
-				}
-			}
-		}
-		catch(Exception e){
-			e.printStackTrace();
-			virheviesti = "Kuittauksen tallennus epäonnistui (" + tallennettu + " riviä tallennettu): " + e;
-		}
-		finally {
-			kierrata(dt);
-		}
-		return tallennettu;
-	}
-
-	/** Lukee kuittausdokumentit annetulla ehdolla ja merkitsee rivit. */
-	private void lataa_kuittaukset(String ehto) {
-		DocumentCollection dc = null;
-		try {
-			Database db = new Basics().getDatabase();
-			dc = db.search("Form = \"" + FORM + "\" & " + ehto, null, 0);
-
-			HashMap<String, Rivi> rivitByOviid = new HashMap<String, Rivi>();
-			for(Rivi r: rivit){
-				rivitByOviid.put(r.oviid, r);
-			}
-			Document doc = dc.getFirstDocument();
-			while(doc != null){
-				Document seuraava = dc.getNextDocument(doc);
-				try {
-					String oviid = doc.getItemValueString("oviid");
-					String vaihe = doc.getItemValueString("vaihe");
-					kuittausdokumentit.put(oviid + "|" + vaihe, doc.getUniversalID());
-					Rivi r = rivitByOviid.get(oviid);
-					if(r != null && KYLLA.equals(doc.getItemValueString("kuitattu"))){
-						r.kuittaukset.put(vaihe, (doc.getItemValueString("kuittaaja") + " " + doc.getItemValueString("kuittausaika_teksti")).trim());
-					}
-				}
-				finally {
-					kierrata(doc);
-				}
-				doc = seuraava;
-			}
-		}
-		catch(Exception e){
-			e.printStackTrace();
-			virheviesti = "Kuittausten luku epäonnistui: " + e;
-		}
-		finally {
-			kierrata(dc);
-		}
-	}
-
-	// ------------------------------------------------------------------
 	// Lajittelu ja apumetodit
 	// ------------------------------------------------------------------
+
+	/** Uusin viikko ensin, "muut" viimeisenä. */
+	private static final Comparator<String> VIIKKOJARJESTYS = new Viikkojarjestys();
+
+	private static class Viikkojarjestys implements Comparator<String>, Serializable {
+		private static final long serialVersionUID = 1L;
+		public int compare(String a, String b) {
+			return jarjestysluku(b) - jarjestysluku(a);
+		}
+		private static int jarjestysluku(String avain) {
+			try {
+				int i = avain.indexOf('-');
+				return Integer.parseInt(avain.substring(0, i)) * 100 + Integer.parseInt(avain.substring(i + 1));
+			}
+			catch(Exception e){
+				return 0;
+			}
+		}
+	}
 
 	/** Tilaussarja, tilausnumero, rivi. */
 	private static final Comparator<Rivi> LAJITTELU = new Lajittelu();
@@ -949,37 +986,15 @@ public class Tyolappu implements Serializable {
 		}
 	}
 
-	private static String kaavalista(List<String> arvot) {
-		StringBuilder s = new StringBuilder();
-		for(int i = 0; i < arvot.size(); ++i){
-			if(i > 0){
-				s.append(":");
-			}
-			s.append("\"").append(arvot.get(i).replace("\"", "")).append("\"");
-		}
-		return s.toString();
-	}
-
-	private static String siisti_teksti(String s) {
+	/** Poistaa sarkaimet ja rivinvaihdot, jotta arvon voi tallentaa sarkaimella eroteltuun riviin. */
+	static String siisti(String s) {
 		if(s == null){
 			return "";
 		}
-		return s.replace('\n', ' ').replace('\r', ' ').replaceAll("\\s+", " ").trim();
+		return s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').trim();
 	}
 
-	private static double luku(Dokumentin_kentta k) {
-		if(k == null){
-			return 0;
-		}
-		try {
-			return k.getDoubleValue();
-		}
-		catch(Exception e){
-			return 0;
-		}
-	}
-
-	private static void kierrata(lotus.domino.Base olio) {
+	static void kierrata(lotus.domino.Base olio) {
 		if(olio != null){
 			try {
 				olio.recycle();
@@ -987,31 +1002,6 @@ public class Tyolappu implements Serializable {
 			catch(Exception e){
 				// ei merkitystä
 			}
-		}
-	}
-
-	private static String kentta(Tietokantaolio olio, String nimi) {
-		Dokumentin_kentta k = olio.getDokumentin_kentat().get(nimi);
-		if(k == null || k.getStringValue() == null){
-			return "";
-		}
-		return k.getStringValue().trim();
-	}
-
-	private static String lisakentta(Tietokantaolio olio, String nimi) {
-		Dokumentin_kentta k = olio.getDokumenttiin_kuulumattomat_kentat().get(nimi);
-		if(k == null || k.getStringValue() == null){
-			return "";
-		}
-		return k.getStringValue().trim();
-	}
-
-	private static String poista_etunollat(String viikko) {
-		try {
-			return Integer.toString(Integer.parseInt(viikko));
-		}
-		catch(Exception e){
-			return viikko;
 		}
 	}
 }
