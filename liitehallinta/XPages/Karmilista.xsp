@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Karmilista - karmi- ja kynnyslista katkontaan ja höylälle, kuittaus tabletilla
+
+		Bean: Karmilista (fi.edux.Karmilista). Lista lasketaan valitun tuotantoviikon
+		tilaussarjojen ovista (sama sisältö kuin karmitilauksen Kynnykset-välilehdellä)
+		ja ryhmitellään karmityypin, karmisyvyyden ja kynnyksen mukaan.
+		Työntekijä valitsee työvaiheen (Katkonta / Höylä) ja kuittaa rivit tai koko ryhmän
+		valmiiksi. Kuittaus tallentuu Karmilista-dokumenttiin (kuka ja milloin) ja sen voi perua.
+
+		Työvaiheen voi antaa osoitteessa, esim. Karmilista.xsp?vaihe=Höylä (tabletin kirjanmerkki).
+	-->
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:
+	viewScope.km_kayttaja = @Name("[CN]", session.getEffectiveUserName());
+	if(param.vaihe != null && !"".equals(param.vaihe)){
+		sessionScope.km_vaihe = Karmilista.tarkista_vaihe(param.vaihe);
+	}
+	sessionScope.km_vaihe = Karmilista.tarkista_vaihe(sessionScope.km_vaihe);
+	viewScope.km_kuitatut = "false";
+	viewScope.km_hdf = "true";
+	viewScope.km_sarja = "Kaikki";
+	// avataan suoraan kuluva viikko, jos sille on sarjoja
+	viewScope.km_viikko = Karmilista.getKuluva_viikkovalinta();
+	if(!"".equals(viewScope.km_viikko)){
+		Karmilista.hae_viikko(viewScope.km_viikko, true);
+	}
+	}]]></xp:this.afterPageLoad>
+
+	<xp:this.resources>
+		<xp:styleSheet href="/karmilista.css"></xp:styleSheet>
+		<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+
+	<div class="col-lg-12 km-page">
+
+		<!-- ================= VALINNAT ================= -->
+		<div class="panel panel-default km-panel">
+			<div class="panel-body km-top">
+				<div class="km-title">Karmit ja kynnykset</div>
+
+				<div class="km-field">
+					<label>Tuotantoviikko</label>
+					<xp:comboBox id="viikko" value="#{viewScope.km_viikko}" styleClass="form-control input-lg">
+						<xp:selectItem itemLabel="— valitse viikko —" itemValue=""></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Karmilista.getViikkovalintalista();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.km_sarja = "Kaikki";
+Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf));}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="km-field">
+					<label>Työvaihe</label>
+					<xp:comboBox id="vaihe" value="#{sessionScope.km_vaihe}" styleClass="form-control input-lg">
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Karmilista.getTyovaiheet();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="complete"></xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="km-check">
+					<xp:checkBox id="hdf" text="Vain HDF-sarjat" value="#{viewScope.km_hdf}" checkedValue="true" uncheckedValue="false">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+							<xp:this.action><![CDATA[#{javascript:viewScope.km_sarja = "Kaikki";
+Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf));}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:checkBox>
+				</div>
+
+				<div class="km-user">
+					<xp:text escape="true" value="#{viewScope.km_kayttaja}"></xp:text>
+				</div>
+			</div>
+		</div>
+
+		<!-- ================= LISTA ================= -->
+		<xp:panel id="lista" styleClass="panel panel-default km-panel">
+
+			<div class="panel-heading km-filters">
+				<div class="km-field">
+					<label>Tilaussarja</label>
+					<xp:comboBox id="sarja" value="#{viewScope.km_sarja}" styleClass="form-control input-lg">
+						<xp:selectItem itemLabel="Kaikki sarjat" itemValue="Kaikki"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Karmilista.sarjavalintalista(sessionScope.km_vaihe);}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="lista"></xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
+				<div class="km-check">
+					<xp:checkBox id="kuitatut" text="Näytä myös valmiit" value="#{viewScope.km_kuitatut}" checkedValue="true" uncheckedValue="false">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista"></xp:eventHandler>
+					</xp:checkBox>
+				</div>
+
+				<div class="km-field km-field-btn">
+					<xp:button value="Päivitä" id="paivita" styleClass="btn btn-default btn-lg">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+							<xp:this.action><![CDATA[#{javascript:Karmilista.paivita();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<div class="km-count">
+					<xp:text escape="true" id="tilanne">
+						<xp:this.value><![CDATA[#{javascript:
+	if("".equals(Karmilista.getHaettu_viikko())){
+		return "Valitse tuotantoviikko.";
+	}
+	return sessionScope.km_vaihe + ": avoinna " + Karmilista.avoimia(sessionScope.km_vaihe) + " / "
+		+ Karmilista.getRiveja() + " riviä (" + Karmilista.avoimia_kpl(sessionScope.km_vaihe) + " kpl)";}]]></xp:this.value>
+					</xp:text>
+				</div>
+			</div>
+
+			<xp:panel styleClass="km-alert" rendered="#{javascript:!''.equals(Karmilista.getVirheviesti())}">
+				<xp:text escape="true" value="#{javascript:Karmilista.getVirheviesti()}"></xp:text>
+			</xp:panel>
+
+			<div class="km-table-wrap">
+				<table class="table km-table">
+					<thead>
+						<tr>
+							<th>Tilaussarja</th>
+							<th>Merkki</th>
+							<th>Tilaus / rivi</th>
+							<th class="num">Kpl</th>
+							<th class="num">Kynnyksen mitta</th>
+							<th class="km-c-action"></th>
+						</tr>
+					</thead>
+					<tbody>
+						<xp:repeat id="ryhmat" var="g" rows="1000"
+							value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja);}">
+
+							<!-- Ryhmän otsikko: karmityyppi, karmisyvyys, kynnys -->
+							<tr class="#{javascript:g.onValmis(sessionScope.km_vaihe) ? 'km-group km-group-done' : 'km-group'}">
+								<td colspan="5">
+									<span class="km-g-karmi"><xp:text escape="true" value="#{g.karmityyppi}"></xp:text></span>
+									<span class="km-g-syvyys">
+										<xp:text escape="true" value="#{javascript:'syvyys ' + g.getKarmisyvyys_teksti()}"></xp:text>
+									</span>
+									<span class="km-g-kynnys"><xp:text escape="true" value="#{g.kynnys}"></xp:text></span>
+									<span class="km-g-kpl">
+										<xp:text escape="true" value="#{javascript:g.getKpl() + ' kpl'}"></xp:text>
+									</span>
+								</td>
+								<td class="km-c-action">
+									<xp:button id="kuittaaRyhma" styleClass="btn btn-primary btn-lg km-btn"
+										rendered="#{javascript:!g.onValmis(sessionScope.km_vaihe)}">
+										<xp:this.value><![CDATA[#{javascript:return "Ryhmä valmis (" + g.avoimia_kpl(sessionScope.km_vaihe) + " kpl)";}]]></xp:this.value>
+										<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+											<xp:this.action><![CDATA[#{javascript:Karmilista.kuittaa_ryhma(g, sessionScope.km_vaihe, viewScope.km_kayttaja);}]]></xp:this.action>
+											<xp:this.script><![CDATA[return confirm("Kuitataanko koko ryhmä valmiiksi?");]]></xp:this.script>
+										</xp:eventHandler>
+									</xp:button>
+								</td>
+							</tr>
+
+							<xp:repeat id="rivit" var="r" indexVar="rivi_nro" rows="1000" value="#{g.rivit}">
+								<tr class="#{javascript:r.riviluokka(sessionScope.km_vaihe) + (rivi_nro % 2 == 1 ? ' km-alt' : '')}">
+									<td class="km-nowrap"><xp:text escape="true" value="#{r.tilaussarja}"></xp:text></td>
+									<td><xp:text escape="true" value="#{r.merkki}"></xp:text></td>
+									<td class="km-nowrap"><xp:text escape="true" value="#{r.tilaus}"></xp:text></td>
+									<td class="num km-kpl"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
+									<td class="num km-mitta"><xp:text escape="true" value="#{r.kynnyksen_mitta}"></xp:text></td>
+									<td class="km-c-action">
+										<xp:text escape="true" styleClass="km-other"
+											value="#{javascript:r.muut_vaiheet(sessionScope.km_vaihe)}"></xp:text>
+										<xp:button value="Valmis" id="kuittaa" styleClass="btn btn-success btn-lg km-btn"
+											rendered="#{javascript:!r.onKuitattu(sessionScope.km_vaihe)}">
+											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+												<xp:this.action><![CDATA[#{javascript:Karmilista.kuittaa(r, sessionScope.km_vaihe, viewScope.km_kayttaja);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+										<xp:panel rendered="#{javascript:r.onKuitattu(sessionScope.km_vaihe)}" styleClass="km-done">
+											<span class="glyphicon glyphicon-ok"></span>
+											<xp:text escape="true" value="#{javascript:r.kuittaustieto(sessionScope.km_vaihe)}" styleClass="km-done-text"></xp:text>
+											<xp:button value="Peru" id="peru" styleClass="btn btn-default btn-lg km-undo">
+												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
+													<xp:this.action><![CDATA[#{javascript:Karmilista.peru_kuittaus(r, sessionScope.km_vaihe, viewScope.km_kayttaja);}]]></xp:this.action>
+												</xp:eventHandler>
+											</xp:button>
+										</xp:panel>
+									</td>
+								</tr>
+							</xp:repeat>
+						</xp:repeat>
+					</tbody>
+				</table>
+			</div>
+
+			<xp:panel styleClass="km-empty"
+				rendered="#{javascript:!''.equals(Karmilista.getHaettu_viikko()) &amp;&amp; Karmilista.getRiveja() > 0 &amp;&amp; Karmilista.avoimia(sessionScope.km_vaihe) == 0 &amp;&amp; !'true'.equals('' + viewScope.km_kuitatut)}">
+				Kaikki viikon karmit ja kynnykset on kuitattu tässä työvaiheessa.
+			</xp:panel>
+			<xp:panel styleClass="km-empty"
+				rendered="#{javascript:!''.equals(Karmilista.getHaettu_viikko()) &amp;&amp; Karmilista.getRiveja() == 0}">
+				Viikon sarjoissa ei ole kynnyksellisiä ovia.
+			</xp:panel>
+		</xp:panel>
+
+	</div>
+
+	<xc:cc_standby_dialog></xc:cc_standby_dialog>
+</xp:view>
