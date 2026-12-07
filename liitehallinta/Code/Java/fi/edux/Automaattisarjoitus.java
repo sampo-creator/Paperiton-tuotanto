@@ -1332,6 +1332,51 @@ public class Automaattisarjoitus {
 	// VAHVISTUS — AJAA SIIRROT, PERUUTTAMATON
 	/////////////////////////////////////////
 
+	/**
+	 * Vahvistaa kerralla kaikki alustavat sarjat, joissa on ovia.
+	 * Jokainen sarja vahvistetaan samalla toiminnolla kuin yksittäin
+	 * (MySQL- ja tuotantoonsiirto, ALUSTAVA-etuliite pois, tuotantoviikko
+	 * lukituksi). Peruuttamaton.
+	 *
+	 * Jos yhden sarjan vahvistus epäonnistuu, muut vahvistetaan silti ja
+	 * epäonnistuneet luetellaan paluuviestissä. Tyhjät sarjat ohitetaan.
+	 */
+	public static String vahvista_kaikki_alustavat(Sarjoituksen_hallinta hallinta){
+		List<HashMap<String, String>> alustavat = hae_alustavat_sarjat(hallinta);
+		int vahvistettu = 0;
+		int tyhjia = 0;
+		double ovia = 0;
+		List<String> epaonnistuneet = new Vector<String>();
+		for(HashMap<String, String> sarja: alustavat){
+			if("0".equals(sarja.get("koko"))){
+				++tyhjia;
+				continue;
+			}
+			try{
+				ovia += vahvista_alustava_sarja(hallinta, sarja.get("id"));
+				++vahvistettu;
+			}
+			catch(Throwable t){
+				System.out.println("Automaattisarjoitus.vahvista_kaikki_alustavat: sarja "
+						+ sarja.get("nimi") + " epäonnistui: " + t);
+				t.printStackTrace();
+				epaonnistuneet.add(sarja.get("nimi"));
+			}
+		}
+		if(vahvistettu == 0 && epaonnistuneet.size() == 0){
+			return "Ei vahvistettavia alustavia sarjoja";
+		}
+		String viesti = "Vahvistettu " + vahvistettu + " sarjaa, " + (int) ovia + " ovea siirretty tuotantoon";
+		if(tyhjia > 0){
+			viesti += ". Ohitettu " + tyhjia + " tyhjää sarjaa";
+		}
+		if(epaonnistuneet.size() > 0){
+			viesti += ". HUOM: vahvistus epäonnistui sarjoille " + epaonnistuneet
+					+ " — ne ovat yhä alustavina, katso palvelimen konsoli";
+		}
+		return viesti;
+	}
+
 	public static double vahvista_alustava_sarja(Sarjoituksen_hallinta hallinta, String tilaussarjaid){
 		if(tilaussarjaid == null || "".equals(tilaussarjaid) || "Ei valittu".equals(tilaussarjaid)){
 			return 0;
