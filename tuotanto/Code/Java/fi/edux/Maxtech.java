@@ -36,7 +36,17 @@ import fi.edux.ReadPersonResponse.DataObject;
 
 public class Maxtech implements Serializable {
 
-	private static String API_KEY = "MAXTECH_API_KEY_POISTETTU";
+	// Maxtechin API-avain luetaan Asetus-dokumentista (Avain = maxtech_api_key),
+	// ei koskaan koodista. Ks. Asetukset.java.
+	private static String api_key() {
+		try {
+			return Asetukset.hae("maxtech_api_key");
+		} catch (RuntimeException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new IllegalStateException("Maxtech-avaimen luku epäonnistui: " + e.getMessage(), e);
+		}
+	}
 
 	// Vuorojen WorkTaskID:t. Paivita nama, kun Maxtechiin lisataan uusia
 	// tyotehtavia. Listauksen saa ajettua metodilla listaa_work_taskit().
@@ -124,7 +134,7 @@ public class Maxtech implements Serializable {
 		Maxtech2 mt2 = new Maxtech2();
 		Gson gson = new Gson();
 		ReadPerson rte = mt2.new ReadPerson();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		rte.setAction("is_work_time_running");
 		List<String> fieldnames = Arrays.asList(
 
@@ -189,7 +199,7 @@ public class Maxtech implements Serializable {
 		String loppupaiva = sdf.format(date_loppu);
 		Gson gson = new Gson();
 		ReadTimeEvent rte = mt2.new ReadTimeEvent();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		List<String> fieldnames = Arrays.asList("ID", "Type", "StartDatetime", "EndDatetime", "WorkTaskID",
 				"WorkShiftStatus", "Elapse", "PersonID", "GroupID");
 		for (String fieldname : fieldnames) {
@@ -296,7 +306,7 @@ public class Maxtech implements Serializable {
 		String loppupaiva = sdf.format(date_loppu);
 		Gson gson = new Gson();
 		ReadTimeEvent rte = mt2.new ReadTimeEvent();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		List<String> fieldnames = Arrays.asList("ID", "Type", "StartDatetime", "EndDatetime", "WorkTaskID",
 				"WorkShiftStatus", "Elapse", "PersonID", "GroupID");
 		for (String fieldname : fieldnames) {
@@ -405,7 +415,7 @@ public class Maxtech implements Serializable {
 		String loppupaiva = sdf.format(date_loppu);
 		Gson gson = new Gson();
 		ReadTimeEvent rte = mt2.new ReadTimeEvent();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		List<String> fieldnames = Arrays.asList("ID", "Type", "StartDatetime", "EndDatetime", "WorkTaskID",
 				"WorkShiftStatus", "Elapse", "PersonID", "GroupID");
 		for (String fieldname : fieldnames) {
@@ -514,7 +524,7 @@ public class Maxtech implements Serializable {
 		Maxtech2 mt2 = new Maxtech2();
 		Gson gson = new Gson();
 		ReadTimeEvent2 rte = mt2.new ReadTimeEvent2();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 
 		Join join1 = mt2.new Join();
 		On on1 = mt2.new On();
@@ -607,7 +617,7 @@ public class Maxtech implements Serializable {
 		Maxtech2 mt2 = new Maxtech2();
 		Gson gson = new Gson();
 		ReadTimeEvent2 rte = mt2.new ReadTimeEvent2();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 
 		Join join1 = mt2.new Join();
 		On on1 = mt2.new On();
@@ -687,7 +697,7 @@ public class Maxtech implements Serializable {
 		Maxtech2 mt2 = new Maxtech2();
 		Gson gson = new Gson();
 		Work_task rte = mt2.new Work_task();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		rte.getFields().add("ID");
 		rte.getFields().add("Name");
 		String json = gson.toJson(rte);
@@ -748,7 +758,7 @@ public class Maxtech implements Serializable {
 		Maxtech2 mt2 = new Maxtech2();
 		Gson gson = new Gson();
 		Work_task rte = mt2.new Work_task();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		rte.getFields().add("ID");
 		rte.getFields().add("Name");
 		String json = gson.toJson(rte);
@@ -800,7 +810,7 @@ public class Maxtech implements Serializable {
 		String loppupaiva = sdf.format(date_loppu);
 		Gson gson = new Gson();
 		ReadTimeEvent rte = mt2.new ReadTimeEvent();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		List<String> fieldnames = Arrays.asList("ID", "Type", "StartDatetime", "EndDatetime", "WorkTaskID",
 				"WorkShiftStatus", "Elapse", "PersonID", "GroupID");
 		for (String fieldname : fieldnames) {
@@ -932,7 +942,7 @@ public class Maxtech implements Serializable {
 		Maxtech2 mt2 = new Maxtech2();
 		Gson gson = new Gson();
 		Work_task rte = mt2.new Work_task();
-		rte.setPublic_api_key(API_KEY);
+		rte.setPublic_api_key(api_key());
 		List<String> fieldnames = Arrays.asList("ID", "Name");
 		for (String fieldname : fieldnames) {
 			rte.getFields().add(fieldname);

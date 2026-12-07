@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<!-- Tarkistaa, löytyvätkö API-avainten Asetus-dokumentit. Ei näytä arvoja. -->
+	<xp:button value="Tarkista avaimet" id="tarkista">
+		<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tulos">
+			<xp:this.action><![CDATA[#{javascript:
+var avaimet = ["maxtech_api_key"];
+var rivit = [];
+for (var i = 0; i < avaimet.length; i++) {
+	rivit.push(fi.edux.Asetukset.tarkista(avaimet[i]));
+}
+viewScope.tulos = rivit.join("\n");}]]></xp:this.action>
+		</xp:eventHandler>
+	</xp:button>
+	<xp:br />
+	<xp:text escape="true" id="tulos" value="#{viewScope.tulos}" style="white-space: pre-line" />
+</xp:view>

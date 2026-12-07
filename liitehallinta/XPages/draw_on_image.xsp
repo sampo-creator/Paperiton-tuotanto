@@ -1,27 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xp:view xmlns:xp="http://www.ibm.com/xsp/core" createForm="false"
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
 	xmlns:xc="http://www.ibm.com/xsp/custom">
 
+	<!--
+		Piirrä kuvan päälle ja tallenna Dropboxiin.
+		Kuva lähetetään palvelimelle, ja palvelin tallentaa sen Dropboxiin
+		(fi.edux.DropboxTallennus). Dropbox-avain on vain Asetus-dokumentissa
+		palvelimella, ei koskaan selaimessa.
+	-->
 
-	<xp:this.resources>
-		<!-- temporary redefine define.amd object  (Dojo AMD loader) -->
-		<xp:script clientSide="true" type="text/javascript">
-			<xp:this.contents><![CDATA[${javascript:"if (typeof define === 'function' && define.amd) {if(define.amd.vendor =='dojotoolkit.org'){define._amd = define.amd;delete define.amd;}}";}]]></xp:this.contents>
-		</xp:script>
-
-		<xp:script clientSide="true"
-			src="https://cdnjs.cloudflare.com/ajax/libs/dropbox.js/4.0.30/Dropbox-sdk.min.js">
-		</xp:script>
-
-		<!-- restore define.amd object (Dojo AMD loader) -->
-		<xp:script clientSide="true">
-			<xp:this.contents><![CDATA[${javascript:"if (typeof define === 'function' && define._amd) {define.amd = define._amd; delete define._amd;}"}]]></xp:this.contents>
-		</xp:script>
-	</xp:this.resources>
 	<style>
-		body { overflow: hidden; padding-top: 3px; padding-bottom: 3px;
-		padding-right: 3px; padding-left: 3px; } #canvas { margin: auto;
-		display: block; }
+		body { overflow: hidden; padding: 3px; }
+		#canvas { margin: auto; display: block; border: 1px solid #ccc; touch-action: none; }
 	</style>
 
 	<div class="panel panel-default">
@@ -29,185 +19,113 @@
 		<div class="panel-heading">
 			<div class="row">
 				<div class="col-xs-6">
-					<xp:div rendered="#{javascript:return true;}">
-						<div styleClass="custom-file">
-
-							<input type="file" class="custom-file-input"
-								id="imageLoader" name="imageLoader">
-							</input>
-
-						</div>
-					</xp:div>
+					<input type="file" class="custom-file-input" id="imageLoader"
+						name="imageLoader" accept="image/*">
+					</input>
 				</div>
 				<div class="col-xs-6">
-					<xp:div rendered="#{javascript:return true}">
-						<div>
-							<xp:button
-								styleClass="btn btn-lg btn-block btn-primary"
-								onclick="uploadFile()" id="button1">
-								Tallenna
-							</xp:button>
-						</div>
-					</xp:div>
+					<!-- Selain kopioi kuvan tähän piilokenttään ennen lähetystä. -->
+					<xp:inputHidden id="kuvadata" value="#{viewScope.kuvadata}">
+					</xp:inputHidden>
+					<xp:button styleClass="btn btn-lg btn-block btn-primary"
+						value="Tallenna" id="button1">
+						<xp:eventHandler event="onclick" submit="true"
+							refreshMode="partial" refreshId="viestialue">
+							<xp:this.script><![CDATA[
+document.getElementById("#{id:kuvadata}").value =
+	document.getElementById("canvas").toDataURL("image/png");
+return true;]]></xp:this.script>
+							<xp:this.action><![CDATA[#{javascript:
+try {
+	var polku = fi.edux.DropboxTallennus.tallenna_png(viewScope.kuvadata);
+	viewScope.viesti = "Kuva tallennettu: " + polku;
+} catch (e) {
+	print("draw_on_image: Dropbox-tallennus epäonnistui: " + e);
+	viewScope.viesti = "Tallennus epäonnistui: " + e;
+}
+viewScope.kuvadata = null;}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
 				</div>
 			</div>
 		</div>
 		<div class="panel-body">
+			<xp:div id="viestialue">
+				<xp:text value="#{viewScope.viesti}" escape="true"
+					rendered="#{javascript:return viewScope.viesti != null;}">
+				</xp:text>
+			</xp:div>
 			<div class="pt-3 pb-3 row d-flex justify-content-center">
 				<canvas id="canvas" width="450" height="300"></canvas>
 			</div>
 		</div>
 		<div class="panel-footer">
-
 		</div>
 	</div>
 
-	<script>
-		function uploadFile() { try { // access tokens migrated to
-		accesstoken.js
+	<xp:scriptBlock id="piirtoskripti">
+		<xp:this.value><![CDATA[
+(function () {
+	var canvas = document.getElementById("canvas");
+	var ctx = canvas.getContext("2d");
+	var piirretaan = false;
+	var edellinen = null;
 
-		ACCESS_TOKEN =
-		"DROPBOX_TOKEN_POISTETTU";
+	function sijainti(x, y) {
+		var r = canvas.getBoundingClientRect();
+		return {
+			x: (x - r.left) * canvas.width / r.width,
+			y: (y - r.top) * canvas.height / r.height
+		};
+	}
+	function aloita(p) { piirretaan = true; edellinen = p; }
+	function piirra(p) {
+		if (!piirretaan) return;
+		ctx.globalCompositeOperation = "source-over";
+		ctx.strokeStyle = "black";
+		ctx.lineWidth = 3;
+		ctx.lineJoin = ctx.lineCap = "round";
+		ctx.beginPath();
+		ctx.moveTo(edellinen.x, edellinen.y);
+		ctx.lineTo(p.x, p.y);
+		ctx.stroke();
+		edellinen = p;
+	}
+	function lopeta() { piirretaan = false; }
 
-		// alert("fetching dropbox"); var dbx = new
-		Dropbox.Dropbox({accessToken: ACCESS_TOKEN}); // var dbx = new
-		Dropbox({ accessToken: ACCESS_TOKEN }); // alert("fetched
-		dropbox: " + dbx); canvas = document.getElementById("canvas");
-		//Get data from canvas var imageSringData =
-		canvas.toDataURL('image/png'); //Convert it to an arraybuffer
-		var imageData = _base64ToArrayBuffer(imageSringData); //
-		alert("starting upload: " + imageData); dbx.filesUpload({ path:
-		'/' + Date.now() + ".png", contents: imageData })
-		.then(function(response) { // alert("starting upload2"); // var
-		results = document.getElementById('results'); //
-		results.appendChild(document.createTextNode('File uploaded!'));
-		console.log(response.name); alert("Kuva tallennettu");
-		location.reload(); }) .catch(function(error) {
-		console.error(error); // alert("starting error"); });
+	// Hiiri
+	canvas.addEventListener("mousedown", function (e) { aloita(sijainti(e.clientX, e.clientY)); });
+	canvas.addEventListener("mousemove", function (e) { piirra(sijainti(e.clientX, e.clientY)); });
+	window.addEventListener("mouseup", lopeta);
 
+	// Kosketusnäyttö (tabletti)
+	canvas.addEventListener("touchstart", function (e) {
+		e.preventDefault();
+		aloita(sijainti(e.touches[0].clientX, e.touches[0].clientY));
+	}, false);
+	canvas.addEventListener("touchmove", function (e) {
+		e.preventDefault();
+		piirra(sijainti(e.touches[0].clientX, e.touches[0].clientY));
+	}, false);
+	canvas.addEventListener("touchend", lopeta, false);
 
-		return false; } catch(err) { console.error(err); alert("error: "
-		+ err); } }
+	// Kuvan lataus pohjaksi
+	document.getElementById("imageLoader").addEventListener("change", function (e) {
+		if (!e.target.files || !e.target.files[0]) return;
+		var reader = new FileReader();
+		reader.onload = function (event) {
+			var img = new Image();
+			img.onload = function () {
+				ctx.drawImage(img, 0, 0, canvas.width - 60, canvas.height - 50);
+			};
+			img.src = event.target.result;
+		};
+		reader.readAsDataURL(e.target.files[0]);
+	}, false);
+})();
+]]></xp:this.value>
+	</xp:scriptBlock>
 
-
-		function _base64ToArrayBuffer(base64) { base64 =
-		base64.split('data:image/png;base64,').join(''); var
-		binary_string = window.atob(base64), len = binary_string.length,
-		bytes = new Uint8Array(len), i;
-
-		for (i = 0; i &lt; len; i++) { bytes[i] =
-		binary_string.charCodeAt(i); } return bytes.buffer; }
-
-		function prepareImg() { var canvas =
-		document.getElementById('canvas');
-		document.getElementById('inp_img').value = canvas.toDataURL(); }
-
-
-
-
-
-	</script>
-
-
-	<script>
-		//Canvas var canvas = document.getElementById('canvas'); var ctx
-		= canvas.getContext('2d');
-
-
-
-		// Create an image element var img =
-		document.createElement('IMG');
-
-		// When the image is loaded, draw it img.onload = function () {
-		ctx.drawImage(img, 0, 0, img.width, img.height, // source
-		rectangle 0, 0, canvas.width, canvas.height); // destination
-		rectangle }
-
-		// Specify the src to load the image //img.src =
-		"https://www.dropbox.com/s/0vlsjtjpew22yn2/advice%20%281%29.png?dl=0";
-		//img.src =
-		"https://cdn.pixabay.com/photo/2019/07/30/17/38/koala-4373467_1280.jpg";
-
-		//Variables var canvasx = $(canvas).offset().left; var canvasy =
-		$(canvas).offset().top; var last_mousex = last_mousey = 0; var
-		mousex = mousey = 0; var mousedown = false; var tooltype =
-		'draw';
-
-		//Mousedown $(canvas).on('mousedown', function(e) { last_mousex
-		= mousex = parseInt(e.clientX-canvasx); last_mousey = mousey =
-		parseInt(e.clientY-canvasy); mousedown = true; });
-
-		//Mouseup $(canvas).on('mouseup', function(e) { mousedown =
-		false; });
-
-		//Mousemove $(canvas).on('mousemove', function(e) { mousex =
-		parseInt(e.clientX-canvasx); mousey =
-		parseInt(e.clientY-canvasy); if(mousedown) { ctx.beginPath();
-		if(tooltype=='draw') { ctx.globalCompositeOperation =
-		'source-over'; ctx.strokeStyle = 'black'; ctx.lineWidth = 3; }
-		else { ctx.globalCompositeOperation = 'destination-out';
-		ctx.lineWidth = 10; } ctx.moveTo(last_mousex,last_mousey);
-		ctx.lineTo(mousex,mousey); ctx.lineJoin = ctx.lineCap = 'round';
-		ctx.stroke(); } last_mousex = mousex; last_mousey = mousey;
-		//Output $('#output').html('current: '+mousex+', '+mousey+'
-		<br />
-		last: '+last_mousex+', '+last_mousey+'
-		<br />
-		mousedown: '+mousedown); });
-
-		//Use draw|erase use_tool = function(tool) { tooltype = tool;
-		//update }
-
-		download_img = function(el) { // get image URI from canvas
-		object var imageURI = canvas.toDataURL("image/jpg"); el.href =
-		imageURI; };
-
-
-	</script>
-
-	<script>
-
-		var canvas = document.getElementById('canvas'); // Set up touch
-		events for mobile, etc canvas.addEventListener("touchstart",
-		function (e) { mousePos = getTouchPos(canvas, e); var touch =
-		e.touches[0]; var mouseEvent = new MouseEvent("mousedown", {
-		clientX: touch.clientX, clientY: touch.clientY });
-		canvas.dispatchEvent(mouseEvent); }, false);
-		canvas.addEventListener("touchend", function (e) { var
-		mouseEvent = new MouseEvent("mouseup", {});
-		canvas.dispatchEvent(mouseEvent); }, false);
-		canvas.addEventListener("touchmove", function (e) { var touch =
-		e.touches[0]; var mouseEvent = new MouseEvent("mousemove", {
-		clientX: touch.clientX, clientY: touch.clientY });
-		canvas.dispatchEvent(mouseEvent); }, false);
-
-		// Get the position of a touch relative to the canvas function
-		getTouchPos(canvasDom, touchEvent) { var rect =
-		canvasDom.getBoundingClientRect(); return { x:
-		touchEvent.touches[0].clientX - rect.left, y:
-		touchEvent.touches[0].clientY - rect.top }; }
-
-	</script>
-
-
-	<script>
-		var imageLoader = document.getElementById('imageLoader');
-		imageLoader.addEventListener('change', handleImage, false); var
-		canvas = document.getElementById('canvas'); var ctx =
-		canvas.getContext('2d');
-
-
-		function handleImage(e){ var reader = new FileReader();
-		reader.onload = function(event){ var img = new Image();
-		img.onload = function(){ // canvas.width = img.width; //
-		canvas.height = img.height; //var angle = 90; // angle = (angle
-		+ 90) % 360; // img.className = "rotate" + angle;
-		ctx.drawImage(img,0,0,canvas.width-60,canvas.height-50); }
-		img.src = event.target.result; }
-		reader.readAsDataURL(e.target.files[0]); }
-
-
-	</script>
 	<xc:cc_bestglass_block></xc:cc_bestglass_block>
 
 </xp:view>
