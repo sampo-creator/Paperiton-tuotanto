@@ -228,21 +228,23 @@ catch(e){
 						<xp:scriptBlock>
 							<xp:this.value><![CDATA[
 (function(){
-	var kaynnissa = 0;	// milloin edellinen erä pyydettiin (ms); 0 = ei pyyntöä kesken
+	// Vain yksi pyyntö kerrallaan: seuraava erä pyydetään vasta, kun edellinen on palannut.
+	// Virheen tai jumin jälkeen luontia ei jatketa automaattisesti, jotta pyynnöt eivät kasaudu palvelimelle.
+	var kesken = false;
+	var pysaytetty = false;
 	setInterval(function(){
+		if(kesken || pysaytetty){ return; }
 		if(!document.querySelector(".tabletti-kesken")){ return; }
-		var nyt = new Date().getTime();
-		if(kaynnissa > 0 && nyt - kaynnissa < 90000){ return; }
-		kaynnissa = nyt;
+		kesken = true;
 		try {
 			XSP.allowSubmit();
 			XSP.partialRefreshGet("#{id:tabletinTila}", {
 				params: { "tabletti": "jatka" },
-				onComplete: function(){ kaynnissa = 0; },
-				onError: function(){ kaynnissa = 0; }
+				onComplete: function(){ kesken = false; },
+				onError: function(){ pysaytetty = true; alert("Tabletin työlappujen luonti pysähtyi virheeseen. Lataa sivu uudelleen ja yritä uudelleen."); }
 			});
 		}
-		catch(e){ kaynnissa = 0; }
+		catch(e){ pysaytetty = true; }
 	}, 1000);
 })();
 ]]></xp:this.value>

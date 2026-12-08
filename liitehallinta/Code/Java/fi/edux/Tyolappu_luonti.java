@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 
 import lotus.domino.Database;
 import lotus.domino.Document;
@@ -67,6 +68,63 @@ public class Tyolappu_luonti {
 	private static HashMap<String, String[]> sarjatiedot = new HashMap<String, String[]>();
 	private static long valimuisti_luettu = 0;
 
+	// ------------------------------------------------------------------
+	// Pys‰ytys (Pysayta.xsp)
+	// ------------------------------------------------------------------
+	// Staattiset kent‰t ovat tietokantakohtaisia: jokaisella NSF:ll‰ on oma XPages-sovelluksensa.
+
+	/** Ennen t‰t‰ hetke‰ (ms) aloitetut luonnit pys‰htyv‰t seuraavan oven kohdalla. */
+	private static volatile long pysaytetty_ms = 0;
+	/** K‰ynniss‰ olevat luonnit: tunniste -> tila. */
+	private static final ConcurrentHashMap<String, Tila> ajot = new ConcurrentHashMap<String, Tila>();
+
+	/** Pys‰ytt‰‰ kaikki t‰m‰n tietokannan k‰ynniss‰ olevat luonnit. @return pys‰ytettyjen m‰‰r‰ */
+	public static int pysayta_kaikki(String kuka) {
+		pysaytetty_ms = System.currentTimeMillis();
+		int n = 0;
+		for(Tila t: ajot.values()){
+			if(t.isKesken()){
+				t.keskeytys = "pys‰ytetty (" + kuka + ")";
+				++n;
+			}
+		}
+		loki("kaikki luonnit pys‰ytetty, pys‰ytt‰j‰ " + kuka + ", " + n + " kpl");
+		return n;
+	}
+
+	/** K‰ynniss‰ olevat luonnit tekstin‰ Pysayta-sivulle. */
+	public static List<String> kaynnissa_olevat() {
+		List<String> lista = new Vector<String>();
+		long nyt = System.currentTimeMillis();
+		for(Tila t: ajot.values()){
+			if(!t.isKesken() && nyt - t.viimeksi > 10L * 60 * 1000){
+				ajot.remove(t.tunniste);	// valmis ja vanha: pois listalta
+				continue;
+			}
+			String s = t.kayttaja + ", aloitettu " + t.aika + ": " + (t.luotu + t.virheita) + " / " + t.yhteensa + " ovea";
+			if(!t.isKesken()){
+				s += "".equals(t.keskeytys) ? " (valmis)" : " (keskeytetty: " + t.keskeytys + ")";
+			}
+			else if(t.eran_alku > 0){
+				s += ", er‰ k‰ynniss‰ " + ((nyt - t.eran_alku) / 1000) + " s";
+			}
+			else {
+				s += ", odottaa seuraavaa er‰‰ (viimeksi " + ((nyt - t.viimeksi) / 1000) + " s sitten)";
+			}
+			lista.add(s);
+		}
+		return lista;
+	}
+
+	private static String kayttaja() {
+		try {
+			return new Basics().getSession().getEffectiveUserName();
+		}
+		catch(Throwable e){
+			return "?";
+		}
+	}
+
 	/** K‰ynniss‰ olevan luonnin tila. S‰ilyy sivun beanissa pyyntˆjen v‰lill‰. */
 	public static class Tila implements Serializable {
 		private static final long serialVersionUID = 1L;
@@ -80,6 +138,11 @@ public class Tyolappu_luonti {
 		long alku = System.currentTimeMillis();
 		Vector<String> sarjat = new Vector<String>();
 		String keskeytys = "";
+		String tunniste = Long.toString(System.nanoTime());
+		String kayttaja = "";
+		/** milloin k‰ynniss‰ oleva er‰ alkoi (ms), 0 = ei er‰‰ k‰ynniss‰ */
+		volatile long eran_alku = 0;
+		volatile long viimeksi = System.currentTimeMillis();
 
 		public boolean isKesken() { return jonossa.size() > 0 && "".equals(keskeytys); }
 
@@ -134,13 +197,39 @@ public class Tyolappu_luonti {
 		tila.jonossa = valitut.size() > 0 ? valitut : kaikki;
 		tila.yhteensa = tila.jonossa.size();
 		tila.aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
+		tila.kayttaja = kayttaja();
+		if(tila.yhteensa > 0){
+			ajot.put(tila.tunniste, tila);
+		}
 		return tila;
+	}
+
+	/**
+	 * Piirret‰‰nkˆ mittakuva. Oletuksena EI: piirto tehd‰‰n AWT:ll‰ (pdf-renderer), ja se voi olla
+	 * Linux-palvelimella hyvin hidas tai j‰‰d‰ jumiin. Kytket‰‰n p‰‰lle Asetus-dokumentilla
+	 * Avain = tyolappu_mittakuva, Arvo = kyll‰.
+	 */
+	private static boolean tee_mittakuva() {
+		try {
+			String arvo = Asetukset.hae_valinnainen("tyolappu_mittakuva");
+			return arvo != null && (arvo.trim().equalsIgnoreCase("kyll‰") || arvo.trim().equalsIgnoreCase("kylla") || "1".equals(arvo.trim()));
+		}
+		catch(Throwable e){
+			return false;
+		}
+	}
+
+	/** Kirjoittaa ajoitustiedon Dominon konsoliin (n‰kyy palvelimen lokissa). */
+	static void loki(String teksti) {
+		System.out.println("Tyolappu_luonti: " + teksti);
 	}
 
 	private static synchronized void lataa_valimuisti() {
 		if(lasikoot != null && System.currentTimeMillis() - valimuisti_luettu < VALIMUISTI_MS){
 			return;
 		}
+		long alku = System.currentTimeMillis();
+		loki("haetaan lasirakennetiedot ja lasikoot...");
 		lasirakenteet_vanhat = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
 				TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
 				TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_KAIKKI,
@@ -152,6 +241,7 @@ public class Tyolappu_luonti {
 		lasikoot = Liite_kokoonpanoluettelo_PDF.hae_lasikootByOvimalliId();
 		sarjatiedot = new HashMap<String, String[]>();
 		valimuisti_luettu = System.currentTimeMillis();
+		loki("lasirakennetiedot ja lasikoot haettu " + (valimuisti_luettu - alku) + " ms");
 	}
 
 	/** Luo tyˆlappuja noin ERAN_KESTO_MS ajan ja palaa. Kutsutaan uudelleen, kunnes tila.isKesken() on false. */
@@ -160,7 +250,15 @@ public class Tyolappu_luonti {
 			return;
 		}
 		try {
+			if(tila.alku < pysaytetty_ms){
+				tila.keskeytys = "pys‰ytetty";
+				return;
+			}
+			ajot.put(tila.tunniste, tila);
+			tila.eran_alku = System.currentTimeMillis();
+			loki("er‰ alkaa, jonossa " + tila.jonossa.size() + " ovea");
 			lataa_valimuisti();
+			boolean mittakuva = tee_mittakuva();
 			HashMap<String, Ovi2> ovet_idlla = new HashMap<String, Ovi2>();
 			if(ovilista != null){
 				for(Tietokantaolio olio: ovilista){
@@ -182,6 +280,13 @@ public class Tyolappu_luonti {
 
 			int kasitelty = 0;
 			while(tila.jonossa.size() > 0 && (kasitelty == 0 || System.currentTimeMillis() < loppu)){
+				if(tila.alku < pysaytetty_ms || !"".equals(tila.keskeytys)){
+					if("".equals(tila.keskeytys)){
+						tila.keskeytys = "pys‰ytetty";
+					}
+					loki("luonti pys‰ytetty, " + tila.luotu + " / " + tila.yhteensa + " ovea luotu");
+					break;
+				}
 				String oviid = tila.jonossa.remove(0);
 				++kasitelty;
 				Ovi2 ovi = ovet_idlla.get(oviid);
@@ -199,7 +304,8 @@ public class Tyolappu_luonti {
 					Ovitiedot t = new Ovitiedot();
 					t.rivi = rivi;
 					t.luotu = aika;
-					byte[] png = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit);
+					long oven_alku = System.currentTimeMillis();
+					byte[] png = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit, mittakuva);
 
 					doc = Tyolappu.hae_tai_luo(db, "ovi|" + rivi.oviid, Tyolappu.FORM_OVI);
 					String vanha_sarja = doc.getItemValueString("tilaussarjaid");
@@ -222,6 +328,7 @@ public class Tyolappu_luonti {
 					}
 					sarjan_rivit.add(rivi);
 					++tila.luotu;
+					loki("ovi " + rivi.tilausnumero + "/" + rivi.merkki + " luotu " + (System.currentTimeMillis() - oven_alku) + " ms" + (mittakuva ? " (mittakuvan kanssa)" : ""));
 				}
 				catch(Throwable e){
 					e.printStackTrace();
@@ -280,6 +387,10 @@ public class Tyolappu_luonti {
 		catch(Throwable e){
 			e.printStackTrace();
 			tila.keskeytys = e.toString();
+		}
+		finally {
+			tila.eran_alku = 0;
+			tila.viimeksi = System.currentTimeMillis();
 		}
 	}
 
@@ -470,7 +581,7 @@ public class Tyolappu_luonti {
 	/** T‰ytt‰‰ tyˆlapun tiedot. @return mittakuva PNG-tavuina tai null */
 	private static byte[] tayta_ovitiedot(Ovi2 ovi, Ovitiedot t, List<Tietokantaolio> lasirakenteet_uudet,
 			List<Tietokantaolio> lasirakenteet_vanhat, HashMap<String, List<Tietokantaolio>> lasikoot,
-			HashMap<String, String> varikoodit) {
+			HashMap<String, String> varikoodit, boolean tee_mittakuva) {
 		byte[] png = null;
 		t.rakenne = ovi.getRakenne() == null ? "" : ovi.getRakenne().toString();
 		t.tuotantoviikko = ovi.hae_tuotantoviikko();
@@ -493,7 +604,7 @@ public class Tyolappu_luonti {
 
 		// Jos kokoonpanotietojen haku kaatuu, tyˆlappu luodaan silti ja virhe n‰ytet‰‰n keltaisena.
 		try {
-			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, true, lasikoot);
+			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, tee_mittakuva, lasikoot);
 			PdfPTable taulukko = (PdfPTable) tulos[0];
 			png = (byte[]) tulos[1];
 			if(taulukko != null){
