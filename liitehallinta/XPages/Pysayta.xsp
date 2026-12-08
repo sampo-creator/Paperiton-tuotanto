@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<!--
+		Pysayta - tämän tietokannan pitkien ajojen seuranta ja pysäytys.
+
+		Näyttää käynnissä olevat tabletin työlappujen luonnit (Tyolappu_luonti) ja pysäyttää ne.
+		Pysäytys tapahtuu seuraavan oven kohdalla: jo käsittelyssä oleva ovi tehdään loppuun.
+		Avaa sivu tarvittaessa yksityisessä ikkunassa tai toisessa selaimessa, jos oma istunto on jumissa.
+
+		HUOM: pysäytys toimii vain toiminnoissa, joihin tarkistus on lisätty. Jos pyyntö on jumissa
+		muualla, ainoa keino on Dominon konsolista: tell http restart.
+	-->
+
+	<xp:this.resources>
+		<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+
+	<div style="max-width:900px; margin:20px auto; font-size:16px;">
+		<h2>Käynnissä olevat ajot</h2>
+		<p>Tabletin työlappujen luonnit tässä tietokannassa.</p>
+
+		<xp:panel id="ajot">
+			<xp:repeat id="lista" var="ps_ajo" rows="100" value="#{javascript:fi.edux.Tyolappu_luonti.kaynnissa_olevat()}">
+				<div style="padding:8px 12px; margin-bottom:6px; background:#f3f4f6; border-radius:6px;">
+					<xp:text escape="true" value="#{ps_ajo}"></xp:text>
+				</div>
+			</xp:repeat>
+			<xp:panel rendered="#{javascript:fi.edux.Tyolappu_luonti.kaynnissa_olevat().size() == 0}" style="color:#666;">
+				Ei käynnissä olevia ajoja.
+			</xp:panel>
+			<p style="margin-top:12px; font-weight:bold;">
+				<xp:text escape="true" value="#{viewScope.ps_viesti}"></xp:text>
+			</p>
+		</xp:panel>
+
+		<xp:button value="Pysäytä kaikki ajot" id="pysayta" styleClass="btn btn-danger">
+			<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ajot">
+				<xp:this.action><![CDATA[#{javascript:var n = fi.edux.Tyolappu_luonti.pysayta_kaikki(@Name("[CN]", session.getEffectiveUserName()));
+viewScope.ps_viesti = "Pysäytetty " + n + " ajoa. Ajo pysähtyy, kun käsittelyssä oleva ovi on valmis.";}]]></xp:this.action>
+				<xp:this.script><![CDATA[return confirm("Pysäytetäänkö kaikki käynnissä olevat ajot?");]]></xp:this.script>
+			</xp:eventHandler>
+		</xp:button>
+		<xp:button value="Päivitä" id="paivita" styleClass="btn btn-default" style="margin-left:8px;">
+			<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ajot"></xp:eventHandler>
+		</xp:button>
+	</div>
+</xp:view>

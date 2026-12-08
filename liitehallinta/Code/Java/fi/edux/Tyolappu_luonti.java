@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Vector;
+import java.util.concurrent.ConcurrentHashMap;
 
 import lotus.domino.Database;
 import lotus.domino.Document;
@@ -67,6 +68,63 @@ public class Tyolappu_luonti {
 	private static HashMap<String, String[]> sarjatiedot = new HashMap<String, String[]>();
 	private static long valimuisti_luettu = 0;
 
+	// ------------------------------------------------------------------
+	// Pys‰ytys (Pysayta.xsp)
+	// ------------------------------------------------------------------
+	// Staattiset kent‰t ovat tietokantakohtaisia: jokaisella NSF:ll‰ on oma XPages-sovelluksensa.
+
+	/** Ennen t‰t‰ hetke‰ (ms) aloitetut luonnit pys‰htyv‰t seuraavan oven kohdalla. */
+	private static volatile long pysaytetty_ms = 0;
+	/** K‰ynniss‰ olevat luonnit: tunniste -> tila. */
+	private static final ConcurrentHashMap<String, Tila> ajot = new ConcurrentHashMap<String, Tila>();
+
+	/** Pys‰ytt‰‰ kaikki t‰m‰n tietokannan k‰ynniss‰ olevat luonnit. @return pys‰ytettyjen m‰‰r‰ */
+	public static int pysayta_kaikki(String kuka) {
+		pysaytetty_ms = System.currentTimeMillis();
+		int n = 0;
+		for(Tila t: ajot.values()){
+			if(t.isKesken()){
+				t.keskeytys = "pys‰ytetty (" + kuka + ")";
+				++n;
+			}
+		}
+		loki("kaikki luonnit pys‰ytetty, pys‰ytt‰j‰ " + kuka + ", " + n + " kpl");
+		return n;
+	}
+
+	/** K‰ynniss‰ olevat luonnit tekstin‰ Pysayta-sivulle. */
+	public static List<String> kaynnissa_olevat() {
+		List<String> lista = new Vector<String>();
+		long nyt = System.currentTimeMillis();
+		for(Tila t: ajot.values()){
+			if(!t.isKesken() && nyt - t.viimeksi > 10L * 60 * 1000){
+				ajot.remove(t.tunniste);	// valmis ja vanha: pois listalta
+				continue;
+			}
+			String s = t.kayttaja + ", aloitettu " + t.aika + ": " + (t.luotu + t.virheita) + " / " + t.yhteensa + " ovea";
+			if(!t.isKesken()){
+				s += "".equals(t.keskeytys) ? " (valmis)" : " (keskeytetty: " + t.keskeytys + ")";
+			}
+			else if(t.eran_alku > 0){
+				s += ", er‰ k‰ynniss‰ " + ((nyt - t.eran_alku) / 1000) + " s";
+			}
+			else {
+				s += ", odottaa seuraavaa er‰‰ (viimeksi " + ((nyt - t.viimeksi) / 1000) + " s sitten)";
+			}
+			lista.add(s);
+		}
+		return lista;
+	}
+
+	private static String kayttaja() {
+		try {
+			return new Basics().getSession().getEffectiveUserName();
+		}
+		catch(Throwable e){
+			return "?";
+		}
+	}
+
 	/** K‰ynniss‰ olevan luonnin tila. S‰ilyy sivun beanissa pyyntˆjen v‰lill‰. */
 	public static class Tila implements Serializable {
 		private static final long serialVersionUID = 1L;
@@ -80,6 +138,11 @@ public class Tyolappu_luonti {
 		long alku = System.currentTimeMillis();
 		Vector<String> sarjat = new Vector<String>();
 		String keskeytys = "";
+		String tunniste = Long.toString(System.nanoTime());
+		String kayttaja = "";
+		/** milloin k‰ynniss‰ oleva er‰ alkoi (ms), 0 = ei er‰‰ k‰ynniss‰ */
+		volatile long eran_alku = 0;
+		volatile long viimeksi = System.currentTimeMillis();
 
 		public boolean isKesken() { return jonossa.size() > 0 && "".equals(keskeytys); }
 
@@ -134,6 +197,10 @@ public class Tyolappu_luonti {
 		tila.jonossa = valitut.size() > 0 ? valitut : kaikki;
 		tila.yhteensa = tila.jonossa.size();
 		tila.aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
+		tila.kayttaja = kayttaja();
+		if(tila.yhteensa > 0){
+			ajot.put(tila.tunniste, tila);
+		}
 		return tila;
 	}
 
@@ -183,6 +250,12 @@ public class Tyolappu_luonti {
 			return;
 		}
 		try {
+			if(tila.alku < pysaytetty_ms){
+				tila.keskeytys = "pys‰ytetty";
+				return;
+			}
+			ajot.put(tila.tunniste, tila);
+			tila.eran_alku = System.currentTimeMillis();
 			loki("er‰ alkaa, jonossa " + tila.jonossa.size() + " ovea");
 			lataa_valimuisti();
 			boolean mittakuva = tee_mittakuva();
@@ -207,6 +280,13 @@ public class Tyolappu_luonti {
 
 			int kasitelty = 0;
 			while(tila.jonossa.size() > 0 && (kasitelty == 0 || System.currentTimeMillis() < loppu)){
+				if(tila.alku < pysaytetty_ms || !"".equals(tila.keskeytys)){
+					if("".equals(tila.keskeytys)){
+						tila.keskeytys = "pys‰ytetty";
+					}
+					loki("luonti pys‰ytetty, " + tila.luotu + " / " + tila.yhteensa + " ovea luotu");
+					break;
+				}
 				String oviid = tila.jonossa.remove(0);
 				++kasitelty;
 				Ovi2 ovi = ovet_idlla.get(oviid);
@@ -307,6 +387,10 @@ public class Tyolappu_luonti {
 		catch(Throwable e){
 			e.printStackTrace();
 			tila.keskeytys = e.toString();
+		}
+		finally {
+			tila.eran_alku = 0;
+			tila.viimeksi = System.currentTimeMillis();
 		}
 	}
 
