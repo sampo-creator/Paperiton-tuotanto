@@ -137,10 +137,32 @@ public class Tyolappu_luonti {
 		return tila;
 	}
 
+	/**
+	 * Piirretäänkö mittakuva. Oletuksena EI: piirto tehdään AWT:llä (pdf-renderer), ja se voi olla
+	 * Linux-palvelimella hyvin hidas tai jäädä jumiin. Kytketään päälle Asetus-dokumentilla
+	 * Avain = tyolappu_mittakuva, Arvo = kyllä.
+	 */
+	private static boolean tee_mittakuva() {
+		try {
+			String arvo = Asetukset.hae_valinnainen("tyolappu_mittakuva");
+			return arvo != null && (arvo.trim().equalsIgnoreCase("kyllä") || arvo.trim().equalsIgnoreCase("kylla") || "1".equals(arvo.trim()));
+		}
+		catch(Throwable e){
+			return false;
+		}
+	}
+
+	/** Kirjoittaa ajoitustiedon Dominon konsoliin (näkyy palvelimen lokissa). */
+	static void loki(String teksti) {
+		System.out.println("Tyolappu_luonti: " + teksti);
+	}
+
 	private static synchronized void lataa_valimuisti() {
 		if(lasikoot != null && System.currentTimeMillis() - valimuisti_luettu < VALIMUISTI_MS){
 			return;
 		}
+		long alku = System.currentTimeMillis();
+		loki("haetaan lasirakennetiedot ja lasikoot...");
 		lasirakenteet_vanhat = TietokantaKasittely.hae_kaikki_oliot_nakymasta(
 				TIETOKANTALUOKKA.LASIRAKENNETIEDOT,
 				TietokantaluokatTuotannon_ohjaus.VIEW_LASIRAKENNETIEDOT_KAIKKI,
@@ -152,6 +174,7 @@ public class Tyolappu_luonti {
 		lasikoot = Liite_kokoonpanoluettelo_PDF.hae_lasikootByOvimalliId();
 		sarjatiedot = new HashMap<String, String[]>();
 		valimuisti_luettu = System.currentTimeMillis();
+		loki("lasirakennetiedot ja lasikoot haettu " + (valimuisti_luettu - alku) + " ms");
 	}
 
 	/** Luo työlappuja noin ERAN_KESTO_MS ajan ja palaa. Kutsutaan uudelleen, kunnes tila.isKesken() on false. */
@@ -160,7 +183,9 @@ public class Tyolappu_luonti {
 			return;
 		}
 		try {
+			loki("erä alkaa, jonossa " + tila.jonossa.size() + " ovea");
 			lataa_valimuisti();
+			boolean mittakuva = tee_mittakuva();
 			HashMap<String, Ovi2> ovet_idlla = new HashMap<String, Ovi2>();
 			if(ovilista != null){
 				for(Tietokantaolio olio: ovilista){
@@ -199,7 +224,8 @@ public class Tyolappu_luonti {
 					Ovitiedot t = new Ovitiedot();
 					t.rivi = rivi;
 					t.luotu = aika;
-					byte[] png = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit);
+					long oven_alku = System.currentTimeMillis();
+					byte[] png = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit, mittakuva);
 
 					doc = Tyolappu.hae_tai_luo(db, "ovi|" + rivi.oviid, Tyolappu.FORM_OVI);
 					String vanha_sarja = doc.getItemValueString("tilaussarjaid");
@@ -222,6 +248,7 @@ public class Tyolappu_luonti {
 					}
 					sarjan_rivit.add(rivi);
 					++tila.luotu;
+					loki("ovi " + rivi.tilausnumero + "/" + rivi.merkki + " luotu " + (System.currentTimeMillis() - oven_alku) + " ms" + (mittakuva ? " (mittakuvan kanssa)" : ""));
 				}
 				catch(Throwable e){
 					e.printStackTrace();
@@ -470,7 +497,7 @@ public class Tyolappu_luonti {
 	/** Täyttää työlapun tiedot. @return mittakuva PNG-tavuina tai null */
 	private static byte[] tayta_ovitiedot(Ovi2 ovi, Ovitiedot t, List<Tietokantaolio> lasirakenteet_uudet,
 			List<Tietokantaolio> lasirakenteet_vanhat, HashMap<String, List<Tietokantaolio>> lasikoot,
-			HashMap<String, String> varikoodit) {
+			HashMap<String, String> varikoodit, boolean tee_mittakuva) {
 		byte[] png = null;
 		t.rakenne = ovi.getRakenne() == null ? "" : ovi.getRakenne().toString();
 		t.tuotantoviikko = ovi.hae_tuotantoviikko();
@@ -493,7 +520,7 @@ public class Tyolappu_luonti {
 
 		// Jos kokoonpanotietojen haku kaatuu, työlappu luodaan silti ja virhe näytetään keltaisena.
 		try {
-			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, true, lasikoot);
+			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, tee_mittakuva, lasikoot);
 			PdfPTable taulukko = (PdfPTable) tulos[0];
 			png = (byte[]) tulos[1];
 			if(taulukko != null){
