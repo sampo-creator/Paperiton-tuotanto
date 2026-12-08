@@ -31,6 +31,11 @@
 	if(!"".equals(viewScope.tl_viikko)){
 		Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);
 	}
+	// muistettu sarjavalinta voi olla toiselta viikolta: silloin lista näyttäisi tyhjältä
+	if(!"Kaikki".equals(viewScope.tl_sarja) && !Tyolappu.on_sarja(viewScope.tl_sarja)){
+		viewScope.tl_sarja = "Kaikki";
+		sessionScope.tl_sarja = "Kaikki";
+	}
 	if(param.viivakoodi != null && !"".equals(param.viivakoodi)){
 		Tyolappu.avaa_viivakoodilla(param.viivakoodi, sessionScope.tl_vaihe);
 	}

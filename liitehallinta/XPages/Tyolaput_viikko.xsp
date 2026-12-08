@@ -203,23 +203,50 @@ catch(e){
 							</xp:eventHandler>
 						</xp:button>
 						<!-- Luo tabletin työlaput (Tyolappu.xsp) valmiiksi valituille oville; jos mitään ei ole valittu, kaikille listan oville.
-						     Luonti tehdään pienissä erissä: jatka-painiketta (piilossa) painetaan automaattisesti, kunnes kaikki on tehty. -->
+						     Painike vain aloittaa luonnin. Alla oleva skripti tarkistaa sekunnin välein, onko luonti kesken,
+						     ja pyytää silloin palvelimelta seuraavan erän (tabletinTila-paneelin päivitys parametrilla tabletti=jatka). -->
 						<xp:button value="Tabletin työlaput" id="bTabletti" styleClass="btn btn-primary btn-sm" title="Luo tabletin työlaput valituille oville (tai kaikille, jos mitään ei ole valittu)">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tabletinTila">
 								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tabletin_tyolaput(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.onComplete><![CDATA[var k = document.querySelector(".tabletti-kesken"); if(k){ setTimeout(function(){ document.querySelector(".tabletti-jatka").click(); }, 50); }]]></xp:this.onComplete>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Jatka" id="bTablettiJatka" styleClass="tabletti-jatka" style="display:none">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tabletinTila">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tabletin_tyolaput_jatka(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.onComplete><![CDATA[var k = document.querySelector(".tabletti-kesken"); if(k){ setTimeout(function(){ document.querySelector(".tabletti-jatka").click(); }, 50); }]]></xp:this.onComplete>
 							</xp:eventHandler>
 						</xp:button>
 						<xp:panel id="tabletinTila" tagName="span" style="font-weight:bold; margin-left:8px;">
-							<xp:text escape="true" value="#{javascript:Tyolaput_viikko.getTabletin_luonnin_viesti()}"></xp:text>
+							<xp:text escape="true">
+								<xp:this.value><![CDATA[#{javascript:try{
+	if("jatka".equals(param.tabletti)){
+		Tyolaput_viikko.tabletin_tyolaput_jatka();
+	}
+	return Tyolaput_viikko.getTabletin_luonnin_viesti();
+}
+catch(e){
+	print(e);
+	return "Tabletin työlappujen luonti: " + e;
+}}]]></xp:this.value>
+							</xp:text>
 							<xp:panel tagName="span" styleClass="tabletti-kesken" rendered="#{javascript:Tyolaput_viikko.isTabletin_luonti_kesken()}"></xp:panel>
 						</xp:panel>
+						<xp:scriptBlock>
+							<xp:this.value><![CDATA[
+(function(){
+	var kaynnissa = 0;	// milloin edellinen erä pyydettiin (ms); 0 = ei pyyntöä kesken
+	setInterval(function(){
+		if(!document.querySelector(".tabletti-kesken")){ return; }
+		var nyt = new Date().getTime();
+		if(kaynnissa > 0 && nyt - kaynnissa < 90000){ return; }
+		kaynnissa = nyt;
+		try {
+			XSP.allowSubmit();
+			XSP.partialRefreshGet("#{id:tabletinTila}", {
+				params: { "tabletti": "jatka" },
+				onComplete: function(){ kaynnissa = 0; },
+				onError: function(){ kaynnissa = 0; }
+			});
+		}
+		catch(e){ kaynnissa = 0; }
+	}, 1000);
+})();
+]]></xp:this.value>
+						</xp:scriptBlock>
 						<xp:button value="Kansilehti" id="bKansi" styleClass="btn btn-default btn-sm">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kansilehtiPDF(); } catch(e){ print(e); }}]]></xp:this.action>

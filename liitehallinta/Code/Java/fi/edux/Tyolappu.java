@@ -422,6 +422,11 @@ public class Tyolappu implements Serializable {
 		return lista;
 	}
 
+	/** true, jos sarja kuuluu haettuun viikkoon. Sivu palauttaa muistetun sarjavalinnan arvoon "Kaikki", jos ei kuulu. */
+	public boolean on_sarja(String sarjaid) {
+		return sarjaid != null && sarjat.containsKey(sarjaid);
+	}
+
 	public int getRiveja() {
 		return rivit.size();
 	}
