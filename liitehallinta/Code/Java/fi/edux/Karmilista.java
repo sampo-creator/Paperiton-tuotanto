@@ -411,6 +411,15 @@ public class Karmilista implements Serializable {
 	 * @param sarjaid         "Kaikki" tai tilaussarjan id
 	 */
 	public List<Ryhma> hae_ryhmat(String vaihe, boolean nayta_kuitatut, String sarjaid) {
+		return hae_ryhmat(vaihe, nayta_kuitatut, sarjaid, false);
+	}
+
+	/**
+	 * Näytettävät ryhmät.
+	 * @param mitoittain  true = jokainen kynnyksen mitta omalle rivilleen,
+	 *                    false = samanlaiset karmit yhdelle riville kaikkine mittoineen
+	 */
+	public List<Ryhma> hae_ryhmat(String vaihe, boolean nayta_kuitatut, String sarjaid, boolean mitoittain) {
 		LinkedHashMap<String, Ryhma> ryhmat = new LinkedHashMap<String, Ryhma>();
 		List<Rivi> lajitellut = new Vector<Rivi>(rivit);
 		Collections.sort(lajitellut, LAJITTELU);
@@ -423,6 +432,9 @@ public class Karmilista implements Serializable {
 			}
 			//samanlaiset karmit: karmityyppi, syvyys, kynnys ja onko pikasalpaa (pikasalvalliset omaksi rivikseen)
 			String avain = r.karmityyppi + "|" + muotoile(r.karmisyvyys) + "|" + r.kynnys + "|" + r.isOn_pikasalpa();
+			if(mitoittain){
+				avain += "|" + r.kynnyksen_mitta;
+			}
 			Ryhma g = ryhmat.get(avain);
 			if(g == null){
 				g = new Ryhma();
@@ -674,6 +686,8 @@ public class Karmilista implements Serializable {
 			c = a.kynnys.compareToIgnoreCase(b.kynnys);
 			if(c != 0){ return c; }
 			c = (a.isOn_pikasalpa() ? 1 : 0) - (b.isOn_pikasalpa() ? 1 : 0);
+			if(c != 0){ return c; }
+			c = b.kynnyksen_mitta - a.kynnyksen_mitta;	//pisin mitta ensin
 			if(c != 0){ return c; }
 			c = LUONNOLLINEN.compare(a.tilaussarja, b.tilaussarja);
 			if(c != 0){ return c; }
