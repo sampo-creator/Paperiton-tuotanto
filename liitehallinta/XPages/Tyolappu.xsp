@@ -230,9 +230,18 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
 								</div>
 							</div>
-							<!-- Oven mallikuva: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä. Puuttuva kuva piilotetaan. -->
+							<!-- Oven mallikuva värjättynä: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (valkoinen ovi).
+							     Selain värjää kuvan vaaleat harmaat sävyt oven värillä (tlVarjaa); lasit ja ääriviivat säilyvät.
+							     Sisäpuoli näytetään peilattuna. Jos värikoodia ei ole, näytetään alkuperäinen kuva. -->
 							<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMallikuvallinen()}" styleClass="tl-modelimg">
-								<img src="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva" onerror="this.parentNode.style.display='none'" />
+								<figure>
+									<img src="#{javascript:Tyolappu.getAvattu().getMallikuva()}" data-vari="#{javascript:Tyolappu.getAvattu().getUlkovari_hex()}" alt="Oven mallikuva ulkopuolelta" onload="tlVarjaa(this)" onerror="this.parentNode.parentNode.style.display='none'" />
+									<figcaption>Ulko</figcaption>
+								</figure>
+								<figure>
+									<img class="tl-peilattu" src="#{javascript:Tyolappu.getAvattu().getMallikuva()}" data-vari="#{javascript:Tyolappu.getAvattu().getSisavari_hex()}" alt="Oven mallikuva sisäpuolelta" onload="tlVarjaa(this)" onerror="this.parentNode.style.display='none'" />
+									<figcaption>Sisä</figcaption>
+								</figure>
 							</xp:panel>
 						</div>
 
@@ -345,6 +354,42 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 			</xp:panel>
 		</xp:panel>
 	</div>
+
+	<xp:scriptBlock>
+		<xp:this.value><![CDATA[
+// Värjää oven mallikuvan: vaaleat, lähes harmaat pikselit (ovilehti, karmi, ristikot) kerrotaan
+// oven värillä, joten varjostukset säilyvät. Siniset lasit, tummat ääriviivat ja kynnys jäävät ennalleen.
+function tlVarjaa(img){
+	if(img.getAttribute("data-varjatty")){ return; }
+	var vari = img.getAttribute("data-vari") || "";
+	if(!/^#[0-9A-Fa-f]{6}$/.test(vari)){ return; }
+	img.setAttribute("data-varjatty", "1");
+	try {
+		var cr = parseInt(vari.substr(1, 2), 16), cg = parseInt(vari.substr(3, 2), 16), cb = parseInt(vari.substr(5, 2), 16);
+		var c = document.createElement("canvas");
+		c.width = img.naturalWidth;
+		c.height = img.naturalHeight;
+		var g = c.getContext("2d");
+		g.drawImage(img, 0, 0);
+		var data = g.getImageData(0, 0, c.width, c.height);
+		var p = data.data;
+		for(var i = 0; i < p.length; i += 4){
+			var r = p[i], gr = p[i + 1], b = p[i + 2];
+			var mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
+			if(mx > 120 && (mx - mn) <= 0.12 * mx){
+				var k = Math.min(1, mx / 250);
+				p[i] = cr * k; p[i + 1] = cg * k; p[i + 2] = cb * k;
+			}
+		}
+		g.putImageData(data, 0, 0);
+		img.src = c.toDataURL("image/png");
+	}
+	catch(e){
+		// värjäys ei onnistunut: alkuperäinen kuva jää näkyviin
+	}
+}
+]]></xp:this.value>
+	</xp:scriptBlock>
 
 	<xc:cc_standby_dialog></xc:cc_standby_dialog>
 </xp:view>
