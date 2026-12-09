@@ -148,6 +148,8 @@ public class Karmilista implements Serializable {
 		private double karmisyvyys;
 		private String kynnys = "";
 		private boolean pikasalpa;
+		/** true = ryhm‰ss‰ on vain yksi kynnyksen mitta (n‰kym‰ "jokainen mitta omalle rivilleen"). */
+		private boolean mitoittain;
 		private List<Rivi> rivit = new Vector<Rivi>();
 
 		public String getAvain() { return avain; }
@@ -156,6 +158,15 @@ public class Karmilista implements Serializable {
 		public String getKynnys() { return kynnys; }
 		public List<Rivi> getRivit() { return rivit; }
 		public boolean isPikasalpa() { return pikasalpa; }
+		public boolean isMitoittain() { return mitoittain; }
+
+		/** Ryhm‰n kynnyksen mitta, kun jokainen mitta on omalla rivill‰‰n; "?" jos mitta puuttuu (0). */
+		public String getMitta_teksti() {
+			if(rivit.size() == 0 || rivit.get(0).kynnyksen_mitta <= 0){
+				return "?";
+			}
+			return Integer.toString(rivit.get(0).kynnyksen_mitta);
+		}
 
 		/** Ryhm‰n tunniste sivun avaa/sulje-toimintoa varten (pelkki‰ kirjaimia ja numeroita). */
 		public String getTunniste() {
@@ -185,7 +196,7 @@ public class Karmilista implements Serializable {
 			}
 			List<String> l = new Vector<String>();
 			for(Map.Entry<Integer, Integer> e: maarat.entrySet()){
-				l.add(e.getValue() + " \u00d7 " + e.getKey());
+				l.add(e.getValue() + " \u00d7 " + (e.getKey().intValue() > 0 ? e.getKey().toString() : "?"));
 			}
 			return l;
 		}
@@ -443,6 +454,7 @@ public class Karmilista implements Serializable {
 				g.karmisyvyys = r.karmisyvyys;
 				g.kynnys = r.kynnys;
 				g.pikasalpa = r.isOn_pikasalpa();
+				g.mitoittain = mitoittain;
 				ryhmat.put(avain, g);
 			}
 			g.rivit.add(r);
