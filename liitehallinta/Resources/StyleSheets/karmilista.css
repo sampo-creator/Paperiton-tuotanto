@@ -115,3 +115,6 @@
 	.km-field { flex: 1 1 100%; }
 	.km-user { margin-left: 0; }
 }
+
+/* Kpl mitan jälkeen: väliä mittaan, ettei luvut sekoitu */
+.km-table td.km-g-kpl, .km-table td.km-kpl, .km-table th.num + th.num { padding-left: 28px; }
