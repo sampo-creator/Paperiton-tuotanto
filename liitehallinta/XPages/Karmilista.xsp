@@ -151,8 +151,8 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 						<tr>
 							<th>Karmi / kynnys</th>
 							<th class="num">Syvyys</th>
-							<th class="num">Kpl</th>
 							<th><xp:text escape="true" value="#{javascript:'mitoittain'.equals('' + sessionScope.km_tyyli) ? 'Kynnyksen mitta' : 'Kynnyksen mitat'}"></xp:text></th>
+							<th class="num">Kpl</th>
 							<th class="km-c-action"></th>
 						</tr>
 					</thead>
@@ -160,7 +160,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 						value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja, 'mitoittain'.equals('' + sessionScope.km_tyyli));}">
 						<tbody class="#{javascript:'km-grp ' + g.getTunniste()}">
 
-							<!-- Yhteenvetorivi: karmityyppi, syvyys, kynnys, kpl ja mitat -->
+							<!-- Yhteenvetorivi: karmityyppi, syvyys, kynnys, mitat ja kpl -->
 							<tr class="#{javascript:g.onValmis(sessionScope.km_vaihe) ? 'km-group km-group-done' : 'km-group'}"
 								onclick="kmAvaa(this, event)">
 								<td>
@@ -171,18 +171,18 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 										value="#{javascript:'Pikasalpa: ' + g.getPikasalpa_teksti()}"></xp:text>
 								</td>
 								<td class="num km-g-syvyys"><xp:text escape="true" value="#{g.karmisyvyys_teksti}"></xp:text></td>
-								<td class="num km-g-kpl">
-									<xp:text escape="true" value="#{g.kpl}"></xp:text>
-									<xp:text escape="true" styleClass="km-g-avoinna"
-										rendered="#{javascript:!g.onValmis(sessionScope.km_vaihe) &amp;&amp; g.avoimia_kpl(sessionScope.km_vaihe) != g.getKpl()}"
-										value="#{javascript:'avoinna ' + g.avoimia_kpl(sessionScope.km_vaihe)}"></xp:text>
-								</td>
 								<td class="km-g-mitat">
 									<!-- jokainen mitta omalla rivillään: pelkkä mitta samalla tyylillä kuin syvyys -->
 									<xp:text escape="true" styleClass="km-g-syvyys" rendered="#{javascript:g.isMitoittain()}" value="#{g.mitta_teksti}"></xp:text>
 									<xp:repeat id="mitat" var="m" rows="1000" value="#{g.mitat}" removeRepeat="true" rendered="#{javascript:!g.isMitoittain()}">
 										<span class="km-chip"><xp:text escape="true" value="#{m}"></xp:text></span>
 									</xp:repeat>
+								</td>
+								<td class="num km-g-kpl">
+									<xp:text escape="true" value="#{g.kpl}"></xp:text>
+									<xp:text escape="true" styleClass="km-g-avoinna"
+										rendered="#{javascript:!g.onValmis(sessionScope.km_vaihe) &amp;&amp; g.avoimia_kpl(sessionScope.km_vaihe) != g.getKpl()}"
+										value="#{javascript:'avoinna ' + g.avoimia_kpl(sessionScope.km_vaihe)}"></xp:text>
 								</td>
 								<td class="km-c-action">
 									<xp:button id="kuittaaRyhma" styleClass="btn btn-success btn-lg km-btn"
@@ -210,8 +210,8 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 											value="#{r.pikasalpa}"></xp:text>
 									</td>
 									<td></td>
-									<td class="num km-kpl"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
 									<td class="km-mitta"><xp:text escape="true" value="#{javascript:r.getKynnyksen_mitta() > 0 ? r.getKynnyksen_mitta() : '?'}"></xp:text></td>
+									<td class="num km-kpl"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
 									<td class="km-c-action">
 										<xp:text escape="true" styleClass="km-other"
 											value="#{javascript:r.muut_vaiheet(sessionScope.km_vaihe)}"></xp:text>
