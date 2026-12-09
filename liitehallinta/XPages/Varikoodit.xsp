@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<!--
+		Varikoodit - ovien värien nimet ja #RRGGBB-koodit tabletin työlappuja varten.
+
+		Bean: Varikoodit (fi.edux.Varikoodit). Koodit tallentuvat Asetus-dokumentteihin
+		(Avain = vari_<värin nimi>, Arvo = #RRGGBB). Listalla ovat luoduissa työlapuissa käytetyt värit
+		ja jo tallennetut koodit. Tallennus päivittää koodin myös valmiisiin työlappuihin.
+	-->
+
+	<xp:this.resources>
+		<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+
+	<div style="max-width:1000px; margin:20px auto; font-size:15px;">
+		<h2>Ovien värikoodit</h2>
+		<p>
+			Värikoodia käytetään tabletin työlapulla värilaattaan ja oven värikuvaan. Syötä koodi muodossa #RRGGBB
+			tai valitse se värivalitsimesta. RAL-värin koodin löytää hakemalla esim. "RAL 7016 hex".
+			Tyhjä koodi poistaa värin.
+		</p>
+
+		<xp:panel id="varit">
+			<xp:panel rendered="#{javascript:!''.equals(Varikoodit.getViesti())}" style="padding:10px 14px; margin-bottom:12px; background:#fff6d6; border-radius:6px; font-weight:bold;">
+				<xp:text escape="true" value="#{javascript:Varikoodit.getViesti()}"></xp:text>
+			</xp:panel>
+
+			<div style="display:flex; gap:16px; align-items:center; margin-bottom:10px;">
+				<xp:text escape="true" value="#{javascript:'Värejä ' + Varikoodit.getVarit().size() + ', koodi puuttuu ' + Varikoodit.getPuuttuvia()}"></xp:text>
+				<xp:checkBox id="puuttuvat" text="Näytä vain puuttuvat" value="#{Varikoodit.vain_puuttuvat}" checkedValue="true" uncheckedValue="false">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="varit" disableValidators="true"></xp:eventHandler>
+				</xp:checkBox>
+			</div>
+
+			<table class="table table-condensed" style="width:100%;">
+				<thead>
+					<tr>
+						<th style="width:60px;"></th>
+						<th>Väri</th>
+						<th>Avain</th>
+						<th style="text-align:right;">Työlappuja</th>
+						<th style="width:240px;">Koodi</th>
+					</tr>
+				</thead>
+				<tbody>
+					<xp:repeat id="rivit" var="vk_vari" rows="1000" value="#{javascript:Varikoodit.getVarit()}">
+						<tr>
+							<td>
+								<xp:div style="#{javascript:'width:44px; height:28px; border:1px solid #ccc; border-radius:4px; ' + (vk_vari.getLaatta() == '' ? 'background:repeating-linear-gradient(45deg,#fff,#fff 4px,#eee 4px,#eee 8px);' : vk_vari.getLaatta())}"></xp:div>
+							</td>
+							<td>
+								<xp:text escape="true" value="#{vk_vari.nimi}" style="font-weight:bold;"></xp:text>
+								<xp:text escape="true" value=" (koodi puuttuu)" rendered="#{javascript:vk_vari.isPuuttuu()}" style="color:#b45309;"></xp:text>
+							</td>
+							<td><xp:text escape="true" value="#{vk_vari.avain}" style="color:#666;"></xp:text></td>
+							<td style="text-align:right;"><xp:text escape="true" value="#{vk_vari.ovia}"></xp:text></td>
+							<td>
+								<div style="display:flex; gap:6px; align-items:center;">
+									<input type="color" value="#{javascript:vk_vari.getPoimija()}" style="width:40px; height:30px; padding:0; border:none;"
+										onchange="this.parentNode.getElementsByTagName('input')[1].value = this.value.toUpperCase();" />
+									<xp:inputText id="koodi" value="#{vk_vari.koodi}" styleClass="form-control" style="width:120px;">
+										<xp:this.attrs>
+											<xp:attr name="placeholder" value="#RRGGBB"></xp:attr>
+											<xp:attr name="autocomplete" value="off"></xp:attr>
+										</xp:this.attrs>
+									</xp:inputText>
+								</div>
+							</td>
+						</tr>
+					</xp:repeat>
+				</tbody>
+			</table>
+
+			<div style="display:flex; gap:10px; margin-top:12px;">
+				<xp:button value="Tallenna" id="tallenna" styleClass="btn btn-primary">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="varit">
+						<xp:this.action><![CDATA[#{javascript:Varikoodit.tallenna();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Lataa uudelleen" id="lataa" styleClass="btn btn-default">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="varit" disableValidators="true" immediate="true">
+						<xp:this.action><![CDATA[#{javascript:Varikoodit.lataa();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</xp:panel>
+	</div>
+</xp:view>
