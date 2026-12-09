@@ -159,7 +159,7 @@ public class Karmilista implements Serializable {
 
 		/** Ryhmän tunniste sivun avaa/sulje-toimintoa varten (pelkkiä kirjaimia ja numeroita). */
 		public String getTunniste() {
-			return "km" + Integer.toHexString(avain.hashCode());
+			return "kmg" + Integer.toHexString(avain.hashCode());
 		}
 
 		/** Pikasalpojen nimet ryhmän riveiltä, esim. "DF3000 pikasalpa". */

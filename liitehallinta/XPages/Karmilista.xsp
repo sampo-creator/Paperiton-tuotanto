@@ -141,7 +141,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 					</thead>
 					<xp:repeat id="ryhmat" var="g" rows="1000" removeRepeat="true"
 						value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja);}">
-						<tbody class="km-grp" data-km="#{javascript:g.getTunniste()}">
+						<tbody class="#{javascript:'km-grp ' + g.getTunniste()}">
 
 							<!-- Yhteenvetorivi: karmityyppi, syvyys, kynnys, kpl ja mitat -->
 							<tr class="#{javascript:g.onValmis(sessionScope.km_vaihe) ? 'km-group km-group-done' : 'km-group'}"
@@ -246,14 +246,19 @@ function kmAvaa(tr, e){
 		t = t.parentNode;
 	}
 	var tb = tr.parentNode;
-	var k = tb.getAttribute("data-km");
+	var k = kmTunniste(tb);
 	if(kmAuki[k]){ delete kmAuki[k]; } else { kmAuki[k] = true; }
 	kmPalauta();
+}
+// ryhmän tunniste on luokassa (kmg...), koska laskettu data-attribuutti ei käänny XPagesissa
+function kmTunniste(tb){
+	var m = (" " + tb.className + " ").match(/ (kmg[0-9a-f]+) /);
+	return m ? m[1] : "";
 }
 function kmPalauta(){
 	var l = document.querySelectorAll("tbody.km-grp");
 	for(var i = 0; i < l.length; i++){
-		var k = l[i].getAttribute("data-km");
+		var k = kmTunniste(l[i]);
 		var auki = kmAuki[k] === true;
 		var c = l[i].className.replace(/\s*km-open/g, "");
 		l[i].className = auki ? c + " km-open" : c;
