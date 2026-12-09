@@ -231,15 +231,25 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								</div>
 							</div>
 							<!-- Oven mallikuva värjättynä: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (valkoinen ovi).
-							     Selain värjää kuvan vaaleat harmaat sävyt oven värillä (tlVarjaa); lasit ja ääriviivat säilyvät.
+							     Selain värjää kuvan vaaleat harmaat sävyt oven värillä (tlVarjaa, värikoodi luokassa tl-vari-RRGGBB); lasit ja ääriviivat säilyvät.
 							     Sisäpuoli näytetään peilattuna. Jos värikoodia ei ole, näytetään alkuperäinen kuva. -->
 							<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMallikuvallinen()}" styleClass="tl-modelimg">
 								<figure>
-									<img src="#{javascript:Tyolappu.getAvattu().getMallikuva()}" data-vari="#{javascript:Tyolappu.getAvattu().getUlkovari_hex()}" alt="Oven mallikuva ulkopuolelta" onload="tlVarjaa(this)" onerror="this.parentNode.parentNode.style.display='none'" />
+									<xp:image id="mallikuvaUlko" styleClass="#{javascript:'tl-vari-' + ('' + Tyolappu.getAvattu().getUlkovari_hex()).replace('#', '')}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva ulkopuolelta">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="tlVarjaa(this)"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.parentNode.style.display='none'"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
 									<figcaption>Ulko</figcaption>
 								</figure>
 								<figure>
-									<img class="tl-peilattu" src="#{javascript:Tyolappu.getAvattu().getMallikuva()}" data-vari="#{javascript:Tyolappu.getAvattu().getSisavari_hex()}" alt="Oven mallikuva sisäpuolelta" onload="tlVarjaa(this)" onerror="this.parentNode.style.display='none'" />
+									<xp:image id="mallikuvaSisa" styleClass="#{javascript:'tl-peilattu tl-vari-' + ('' + Tyolappu.getAvattu().getSisavari_hex()).replace('#', '')}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva sisäpuolelta">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="tlVarjaa(this)"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
 									<figcaption>Sisä</figcaption>
 								</figure>
 							</xp:panel>
@@ -361,8 +371,10 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 // oven värillä, joten varjostukset säilyvät. Siniset lasit, tummat ääriviivat ja kynnys jäävät ennalleen.
 function tlVarjaa(img){
 	if(img.getAttribute("data-varjatty")){ return; }
-	var vari = img.getAttribute("data-vari") || "";
-	if(!/^#[0-9A-Fa-f]{6}$/.test(vari)){ return; }
+	// värikoodi tulee luokasta tl-vari-RRGGBB (laskettu data-*-attribuutti ei käänny XPagesissa)
+	var osuma = /(?:^|\s)tl-vari-([0-9A-Fa-f]{6})(?:\s|$)/.exec(img.className || "");
+	if(!osuma){ return; }
+	var vari = "#" + osuma[1];
 	img.setAttribute("data-varjatty", "1");
 	try {
 		var cr = parseInt(vari.substr(1, 2), 16), cg = parseInt(vari.substr(3, 2), 16), cb = parseInt(vari.substr(5, 2), 16);
