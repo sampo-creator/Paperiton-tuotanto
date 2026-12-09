@@ -6,7 +6,8 @@
 
 		Bean: Karmilista (fi.edux.Karmilista). Lista lasketaan valitun tuotantoviikon
 		tilaussarjojen ovista (sama sisältö kuin karmitilauksen Kynnykset-välilehdellä)
-		ja ryhmitellään karmityypin, karmisyvyyden ja kynnyksen mukaan.
+		ja samanlaiset karmit (karmityyppi, syvyys, kynnys; pikasalvalliset erikseen) näytetään
+		yhdellä rivillä kappalemäärineen ja mittoineen. Riviä painamalla aukeavat ovirivit.
 		Työntekijä kuittaa rivit tai koko ryhmän
 		valmiiksi. Kuittaus tallentuu Karmilista-dokumenttiin (kuka ja milloin) ja sen voi perua.
 
@@ -127,56 +128,75 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 			</xp:panel>
 
 			<div class="km-table-wrap">
+				<!-- Yksi rivi per samanlaiset karmit; rivin painamalla aukeavat ovirivit (km-open). -->
 				<table class="table km-table">
 					<thead>
 						<tr>
-							<th>Tilaussarja</th>
-							<th>Merkki</th>
-							<th>Tilaus / rivi</th>
+							<th>Karmi / kynnys</th>
+							<th class="num">Syvyys</th>
 							<th class="num">Kpl</th>
-							<th class="num">Kynnyksen mitta</th>
+							<th>Kynnyksen mitat</th>
 							<th class="km-c-action"></th>
 						</tr>
 					</thead>
-					<tbody>
-						<xp:repeat id="ryhmat" var="g" rows="1000"
-							value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja);}">
+					<xp:repeat id="ryhmat" var="g" rows="1000" removeRepeat="true"
+						value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja);}">
+						<tbody class="km-grp" data-km="#{javascript:g.getTunniste()}">
 
-							<!-- Ryhmän otsikko: karmityyppi, karmisyvyys, kynnys -->
-							<tr class="#{javascript:g.onValmis(sessionScope.km_vaihe) ? 'km-group km-group-done' : 'km-group'}">
-								<td colspan="5">
-									<span class="km-g-karmi"><xp:text escape="true" value="#{g.karmityyppi}"></xp:text></span>
-									<span class="km-g-syvyys">
-										<xp:text escape="true" value="#{javascript:'syvyys ' + g.getKarmisyvyys_teksti()}"></xp:text>
-									</span>
-									<span class="km-g-kynnys"><xp:text escape="true" value="#{g.kynnys}"></xp:text></span>
-									<span class="km-g-kpl">
-										<xp:text escape="true" value="#{javascript:g.getKpl() + ' kpl'}"></xp:text>
-									</span>
+							<!-- Yhteenvetorivi: karmityyppi, syvyys, kynnys, kpl ja mitat -->
+							<tr class="#{javascript:g.onValmis(sessionScope.km_vaihe) ? 'km-group km-group-done' : 'km-group'}"
+								onclick="kmAvaa(this, event)">
+								<td>
+									<span class="km-caret"></span>
+									<xp:text escape="true" value="#{g.karmityyppi}" styleClass="km-g-karmi"></xp:text>
+									<xp:text escape="true" value="#{g.kynnys}" styleClass="km-g-kynnys"></xp:text>
+									<xp:text escape="true" styleClass="km-pikasalpa" rendered="#{javascript:g.isPikasalpa()}"
+										value="#{javascript:'Pikasalpa: ' + g.getPikasalpa_teksti()}"></xp:text>
+								</td>
+								<td class="num km-g-syvyys"><xp:text escape="true" value="#{g.karmisyvyys_teksti}"></xp:text></td>
+								<td class="num km-g-kpl">
+									<xp:text escape="true" value="#{g.kpl}"></xp:text>
+									<xp:text escape="true" styleClass="km-g-avoinna"
+										rendered="#{javascript:!g.onValmis(sessionScope.km_vaihe) &amp;&amp; g.avoimia_kpl(sessionScope.km_vaihe) != g.getKpl()}"
+										value="#{javascript:'avoinna ' + g.avoimia_kpl(sessionScope.km_vaihe)}"></xp:text>
+								</td>
+								<td class="km-g-mitat">
+									<xp:repeat id="mitat" var="m" rows="1000" value="#{g.mitat}" removeRepeat="true">
+										<span class="km-chip"><xp:text escape="true" value="#{m}"></xp:text></span>
+									</xp:repeat>
 								</td>
 								<td class="km-c-action">
-									<xp:button id="kuittaaRyhma" styleClass="btn btn-primary btn-lg km-btn"
+									<xp:button id="kuittaaRyhma" styleClass="btn btn-success btn-lg km-btn"
 										rendered="#{javascript:!g.onValmis(sessionScope.km_vaihe)}">
-										<xp:this.value><![CDATA[#{javascript:return "Ryhmä valmis (" + g.avoimia_kpl(sessionScope.km_vaihe) + " kpl)";}]]></xp:this.value>
+										<xp:this.value><![CDATA[#{javascript:return "Valmis (" + g.avoimia_kpl(sessionScope.km_vaihe) + " kpl)";}]]></xp:this.value>
 										<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
 											<xp:this.action><![CDATA[#{javascript:Karmilista.kuittaa_ryhma(g, sessionScope.km_vaihe, viewScope.km_kayttaja);}]]></xp:this.action>
-											<xp:this.script><![CDATA[return confirm("Kuitataanko koko ryhmä valmiiksi?");]]></xp:this.script>
+											<xp:this.script><![CDATA[return confirm("Kuitataanko kaikki nämä karmit valmiiksi?");]]></xp:this.script>
 										</xp:eventHandler>
 									</xp:button>
+									<xp:panel rendered="#{javascript:g.onValmis(sessionScope.km_vaihe)}" styleClass="km-g-valmis">
+										<span class="glyphicon glyphicon-ok"></span> Valmis
+									</xp:panel>
 								</td>
 							</tr>
 
-							<xp:repeat id="rivit" var="r" indexVar="rivi_nro" rows="1000" value="#{g.rivit}">
-								<tr class="#{javascript:r.riviluokka(sessionScope.km_vaihe) + (rivi_nro % 2 == 1 ? ' km-alt' : '')}">
-									<td class="km-nowrap"><xp:text escape="true" value="#{r.tilaussarja}"></xp:text></td>
-									<td><xp:text escape="true" value="#{r.merkki}"></xp:text></td>
-									<td class="km-nowrap"><xp:text escape="true" value="#{r.tilaus}"></xp:text></td>
+							<!-- Ovirivit: näkyvät, kun yhteenvetoriviä on painettu -->
+							<xp:repeat id="rivit" var="r" indexVar="rivi_nro" rows="1000" value="#{g.rivit}" removeRepeat="true">
+								<tr class="#{javascript:'km-detail ' + r.riviluokka(sessionScope.km_vaihe) + (rivi_nro % 2 == 1 ? ' km-alt' : '')}">
+									<td>
+										<xp:text escape="true" value="#{r.tilaussarja}" styleClass="km-d-sarja"></xp:text>
+										<xp:text escape="true" value="#{r.merkki}" styleClass="km-d-merkki"></xp:text>
+										<xp:text escape="true" value="#{r.tilaus}" styleClass="km-d-tilaus"></xp:text>
+										<xp:text escape="true" styleClass="km-pikasalpa" rendered="#{javascript:r.isOn_pikasalpa()}"
+											value="#{r.pikasalpa}"></xp:text>
+									</td>
+									<td></td>
 									<td class="num km-kpl"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
-									<td class="num km-mitta"><xp:text escape="true" value="#{r.kynnyksen_mitta}"></xp:text></td>
+									<td class="km-mitta"><xp:text escape="true" value="#{r.kynnyksen_mitta}"></xp:text></td>
 									<td class="km-c-action">
 										<xp:text escape="true" styleClass="km-other"
 											value="#{javascript:r.muut_vaiheet(sessionScope.km_vaihe)}"></xp:text>
-										<xp:button value="Valmis" id="kuittaa" styleClass="btn btn-success btn-lg km-btn"
+										<xp:button value="Valmis" id="kuittaa" styleClass="btn btn-default btn-lg km-btn"
 											rendered="#{javascript:!r.onKuitattu(sessionScope.km_vaihe)}">
 											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista">
 												<xp:this.action><![CDATA[#{javascript:Karmilista.kuittaa(r, sessionScope.km_vaihe, viewScope.km_kayttaja);}]]></xp:this.action>
@@ -194,8 +214,8 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 									</td>
 								</tr>
 							</xp:repeat>
-						</xp:repeat>
-					</tbody>
+						</tbody>
+					</xp:repeat>
 				</table>
 			</div>
 
@@ -210,6 +230,40 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 		</xp:panel>
 
 	</div>
+
+	<!--
+		Yhteenvetorivin avaus ja sulkeminen tehdään selaimessa (ei palvelinkutsua).
+		Avoimet ryhmät muistetaan, jotta ne pysyvät auki kuittauksen jälkeisen päivityksen yli.
+	-->
+	<xp:scriptBlock id="kmAvausSkripti">
+		<xp:this.value><![CDATA[
+var kmAuki = {};
+function kmAvaa(tr, e){
+	var t = e && (e.target || e.srcElement);
+	while(t && t !== tr){
+		var n = (t.tagName || "").toLowerCase();
+		if(n === "button" || n === "a" || n === "input" || n === "select"){ return; }
+		t = t.parentNode;
+	}
+	var tb = tr.parentNode;
+	var k = tb.getAttribute("data-km");
+	if(kmAuki[k]){ delete kmAuki[k]; } else { kmAuki[k] = true; }
+	kmPalauta();
+}
+function kmPalauta(){
+	var l = document.querySelectorAll("tbody.km-grp");
+	for(var i = 0; i < l.length; i++){
+		var k = l[i].getAttribute("data-km");
+		var auki = kmAuki[k] === true;
+		var c = l[i].className.replace(/\s*km-open/g, "");
+		l[i].className = auki ? c + " km-open" : c;
+	}
+}
+if(window.MutationObserver){
+	new MutationObserver(function(){ kmPalauta(); }).observe(document.body, { childList: true, subtree: true });
+}
+]]></xp:this.value>
+	</xp:scriptBlock>
 
 	<xc:cc_standby_dialog></xc:cc_standby_dialog>
 </xp:view>
