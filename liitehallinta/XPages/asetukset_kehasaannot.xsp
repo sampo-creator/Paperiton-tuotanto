@@ -3,7 +3,8 @@
 	xmlns:xc="http://www.ibm.com/xsp/custom">
 
 	<!--
-		Kehäsääntöjen ylläpito: ovirakenne + Rak-nro (+ ovimalli) (+ valoaukko) -> sisä- ja ulkokehä.
+		Kehäsääntöjen ylläpito: ovirakenne + Rak-nro (+ ovimalli) (+ valoaukko)
+		(+ lisäehdot ulkoväri, sisäväri, palotiiviste) -> sisä- ja ulkokehä.
 		Sivun tila on viewScope-oliossa "ks" (fi.edux.Kehasaannot). Vanhat sivut
 		asetukset_kehavalinta_yleinen ja asetukset_kehavalinta_ovimallikohtainen toimivat kuten ennen.
 	-->
@@ -121,6 +122,30 @@ return true;}]]></xc:this.rendered>
 				</div>
 
 				<div class="form-group">
+					<xp:label id="label15" value="Ulkoväri sisältää (tyhjä = kaikki värit; useita pilkulla, esim. musta, RAL 9005)" for="itUlkovarit"></xp:label>
+					<xp:inputText id="itUlkovarit" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.ulkovarit_teksti}">
+					</xp:inputText>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label16" value="Sisäväri sisältää (tyhjä = kaikki värit)" for="itSisavarit"></xp:label>
+					<xp:inputText id="itSisavarit" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.sisavarit_teksti}">
+					</xp:inputText>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label17" value="Palotiiviste" for="cbPalotiiviste"></xp:label>
+					<xp:comboBox id="cbPalotiiviste" styleClass="form-control"
+						value="#{viewScope.ks.muokattava.palotiiviste}">
+						<xp:selectItem itemLabel="Ei väliä" itemValue="-"></xp:selectItem>
+						<xp:selectItem itemLabel="Ovella on palotiiviste" itemValue="kylla"></xp:selectItem>
+						<xp:selectItem itemLabel="Ovella ei ole palotiivistettä" itemValue="ei"></xp:selectItem>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
 					<xp:label id="label5" value="Sisäkehä" for="cbSisakeha"></xp:label>
 					<xp:comboBox id="cbSisakeha" styleClass="form-control"
 						value="#{viewScope.ks.muokattava.sisakeha}">
@@ -173,7 +198,8 @@ return true;}]]></xc:this.rendered>
 			<div class="panel-heading">
 				<div class="row">
 					<div class="col-md-6">
-						Kehäsäännöt (rakenne + Rak-nro + ovimalli + valoaukko). Tarkin osuma voittaa.
+						Kehäsäännöt (rakenne + Rak-nro + ovimalli + valoaukko). Tarkin osuma voittaa:
+						valoaukko ennen ovimallia ennen yleistä, saman tason sisällä enemmän lisäehtoja (väri, palotiiviste) voittaa.
 					</div>
 					<div class="col-md-2" style="text-align:right">Näytä rakenne</div>
 					<div class="col-md-4">
@@ -197,6 +223,7 @@ return true;}]]></xc:this.rendered>
 							<th>Rak-nro</th>
 							<th>Ovimallit</th>
 							<th>Valoaukko</th>
+							<th>Lisäehdot</th>
 							<th>Sisäkehä</th>
 							<th>Ulkokehä</th>
 							<th>Selite</th>
@@ -221,6 +248,11 @@ return true;}]]></xc:this.rendered>
 								<td>
 									<xp:text escape="true" id="tValoaukko">
 										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").valoaukko_teksti(saanto);}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tLisaehdot">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").lisaehdot_teksti(saanto);}]]></xp:this.value>
 									</xp:text>
 								</td>
 								<td>
@@ -299,6 +331,9 @@ return true;}]]></xc:this.rendered>
 							<th>Ovimalli</th>
 							<th>Valoaukko</th>
 							<th>Rak-nro</th>
+							<th>Ulkoväri</th>
+							<th>Sisäväri</th>
+							<th>Palotiiviste</th>
 							<th>Kehä tulee</th>
 							<th>Sisäkehä</th>
 							<th>Ulkokehä</th>
@@ -311,6 +346,9 @@ return true;}]]></xc:this.rendered>
 								<td><xp:text escape="true" id="trMalli" value="#{trivi.ovimalli}"></xp:text></td>
 								<td><xp:text escape="true" id="trValoaukko" value="#{trivi.valoaukko}"></xp:text></td>
 								<td><xp:text escape="true" id="trRaknro" value="#{trivi.rak_nro}"></xp:text></td>
+								<td><xp:text escape="true" id="trUlkovari" value="#{trivi.ulkovari}"></xp:text></td>
+								<td><xp:text escape="true" id="trSisavari" value="#{trivi.sisavari}"></xp:text></td>
+								<td><xp:text escape="true" id="trPalotiiviste" value="#{trivi.palotiiviste}"></xp:text></td>
 								<td><xp:text escape="true" id="trLahde" value="#{trivi.lahde}"></xp:text></td>
 								<td><xp:text escape="true" id="trSisa" value="#{trivi.sisakeha}"></xp:text></td>
 								<td><xp:text escape="true" id="trUlko" value="#{trivi.ulkokeha}"></xp:text></td>
@@ -374,6 +412,28 @@ return true;}]]></xc:this.rendered>
 								<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").testaa();}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
+					</div>
+				</div>
+				<div class="row" style="margin-top:6px">
+					<div class="col-md-3">
+						<xp:label id="label18" value="Ulkoväri" for="itTestiUlkovari"></xp:label>
+						<xp:inputText id="itTestiUlkovari" styleClass="form-control"
+							value="#{viewScope.ks.testi_ulkovari}">
+						</xp:inputText>
+					</div>
+					<div class="col-md-3">
+						<xp:label id="label19" value="Sisäväri" for="itTestiSisavari"></xp:label>
+						<xp:inputText id="itTestiSisavari" styleClass="form-control"
+							value="#{viewScope.ks.testi_sisavari}">
+						</xp:inputText>
+					</div>
+					<div class="col-md-3">
+						<xp:label id="label20" value="Palotiiviste" for="cbTestiPalotiiviste"></xp:label>
+						<xp:comboBox id="cbTestiPalotiiviste" styleClass="form-control"
+							value="#{viewScope.ks.testi_palotiiviste}">
+							<xp:selectItem itemLabel="Ei palotiivistettä" itemValue="-"></xp:selectItem>
+							<xp:selectItem itemLabel="Palotiiviste" itemValue="kylla"></xp:selectItem>
+						</xp:comboBox>
 					</div>
 				</div>
 				<div class="row" style="margin-top:10px">
