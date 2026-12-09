@@ -859,6 +859,12 @@ public class Liite_kehatilaus_EXCEL2 {
 			for (String avain : Arrays.asList("sisa", "ulko")) {
 				Tietokantaolio kehavalinta = Liite_kehatilaus_EXCEL2
 						.hae_kehavalinnat(ovi, lasikoko, avain, tyyppi, haku);
+				// keh‰n vaihto v‰rin tai palotiivisteen mukaan (ks. Kehasaannot.Vaihto),
+				// koskee sek‰ uusien ett‰ vanhojen s‰‰ntˆjen antamaa keh‰‰
+				if (haku != null) {
+					kehavalinta = haku.vaihda_keha(ovi, lasikoko, kehavalinta, avain,
+							"levikkeen_keha".equals(tyyppi) ? "levike" : "kayntiovi");
+				}
 				// riitt‰‰ ett‰ jollekin oven valoaukkodokumenteista on
 				// m‰‰ritetty keh‰valinta
 				List<Tietokantaolio> kehavalinta_listana = new Vector<Tietokantaolio>();

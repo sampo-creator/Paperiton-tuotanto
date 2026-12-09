@@ -3,8 +3,8 @@
 	xmlns:xc="http://www.ibm.com/xsp/custom">
 
 	<!--
-		Kehäsääntöjen ylläpito: ovirakenne + Rak-nro (+ ovimalli) (+ valoaukko)
-		(+ lisäehdot ulkoväri, sisäväri, palotiiviste) -> sisä- ja ulkokehä.
+		Kehäsääntöjen ylläpito: ovirakenne + Rak-nro (+ ovimalli) (+ valoaukko) -> sisä- ja ulkokehä.
+		Kehän vaihdot: valittu kehä A vaihdetaan kehäksi B oven värin ja/tai palotiivisteen mukaan.
 		Sivun tila on viewScope-oliossa "ks" (fi.edux.Kehasaannot). Vanhat sivut
 		asetukset_kehavalinta_yleinen ja asetukset_kehavalinta_ovimallikohtainen toimivat kuten ennen.
 	-->
@@ -122,30 +122,6 @@ return true;}]]></xc:this.rendered>
 				</div>
 
 				<div class="form-group">
-					<xp:label id="label15" value="Ulkoväri sisältää (tyhjä = kaikki värit; useita pilkulla, esim. musta, RAL 9005)" for="itUlkovarit"></xp:label>
-					<xp:inputText id="itUlkovarit" styleClass="form-control"
-						value="#{viewScope.ks.muokattava.ulkovarit_teksti}">
-					</xp:inputText>
-				</div>
-
-				<div class="form-group">
-					<xp:label id="label16" value="Sisäväri sisältää (tyhjä = kaikki värit)" for="itSisavarit"></xp:label>
-					<xp:inputText id="itSisavarit" styleClass="form-control"
-						value="#{viewScope.ks.muokattava.sisavarit_teksti}">
-					</xp:inputText>
-				</div>
-
-				<div class="form-group">
-					<xp:label id="label17" value="Palotiiviste" for="cbPalotiiviste"></xp:label>
-					<xp:comboBox id="cbPalotiiviste" styleClass="form-control"
-						value="#{viewScope.ks.muokattava.palotiiviste}">
-						<xp:selectItem itemLabel="Ei väliä" itemValue="-"></xp:selectItem>
-						<xp:selectItem itemLabel="Ovella on palotiiviste" itemValue="kylla"></xp:selectItem>
-						<xp:selectItem itemLabel="Ovella ei ole palotiivistettä" itemValue="ei"></xp:selectItem>
-					</xp:comboBox>
-				</div>
-
-				<div class="form-group">
 					<xp:label id="label5" value="Sisäkehä" for="cbSisakeha"></xp:label>
 					<xp:comboBox id="cbSisakeha" styleClass="form-control"
 						value="#{viewScope.ks.muokattava.sisakeha}">
@@ -189,6 +165,98 @@ return true;}]]></xc:this.rendered>
 				</xp:button>
 			</div>
 		</div>
+
+		<!-- KEHÄN VAIHTO VÄRIN / PALOTIIVISTEEN MUKAAN -->
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				<xp:text escape="true" id="vaihtootsikko">
+					<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").isMuokataan_olemassaolevaa_vaihtoa() ? "Muokkaa kehän vaihtoa" : "Uusi kehän vaihto (väri / palotiiviste)";}]]></xp:this.value>
+				</xp:text>
+			</div>
+			<div class="panel-body">
+
+				<div class="form-group">
+					<xp:label id="label21" value="Kun kehä on" for="cbMistaKeha"></xp:label>
+					<xp:comboBox id="cbMistaKeha" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.mista_keha}">
+						<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getVaihto_kehavalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label22" value="vaihdetaan kehäksi" for="cbMihinKeha"></xp:label>
+					<xp:comboBox id="cbMihinKeha" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.mihin_keha}">
+						<xp:selectItem itemLabel="Ei valittu" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getVaihto_kehavalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label23" value="jos väri sisältää (useita pilkulla, esim. koivu, RAL 9005). Sisäkehälle verrataan sisäväriä, ulkokehälle ulkoväriä." for="itVaihtoVarit"></xp:label>
+					<xp:inputText id="itVaihtoVarit" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.varit_teksti}">
+					</xp:inputText>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label24" value="Palotiiviste" for="cbVaihtoPalotiiviste"></xp:label>
+					<xp:comboBox id="cbVaihtoPalotiiviste" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.palotiiviste}">
+						<xp:selectItem itemLabel="Ei väliä" itemValue="-"></xp:selectItem>
+						<xp:selectItem itemLabel="Ovella on palotiiviste" itemValue="kylla"></xp:selectItem>
+						<xp:selectItem itemLabel="Ovella ei ole palotiivistettä" itemValue="ei"></xp:selectItem>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label25" value="Koskee" for="cbVaihtoPuoli"></xp:label>
+					<xp:comboBox id="cbVaihtoPuoli" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.puoli}">
+						<xp:selectItem itemLabel="Sisä- ja ulkokehää" itemValue="-"></xp:selectItem>
+						<xp:selectItem itemLabel="Vain sisäkehää" itemValue="sisa"></xp:selectItem>
+						<xp:selectItem itemLabel="Vain ulkokehää" itemValue="ulko"></xp:selectItem>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label26" value="Ovirakenne (vapaaehtoinen)" for="cbVaihtoRakenne"></xp:label>
+					<xp:comboBox id="cbVaihtoRakenne" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.ovirakenne}">
+						<xp:selectItem itemLabel="Kaikki rakenteet" itemValue="-"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getOvirakennevalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+
+				<div class="form-group">
+					<xp:label id="label27" value="Selite (vapaaehtoinen)" for="itVaihtoSelite"></xp:label>
+					<xp:inputText id="itVaihtoSelite" styleClass="form-control"
+						value="#{viewScope.ks.muokattava_vaihto.selite}">
+					</xp:inputText>
+				</div>
+
+			</div>
+			<div class="panel-footer">
+				<xp:button value="Tallenna vaihto" id="btnTallennaVaihto" styleClass="btn btn-success">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").tallenna_vaihto();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				&#160;
+				<xp:button value="Tyhjennä" id="btnTyhjennaVaihto" styleClass="btn btn-default">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").tyhjenna_vaihto();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
 	</div>
 
 	<!-- SÄÄNTÖLISTA JA TESTIHAKU -->
@@ -198,8 +266,7 @@ return true;}]]></xc:this.rendered>
 			<div class="panel-heading">
 				<div class="row">
 					<div class="col-md-6">
-						Kehäsäännöt (rakenne + Rak-nro + ovimalli + valoaukko). Tarkin osuma voittaa:
-						valoaukko ennen ovimallia ennen yleistä, saman tason sisällä enemmän lisäehtoja (väri, palotiiviste) voittaa.
+						Kehäsäännöt (rakenne + Rak-nro + ovimalli + valoaukko). Tarkin osuma voittaa.
 					</div>
 					<div class="col-md-2" style="text-align:right">Näytä rakenne</div>
 					<div class="col-md-4">
@@ -223,7 +290,6 @@ return true;}]]></xc:this.rendered>
 							<th>Rak-nro</th>
 							<th>Ovimallit</th>
 							<th>Valoaukko</th>
-							<th>Lisäehdot</th>
 							<th>Sisäkehä</th>
 							<th>Ulkokehä</th>
 							<th>Selite</th>
@@ -248,11 +314,6 @@ return true;}]]></xc:this.rendered>
 								<td>
 									<xp:text escape="true" id="tValoaukko">
 										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").valoaukko_teksti(saanto);}]]></xp:this.value>
-									</xp:text>
-								</td>
-								<td>
-									<xp:text escape="true" id="tLisaehdot">
-										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").lisaehdot_teksti(saanto);}]]></xp:this.value>
 									</xp:text>
 								</td>
 								<td>
@@ -294,6 +355,72 @@ return true;}]]></xc:this.rendered>
 				</div>
 				<xp:text escape="true" id="eisaantoja" value="Sääntöjä ei ole vielä tehty. Kaikille oville käytetään vanhoja valoaukkokohtaisia ja yleisiä sääntöjä.">
 					<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getSaantojen_lkm() == 0;}]]></xp:this.rendered>
+				</xp:text>
+			</div>
+		</div>
+
+		<div class="panel panel-default">
+			<div class="panel-heading">
+				Kehän vaihdot: kun säännön antama kehä on vasemmalla, oven värin tai palotiivisteen mukaan tulee oikeanpuoleinen.
+				Koskee sekä näitä että vanhoja sääntöjä, ei ovikohtaisia kehäpoikkeuksia.
+			</div>
+			<div class="panel-body">
+				<div class="table-responsive">
+					<table class="table table-condensed table-striped">
+						<tr>
+							<th>Kun kehä on</th>
+							<th>Vaihdetaan kehäksi</th>
+							<th>Ehdot</th>
+							<th>Selite</th>
+							<th></th>
+						</tr>
+						<xp:repeat id="repeatVaihdot" rows="2000" var="vaihto">
+							<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").getNaytettavat_vaihdot();}]]></xp:this.value>
+							<tr>
+								<td>
+									<xp:text escape="true" id="tvMista">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").kehan_nimi(vaihto.getMista_keha());}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tvMihin">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").kehan_nimi(vaihto.getMihin_keha());}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tvEhdot">
+										<xp:this.value><![CDATA[#{javascript:return viewScope.get("ks").vaihdon_ehdot_teksti(vaihto);}]]></xp:this.value>
+									</xp:text>
+								</td>
+								<td>
+									<xp:text escape="true" id="tvSelite" value="#{vaihto.selite}"></xp:text>
+								</td>
+								<td style="white-space:nowrap">
+									<xp:button value="Muokkaa" id="btnMuokkaaVaihto" styleClass="btn btn-default btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").muokkaa_vaihto(vaihto);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+									&#160;
+									<xp:button value="Kopioi" id="btnKopioiVaihto" styleClass="btn btn-default btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").kopioi_vaihto(vaihto);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+									&#160;
+									<xp:button value="Poista" id="btnPoistaVaihto" styleClass="btn btn-danger btn-xs">
+										<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+											<xp:this.script><![CDATA[return confirm("Poistetaanko kehän vaihto?");]]></xp:this.script>
+											<xp:this.action><![CDATA[#{javascript:viewScope.get("ks").poista_vaihto(vaihto);}]]></xp:this.action>
+										</xp:eventHandler>
+									</xp:button>
+								</td>
+							</tr>
+						</xp:repeat>
+					</table>
+				</div>
+				<xp:text escape="true" id="eivaihtoja" value="Kehän vaihtoja ei ole vielä tehty.">
+					<xp:this.rendered><![CDATA[#{javascript:return viewScope.get("ks").getVaihtojen_lkm() == 0;}]]></xp:this.rendered>
 				</xp:text>
 			</div>
 		</div>
@@ -416,7 +543,7 @@ return true;}]]></xc:this.rendered>
 				</div>
 				<div class="row" style="margin-top:6px">
 					<div class="col-md-3">
-						<xp:label id="label18" value="Ulkoväri" for="itTestiUlkovari"></xp:label>
+						<xp:label id="label18" value="Ulkoväri (kehän vaihtoa varten)" for="itTestiUlkovari"></xp:label>
 						<xp:inputText id="itTestiUlkovari" styleClass="form-control"
 							value="#{viewScope.ks.testi_ulkovari}">
 						</xp:inputText>

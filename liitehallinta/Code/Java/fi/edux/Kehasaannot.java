@@ -44,13 +44,13 @@ import fi.sentatel.notesorm.Tietokantaolio;
  *  taso 2: rakenne + Rak-nro + ovimalli
  *  taso 1: rakenne + Rak-nro
  *
- * Lisaehdot (vapaaehtoiset, kaikilla tasoilla): ulkovari, sisavari ja palotiiviste.
- * Saman tason sisalla saanto, jolla on enemman tayttyvia lisaehtoja, voittaa.
- * Lisaehto ei nosta saantoa tasolta toiselle: valoaukkosaanto voittaa aina ovimallisaannon.
- *  - vari: saannolla lista tekstinpaloja (esim. "musta, RAL 9005"); osuu, jos oven
- *    ulko-/sisavari sisaltaa jonkin niista (kirjainkoolla ei valia). Vari luetaan samoin
- *    kuin kehatilauksessa (Apufunktiot.aseta_pintakasittelyvarit).
- *  - palotiiviste: "kylla" = ovella on palotiiviste, "ei" = ovella ei ole palotiivistetta.
+ * VAIHTOSAANNOT (Vaihto, sama Form "Kehasaanto", kentta tyyppi = "vaihto"):
+ *  Kun keha on valittu (uudella tai vanhalla saannolla), keha A vaihdetaan kehaksi B, jos ovi
+ *  tayttaa vaihdon ehdot: vari (tekstipala, jonka oven vari sisaltaa; sisakehalle verrataan
+ *  sisavaria, ulkokehalle ulkovaria) ja/tai palotiiviste (on / ei ole), valinnaisesti
+ *  vain tietylle rakenteelle ja vain sisa- tai ulkokehalle. Esim. "Lasikeha suora, muovi O13"
+ *  -> "Lasikeha suora, koivu O13", kun vari sisaltaa "koivu". Ovikohtaista kehapoikkeusta
+ *  ei vaihdeta. Jos useampi vaihto osuu, eniten ehtoja sisaltava voittaa. Vaihtoja ei ketjuteta.
  *
  * Saannot eivat kayta Tietokantaolio-luokkia, joten Tietokantaoliovalinta- ja
  * TietokantaluokatTuotannon_ohjaus-luokkiin ei tarvita muutoksia. Lomaketta ei tarvita.
@@ -84,9 +84,6 @@ public class Kehasaannot implements Serializable {
 		private List<String> rak_nrot = new Vector<String>();
 		private List<String> ovimallit = new Vector<String>();
 		private String valoaukko = "";
-		private List<String> ulkovarit = new Vector<String>();
-		private List<String> sisavarit = new Vector<String>();
-		private String palotiiviste = "";
 		private String sisakeha = "";
 		private String ulkokeha = "";
 		private String selite = "";
@@ -99,9 +96,6 @@ public class Kehasaannot implements Serializable {
 			k.rak_nrot = new Vector<String>(rak_nrot);
 			k.ovimallit = new Vector<String>(ovimallit);
 			k.valoaukko = valoaukko;
-			k.ulkovarit = new Vector<String>(ulkovarit);
-			k.sisavarit = new Vector<String>(sisavarit);
-			k.palotiiviste = palotiiviste;
 			k.sisakeha = sisakeha;
 			k.ulkokeha = ulkokeha;
 			k.selite = selite;
@@ -116,38 +110,6 @@ public class Kehasaannot implements Serializable {
 				return TASO_OVIMALLI;
 			}
 			return TASO_YLEINEN;
-		}
-
-		/** Montako lisaehtoa (ulkovari, sisavari, palotiiviste) saannolla on. */
-		public int getLisaehtojen_lkm(){
-			int n = 0;
-			if(ulkovarit.size() > 0){
-				++n;
-			}
-			if(sisavarit.size() > 0){
-				++n;
-			}
-			if(!tyhja(palotiiviste)){
-				++n;
-			}
-			return n;
-		}
-
-		/** Ulkovarit pilkuilla eroteltuna. Sivun tekstikentta on sidottu tahan. */
-		public String getUlkovarit_teksti(){
-			return yhdista(ulkovarit);
-		}
-
-		public void setUlkovarit_teksti(String teksti){
-			ulkovarit = pilko_varit(teksti);
-		}
-
-		public String getSisavarit_teksti(){
-			return yhdista(sisavarit);
-		}
-
-		public void setSisavarit_teksti(String teksti){
-			sisavarit = pilko_varit(teksti);
 		}
 
 		/** Rak-nrot pilkuilla eroteltuna, esim. "56, 59". Sivun tekstikentta on sidottu tahan. */
@@ -178,16 +140,89 @@ public class Kehasaannot implements Serializable {
 		public void setOvimallit(List<String> ovimallit) { this.ovimallit = ovimallit == null ? new Vector<String>() : ovimallit; }
 		public String getValoaukko() { return valoaukko; }
 		public void setValoaukko(String valoaukko) { this.valoaukko = eityhja(valoaukko); }
-		public List<String> getUlkovarit() { return ulkovarit; }
-		public void setUlkovarit(List<String> ulkovarit) { this.ulkovarit = ulkovarit == null ? new Vector<String>() : ulkovarit; }
-		public List<String> getSisavarit() { return sisavarit; }
-		public void setSisavarit(List<String> sisavarit) { this.sisavarit = sisavarit == null ? new Vector<String>() : sisavarit; }
-		public String getPalotiiviste() { return palotiiviste; }
-		public void setPalotiiviste(String palotiiviste) { this.palotiiviste = eityhja(palotiiviste); }
 		public String getSisakeha() { return sisakeha; }
 		public void setSisakeha(String sisakeha) { this.sisakeha = eityhja(sisakeha); }
 		public String getUlkokeha() { return ulkokeha; }
 		public void setUlkokeha(String ulkokeha) { this.ulkokeha = eityhja(ulkokeha); }
+		public String getSelite() { return selite; }
+		public void setSelite(String selite) { this.selite = eityhja(selite); }
+	}
+
+	public static final String TYYPPI_KENTTA = "tyyppi";
+	public static final String TYYPPI_VAIHTO = "vaihto";
+
+	/** Kehan vaihtosaanto: keha A -> keha B varin ja/tai palotiivisteen perusteella. */
+	public static class Vaihto implements Serializable {
+		private static final long serialVersionUID = 1L;
+
+		private String unid = "";
+		private String id = "";
+		private String mista_keha = "";
+		private String mihin_keha = "";
+		/** "" = seka sisa- etta ulkokeha, "sisa" tai "ulko" */
+		private String puoli = "";
+		private String ovirakenne = "";
+		private List<String> varit = new Vector<String>();
+		/** "" = ei valia, "kylla" tai "ei" */
+		private String palotiiviste = "";
+		private String selite = "";
+
+		public Vaihto kopio(){
+			Vaihto k = new Vaihto();
+			k.unid = unid;
+			k.id = id;
+			k.mista_keha = mista_keha;
+			k.mihin_keha = mihin_keha;
+			k.puoli = puoli;
+			k.ovirakenne = ovirakenne;
+			k.varit = new Vector<String>(varit);
+			k.palotiiviste = palotiiviste;
+			k.selite = selite;
+			return k;
+		}
+
+		/** Ehtojen maara: tarkempi vaihto voittaa. */
+		public int getEhtojen_lkm(){
+			int n = 0;
+			if(varit.size() > 0){
+				++n;
+			}
+			if(!tyhja(palotiiviste)){
+				++n;
+			}
+			if(!tyhja(ovirakenne)){
+				++n;
+			}
+			if(!tyhja(puoli)){
+				++n;
+			}
+			return n;
+		}
+
+		public String getVarit_teksti(){
+			return yhdista(varit);
+		}
+
+		public void setVarit_teksti(String teksti){
+			varit = pilko_varit(teksti);
+		}
+
+		public String getUnid() { return unid; }
+		public void setUnid(String unid) { this.unid = eityhja(unid); }
+		public String getId() { return id; }
+		public void setId(String id) { this.id = eityhja(id); }
+		public String getMista_keha() { return mista_keha; }
+		public void setMista_keha(String mista_keha) { this.mista_keha = eityhja(mista_keha); }
+		public String getMihin_keha() { return mihin_keha; }
+		public void setMihin_keha(String mihin_keha) { this.mihin_keha = eityhja(mihin_keha); }
+		public String getPuoli() { return puoli; }
+		public void setPuoli(String puoli) { this.puoli = eityhja(puoli); }
+		public String getOvirakenne() { return ovirakenne; }
+		public void setOvirakenne(String ovirakenne) { this.ovirakenne = eityhja(ovirakenne); }
+		public List<String> getVarit() { return varit; }
+		public void setVarit(List<String> varit) { this.varit = varit == null ? new Vector<String>() : varit; }
+		public String getPalotiiviste() { return palotiiviste; }
+		public void setPalotiiviste(String palotiiviste) { this.palotiiviste = eityhja(palotiiviste); }
 		public String getSelite() { return selite; }
 		public void setSelite(String selite) { this.selite = eityhja(selite); }
 	}
@@ -314,16 +349,16 @@ public class Kehasaannot implements Serializable {
 		return !(t.equals("ei") || t.startsWith("ei "));
 	}
 
-	/** Varilla ehdoton saanto osuu aina; muuten oven varin pitaa sisaltaa jokin saannon tekstipala. */
-	private static boolean vari_osuu(List<String> saannon_varit, String oven_vari){
-		if(saannon_varit.size() == 0){
+	/** Varilla ehdoton vaihto osuu aina; muuten oven varin pitaa sisaltaa jokin tekstipala. */
+	private static boolean vari_osuu(List<String> varit, String oven_vari){
+		if(varit.size() == 0){
 			return true;
 		}
 		if(oven_vari == null || "".equals(oven_vari.trim())){
 			return false;
 		}
 		String v = oven_vari.toLowerCase();
-		for(String pala: saannon_varit){
+		for(String pala: varit){
 			if(v.contains(pala.toLowerCase())){
 				return true;
 			}
@@ -331,50 +366,103 @@ public class Kehasaannot implements Serializable {
 		return false;
 	}
 
-	/** Tayttyvatko saannon lisaehdot. Tuntematon (null) oven tieto ei tayta ehtoa. */
-	public static boolean lisaehdot_osuvat(Saanto s, String ulkovari, String sisavari, String palotiiviste){
-		if(!vari_osuu(s.getUlkovarit(), ulkovari)){
-			return false;
+	/**
+	 * Etsii vaihdon kehalle. Palauttaa osuneen vaihdon tai null.
+	 *
+	 * @param kehaid jo valitun kehavaihtoehdon id
+	 * @param avain "sisa" tai "ulko"
+	 * @param oven_vari sen puolen vari (sisakehalle sisavari, ulkokehalle ulkovari), null = ei tiedossa
+	 * @param palotiiviste oven palotiiviste-kentan teksti, null = ei tiedossa
+	 */
+	public static Vaihto etsi_vaihto(List<Vaihto> vaihdot, String kehaid, String avain, String ovirakenne, String oven_vari, String palotiiviste){
+		if(vaihdot == null || tyhja(kehaid)){
+			return null;
 		}
-		if(!vari_osuu(s.getSisavarit(), sisavari)){
-			return false;
-		}
-		if("kylla".equals(s.getPalotiiviste())){
-			if(palotiiviste == null || !on_palotiiviste(palotiiviste)){
-				return false;
+		Vaihto paras = null;
+		for(Vaihto v: vaihdot){
+			if(!kehaid.equals(v.getMista_keha())){
+				continue;
+			}
+			if(!tyhja(v.getPuoli()) && !v.getPuoli().equals(avain)){
+				continue;
+			}
+			if(!tyhja(v.getOvirakenne()) && !v.getOvirakenne().equals(ovirakenne)){
+				continue;
+			}
+			if(!vari_osuu(v.getVarit(), oven_vari)){
+				continue;
+			}
+			if("kylla".equals(v.getPalotiiviste())){
+				if(palotiiviste == null || !on_palotiiviste(palotiiviste)){
+					continue;
+				}
+			}
+			else if("ei".equals(v.getPalotiiviste())){
+				if(palotiiviste == null || on_palotiiviste(palotiiviste)){
+					continue;
+				}
+			}
+			if(paras == null || v.getEhtojen_lkm() > paras.getEhtojen_lkm()){
+				paras = v;
 			}
 		}
-		else if("ei".equals(s.getPalotiiviste())){
-			if(palotiiviste == null || on_palotiiviste(palotiiviste)){
+		return paras;
+	}
+
+	private static boolean samat_listat(List<String> a, List<String> b){
+		if(a.size() != b.size()){
+			return false;
+		}
+		for(String x: a){
+			boolean loytyi = false;
+			for(String y: b){
+				if(x.equalsIgnoreCase(y)){
+					loytyi = true;
+					break;
+				}
+			}
+			if(!loytyi){
 				return false;
 			}
 		}
 		return true;
 	}
 
-	/** Vanha kutsu ilman lisaehtoja: lisaehdollisia saantoja ei huomioida. */
-	public static Osuma etsi(List<Saanto> saannot, String rakenne, String rak_nro, String ovimalli, String valoaukko, boolean vain_yleinen){
-		return etsi(saannot, rakenne, rak_nro, ovimalli, valoaukko, null, null, null, vain_yleinen);
+	/** Vaihto, jolla on sama lahtokeha ja samat ehdot (paallekkainen), tai null. */
+	public static Vaihto etsi_paallekkainen_vaihto(List<Vaihto> vaihdot, Vaihto ehdokas){
+		for(Vaihto v: vaihdot){
+			if(!tyhja(ehdokas.getUnid()) && ehdokas.getUnid().equals(v.getUnid())){
+				continue;
+			}
+			if(!ehdokas.getMista_keha().equals(v.getMista_keha())){
+				continue;
+			}
+			boolean puoli_paallekkain = tyhja(ehdokas.getPuoli()) || tyhja(v.getPuoli()) || ehdokas.getPuoli().equals(v.getPuoli());
+			if(!puoli_paallekkain){
+				continue;
+			}
+			if(ehdokas.getOvirakenne().equals(v.getOvirakenne())
+					&& ehdokas.getPuoli().equals(v.getPuoli())
+					&& ehdokas.getPalotiiviste().equals(v.getPalotiiviste())
+					&& samat_listat(ehdokas.getVarit(), v.getVarit())){
+				return v;
+			}
+		}
+		return null;
 	}
 
 	/**
 	 * Tarkimman osuman haku. Kaytetaan seka tulostuksessa etta yllapitosivun testihaussa.
-	 * Ensin ratkaisee taso (valoaukko > ovimalli > yleinen), saman tason sisalla lisaehtojen maara.
 	 *
-	 * @param ulkovari oven ulkovari tai null jos ei tiedossa
-	 * @param sisavari oven sisavari tai null jos ei tiedossa
-	 * @param palotiiviste oven palotiiviste-kentan teksti tai null jos ei tiedossa
 	 * @param vain_yleinen jos true, ovimalli- ja valoaukkokohtaisia saantoja ei huomioida
 	 */
-	public static Osuma etsi(List<Saanto> saannot, String rakenne, String rak_nro, String ovimalli, String valoaukko,
-			String ulkovari, String sisavari, String palotiiviste, boolean vain_yleinen){
+	public static Osuma etsi(List<Saanto> saannot, String rakenne, String rak_nro, String ovimalli, String valoaukko, boolean vain_yleinen){
 		if(saannot == null || tyhja(rakenne) || tyhja(rak_nro)){
 			return null;
 		}
 		String haettava_rak_nro = rak_nro.trim();
 		Saanto paras = null;
 		int paras_taso = 0;
-		int paras_pisteet = 0;
 		for(Saanto s: saannot){
 			if(!rakenne.equals(s.getOvirakenne())){
 				continue;
@@ -393,14 +481,9 @@ public class Kehasaannot implements Serializable {
 					continue;
 				}
 			}
-			if(!lisaehdot_osuvat(s, ulkovari, sisavari, palotiiviste)){
-				continue;
-			}
-			int pisteet = taso * 10 + s.getLisaehtojen_lkm();
-			if(pisteet > paras_pisteet){
+			if(taso > paras_taso){
 				paras = s;
 				paras_taso = taso;
-				paras_pisteet = pisteet;
 			}
 		}
 		if(paras == null){
@@ -435,9 +518,6 @@ public class Kehasaannot implements Serializable {
 			if(taso != s.getTaso()){
 				continue;
 			}
-			if(!samat_lisaehdot(ehdokas, s)){
-				continue;
-			}
 			if(taso == TASO_YLEINEN){
 				return s;
 			}
@@ -454,31 +534,6 @@ public class Kehasaannot implements Serializable {
 			}
 		}
 		return null;
-	}
-
-	private static boolean samat_listat(List<String> a, List<String> b){
-		if(a.size() != b.size()){
-			return false;
-		}
-		for(String x: a){
-			boolean loytyi = false;
-			for(String y: b){
-				if(x.equalsIgnoreCase(y)){
-					loytyi = true;
-					break;
-				}
-			}
-			if(!loytyi){
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private static boolean samat_lisaehdot(Saanto a, Saanto b){
-		return samat_listat(a.getUlkovarit(), b.getUlkovarit())
-			&& samat_listat(a.getSisavarit(), b.getSisavarit())
-			&& a.getPalotiiviste().equals(b.getPalotiiviste());
 	}
 
 	// =====================================================================================
@@ -525,9 +580,6 @@ public class Kehasaannot implements Serializable {
 		s.setRak_nrot(lue_lista(doc, "rak_nrot"));
 		s.setOvimallit(lue_lista(doc, "ovimallit"));
 		s.setValoaukko(doc.getItemValueString("valoaukko"));
-		s.setUlkovarit(lue_lista(doc, "ulkovarit"));
-		s.setSisavarit(lue_lista(doc, "sisavarit"));
-		s.setPalotiiviste(doc.getItemValueString("palotiiviste"));
 		s.setSisakeha(doc.getItemValueString("sisakeha"));
 		s.setUlkokeha(doc.getItemValueString("ulkokeha"));
 		s.setSelite(doc.getItemValueString("selite"));
@@ -554,7 +606,9 @@ public class Kehasaannot implements Serializable {
 				while(ve != null){
 					if(ve.isDocument()){
 						Document doc = ve.getDocument();
-						saannot.add(lue_saanto(doc));
+						if(!TYYPPI_VAIHTO.equals(doc.getItemValueString(TYYPPI_KENTTA))){
+							saannot.add(lue_saanto(doc));
+						}
 						doc.recycle();
 					}
 					seuraava = vec.getNextEntry(ve);
@@ -564,7 +618,7 @@ public class Kehasaannot implements Serializable {
 			}
 			else{
 				//Nakymaa ei ole viela tehty: haetaan tietokantahaulla (hitaampi)
-				dc = db.search("Form = \"" + FORM + "\"");
+				dc = db.search("Form = \"" + FORM + "\" & " + TYYPPI_KENTTA + " != \"" + TYYPPI_VAIHTO + "\"");
 				Document doc = dc.getFirstDocument();
 				while(doc != null){
 					saannot.add(lue_saanto(doc));
@@ -579,6 +633,68 @@ public class Kehasaannot implements Serializable {
 		}
 		Basics.incinerate(seuraava, ve, vec, dc, view, db);
 		return saannot;
+	}
+
+	private static Vaihto lue_vaihto(Document doc) throws Exception {
+		Vaihto v = new Vaihto();
+		v.setUnid(doc.getUniversalID());
+		v.setId(doc.getItemValueString(ID_KENTTA));
+		v.setMista_keha(doc.getItemValueString("mista_keha"));
+		v.setMihin_keha(doc.getItemValueString("mihin_keha"));
+		v.setPuoli(doc.getItemValueString("puoli"));
+		v.setOvirakenne(doc.getItemValueString("ovirakenne"));
+		v.setVarit(lue_lista(doc, "varit"));
+		v.setPalotiiviste(doc.getItemValueString("palotiiviste"));
+		v.setSelite(doc.getItemValueString("selite"));
+		return v;
+	}
+
+	/** Lukee kaikki vaihtosaannot. Virhetilanteessa tyhja lista (ei vaihtoja). */
+	public static List<Vaihto> lataa_vaihdot(){
+		List<Vaihto> vaihdot = new Vector<Vaihto>();
+		Database db = null;
+		View view = null;
+		ViewEntryCollection vec = null;
+		ViewEntry ve = null;
+		ViewEntry seuraava = null;
+		DocumentCollection dc = null;
+		try{
+			db = TietokantaKasittely.hae_tietokanta(TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+			view = db.getView(VIEW);
+			if(view != null){
+				view.refresh();
+				view.setAutoUpdate(false);
+				vec = view.getAllEntries();
+				ve = vec.getFirstEntry();
+				while(ve != null){
+					if(ve.isDocument()){
+						Document doc = ve.getDocument();
+						if(TYYPPI_VAIHTO.equals(doc.getItemValueString(TYYPPI_KENTTA))){
+							vaihdot.add(lue_vaihto(doc));
+						}
+						doc.recycle();
+					}
+					seuraava = vec.getNextEntry(ve);
+					ve.recycle();
+					ve = seuraava;
+				}
+			}
+			else{
+				dc = db.search("Form = \"" + FORM + "\" & " + TYYPPI_KENTTA + " = \"" + TYYPPI_VAIHTO + "\"");
+				Document doc = dc.getFirstDocument();
+				while(doc != null){
+					vaihdot.add(lue_vaihto(doc));
+					Document seuraava_doc = dc.getNextDocument(doc);
+					doc.recycle();
+					doc = seuraava_doc;
+				}
+			}
+		}
+		catch(Exception e){
+			e.printStackTrace();
+		}
+		Basics.incinerate(seuraava, ve, vec, dc, view, db);
+		return vaihdot;
 	}
 
 	private static void kirjoita_lista(Document doc, String kentta, List<String> arvot) throws Exception {
@@ -613,9 +729,6 @@ public class Kehasaannot implements Serializable {
 				kirjoita_lista(doc, "rak_nrot", s.getRak_nrot());
 				kirjoita_lista(doc, "ovimallit", s.getOvimallit());
 				doc.replaceItemValue("valoaukko", s.getValoaukko());
-				kirjoita_lista(doc, "ulkovarit", s.getUlkovarit());
-				kirjoita_lista(doc, "sisavarit", s.getSisavarit());
-				doc.replaceItemValue("palotiiviste", s.getPalotiiviste());
 				doc.replaceItemValue("sisakeha", s.getSisakeha());
 				doc.replaceItemValue("ulkokeha", s.getUlkokeha());
 				doc.replaceItemValue("selite", s.getSelite());
@@ -630,6 +743,71 @@ public class Kehasaannot implements Serializable {
 		}
 		Basics.incinerate(doc, db);
 		return ok;
+	}
+
+	/** Tallentaa vaihtosaannon. Palauttaa true jos tallennus onnistui. */
+	public static boolean tallenna_vaihto(Vaihto v){
+		boolean ok = false;
+		Database db = null;
+		Document doc = null;
+		try{
+			db = TietokantaKasittely.hae_tietokanta(TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+			if(!tyhja(v.getUnid())){
+				doc = db.getDocumentByUNID(v.getUnid());
+			}
+			else{
+				doc = db.createDocument();
+				doc.replaceItemValue("Form", FORM);
+				doc.replaceItemValue(TYYPPI_KENTTA, TYYPPI_VAIHTO);
+				doc.replaceItemValue(ID_KENTTA, doc.getUniversalID());
+			}
+			if(doc != null){
+				doc.replaceItemValue("mista_keha", v.getMista_keha());
+				doc.replaceItemValue("mihin_keha", v.getMihin_keha());
+				doc.replaceItemValue("puoli", v.getPuoli());
+				doc.replaceItemValue("ovirakenne", v.getOvirakenne());
+				kirjoita_lista(doc, "varit", v.getVarit());
+				doc.replaceItemValue("palotiiviste", v.getPalotiiviste());
+				doc.replaceItemValue("selite", v.getSelite());
+				ok = doc.save(true, false);
+				v.setUnid(doc.getUniversalID());
+				v.setId(doc.getItemValueString(ID_KENTTA));
+			}
+		}
+		catch(Exception e){
+			e.printStackTrace();
+			ok = false;
+		}
+		Basics.incinerate(doc, db);
+		return ok;
+	}
+
+	/** Poistaa dokumentin (saanto tai vaihto) unidilla: form vaihdetaan arvoon "poisto". */
+	private static boolean poista_unidilla(String unid){
+		boolean ok = false;
+		Database db = null;
+		Document doc = null;
+		try{
+			if(!tyhja(unid)){
+				db = TietokantaKasittely.hae_tietokanta(TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
+				doc = db.getDocumentByUNID(unid);
+				if(doc != null){
+					doc.replaceItemValue("Form", "poisto");
+					doc.replaceItemValue("vanha_form", FORM);
+					ok = doc.save(true, false);
+				}
+			}
+		}
+		catch(Exception e){
+			e.printStackTrace();
+			ok = false;
+		}
+		Basics.incinerate(doc, db);
+		return ok;
+	}
+
+	public static boolean poista_vaihto_kannasta(Vaihto v){
+		return poista_unidilla(v.getUnid());
 	}
 
 	/** Poistaa saannon samalla tavalla kuin muutkin dokumentit: form vaihdetaan arvoon "poisto". */
@@ -675,6 +853,10 @@ public class Kehasaannot implements Serializable {
 	 */
 	public static class Haku {
 		private List<Saanto> saannot;
+		private List<Vaihto> vaihdot = new Vector<Vaihto>();
+		private HashMap<String, String[]> lisatieto_valimuisti = new HashMap<String, String[]>();
+		/** lasiaukko|kaynti_tai_levike|avain -> tehty vaihto (testihakua varten) */
+		private HashMap<String, Vaihto> tehdyt_vaihdot = new HashMap<String, Vaihto>();
 		private List<Tietokantaolio> lasirakennetiedot_kaikki_uudet;
 		private List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat;
 		private HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId;
@@ -682,11 +864,11 @@ public class Kehasaannot implements Serializable {
 		private HashMap<String, String> rak_nro_valimuisti = new HashMap<String, String>();
 		private HashMap<String, Tietokantaolio> poikkeus_valimuisti = new HashMap<String, Tietokantaolio>();
 		private HashMap<String, Tietokantaolio> keha_valimuisti = new HashMap<String, Tietokantaolio>();
-		private HashMap<String, String[]> lisatieto_valimuisti = new HashMap<String, String[]>();
 		private List<String> rakenteet_joilla_saantoja = new Vector<String>();
 
 		public Haku(List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId){
 			this(lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, lasikootByOvimalliId, Kehasaannot.lataa_saannot());
+			this.vaihdot = Kehasaannot.lataa_vaihdot();
 		}
 
 		private Haku(List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId, List<Saanto> saannot){
@@ -710,10 +892,13 @@ public class Kehasaannot implements Serializable {
 		public static Haku luo_jos_saantoja(){
 			try{
 				List<Saanto> saannot = Kehasaannot.lataa_saannot();
-				if(saannot.size() == 0){
+				List<Vaihto> vaihdot = Kehasaannot.lataa_vaihdot();
+				if(saannot.size() == 0 && vaihdot.size() == 0){
 					return null;
 				}
-				return new Haku(lataa_lasirakennetiedot_uudet(), lataa_lasirakennetiedot_vanhat(), null, saannot);
+				Haku haku = new Haku(lataa_lasirakennetiedot_uudet(), lataa_lasirakennetiedot_vanhat(), null, saannot);
+				haku.vaihdot = vaihdot;
+				return haku;
 			}
 			catch(Exception e){
 				e.printStackTrace();
@@ -826,8 +1011,8 @@ public class Kehasaannot implements Serializable {
 		}
 
 		/**
-		 * Oven lisaehtotiedot {ulkovari, sisavari, palotiiviste}. Vari samoin kuin kehatilauksen
-		 * rivilla. Jos tietoa ei saada, alkio on null, jolloin sita vaativa saanto ei osu.
+		 * Oven tiedot vaihtoja varten {ulkovari, sisavari, palotiiviste}. Vari samoin kuin
+		 * kehatilauksen rivilla. Jos tietoa ei saada, alkio on null, jolloin sita vaativa vaihto ei osu.
 		 */
 		public String[] hae_lisatiedot(Ovi2 ovi){
 			String avain = ovi.getFormID();
@@ -856,6 +1041,45 @@ public class Kehasaannot implements Serializable {
 			return tiedot;
 		}
 
+		/**
+		 * Vaihtaa jo valitun kehan vaihtosaannon mukaan (esim. muovi -> koivu varin perusteella).
+		 * Ovikohtaista kehapoikkeusta ei vaihdeta. Palauttaa alkuperaisen kehan, jos vaihtoa ei ole.
+		 *
+		 * @param avain "sisa" tai "ulko"
+		 */
+		public Tietokantaolio vaihda_keha(Ovi2 ovi, Tietokantaolio lasiaukko, Tietokantaolio keha, String avain, String kaynti_tai_levikeovi){
+			try{
+				if(keha == null || vaihdot.size() == 0){
+					return keha;
+				}
+				Tietokantaolio poikkeus = hae_ovikohtainen_poikkeus(ovi, kaynti_tai_levikeovi);
+				if(poikkeus != null && !tyhja(kentta(poikkeus, avain + "keha"))){
+					return keha;
+				}
+				String[] tiedot = hae_lisatiedot(ovi);
+				String oven_vari = "sisa".equals(avain) ? tiedot[1] : tiedot[0];
+				Vaihto v = Kehasaannot.etsi_vaihto(vaihdot, keha.getFormID(), avain, kentta(ovi, "ovirakenne"), oven_vari, tiedot[2]);
+				if(v == null){
+					return keha;
+				}
+				Tietokantaolio uusi = hae_kehavaihtoehto(v.getMihin_keha());
+				if(uusi == null){
+					return keha;
+				}
+				tehdyt_vaihdot.put(lasiaukko.getFormID() + "|" + kaynti_tai_levikeovi + "|" + avain, v);
+				return uusi;
+			}
+			catch(Exception e){
+				e.printStackTrace();
+				return keha;
+			}
+		}
+
+		public boolean on_vaihdettu(Tietokantaolio lasiaukko, String kaynti_tai_levikeovi){
+			String alku = lasiaukko.getFormID() + "|" + kaynti_tai_levikeovi + "|";
+			return tehdyt_vaihdot.containsKey(alku + "sisa") || tehdyt_vaihdot.containsKey(alku + "ulko");
+		}
+
 		/** Osunut saanto ovelle ja valoaukolle, tai null. */
 		public Osuma hae_osuma(Ovi2 ovi, Tietokantaolio lasiaukko, String kaynti_tai_levikeovi, boolean vain_yleinen){
 			if(saannot.size() == 0){
@@ -871,8 +1095,7 @@ public class Kehasaannot implements Serializable {
 			}
 			String ovimalli = kentta(ovi, "ovimalli");
 			String valoaukko = lasiaukko.getFormID();
-			String[] lisatiedot = hae_lisatiedot(ovi);
-			return Kehasaannot.etsi(saannot, rakenne, rak_nro, ovimalli, valoaukko, lisatiedot[0], lisatiedot[1], lisatiedot[2], vain_yleinen);
+			return Kehasaannot.etsi(saannot, rakenne, rak_nro, ovimalli, valoaukko, vain_yleinen);
 		}
 
 		/**
@@ -916,6 +1139,8 @@ public class Kehasaannot implements Serializable {
 
 	private List<Saanto> saannot = new Vector<Saanto>();
 	private Saanto muokattava = new Saanto();
+	private List<Vaihto> vaihdot = new Vector<Vaihto>();
+	private Vaihto muokattava_vaihto = new Vaihto();
 	private String lisattava_ovimalli = "";
 	private String suodatus_rakenne = "";
 	private String ilmoitus = "";
@@ -952,6 +1177,7 @@ public class Kehasaannot implements Serializable {
 			virhe = "Valintalistojen lataus ep\u00e4onnistui: " + e;
 		}
 		saannot = lataa_saannot();
+		vaihdot = lataa_vaihdot();
 	}
 
 	private static String nimiosa(String valinta){
@@ -1071,6 +1297,14 @@ public class Kehasaannot implements Serializable {
 		return tulos;
 	}
 
+	/** Kehavaihtoehdot vaihtolomakkeelle. */
+	public List<String> getVaihto_kehavalinnat(){
+		List<String> tulos = kehavalinnat;
+		tulos = lisaa_puuttuva(tulos, muokattava_vaihto.getMista_keha(), "(poistettu keh\u00e4vaihtoehto)");
+		tulos = lisaa_puuttuva(tulos, muokattava_vaihto.getMihin_keha(), "(poistettu keh\u00e4vaihtoehto)");
+		return tulos;
+	}
+
 	private List<String> ovimallit_rakenteelle(String ovirakenneid){
 		List<String> mallit = ovimallivalinnat_rakenteittain.get(ovirakenneid);
 		if(mallit == null){
@@ -1163,40 +1397,128 @@ public class Kehasaannot implements Serializable {
 		return valoaukon_nimi(s.getValoaukko());
 	}
 
-	/** Lisaehdot taulukkoon, esim. "Ulkov\u00e4ri: musta. Palotiiviste: kyll\u00e4". Tyhja jos ei lisaehtoja. */
-	public String lisaehdot_teksti(Saanto s){
+	/** Vaihdon ehdot taulukkoon, esim. "V\u00e4ri: koivu. Palotiiviste: kyll\u00e4. Vain sis\u00e4keh\u00e4". */
+	public String vaihdon_ehdot_teksti(Vaihto v){
+		List<String> osat = new Vector<String>();
+		if(v.getVarit().size() > 0){
+			osat.add("V\u00e4ri sis\u00e4lt\u00e4\u00e4: " + v.getVarit_teksti());
+		}
+		if("kylla".equals(v.getPalotiiviste())){
+			osat.add("Palotiiviste: kyll\u00e4");
+		}
+		else if("ei".equals(v.getPalotiiviste())){
+			osat.add("Palotiiviste: ei");
+		}
+		if(!tyhja(v.getOvirakenne())){
+			osat.add("Rakenne: " + rakenteen_nimi(v.getOvirakenne()));
+		}
+		if("sisa".equals(v.getPuoli())){
+			osat.add("Vain sis\u00e4keh\u00e4");
+		}
+		else if("ulko".equals(v.getPuoli())){
+			osat.add("Vain ulkokeh\u00e4");
+		}
 		StringBuffer sb = new StringBuffer();
-		if(s.getUlkovarit().size() > 0){
-			sb.append("Ulkov\u00e4ri: ").append(s.getUlkovarit_teksti());
-		}
-		if(s.getSisavarit().size() > 0){
-			if(sb.length() > 0){
+		for(int i = 0; i < osat.size(); ++i){
+			if(i > 0){
 				sb.append(". ");
 			}
-			sb.append("Sis\u00e4v\u00e4ri: ").append(s.getSisavarit_teksti());
-		}
-		if("kylla".equals(s.getPalotiiviste())){
-			if(sb.length() > 0){
-				sb.append(". ");
-			}
-			sb.append("Palotiiviste: kyll\u00e4");
-		}
-		else if("ei".equals(s.getPalotiiviste())){
-			if(sb.length() > 0){
-				sb.append(". ");
-			}
-			sb.append("Palotiiviste: ei");
+			sb.append(osat.get(i));
 		}
 		return sb.toString();
 	}
 
-	private String saannon_kuvaus(Saanto s){
-		String kuvaus = rakenteen_nimi(s.getOvirakenne()) + ", Rak-nro " + s.getRak_nrot_teksti() + ", " + ovimallit_teksti(s) + ", " + valoaukko_teksti(s);
-		String lisa = lisaehdot_teksti(s);
-		if(!"".equals(lisa)){
-			kuvaus = kuvaus + ", " + lisa;
+	private String vaihdon_kuvaus(Vaihto v){
+		return kehan_nimi(v.getMista_keha()) + " -> " + kehan_nimi(v.getMihin_keha()) + " (" + vaihdon_ehdot_teksti(v) + ")";
+	}
+
+	public List<Vaihto> getNaytettavat_vaihdot(){
+		List<Vaihto> tulos = new Vector<Vaihto>(vaihdot);
+		final Kehasaannot tama = this;
+		Collections.sort(tulos, new Comparator<Vaihto>() {
+			public int compare(Vaihto a, Vaihto b) {
+				int c = tama.kehan_nimi(a.getMista_keha()).compareToIgnoreCase(tama.kehan_nimi(b.getMista_keha()));
+				if(c != 0){
+					return c;
+				}
+				return tama.vaihdon_ehdot_teksti(a).compareToIgnoreCase(tama.vaihdon_ehdot_teksti(b));
+			}
+		});
+		return tulos;
+	}
+
+	public int getVaihtojen_lkm(){
+		return vaihdot.size();
+	}
+
+	public Vaihto getMuokattava_vaihto() { return muokattava_vaihto; }
+
+	public boolean isMuokataan_olemassaolevaa_vaihtoa(){
+		return !tyhja(muokattava_vaihto.getUnid());
+	}
+
+	public void tyhjenna_vaihto(){
+		tyhjenna_viestit();
+		muokattava_vaihto = new Vaihto();
+	}
+
+	public void muokkaa_vaihto(Vaihto v){
+		tyhjenna_viestit();
+		muokattava_vaihto = v.kopio();
+	}
+
+	public void kopioi_vaihto(Vaihto v){
+		tyhjenna_viestit();
+		muokattava_vaihto = v.kopio();
+		muokattava_vaihto.setUnid("");
+		muokattava_vaihto.setId("");
+	}
+
+	public void tallenna_vaihto(){
+		tyhjenna_viestit();
+		Vaihto v = muokattava_vaihto;
+		if(tyhja(v.getMista_keha()) || tyhja(v.getMihin_keha())){
+			virhe = "Valitse keh\u00e4, joka vaihdetaan, ja keh\u00e4, joksi se vaihdetaan.";
+			return;
 		}
-		return kuvaus;
+		if(v.getMista_keha().equals(v.getMihin_keha())){
+			virhe = "Keh\u00e4 vaihdettaisiin samaksi keh\u00e4ksi. Valitse eri keh\u00e4.";
+			return;
+		}
+		if(v.getVarit().size() == 0 && tyhja(v.getPalotiiviste())){
+			virhe = "Anna v\u00e4ri tai valitse palotiiviste: muuten keh\u00e4 vaihtuisi kaikilla ovilla.";
+			return;
+		}
+		vaihdot = lataa_vaihdot();
+		Vaihto paallekkainen = etsi_paallekkainen_vaihto(vaihdot, v);
+		if(paallekkainen != null){
+			virhe = "Samoilla ehdoilla on jo vaihto: " + vaihdon_kuvaus(paallekkainen) + ". Muokkaa sit\u00e4.";
+			return;
+		}
+		if(!Kehasaannot.tallenna_vaihto(v)){
+			virhe = "Tallennus ep\u00e4onnistui. Katso palvelimen loki.";
+			return;
+		}
+		vaihdot = lataa_vaihdot();
+		ilmoitus = "Keh\u00e4n vaihto tallennettu: " + vaihdon_kuvaus(v);
+		muokattava_vaihto = new Vaihto();
+	}
+
+	public void poista_vaihto(Vaihto v){
+		tyhjenna_viestit();
+		if(!Kehasaannot.poista_vaihto_kannasta(v)){
+			virhe = "Poisto ep\u00e4onnistui. Katso palvelimen loki.";
+			return;
+		}
+		if(!tyhja(muokattava_vaihto.getUnid()) && muokattava_vaihto.getUnid().equals(v.getUnid())){
+			muokattava_vaihto = new Vaihto();
+		}
+		vaihdot = lataa_vaihdot();
+		ilmoitus = "Keh\u00e4n vaihto poistettu: " + vaihdon_kuvaus(v);
+	}
+
+	private String saannon_kuvaus(Saanto s){
+		return rakenteen_nimi(s.getOvirakenne()) + ", Rak-nro " + s.getRak_nrot_teksti() + ", " + ovimallit_teksti(s) + ", " + valoaukko_teksti(s);
 	}
 
 	// ----- saantolista -----
@@ -1239,14 +1561,7 @@ public class Kehasaannot implements Serializable {
 				if(a.getTaso() != b.getTaso()){
 					return a.getTaso() < b.getTaso() ? -1 : 1;
 				}
-				c = tama.ovimallit_teksti(a).compareToIgnoreCase(tama.ovimallit_teksti(b));
-				if(c != 0){
-					return c;
-				}
-				if(a.getLisaehtojen_lkm() != b.getLisaehtojen_lkm()){
-					return a.getLisaehtojen_lkm() < b.getLisaehtojen_lkm() ? -1 : 1;
-				}
-				return tama.lisaehdot_teksti(a).compareToIgnoreCase(tama.lisaehdot_teksti(b));
+				return tama.ovimallit_teksti(a).compareToIgnoreCase(tama.ovimallit_teksti(b));
 			}
 		});
 		return tulos;
@@ -1394,8 +1709,7 @@ public class Kehasaannot implements Serializable {
 			testitulos = "Anna v\u00e4hint\u00e4\u00e4n ovirakenne ja Rak-nro.";
 			return;
 		}
-		Osuma osuma = etsi(saannot, testi_rakenne, testi_rak_nro, tyhja(testi_ovimalli) ? null : testi_ovimalli, tyhja(testi_valoaukko) ? null : testi_valoaukko,
-				testi_ulkovari, testi_sisavari, "kylla".equals(testi_palotiiviste) ? "Palotiiviste" : "", false);
+		Osuma osuma = etsi(saannot, testi_rakenne, testi_rak_nro, tyhja(testi_ovimalli) ? null : testi_ovimalli, tyhja(testi_valoaukko) ? null : testi_valoaukko, false);
 		if(osuma == null){
 			testitulos = "Ei osumaa. Ovelle k\u00e4ytet\u00e4\u00e4n vanhoja valoaukkokohtaisia ja yleisi\u00e4 s\u00e4\u00e4nt\u00f6j\u00e4.";
 			return;
@@ -1408,9 +1722,19 @@ public class Kehasaannot implements Serializable {
 			taso = "valoaukkokohtainen";
 		}
 		Saanto s = osuma.getSaanto();
+		String palo = "kylla".equals(testi_palotiiviste) ? "Palotiiviste" : "";
 		testitulos = "Osuma, taso: " + taso + ". S\u00e4\u00e4nt\u00f6: " + saannon_kuvaus(s)
-			+ ". Sis\u00e4keh\u00e4: " + kehan_nimi(s.getSisakeha())
-			+ ". Ulkokeh\u00e4: " + kehan_nimi(s.getUlkokeha()) + ".";
+			+ ". Sis\u00e4keh\u00e4: " + testin_keha(s.getSisakeha(), "sisa", testi_sisavari, palo)
+			+ ". Ulkokeh\u00e4: " + testin_keha(s.getUlkokeha(), "ulko", testi_ulkovari, palo) + ".";
+	}
+
+	/** Testihaun keha vaihdon jalkeen, esim. "Lasikeha suora, koivu O13 (vaihdettu: ...muovi O13)". */
+	private String testin_keha(String kehaid, String avain, String vari, String palotiiviste){
+		Vaihto v = etsi_vaihto(vaihdot, kehaid, avain, testi_rakenne, vari, palotiiviste);
+		if(v == null){
+			return kehan_nimi(kehaid);
+		}
+		return kehan_nimi(v.getMihin_keha()) + " (vaihdettu, alkuper\u00e4inen " + kehan_nimi(kehaid) + ")";
 	}
 
 	private static String oven_kentta(Tietokantaolio ovi, String nimi){
@@ -1485,6 +1809,9 @@ public class Kehasaannot implements Serializable {
 		}
 		else{
 			r.lahde = "Ei s\u00e4\u00e4nt\u00f6\u00e4";
+		}
+		if(haku.on_vaihdettu(lasiaukko, kaynti_tai_levikeovi)){
+			r.lahde = r.lahde + " + keh\u00e4n vaihto";
 		}
 		testirivit.add(r);
 	}
