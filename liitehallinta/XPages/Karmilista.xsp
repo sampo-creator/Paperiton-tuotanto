@@ -8,6 +8,7 @@
 		tilaussarjojen ovista (sama sisältö kuin karmitilauksen Kynnykset-välilehdellä)
 		ja samanlaiset karmit (karmityyppi, syvyys, kynnys; pikasalvalliset erikseen) näytetään
 		yhdellä rivillä kappalemäärineen ja mittoineen. Riviä painamalla aukeavat ovirivit.
+		Näkymä-valinnalla (tai Karmilista.xsp?tyyli=mitoittain) jokainen kynnyksen mitta tulee omalle rivilleen.
 		Työntekijä kuittaa rivit tai koko ryhmän
 		valmiiksi. Kuittaus tallentuu Karmilista-dokumenttiin (kuka ja milloin) ja sen voi perua.
 
@@ -22,6 +23,13 @@
 	}
 	sessionScope.km_vaihe = Karmilista.tarkista_vaihe(sessionScope.km_vaihe);
 	viewScope.km_kuitatut = "false";
+	// näkymä: "yhteen" = samanlaiset karmit yhdelle riville, "mitoittain" = jokainen mitta omalle rivilleen
+	if(param.tyyli != null && !"".equals(param.tyyli)){
+		sessionScope.km_tyyli = param.tyyli;
+	}
+	if(!"mitoittain".equals("" + sessionScope.km_tyyli)){
+		sessionScope.km_tyyli = "yhteen";
+	}
 	viewScope.km_hdf = "true";
 	viewScope.km_sarja = "Kaikki";
 	// avataan suoraan kuluva viikko, jos sille on sarjoja
@@ -97,6 +105,15 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 					</xp:comboBox>
 				</div>
 
+				<div class="km-field">
+					<label>Näkymä</label>
+					<xp:comboBox id="tyyli" value="#{sessionScope.km_tyyli}" styleClass="form-control input-lg">
+						<xp:selectItem itemLabel="Samanlaiset karmit yhteen" itemValue="yhteen"></xp:selectItem>
+						<xp:selectItem itemLabel="Jokainen mitta omalle rivilleen" itemValue="mitoittain"></xp:selectItem>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="lista"></xp:eventHandler>
+					</xp:comboBox>
+				</div>
+
 				<div class="km-check">
 					<xp:checkBox id="kuitatut" text="Näytä myös valmiit" value="#{viewScope.km_kuitatut}" checkedValue="true" uncheckedValue="false">
 						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="lista"></xp:eventHandler>
@@ -140,7 +157,7 @@ Karmilista.hae_viikko(viewScope.km_viikko, 'true'.equals('' + viewScope.km_hdf))
 						</tr>
 					</thead>
 					<xp:repeat id="ryhmat" var="g" rows="1000" removeRepeat="true"
-						value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja);}">
+						value="#{javascript:return Karmilista.hae_ryhmat(sessionScope.km_vaihe, 'true'.equals('' + viewScope.km_kuitatut), viewScope.km_sarja, 'mitoittain'.equals('' + sessionScope.km_tyyli));}">
 						<tbody class="#{javascript:'km-grp ' + g.getTunniste()}">
 
 							<!-- Yhteenvetorivi: karmityyppi, syvyys, kynnys, kpl ja mitat -->
