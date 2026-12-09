@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Calendar;
 import java.util.TreeMap;
 import java.util.Vector;
+import java.util.Map;
 
 import lotus.domino.Database;
 import lotus.domino.DateTime;
@@ -35,7 +36,9 @@ import fi.sentatel.notesorm.Tietokantaolio;
  * Kynnykset-välilehdeltä (Liite_karmitilaus_EXCEL). Lista lasketaan aina suoraan
  * valitun tuotantoviikon tilaussarjojen ovista, joten uusi sarjoitus näkyy heti.
  *
- * Rivit ryhmitellään kuten paperilla: karmityyppi + karmisyvyys + kynnys.
+ * Samanlaiset karmit (karmityyppi + karmisyvyys + kynnys, pikasalvalliset erikseen) näytetään
+ * yhdellä rivillä kappalemäärineen ja kynnysten mittoineen; rivin painamalla aukeavat ovirivit.
+ * Ovelle valittu pikasalpa näytetään rivillä.
  * Mukana ovat ovet, joilla on kynnys (ei "Kynnys: EI KYNNYSTÄ") eikä ovi ole sähköpieli
  * (sama rajaus kuin karmitilauksen Kynnykset-välilehdellä).
  *
@@ -89,6 +92,8 @@ public class Karmilista implements Serializable {
 		private double karmisyvyys;
 		private String kynnys = "";
 		private int kynnyksen_mitta;
+		/** Pikasalvan nimi (esim. "DF3000 pikasalpa"), "" jos ovella ei ole pikasalpaa. */
+		private String pikasalpa = "";
 		private int kpl;
 		/** vaihe -> kuittaustieto ("kuittaaja aika"); avain puuttuu = ei kuitattu */
 		private HashMap<String, String> kuittaukset = new HashMap<String, String>();
@@ -105,6 +110,8 @@ public class Karmilista implements Serializable {
 		public String getKynnys() { return kynnys; }
 		public int getKynnyksen_mitta() { return kynnyksen_mitta; }
 		public int getKpl() { return kpl; }
+		public String getPikasalpa() { return pikasalpa; }
+		public boolean isOn_pikasalpa() { return !"".equals(pikasalpa); }
 
 		public boolean onKuitattu(String vaihe) {
 			return kuittaukset.containsKey(vaihe);
@@ -140,6 +147,7 @@ public class Karmilista implements Serializable {
 		private String karmityyppi = "";
 		private double karmisyvyys;
 		private String kynnys = "";
+		private boolean pikasalpa;
 		private List<Rivi> rivit = new Vector<Rivi>();
 
 		public String getAvain() { return avain; }
@@ -147,6 +155,40 @@ public class Karmilista implements Serializable {
 		public String getKarmisyvyys_teksti() { return muotoile(karmisyvyys); }
 		public String getKynnys() { return kynnys; }
 		public List<Rivi> getRivit() { return rivit; }
+		public boolean isPikasalpa() { return pikasalpa; }
+
+		/** Ryhmän tunniste sivun avaa/sulje-toimintoa varten (pelkkiä kirjaimia ja numeroita). */
+		public String getTunniste() {
+			return "km" + Integer.toHexString(avain.hashCode());
+		}
+
+		/** Pikasalpojen nimet ryhmän riveiltä, esim. "DF3000 pikasalpa". */
+		public String getPikasalpa_teksti() {
+			String t = "";
+			for(Rivi r: rivit){
+				if(r.isOn_pikasalpa() && t.indexOf(r.pikasalpa) < 0){
+					t += ("".equals(t) ? "" : ", ") + r.pikasalpa;
+				}
+			}
+			return t;
+		}
+
+		/**
+		 * Kynnysten mitat kappalemäärineen, pisin ensin: ["3 \u00d7 990", "1 \u00d7 970"].
+		 * Valmiiksi kuitatut rivit mukana vain, jos ne näytetään listalla.
+		 */
+		public List<String> getMitat() {
+			TreeMap<Integer, Integer> maarat = new TreeMap<Integer, Integer>(Collections.reverseOrder());
+			for(Rivi r: rivit){
+				Integer n = maarat.get(new Integer(r.kynnyksen_mitta));
+				maarat.put(new Integer(r.kynnyksen_mitta), new Integer((n == null ? 0 : n.intValue()) + r.kpl));
+			}
+			List<String> l = new Vector<String>();
+			for(Map.Entry<Integer, Integer> e: maarat.entrySet()){
+				l.add(e.getValue() + " \u00d7 " + e.getKey());
+			}
+			return l;
+		}
 
 		public int getKpl() {
 			int n = 0;
@@ -354,6 +396,7 @@ public class Karmilista implements Serializable {
 		r.karmisyvyys = luku(ovi.getDokumenttiin_kuulumattomat_kentat().get("karmisyvyys"));
 		r.kynnys = ovi.hae_kynnystieto_kokoonpanolappu(false);
 		r.kynnyksen_mitta = (int) luku(ovi.getDokumentin_kentat().get("kynnyksen_pituus"));
+		r.pikasalpa = pikasalpa(ovi);
 		return r;
 	}
 
@@ -378,7 +421,8 @@ public class Karmilista implements Serializable {
 			if(sarjaid != null && !"".equals(sarjaid) && !"Kaikki".equals(sarjaid) && !sarjaid.equals(r.tilaussarjaid)){
 				continue;
 			}
-			String avain = r.karmityyppi + "|" + muotoile(r.karmisyvyys) + "|" + r.kynnys;
+			//samanlaiset karmit: karmityyppi, syvyys, kynnys ja onko pikasalpaa (pikasalvalliset omaksi rivikseen)
+			String avain = r.karmityyppi + "|" + muotoile(r.karmisyvyys) + "|" + r.kynnys + "|" + r.isOn_pikasalpa();
 			Ryhma g = ryhmat.get(avain);
 			if(g == null){
 				g = new Ryhma();
@@ -386,6 +430,7 @@ public class Karmilista implements Serializable {
 				g.karmityyppi = r.karmityyppi;
 				g.karmisyvyys = r.karmisyvyys;
 				g.kynnys = r.kynnys;
+				g.pikasalpa = r.isOn_pikasalpa();
 				ryhmat.put(avain, g);
 			}
 			g.rivit.add(r);
@@ -628,6 +673,8 @@ public class Karmilista implements Serializable {
 			if(c != 0){ return c; }
 			c = a.kynnys.compareToIgnoreCase(b.kynnys);
 			if(c != 0){ return c; }
+			c = (a.isOn_pikasalpa() ? 1 : 0) - (b.isOn_pikasalpa() ? 1 : 0);
+			if(c != 0){ return c; }
 			c = LUONNOLLINEN.compare(a.tilaussarja, b.tilaussarja);
 			if(c != 0){ return c; }
 			c = a.tilausnumero.compareTo(b.tilausnumero);
@@ -669,6 +716,32 @@ public class Karmilista implements Serializable {
 			}
 			return (x.length() - i) - (y.length() - j);
 		}
+	}
+
+	/**
+	 * Pikasalvan nimi, jos ovelle on valittu pikasalpa, muuten "".
+	 * Tunnistus: DF3000-pikasalvan valintaid:t (sama kuin karmitilauksessa ja levyluettelossa)
+	 * tai lisävarusteen nimessä sana "pikasalpa".
+	 */
+	private static String pikasalpa(Ovi2 ovi) {
+		try {
+			List<Tietokantaolio> lisavarusteet = ovi.getSisalto().get(TIETOKANTALUOKKA.LISAVARUSTE);
+			if(lisavarusteet != null){
+				for(Tietokantaolio lv: lisavarusteet){
+					String nimi = lisakentta(lv, "valinta");
+					if(nimi.toLowerCase().indexOf("pikasalpa") > -1){
+						return nimi;
+					}
+				}
+			}
+			if(Liite_karmitilaus_EXCEL.on_df3000_pikasalpa(ovi)){
+				return "DF3000 pikasalpa";
+			}
+		}
+		catch(Exception e){
+			e.printStackTrace();
+		}
+		return "";
 	}
 
 	static String muotoile(double luku) {
