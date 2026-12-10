@@ -314,24 +314,11 @@ public class Tyolappu implements Serializable {
 					double lukolta = Double.parseDouble(o[2]) * (R - L);
 					double x = sisa ? R - lukolta : L + lukolta;
 					if("luukku".equals(o[0]) && o[5].toLowerCase().contains("primo")){
-						// Primo 31: musta kehys, vaalea uritettu läppä ja musta alakaista, jossa teksti (Sampo: "Edux Ovet Oy")
+						// Primo 31 (Sampon kuva): musta pyöristetty kehys, vaalea alumiiniläppä kolmella uralla,
+						// musta alaosa, jossa vaalea vaakaura ja teksti "EDUX OVET OY". Piirretään 100 x 47,5 -ruudukkoon.
 						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
 						double lh = lw / 2.1;
-						double x0 = x - lw / 2, y0 = y - lh / 2, k = lw * 0.03;
-						double lappa = lh * 0.58;
-						sb.append("<rect x=\"").append(n1(x0)).append("\" y=\"").append(n1(y0)).append("\" width=\"").append(n1(lw)).append("\" height=\"").append(n1(lh))
-							.append("\" rx=\"").append(n1(k * 1.5)).append("\" fill=\"#141414\"/>");
-						sb.append("<rect x=\"").append(n1(x0 + k)).append("\" y=\"").append(n1(y0)).append("\" width=\"").append(n1(lw - 2 * k)).append("\" height=\"").append(n1(lappa))
-							.append("\" fill=\"#eceff1\"/>");
-						for(int u = 1; u <= 3; u++){
-							double uy = y0 + lappa * (0.18 + 0.27 * (u - 1));
-							sb.append("<line x1=\"").append(n1(x0 + k)).append("\" y1=\"").append(n1(uy)).append("\" x2=\"").append(n1(x0 + lw - k)).append("\" y2=\"").append(n1(uy))
-								.append("\" stroke=\"#8a9096\" stroke-width=\"").append(n1(Math.max(lh * 0.012, 0.1))).append("\"/>");
-						}
-						double ty = y0 + lappa + (lh - lappa - k) * 0.68;
-						sb.append("<text x=\"").append(n1(x)).append("\" y=\"").append(n1(ty)).append("\" font-size=\"").append(n1(lh * 0.16))
-							.append("\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-family=\"Arial, Helvetica, sans-serif\" letter-spacing=\"").append(n1(lh * 0.015))
-							.append("\" textLength=\"").append(n1(lw * 0.62)).append("\" lengthAdjust=\"spacingAndGlyphs\">EDUX OVET OY</text>");
+						sb.append(primo31(x - lw / 2, y - lh / 2, lw, lh, sisa ? "s" : "u"));
 					}
 					else if("luukku".equals(o[0])){
 						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
@@ -355,6 +342,37 @@ public class Tyolappu implements Serializable {
 			}
 			sb.append("</svg>");
 			return sb.toString();
+		}
+		/** Primo 31 -kirjeluukku SVG-ryhmänä annettuun laatikkoon. id = gradienttien tunnisteen loppu (sama sivu, kaksi kuvaa). */
+		static String primo31(double x, double y, double w, double h, String id) {
+			String g = "tlp" + id;
+			StringBuilder sb = new StringBuilder();
+			sb.append("<svg x=\"").append(n2(x)).append("\" y=\"").append(n2(y)).append("\" width=\"").append(n2(w)).append("\" height=\"").append(n2(h))
+				.append("\" viewBox=\"0 0 100 47.5\" preserveAspectRatio=\"none\">");
+			sb.append("<defs>")
+				.append("<linearGradient id=\"").append(g).append("k\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2b2b2b\"/><stop offset=\"1\" stop-color=\"#060606\"/></linearGradient>")
+				.append("<linearGradient id=\"").append(g).append("l\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"0.12\" stop-color=\"#f3f4f5\"/><stop offset=\"0.17\" stop-color=\"#c9cdd0\"/><stop offset=\"0.2\" stop-color=\"#f6f7f8\"/><stop offset=\"1\" stop-color=\"#e8eaec\"/></linearGradient>")
+				.append("<linearGradient id=\"").append(g).append("u\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2e2e2e\"/><stop offset=\"0.5\" stop-color=\"#6e6e6e\"/><stop offset=\"1\" stop-color=\"#2e2e2e\"/></linearGradient>")
+				.append("</defs>");
+			// kehys
+			sb.append("<rect x=\"0\" y=\"0.6\" width=\"100\" height=\"46.9\" rx=\"2.6\" fill=\"url(#").append(g).append("k)\"/>");
+			// läppä
+			sb.append("<rect x=\"2.6\" y=\"0\" width=\"94.8\" height=\"28\" rx=\"1\" fill=\"url(#").append(g).append("l)\"/>");
+			double[] urat = { 7.4, 16.1, 23.2 };
+			for(double u : urat){
+				sb.append("<line x1=\"2.6\" y1=\"").append(n2(u)).append("\" x2=\"97.4\" y2=\"").append(n2(u)).append("\" stroke=\"#7d8388\" stroke-width=\"0.45\"/>");
+				sb.append("<line x1=\"2.6\" y1=\"").append(n2(u + 0.5)).append("\" x2=\"97.4\" y2=\"").append(n2(u + 0.5)).append("\" stroke=\"#ffffff\" stroke-width=\"0.35\"/>");
+			}
+			sb.append("<line x1=\"2.6\" y1=\"28\" x2=\"97.4\" y2=\"28\" stroke=\"#000\" stroke-width=\"0.5\"/>");
+			// ala-osan vaakaura ja teksti
+			sb.append("<rect x=\"2.6\" y=\"34.6\" width=\"94.8\" height=\"4.6\" fill=\"url(#").append(g).append("u)\"/>");
+			sb.append("<text x=\"50\" y=\"38.9\" font-size=\"5.4\" text-anchor=\"middle\" fill=\"#ececec\" font-family=\"Arial, Helvetica, sans-serif\" letter-spacing=\"0.9\">EDUX OVET OY</text>");
+			sb.append("<line x1=\"2.6\" y1=\"44\" x2=\"97.4\" y2=\"44\" stroke=\"#2a2a2a\" stroke-width=\"0.4\"/>");
+			sb.append("</svg>");
+			return sb.toString();
+		}
+		private static String n2(double d) {
+			return String.format(java.util.Locale.US, "%.2f", d);
 		}
 		private static String n1(double d) {
 			return String.format(java.util.Locale.US, "%.1f", d);
