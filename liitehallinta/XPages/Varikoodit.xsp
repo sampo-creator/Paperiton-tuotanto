@@ -38,7 +38,9 @@ if(f == null){
 	Varikoodit.tallenna_pinta(viewScope.pinta_vari, null, "");
 }
 else {
-	Varikoodit.tallenna_pinta(viewScope.pinta_vari, f.getServerFile(), f.getClientFileName());
+	// UIFileuploadEx.UploadedFile -> com.ibm.xsp.http.UploadedFile (palvelimen väliaikaistiedosto + alkuperäinen nimi)
+	var u = f.getUploadedFile();
+	Varikoodit.tallenna_pinta(viewScope.pinta_vari, u.getServerFile(), u.getClientFileName());
 }
 viewScope.pinta_tiedosto = null;}]]></xp:this.action>
 					</xp:eventHandler>
