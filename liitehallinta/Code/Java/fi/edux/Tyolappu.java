@@ -191,6 +191,8 @@ public class Tyolappu implements Serializable {
 		String mittakuva = "";
 		/** onko mittakuva tallennettu PDF:nä (avataan Mittakuva.xsp-sivulla) */
 		boolean mittakuva_pdf = false;
+		/** mittakuva SVG:nä (piirretty luonnissa), "" jos ei ole */
+		String mittakuva_svg = "";
 		/** kätisyyskuvan osoite (Image-resurssi), "" jos ei ole */
 		String katisyyskuva = "";
 		/** milloin työlappu on luotu, esim. "7.12.2026 14:05" */
@@ -214,6 +216,8 @@ public class Tyolappu implements Serializable {
 		public boolean isMallikuvallinen() { return !"".equals(mallikuva); }
 		public boolean isMittakuvallinen() { return !"".equals(mittakuva); }
 		public boolean isMittakuva_pdf() { return mittakuva_pdf; }
+		public String getMittakuva_svg() { return mittakuva_svg; }
+		public boolean isMittakuva_svgllinen() { return !"".equals(mittakuva_svg); }
 		/** Mittakuvan PDF:n osoite (Mittakuva.xsp avaa tallennetun PDF:n uuteen välilehteen). */
 		public String getMittakuva_osoite() {
 			try {
@@ -833,6 +837,17 @@ public class Tyolappu implements Serializable {
 		}
 		t.katisyyskuva = doc.getItemValueString("katisyyskuva");
 		t.mittakuva_pdf = doc.hasItem("mittakuvapdf");
+		if(doc.hasItem("mittakuvasvg")){
+			try {
+				byte[] svg = doc.getItemValueCustomDataBytes("mittakuvasvg", "svg");
+				if(svg != null && svg.length > 0){
+					t.mittakuva_svg = new String(svg, "UTF-8");
+				}
+			}
+			catch(Exception e){
+				t.mittakuva_svg = "";
+			}
+		}
 		if(doc.hasItem("mittakuva")){
 			byte[] png = doc.getItemValueCustomDataBytes("mittakuva", "png");
 			if(png != null && png.length > 0){
@@ -844,11 +859,22 @@ public class Tyolappu implements Serializable {
 
 	/** Kirjoittaa oven työlapun TyolappuOvi-dokumenttiin (ei tallenna). */
 	static void kirjoita_ovitiedot(Document doc, Ovitiedot t, byte[] mittakuva_png) throws Exception {
-		kirjoita_ovitiedot(doc, t, mittakuva_png, null);
+		kirjoita_ovitiedot(doc, t, mittakuva_png, null, null);
 	}
 
 	/** Kirjoittaa oven työlapun TyolappuOvi-dokumenttiin (ei tallenna); mittakuva sekä kuvana että PDF:nä. */
 	static void kirjoita_ovitiedot(Document doc, Ovitiedot t, byte[] mittakuva_png, byte[] mittakuva_pdf) throws Exception {
+		kirjoita_ovitiedot(doc, t, mittakuva_png, mittakuva_pdf, null);
+	}
+
+	/** Kuten yllä, lisäksi mittakuva SVG:nä (näytetään suoraan työlappusivulla). */
+	static void kirjoita_ovitiedot(Document doc, Ovitiedot t, byte[] mittakuva_png, byte[] mittakuva_pdf, byte[] mittakuva_svg) throws Exception {
+		if(doc.hasItem("mittakuvasvg")){
+			doc.removeItem("mittakuvasvg");
+		}
+		if(mittakuva_svg != null && mittakuva_svg.length > 0 && mittakuva_svg.length < 60000){
+			doc.replaceItemValueCustomDataBytes("mittakuvasvg", "svg", mittakuva_svg);
+		}
 		Rivi r = t.rivi;
 		doc.replaceItemValue("katisyyskuva", t.katisyyskuva);
 		doc.replaceItemValue("oviid", r.oviid);

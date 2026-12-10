@@ -68,7 +68,7 @@
 .tl-kpl { font-size: 19px; font-weight: 600; color: #4a505c; }
 .tl-model { font-size: 18px; color: #2c3038; }
 .tl-hand { font-size: 18px; font-weight: 700; }
-.tl-handimg { margin-top: 8px; }
+.tl-handimg { display: flex; justify-content: center; padding: 4px 0; border-top: 1px solid #e5e7eb; }
 .tl-handimg img { display: block; max-width: 180px; max-height: 110px; }
 .tl-katsvg { display: block; width: 200px; height: auto; }
 .tl-katsvg .k-karmi { fill: #c9ced6; stroke: #2b2f36; stroke-width: 2; }
@@ -81,6 +81,7 @@
 .tl-colors { display: flex; flex-direction: column; gap: 10px; background: #f4f5f7; border-radius: 10px; padding: 12px; }
 .tl-color { display: flex; gap: 12px; align-items: center; }
 .tl-swatch { width: 64px; height: 64px; border-radius: 8px; border: 1px solid #8a909a; flex: none; }
+a.tl-swatch-puuttuu { display: flex; align-items: center; justify-content: center; text-align: center; border: 2px dashed #b45309; background: #fff6d6; color: #b45309; font-size: 13px; font-weight: 700; line-height: 1.1; text-decoration: none; }
 .tl-color-label { font-size: 13px; color: #5d6470; text-transform: uppercase; letter-spacing: 0.05em; }
 .tl-color-name { display: block; font-size: 19px; font-weight: 700; }
 .tl-color-key { display: block; font-size: 12px; color: #6b717c; }
@@ -116,3 +117,10 @@
 	.tl-side, .tl-left { width: 100%; }
 	.tl-sections { column-count: 1; }
 }
+
+/* Mittakuva SVG:nä (piirretty luonnissa) */
+.tl-drawing-svg { cursor: zoom-in; }
+.tl-drawing-svg svg { display: block; width: 100%; height: auto; max-height: 460px; background: #fff; }
+.tl-drawing-vihje { font-weight: 400; color: #6b7280; text-transform: none; letter-spacing: 0; }
+.tl-drawing-svg.tl-drawing-iso { position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; padding: 16px; background: #fff; cursor: zoom-out; display: flex; flex-direction: column; }
+.tl-drawing-svg.tl-drawing-iso svg { flex: 1; max-height: none; height: 100%; }
