@@ -71,6 +71,10 @@
 .tl-ident-top { display: flex; justify-content: space-between; align-items: baseline; }
 .tl-big-merkki { font-size: 38px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
 .tl-big-merkki-pitka { font-size: 26px; }
+.tl-big-merkki-hpitka { font-size: 21px; line-height: 1.2; }
+.tl-big-merkki-xpitka { font-size: 17px; line-height: 1.25; }
+.tl-big-merkki { overflow-wrap: anywhere; hyphens: auto; }
+.tl-ident-text { overflow: hidden; }
 .tl-kpl { font-size: 19px; font-weight: 600; color: #4a505c; }
 .tl-model { font-size: 18px; color: #2c3038; }
 .tl-hand { font-size: 18px; font-weight: 700; }
