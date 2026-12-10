@@ -31,3 +31,13 @@ työpisteiden järjestyssivulle (‹ Kuormittajan etusivu).
 
 Linkit ovat sivun lähdekoodissa tavallisina `<a href="...">`-riveinä osioittain. Uuden linkin voi
 lisätä kopioimalla rivin ja vaihtamalla sivun nimen ja tekstit.
+
+## Kuormittajan navigaatio
+
+`XPages/Kuormittaja_navi.xsp` on kuormittajan oma yläpalkki tavallisen navbarin tilalle:
+ylärivillä paluu etusivulle ja uloskirjautuminen, alla vaakasuunnassa vieritettävät välilehdet
+(Päiväkuormitus, Työpisteet, Sarjoitus, Työlaput, Viikkokuormitus, Kapasiteetit). Avoinna oleva
+sivu näkyy vihreänä. Käytössä sivulla `Tyopistejarjestys.xsp`. Muille sivuille sen saa
+korvaamalla `<xc:navbar>`-rivin rivillä:
+
+    <xp:include pageName="/Kuormittaja_navi.xsp" id="ko_navi"></xp:include>
