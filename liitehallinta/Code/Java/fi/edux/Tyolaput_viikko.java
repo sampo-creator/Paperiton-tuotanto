@@ -373,7 +373,7 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 			tilaamatta = "";
 		}
 		HashMap<String, List<Tietokantaolio>> lasikoot = null;
-		if(TILAUS_LASI.equals(tilaamatta)){
+		if(TILAUS_LASI.equals(tilaamatta) || TILAUS_KEHA.equals(tilaamatta)){
 			lasikoot = hae_lasikoot();
 		}
 
@@ -847,28 +847,89 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		if(TILAUS_LASI.equals(tyyppi)){
 			return on_ikkunallinen(ovi, lasikoot);
 		}
-		if(TILAUS_KARMI.equals(tyyppi) || TILAUS_KEHA.equals(tyyppi)){
-			return ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.OVILUOKKA.SISAOVI.equals(luokka)
-					|| ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka);
+		if(TILAUS_KEHA.equals(tyyppi)){
+			//keh‰t vain lasillisille paneeli-, ulko- ja sis‰oville
+			return (ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.OVILUOKKA.SISAOVI.equals(luokka)
+					|| ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka)) && on_ikkunallinen(ovi, lasikoot);
+		}
+		//karmitilauksiin eiv‰t tule ovet, joilla ei ole karmia
+		boolean karmiton = "Karmi: EI KARMIA".equals(ovi.hae_karmitieto_kokoonpanolappu());
+		if(TILAUS_KARMI.equals(tyyppi)){
+			return !karmiton && (ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.OVILUOKKA.SISAOVI.equals(luokka)
+					|| ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka));
 		}
 		if(TILAUS_KARMI_POA.equals(tyyppi) || TILAUS_KARMI_JIIRI.equals(tyyppi)){
-			return ENUMS.OVILUOKKA.PARVEKEOVI.equals(luokka);
+			return !karmiton && ENUMS.OVILUOKKA.PARVEKEOVI.equals(luokka);
 		}
 		if(TILAUS_KARMI_VIENTI.equals(tyyppi)){
-			return on_viennin_ovi(ovi);
+			return !karmiton && on_viennin_ovi(ovi);
 		}
-		if(TILAUS_TARVIKE.equals(tyyppi) || TILAUS_KAIHDIN.equals(tyyppi)){
-			return ENUMS.OVILUOKKA.PARVEKEOVI.equals(luokka) || ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka)
-					|| ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.RAKENNE.KERROSTASO_OVI.equals(rakenne);
+		if(TILAUS_POTKUPELTI.equals(tyyppi)){
+			//potkupeltitilaukseen tulevat vain ovet, joiden lis‰varusteissa on potkupelti
+			for(String valinta: lisavarusteet(ovi)){
+				if(valinta.contains("potkupelti")){
+					return true;
+				}
+			}
+			return false;
+		}
+		boolean tarvikeovi = ENUMS.OVILUOKKA.PARVEKEOVI.equals(luokka) || ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka)
+				|| ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.RAKENNE.KERROSTASO_OVI.equals(rakenne);
+		if(TILAUS_TARVIKE.equals(tyyppi)){
+			//sama kuin Liite_tarviketilaus_EXCEL: s‰lekaihdin (ei kytketty) tai ristikko
+			if(!tarvikeovi){
+				return false;
+			}
+			List<String> valinnat = lisavarusteet(ovi);
+			if(valinnat.size() > 0 && !"".equals(lisakentta(ovi, "ristikkovalinta"))){
+				return true;
+			}
+			if(ENUMS.RAKENNE.KYTKETTY.equals(rakenne)){
+				return false;
+			}
+			for(String valinta: valinnat){
+				if(valinta.contains("s\u00e4lekaihdin")){
+					return true;
+				}
+			}
+			return false;
+		}
+		if(TILAUS_KAIHDIN.equals(tyyppi)){
+			//sama kuin Liite_tarviketilaus_CSV: kaihdintuote, ei kytketty
+			if(!tarvikeovi || ENUMS.RAKENNE.KYTKETTY.equals(rakenne)){
+				return false;
+			}
+			for(String valinta: lisavarusteet(ovi)){
+				if(Liite_tarviketilaus_CSV.on_kaihdintuote(valinta)){
+					return true;
+				}
+			}
+			return false;
 		}
 		if(TILAUS_ALUTEC.equals(tyyppi)){
 			return ENUMS.RAKENNE.POA_UA.equals(rakenne) || ENUMS.RAKENNE.POA_SA.equals(rakenne)
 					|| ENUMS.RAKENNE.SAVUNPOISTOLUUKKU.equals(rakenne) || ENUMS.RAKENNE.KYTKETTY.equals(rakenne)
 					|| ENUMS.RAKENNE.KAKSILEHTINEN_POA.equals(rakenne);
 		}
-		//maali, potkupelti: kaikki valitut ovet
+		//maali: kaikki valitut ovet (maalitilauksessa on rivi jokaiselle ovelle)
 		return tilaustyypin_nimi(tyyppi) != null;
 	}
+
+	/** Oven lis‰varusteiden valinnat pienill‰ kirjaimilla (tyhj‰ lista, jos ei ladattu). */
+	private static List<String> lisavarusteet(Ovi2 ovi){
+		List<String> tulos = new Vector<String>();
+		List<Tietokantaolio> varusteet = ovi.getSisalto().get(TIETOKANTALUOKKA.LISAVARUSTE);
+		if(varusteet != null){
+			for(Tietokantaolio v: varusteet){
+				String valinta = lisakentta(v, "valinta");
+				if(!"".equals(valinta)){
+					tulos.add(valinta.toLowerCase());
+				}
+			}
+		}
+		return tulos;
+	}
+
 
 	/** Onko ovessa lasi (sama p‰‰ttely kuin lasitilauksessa). */
 	private static boolean on_ikkunallinen(Ovi2 ovi, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId){
@@ -909,7 +970,7 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		//valitut rivit koko haetusta joukosta (sama joukko kuin tulosteissa), vain tilaukseen kuuluvat
 		List<Ovi2> kasiteltavat = new Vector<Ovi2>();
 		int valittuja = 0;
-		HashMap<String, List<Tietokantaolio>> lasikoot = TILAUS_LASI.equals(tyyppi) ? hae_lasikoot() : null;
+		HashMap<String, List<Tietokantaolio>> lasikoot = (TILAUS_LASI.equals(tyyppi) || TILAUS_KEHA.equals(tyyppi)) ? hae_lasikoot() : null;
 		List<Tietokantaolio> ovet = this.getSisalto().get(TIETOKANTALUOKKA.OVI);
 		if(ovet != null){
 			for(Tietokantaolio olio: ovet){
