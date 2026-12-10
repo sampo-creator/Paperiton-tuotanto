@@ -58,7 +58,7 @@
 			location.href = "Ovihaku.xsp?haku=" + encodeURIComponent(v);
 		}
 		(function () {
-			var m = /[?&]haku=([^&]*)/.exec(location.search);
+			var m = /[?\x26]haku=([^\x26]*)/.exec(location.search);
 			if (m) document.getElementById("ohHaku").value = decodeURIComponent(m[1].replace(/\+/g, " "));
 		})();
 	</script>
