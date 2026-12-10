@@ -274,4 +274,51 @@ return  false;
 			</ul>
 		</div>
 	</div>
+	<!--
+		Navigaatiopalkki on kiintea (navbar-fixed-top). Kun valikko ei mahdu yhdelle riville,
+		palkki kasvaa korkeammaksi kuin howyabean.css:n body { padding-top: 70px }, ja sivun
+		ylaosa jaa palkin alle. Taman takia sivun ylamarginaali lasketaan palkin todellisesta
+		korkeudesta (sivun latautuessa ja ikkunan kokoa muutettaessa). Palkin korkeus on myos
+		CSS-muuttujassa navbar-korkeus sivujen omaa kayttoa varten.
+	-->
+	<xp:scriptBlock id="navbar_korkeus">
+		<xp:this.value><![CDATA[
+(function(){
+	var asetettu = false;
+	function tasaa(){
+		var nb = document.querySelector(".navbar-fixed-top");
+		if(!nb || !document.body){
+			return;
+		}
+		// Puhelimella auki oleva valikko ei siirra sivua
+		var valikko = nb.querySelector(".navbar-collapse");
+		if(valikko && (/(^| )(in|collapsing)( |$)/).test(valikko.className)){
+			return;
+		}
+		var h = nb.offsetHeight;
+		if(document.documentElement.style.setProperty){
+			document.documentElement.style.setProperty("--navbar-korkeus", h + "px");
+		}
+		var tarve = h + 20;
+		var nyt = parseInt(window.getComputedStyle(document.body).paddingTop, 10) || 0;
+		// Kasvatetaan vain, jos palkki ei mahdu. Sivun oma suurempi marginaali jaa voimaan.
+		if(asetettu || nyt < tarve){
+			document.body.style.paddingTop = tarve + "px";
+			asetettu = true;
+		}
+	}
+	if(window.addEventListener){
+		window.addEventListener("load", tasaa);
+		window.addEventListener("resize", tasaa);
+	}
+	if(document.readyState !== "loading"){
+		tasaa();
+	}
+	else{
+		document.addEventListener("DOMContentLoaded", tasaa);
+	}
+	setTimeout(tasaa, 500);
+})();
+]]></xp:this.value>
+	</xp:scriptBlock>
 </xp:view>

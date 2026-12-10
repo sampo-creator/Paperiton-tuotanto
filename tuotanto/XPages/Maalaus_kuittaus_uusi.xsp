@@ -90,7 +90,7 @@
 
 		/* Korkealla näytöllä (esim. tabletti pystyssä) yläpalkki pysyy näkyvissä vieritettäessä */
 		@media (min-height: 1000px) {
-			.mk-yla { position: -webkit-sticky; position: sticky; top: 50px; z-index: 900; }
+			.mk-yla { position: -webkit-sticky; position: sticky; top: 50px; top: var(--navbar-korkeus, 50px); z-index: 900; }
 		}
 		@media (max-width: 767px) {
 			.mk-paa { flex-direction: column; }
