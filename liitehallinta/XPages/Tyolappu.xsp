@@ -167,9 +167,9 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						<xp:button id="kuittaaSarja" styleClass="btn btn-success tl-btn tl-btn-block"
 							rendered="#{javascript:!'Kaikki'.equals(viewScope.tl_sarja) &amp;&amp; Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) > 0}">
 							<xp:this.value><![CDATA[#{javascript:return "Kuittaa koko sarja (" + Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) + " ovea)";}]]></xp:this.value>
-							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" script="return tlTekijaValittu();">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
 								<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_sarja(viewScope.tl_sarja, sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
-								<xp:this.script><![CDATA[return confirm("Kuitataanko sarjan kaikki avoimet ovet valmiiksi?");]]></xp:this.script>
+								<xp:this.script><![CDATA[return tlTekijaValittu() && confirm("Kuitataanko sarjan kaikki avoimet ovet valmiiksi?");]]></xp:this.script>
 							</xp:eventHandler>
 						</xp:button>
 
