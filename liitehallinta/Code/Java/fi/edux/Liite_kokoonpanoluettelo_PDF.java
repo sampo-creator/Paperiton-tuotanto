@@ -815,7 +815,7 @@ public static byte[] mittakuva_svg(Ovi2 ovi, List<Tietokantaolio> ovimallikohtai
 	Piirto3 piirto = new Piirto3(ovi, 135);
 	piirto.piirra_ovi_muotoineen(canvas, ovi, ovimallikohtaiset_lasikoot);
 	try {
-		piirra_varusteet_svg(canvas, piirto, ovi);
+		piirra_varusteet_svg(canvas, piirto, ovi, null);
 	}
 	catch(Throwable e){
 		System.out.println("mittakuva_svg varusteet: " + e);
@@ -830,7 +830,28 @@ public static byte[] mittakuva_svg(Ovi2 ovi, List<Tietokantaolio> ovimallikohtai
  * vakiomitat (korkeus, et‰isyys lukko- tai saranapuolelta, luukun koko). Jos mittaa ei ole kummassakaan, varuste piirret‰‰n
  * likim‰‰r‰iseen paikkaan keskelle ovea eik‰ mittaa kirjoiteta kuvaan.
  */
-private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 ovi){
+/**
+ * Tyolappu.xsp: ovisilm‰, ovikello ja kirjeluukku oven v‰rikuvaan (mallikuva). Rivi per varuste:
+ * tyyppi|korkeus (osuus oven korkeudesta alhaalta)|et‰isyys lukkopuolelta (osuus leveydest‰)|leveys|korkeus (luukku, osuuksina)|valinta.
+ * Sijainnit samoin kuin mittakuvassa.
+ */
+public static List<String> varusteet_kuvaan(Ovi2 ovi){
+	List<String> kuvaan = new Vector<String>();
+	try {
+		piirra_varusteet_svg(null, new Piirto3(ovi, 135), ovi, kuvaan);
+	}
+	catch(Throwable e){
+		System.out.println("varusteet_kuvaan: " + e);
+	}
+	return kuvaan;
+}
+
+private static String osuus(double d){
+	return String.format(java.util.Locale.US, "%.3f", Math.min(Math.max(d, 0), 1));
+}
+
+/** canvas null = vain varusteiden paikat listaan kuvaan (voi olla null). */
+private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 ovi, List<String> kuvaan){
 	List<Tietokantaolio> varusteet = ovi.getSisalto().get(TIETOKANTALUOKKA.LISAVARUSTE);
 	if(varusteet == null || varusteet.isEmpty()){
 		return;
@@ -923,15 +944,30 @@ private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 
 				luukku_mm = 70;
 			}
 			float lw = (float) Math.min(leveys_mm * s, w * 0.9);
-			canvas.varuste_laatikko(x, y, lw, (float) (luukku_mm * s), nimi + mitta + ("".equals(koko) ? "" : ("".equals(mitta) ? koko : "," + koko)));
-		}
-		else if("kello".equals(tyyppi)){
-			canvas.varuste_ympyra(x, y, (float) (30 * s), true, nimi + mitta);
+			if(kuvaan != null){
+				kuvaan.add(tyyppi + "|" + osuus(y_mm / korkeus_mm) + "|" + osuus(lukolta_osuus(x, x0, w, kahva)) + "|" + osuus(lw / w) + "|" + osuus(luukku_mm / korkeus_mm) + "|" + valinta.replace('|', ' ').trim());
+			}
+			if(canvas != null) canvas.varuste_laatikko(x, y, lw, (float) (luukku_mm * s), nimi + mitta + ("".equals(koko) ? "" : ("".equals(mitta) ? koko : "," + koko)));
 		}
 		else {
-			canvas.varuste_ympyra(x, y, (float) (16 * s), false, nimi + mitta);
+			if(kuvaan != null){
+				kuvaan.add(tyyppi + "|" + osuus(y_mm / korkeus_mm) + "|" + osuus(lukolta_osuus(x, x0, w, kahva)) + "|0|0|" + valinta.replace('|', ' ').trim());
+			}
+			if(canvas != null){
+				if("kello".equals(tyyppi)){
+					canvas.varuste_ympyra(x, y, (float) (30 * s), true, nimi + mitta);
+				}
+				else {
+					canvas.varuste_ympyra(x, y, (float) (16 * s), false, nimi + mitta);
+				}
+			}
 		}
 	}
+}
+
+/** Varusteen keskikohdan et‰isyys lukkopuolen reunasta osuutena ovilehden leveydest‰ (kahva tuntematon: vasemmasta reunasta). */
+private static double lukolta_osuus(float x, float x0, float w, float kahva){
+	return kahva > 0 ? (x0 + w - x) / w : (x - x0) / w;
 }
 
 private static double varusteen_mitta(Tietokantaolio v, String kentta){

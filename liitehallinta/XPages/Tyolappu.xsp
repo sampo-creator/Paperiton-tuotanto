@@ -273,27 +273,37 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<div class="tl-hand">
 									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
 								</div>
+								<!-- Ovisilmä, ovikello ja kirjeluukku (esim. "Kirjeluukku Primo 31") piirretään värikuvan päälle, nimet tässä -->
+								<xp:div styleClass="tl-varustenimet" rendered="#{javascript:!''.equals(Tyolappu.getAvattu().getVarustenimet())}">
+									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getVarustenimet()}"></xp:text>
+								</xp:div>
 							</div>
 							<!-- Oven mallikuva värjättynä: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (valkoinen ovi).
 							     Selain värjää kuvan vaaleat harmaat sävyt oven värillä (tlVarjaa, värikoodi luokassa tl-vari-RRGGBB); lasit ja ääriviivat säilyvät.
 							     Sisäpuoli näytetään peilattuna. Jos värikoodia ei ole, näytetään alkuperäinen kuva. -->
 							<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMallikuvallinen()}" styleClass="tl-modelimg">
 								<figure>
+									<span class="tl-mallikehys">
 									<xp:image id="mallikuvaUlko" styleClass="#{javascript:'tl-vari-' + ('' + Tyolappu.getAvattu().getUlkovari_hex()).replace('#', '') + ' tl-pinta-' + Tyolappu.getAvattu().getUlkovari_pinta()}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva ulkopuolelta">
 										<xp:this.attrs>
 											<xp:attr name="onload" value="tlVarjaa(this)"></xp:attr>
 											<xp:attr name="onerror" value="this.parentNode.parentNode.style.display='none'"></xp:attr>
 										</xp:this.attrs>
 									</xp:image>
+									<xp:text escape="false" value="#{javascript:Tyolappu.getAvattu().getVarustekuva(false)}"></xp:text>
+									</span>
 									<figcaption>Ulko</figcaption>
 								</figure>
 								<figure>
+									<span class="tl-mallikehys">
 									<xp:image id="mallikuvaSisa" styleClass="#{javascript:'tl-peilattu tl-vari-' + ('' + Tyolappu.getAvattu().getSisavari_hex()).replace('#', '') + ' tl-pinta-' + Tyolappu.getAvattu().getSisavari_pinta()}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva sisäpuolelta">
 										<xp:this.attrs>
 											<xp:attr name="onload" value="tlVarjaa(this)"></xp:attr>
 											<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
 										</xp:this.attrs>
 									</xp:image>
+									<xp:text escape="false" value="#{javascript:Tyolappu.getAvattu().getVarustekuva(true)}"></xp:text>
+									</span>
 									<figcaption>Sisä</figcaption>
 								</figure>
 							</xp:panel>
