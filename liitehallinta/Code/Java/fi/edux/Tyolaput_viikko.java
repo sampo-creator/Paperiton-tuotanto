@@ -1,17 +1,25 @@
 package fi.edux;
 
 import java.util.ArrayList;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.Vector;
 
 import javax.faces.context.FacesContext;
+
+import lotus.domino.Database;
+import lotus.domino.DateTime;
+import lotus.domino.Document;
+import lotus.domino.DocumentCollection;
 
 import testipackage.ENUMS;
 import testipackage.Ovi2;
@@ -23,6 +31,7 @@ import fi.customer.notesorm.TietokantaluokatPronet;
 import fi.customer.notesorm.TietokantaluokatTuotannon_ohjaus;
 import fi.customer.notesorm.TietokantaluokatVarastohallinta;
 import fi.customer.notesorm.Tietokantaoliovalinta.TIETOKANTALUOKKA;
+import fi.sentatel.notesorm.Basics;
 import fi.sentatel.notesorm.Dokumentin_kentta;
 import fi.sentatel.notesorm.TietokantaKasittely;
 import fi.sentatel.notesorm.TietokantaKasittelyHelper;
@@ -72,6 +81,15 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 	/** Suodatuksen tulos; null = laskettava uudelleen. */
 	private List<Tietokantaolio> suodatetut_ovet;
 	private double suodatettu_kplsumma;
+
+	/** Tilausmerkinnät: avain "oviid|tyyppi" -> "Nimi 10.12.2026 12:00" (vain tilatut). */
+	private HashMap<String,String> tilausmerkinnat = new HashMap<String,String>();
+	/** Merkintädokumenttien UNID:t: avain "oviid|tyyppi" -> UNID (myös perutut). */
+	private HashMap<String,String> merkintadokumentit = new HashMap<String,String>();
+	/** Vihreä ilmoitus sivulla (esim. "Lasi merkitty tilatuksi 12 riville"). */
+	private String ilmoitus = "";
+	/** Punainen virheilmoitus tilausmerkinnöistä (näkyy ovilistan yläpuolella). */
+	private String merkintavirhe = "";
 
 	public Tyolaput_viikko() {
 		super();
@@ -304,6 +322,9 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		this.getSisalto().put(TIETOKANTALUOKKA.OVI, naytettavat);
 		this.suodatetut_ovet = null;
 		this.setNaytettavat_ovet(null);
+		this.ilmoitus = "";
+		this.merkintavirhe = "";
+		lataa_tilausmerkinnat(naytettavat);
 	}
 
 	/** Lajittelu: tilaussarjan nimi, sen sisällä vanha tilausnumerolajittelu. */
@@ -346,6 +367,15 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		String oviluokka = merkkijono(viewScope.get("tlv_oviluokka"));
 		String markkina = merkkijono(viewScope.get("tlv_markkina"));
 		String haku = merkkijono(viewScope.get("tlv_haku")).toLowerCase();
+		//"Tilaamatta"-suodatin: vain rivit, jotka kuuluvat tilaukseen eikä niitä ole merkitty tilatuiksi
+		String tilaamatta = merkkijono(viewScope.get("tlv_tilaamatta"));
+		if(tilaustyypin_nimi(tilaamatta) == null){
+			tilaamatta = "";
+		}
+		HashMap<String, List<Tietokantaolio>> lasikoot = null;
+		if(TILAUS_LASI.equals(tilaamatta)){
+			lasikoot = hae_lasikoot();
+		}
 
 		List<Tietokantaolio> tulos = new Vector<Tietokantaolio>();
 		double kpl = 0;
@@ -368,6 +398,10 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 					if(teksti.indexOf(haku) < 0){
 						continue;
 					}
+				}
+				if(!"".equals(tilaamatta)
+						&& (onTilattu(ovi, tilaamatta) || !kuuluu_tilaukseen((Ovi2) ovi, tilaamatta, lasikoot))){
+					continue;
 				}
 				tulos.add(ovi);
 				kpl += ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
@@ -570,16 +604,7 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 				if(!"Kyll\u00e4".equals(kentta(ovi, "valittu"))){
 					continue;
 				}
-				boolean ikkunallinen = false;
-				List<Tietokantaolio> lasikoot = lasikootByOvimalliId.get(ovi.getDokumentin_kentat().get("ovimalli").getStringValue());
-				if(lasikoot != null && lasikoot.size() > 0
-						&& lasikoot.get(0).getDokumentin_kentat().get("kpl").getDoubleValue() > 0){
-					ikkunallinen = true;
-				}
-				if(!ikkunallinen && (on_poikkeava_valoaukko(ovi, "kayntiovi") || on_poikkeava_valoaukko(ovi, "levikeovi"))){
-					ikkunallinen = true;
-				}
-				if(ikkunallinen){
+				if(on_ikkunallinen(ovi, lasikootByOvimalliId)){
 					ikkunalliset_ovet.add(ovi);
 				}
 			}
@@ -662,6 +687,404 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		catch(Exception e){
 			e.printStackTrace();
 		}
+	}
+
+	// ------------------------------------------------------------------
+	// Viikon tilaukset (nimi viikosta, rivit sarjoittain: Viikkotilaus)
+	// ------------------------------------------------------------------
+
+	/**
+	 * Ajaa yliluokan tulosteen viikkotilauksena: tiedoston nimi "..._vko51_2026", Tilaussarja "Vk51",
+	 * Toimitusviikko = tuotantoviikko - 1 ja rivit tilaussarjoittain. Kun listalla ei ole viikkoa
+	 * (haku tilausnumerolla tai "Ei lukittua viikkoa"), tuloste on sama kuin ennen.
+	 */
+	private boolean aloita_viikkotilaus(){
+		if("".equals(this.haettu_viikko) || "".equals(this.haettu_vuosi)){
+			Viikkotilaus.poista();
+			return false;
+		}
+		Viikkotilaus.aseta(this.haettu_viikko, this.haettu_vuosi);
+		return true;
+	}
+
+	public void karmitilaus_EXCEL_edux() {
+		try { aloita_viikkotilaus(); super.karmitilaus_EXCEL_edux(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void karmitilaus_EXCEL_edux_poa() {
+		try { aloita_viikkotilaus(); super.karmitilaus_EXCEL_edux_poa(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void karmitilaus_EXCEL_jiiri_poa() {
+		try { aloita_viikkotilaus(); super.karmitilaus_EXCEL_jiiri_poa(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void karmitilaus_EXCEL_vienti() {
+		try { aloita_viikkotilaus(); super.karmitilaus_EXCEL_vienti(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void maalitilaus_EXCEL() {
+		try { aloita_viikkotilaus(); super.maalitilaus_EXCEL(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void maalitilauskooste() {
+		try { aloita_viikkotilaus(); super.maalitilauskooste(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void potkupeltitilaus_EXCEL() {
+		try { aloita_viikkotilaus(); super.potkupeltitilaus_EXCEL(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void tarviketilausEXCEL_parvekeovet() {
+		try { aloita_viikkotilaus(); super.tarviketilausEXCEL_parvekeovet(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void tarviketilausCSV_parvekeovet() {
+		try { aloita_viikkotilaus(); super.tarviketilausCSV_parvekeovet(); } finally { Viikkotilaus.poista(); }
+	}
+
+	public void ALUTEC_siirtotiedosto() {
+		try { aloita_viikkotilaus(); super.ALUTEC_siirtotiedosto(); } finally { Viikkotilaus.poista(); }
+	}
+
+	// ------------------------------------------------------------------
+	// Tilausmerkinnät: "tavarat tilattu" riveittäin
+	// ------------------------------------------------------------------
+
+	/** Merkintädokumenttien Form. Dokumentit ovat tässä tietokannassa (kuten Karmilistan kuittaukset). */
+	private static final String MERKINTA_FORM = "Tilausmerkinta";
+
+	public static final String TILAUS_LASI = "lasi";
+	public static final String TILAUS_KARMI = "karmi";
+	public static final String TILAUS_KARMI_POA = "karmi_poa";
+	public static final String TILAUS_KARMI_JIIRI = "karmi_jiiri";
+	public static final String TILAUS_KARMI_VIENTI = "karmi_vienti";
+	public static final String TILAUS_KEHA = "keha";
+	public static final String TILAUS_MAALI = "maali";
+	public static final String TILAUS_POTKUPELTI = "potkupelti";
+	public static final String TILAUS_TARVIKE = "tarvike";
+	public static final String TILAUS_KAIHDIN = "kaihdin";
+	public static final String TILAUS_ALUTEC = "alutec";
+
+	/**
+	 * Tilaustyypit: tunnus (tallentuu dokumenttiin, älä vaihda) ja sivulla näkyvä nimi.
+	 * Järjestys = järjestys sivun valikossa ja rivin merkinnöissä.
+	 */
+	private static final String[][] TILAUSTYYPIT = {
+		{ TILAUS_LASI, "Lasi" },
+		{ TILAUS_KARMI, "Karmi" },
+		{ TILAUS_KARMI_POA, "Karmi POA" },
+		{ TILAUS_KARMI_JIIRI, "Karmi POA Jiiri" },
+		{ TILAUS_KARMI_VIENTI, "Karmi vienti" },
+		{ TILAUS_KEHA, "Kehä" },
+		{ TILAUS_MAALI, "Maali" },
+		{ TILAUS_POTKUPELTI, "Potkupelti" },
+		{ TILAUS_TARVIKE, "Tarvike" },
+		{ TILAUS_KAIHDIN, "Kaihdin" },
+		{ TILAUS_ALUTEC, "Alutec" }
+	};
+
+	/** Valikkoon: "Lasi|lasi", ... */
+	public List<String> getTilaustyyppivalinnat(){
+		List<String> lista = new Vector<String>();
+		for(String[] t: TILAUSTYYPIT){
+			lista.add(t[1] + "|" + t[0]);
+		}
+		return lista;
+	}
+
+	/** Tilaustyypin nimi tunnuksesta, null jos tuntematon. */
+	public static String tilaustyypin_nimi(String tyyppi){
+		for(String[] t: TILAUSTYYPIT){
+			if(t[0].equals(tyyppi)){
+				return t[1];
+			}
+		}
+		return null;
+	}
+
+	public String getIlmoitus(){
+		return ilmoitus;
+	}
+
+	public String getMerkintavirhe(){
+		return merkintavirhe;
+	}
+
+	public void setIlmoitus(String ilmoitus){
+		this.ilmoitus = ilmoitus == null ? "" : ilmoitus;
+	}
+
+	public boolean onTilattu(Tietokantaolio ovi, String tyyppi){
+		return tilausmerkinnat.containsKey(ovi.getFormID() + "|" + tyyppi);
+	}
+
+	/**
+	 * Rivin tilausmerkinnät HTML:nä (sivulla escape=false): yksi merkki per tilattu tilaus,
+	 * työkaluvihjeenä kuka merkitsi ja milloin. Tyhjä, jos mitään ei ole tilattu.
+	 */
+	public String tilausmerkinnat_html(Tietokantaolio ovi){
+		StringBuilder sb = new StringBuilder();
+		for(String[] t: TILAUSTYYPIT){
+			String kuka = tilausmerkinnat.get(ovi.getFormID() + "|" + t[0]);
+			if(kuka != null){
+				sb.append("<span class=\"tl-tilattu\" title=\"")
+					.append(html(t[1] + " tilattu: " + kuka)).append("\">")
+					.append("\u2713 ").append(html(t[1])).append("</span>");
+			}
+		}
+		return sb.toString();
+	}
+
+	/**
+	 * Kuuluuko ovi tilaukseen: sama ovijoukko kuin tilauspainikkeen tulosteessa
+	 * (Liitehallinta_uusi / lasitilaus_EXCEL_uusi / kehatilaus_EXCEL_uusi).
+	 * @param lasikoot ovimallikohtaiset lasikoot (vain lasille, hae_lasikoot())
+	 */
+	public static boolean kuuluu_tilaukseen(Ovi2 ovi, String tyyppi, HashMap<String, List<Tietokantaolio>> lasikoot){
+		ENUMS.OVILUOKKA luokka = ovi.getOviluokka();
+		ENUMS.RAKENNE rakenne = ovi.getRakenne();
+		if(TILAUS_LASI.equals(tyyppi)){
+			return on_ikkunallinen(ovi, lasikoot);
+		}
+		if(TILAUS_KARMI.equals(tyyppi) || TILAUS_KEHA.equals(tyyppi)){
+			return ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.OVILUOKKA.SISAOVI.equals(luokka)
+					|| ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka);
+		}
+		if(TILAUS_KARMI_POA.equals(tyyppi) || TILAUS_KARMI_JIIRI.equals(tyyppi)){
+			return ENUMS.OVILUOKKA.PARVEKEOVI.equals(luokka);
+		}
+		if(TILAUS_KARMI_VIENTI.equals(tyyppi)){
+			return on_viennin_ovi(ovi);
+		}
+		if(TILAUS_TARVIKE.equals(tyyppi) || TILAUS_KAIHDIN.equals(tyyppi)){
+			return ENUMS.OVILUOKKA.PARVEKEOVI.equals(luokka) || ENUMS.OVILUOKKA.PANEELIOVI.equals(luokka)
+					|| ENUMS.OVILUOKKA.ULKO_OVI.equals(luokka) || ENUMS.RAKENNE.KERROSTASO_OVI.equals(rakenne);
+		}
+		if(TILAUS_ALUTEC.equals(tyyppi)){
+			return ENUMS.RAKENNE.POA_UA.equals(rakenne) || ENUMS.RAKENNE.POA_SA.equals(rakenne)
+					|| ENUMS.RAKENNE.SAVUNPOISTOLUUKKU.equals(rakenne) || ENUMS.RAKENNE.KYTKETTY.equals(rakenne)
+					|| ENUMS.RAKENNE.KAKSILEHTINEN_POA.equals(rakenne);
+		}
+		//maali, potkupelti: kaikki valitut ovet
+		return tilaustyypin_nimi(tyyppi) != null;
+	}
+
+	/** Onko ovessa lasi (sama päättely kuin lasitilauksessa). */
+	private static boolean on_ikkunallinen(Ovi2 ovi, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId){
+		if(lasikootByOvimalliId != null){
+			List<Tietokantaolio> lasikoot = lasikootByOvimalliId.get(ovi.getDokumentin_kentat().get("ovimalli").getStringValue());
+			if(lasikoot != null && lasikoot.size() > 0
+					&& lasikoot.get(0).getDokumentin_kentat().get("kpl").getDoubleValue() > 0){
+				return true;
+			}
+		}
+		return "Kyllä".equals(lisakentta(ovi, "custom_valoaukko_kayntiovi"))
+				|| "Kyllä".equals(lisakentta(ovi, "custom_valoaukko_levikeovi"));
+	}
+
+	private static HashMap<String, List<Tietokantaolio>> hae_lasikoot(){
+		return TietokantaKasittelyHelper.muodosta_listasta_map_valitulla_kenttanimella(
+				Asetushallinta.hae_kaikki_ovimallikohtaiset_lasikoot(), "ovimalli");
+	}
+
+	/** Merkitsee valituille riveille, että tilauksen tavarat on tilattu. */
+	public void merkitse_tilatuksi(String tyyppi, String kayttaja){
+		tallenna_tilausmerkinnat(tyyppi, true, kayttaja);
+	}
+
+	/** Poistaa valituilta riveiltä tilauksen merkinnän (esim. väärin merkitty). */
+	public void poista_tilausmerkinta(String tyyppi, String kayttaja){
+		tallenna_tilausmerkinnat(tyyppi, false, kayttaja);
+	}
+
+	private void tallenna_tilausmerkinnat(String tyyppi, boolean tilattu, String kayttaja){
+		this.ilmoitus = "";
+		this.merkintavirhe = "";
+		String nimi = tilaustyypin_nimi(tyyppi);
+		if(nimi == null){
+			this.merkintavirhe = ("Valitse tilaus, jonka merkintä tehdään.");
+			return;
+		}
+		//valitut rivit koko haetusta joukosta (sama joukko kuin tulosteissa), vain tilaukseen kuuluvat
+		List<Ovi2> kasiteltavat = new Vector<Ovi2>();
+		int valittuja = 0;
+		HashMap<String, List<Tietokantaolio>> lasikoot = TILAUS_LASI.equals(tyyppi) ? hae_lasikoot() : null;
+		List<Tietokantaolio> ovet = this.getSisalto().get(TIETOKANTALUOKKA.OVI);
+		if(ovet != null){
+			for(Tietokantaolio olio: ovet){
+				if(!"Kyllä".equals(kentta(olio, "valittu"))){
+					continue;
+				}
+				++valittuja;
+				Ovi2 ovi = (Ovi2) olio;
+				if(kuuluu_tilaukseen(ovi, tyyppi, lasikoot) && onTilattu(ovi, tyyppi) != tilattu){
+					kasiteltavat.add(ovi);
+				}
+			}
+		}
+		if(valittuja == 0){
+			this.merkintavirhe = ("Valitse ensin rivit, joille merkintä tehdään.");
+			return;
+		}
+		if(kasiteltavat.size() == 0){
+			this.ilmoitus = tilattu
+					? nimi + ": valituilla riveillä on jo merkintä tai ne eivät kuulu tähän tilaukseen."
+					: nimi + ": valituilla riveillä ei ole merkintää.";
+			return;
+		}
+
+		String kuka = kayttaja == null ? "" : kayttaja.trim();
+		DateTime dt = null;
+		int tallennettu = 0;
+		try {
+			Database db = new Basics().getDatabase();
+			Date nyt = new Date();
+			String aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(nyt);
+			dt = db.getParent().createDateTime(nyt);
+			for(Ovi2 ovi: kasiteltavat){
+				String avain = ovi.getFormID() + "|" + tyyppi;
+				Document doc = null;
+				try {
+					String unid = merkintadokumentit.get(avain);
+					if(unid != null){
+						try {
+							doc = db.getDocumentByUNID(unid);
+						}
+						catch(Exception e){
+							doc = null;	//poistettu välillä
+						}
+					}
+					if(doc == null){
+						if(!tilattu){
+							tilausmerkinnat.remove(avain);
+							continue;
+						}
+						doc = db.createDocument();
+						doc.replaceItemValue("Form", MERKINTA_FORM);
+						doc.replaceItemValue("avain", avain);
+						doc.replaceItemValue("oviid", ovi.getFormID());
+						doc.replaceItemValue("tyyppi", tyyppi);
+					}
+					doc.replaceItemValue("tyyppinimi", nimi);
+					doc.replaceItemValue("tilaussarjaid", kentta(ovi, "tilaussarjaid"));
+					doc.replaceItemValue("tilaussarja", lisakentta(ovi, "tilaussarja"));
+					doc.replaceItemValue("tilausnumero", tilausnumero_ja_rivi(ovi));
+					doc.replaceItemValue("tuotantoviikko", getHaun_otsikko());
+					if(tilattu){
+						doc.replaceItemValue("tilattu", "Kyllä");
+						doc.replaceItemValue("tilaaja", kuka);
+						doc.replaceItemValue("tilausaika", dt);
+						doc.replaceItemValue("tilausaika_teksti", aika);
+					}
+					else{
+						doc.replaceItemValue("tilattu", "");
+						doc.replaceItemValue("peruttu", (kuka + " " + aika).trim());
+					}
+					doc.save(true, false);
+					merkintadokumentit.put(avain, doc.getUniversalID());
+					if(tilattu){
+						tilausmerkinnat.put(avain, (kuka + " " + aika).trim());
+					}
+					else{
+						tilausmerkinnat.remove(avain);
+					}
+					++tallennettu;
+				}
+				finally {
+					kierrata(doc);
+				}
+			}
+			this.ilmoitus = nimi + (tilattu ? " merkitty tilatuksi " : ": merkintä poistettu ")
+					+ tallennettu + " riville."
+					+ (valittuja > kasiteltavat.size() ? " (" + (valittuja - kasiteltavat.size())
+							+ " valittua riviä ohitettiin: jo merkitty tai ei kuulu tähän tilaukseen.)" : "");
+		}
+		catch(Exception e){
+			e.printStackTrace();
+			this.merkintavirhe = ("Tilausmerkinnän tallennus epäonnistui (" + tallennettu + " riviä tallennettu): " + e);
+		}
+		finally {
+			kierrata(dt);
+		}
+		//"Tilaamatta"-suodatin piilottaa juuri merkityt rivit: valinnat pois, jotta piiloon jääneitä
+		//valittuja rivejä ei mene huomaamatta seuraaviin tulosteisiin (sama periaate kuin suodata())
+		Object tilaamatta = FacesContext.getCurrentInstance().getViewRoot().getViewMap().get("tlv_tilaamatta");
+		if(tilaamatta != null && !"".equals(tilaamatta.toString())){
+			tyhjenna_valinnat();
+		}
+		this.suodatetut_ovet = null;
+	}
+
+	/** Lukee haettujen ovien sarjojen tilausmerkinnät (db.search tilaussarjojen id:illä, ei näkymää). */
+	private void lataa_tilausmerkinnat(List<Tietokantaolio> ovet){
+		tilausmerkinnat = new HashMap<String,String>();
+		merkintadokumentit = new HashMap<String,String>();
+		HashSet<String> sarjaidt = new HashSet<String>();
+		for(Tietokantaolio ovi: ovet){
+			String id = kentta(ovi, "tilaussarjaid");
+			if(!"".equals(id)){
+				sarjaidt.add(id.replace("\"", ""));
+			}
+		}
+		if(sarjaidt.size() == 0){
+			return;
+		}
+		DocumentCollection dc = null;
+		try {
+			Database db = new Basics().getDatabase();
+			StringBuilder kaava = new StringBuilder("Form = \"" + MERKINTA_FORM + "\" & @IsMember(tilaussarjaid; ");
+			boolean eka = true;
+			for(String id: sarjaidt){
+				if(!eka){
+					kaava.append(":");
+				}
+				kaava.append("\"").append(id).append("\"");
+				eka = false;
+			}
+			kaava.append(")");
+			dc = db.search(kaava.toString(), null, 0);
+			Document doc = dc.getFirstDocument();
+			while(doc != null){
+				Document seuraava = dc.getNextDocument(doc);
+				try {
+					String avain = doc.getItemValueString("oviid") + "|" + doc.getItemValueString("tyyppi");
+					merkintadokumentit.put(avain, doc.getUniversalID());
+					if("Kyllä".equals(doc.getItemValueString("tilattu"))){
+						tilausmerkinnat.put(avain, (doc.getItemValueString("tilaaja") + " " + doc.getItemValueString("tilausaika_teksti")).trim());
+					}
+				}
+				finally {
+					kierrata(doc);
+				}
+				doc = seuraava;
+			}
+		}
+		catch(Exception e){
+			e.printStackTrace();
+			this.setVirheviesti("Tilausmerkintöjen luku epäonnistui: " + e);
+		}
+		finally {
+			kierrata(dc);
+		}
+	}
+
+	private static void kierrata(lotus.domino.Base olio){
+		if(olio != null){
+			try {
+				olio.recycle();
+			}
+			catch(Exception e){
+				// ei merkitystä
+			}
+		}
+	}
+
+	private static String html(String s){
+		if(s == null){
+			return "";
+		}
+		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
 	}
 
 	// ------------------------------------------------------------------
@@ -869,4 +1292,4 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		
 		return sarjoitetut_ovet;
 	}
-}
+}

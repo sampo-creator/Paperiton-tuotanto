@@ -63,6 +63,26 @@
 
 .tl-pager { padding: 6px 15px; background: #fff; }
 
+/* Tilausmerkinnät: ✓-nappi tilauspainikkeen vieressä, merkintäpalkki ja rivin "Tilattu"-merkit */
+.tl-tilaus { display: inline-flex; }
+.tl-tilaus .tl-merkitse { padding-left: 7px; padding-right: 7px; color: #2e7d32; font-weight: 700; }
+.tl-tilaus .tl-merkitse:hover { background: #e8f5e9; }
+.tl-hint { text-transform: none; letter-spacing: 0; font-weight: normal; color: #999; margin-left: 6px; }
+.tl-merkinnat {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+	padding: 8px 15px; border-bottom: 1px solid #e5e5e5; background: #fff;
+}
+.tl-merkinnat-otsikko { font-size: 12px; font-weight: 600; color: #555; }
+.tl-merkinnat-valinta { width: auto; min-width: 170px; }
+.tl-ilmoitus { color: #2e7d32; font-weight: 600; font-size: 13px; }
+.tl-merkintavirhe { color: #c0392b; font-weight: 600; font-size: 13px; }
+.tl-c-tilattu { min-width: 90px; }
+.tl-tilattu {
+	display: inline-block; padding: 1px 7px; margin: 1px 4px 1px 0;
+	border-radius: 10px; font-size: 12px; white-space: nowrap;
+	background: #e8f5e9; border: 1px solid #81c784; color: #1b5e20; font-weight: 600;
+}
+
 @media (max-width: 900px) {
 	.tl-field { min-width: 100%; }
 	.tl-right, .tl-count { margin-left: 0; }

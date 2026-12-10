@@ -32,6 +32,10 @@ sessionScope.remove("Tyolaput_viikko");}]]></xp:this.beforePageLoad>
 	viewScope.tlv_markkina = "Kaikki";
 	viewScope.tlv_haku = "";
 	viewScope.tlv_polku = facesContext.getExternalContext().getRequestContextPath();
+	viewScope.tlv_tilaamatta = "";
+	viewScope.tlv_tilaustyyppi = "";
+	// tilausmerkintöihin tallentuva nimi
+	viewScope.tlv_kayttaja = @Name("[CN]", session.getEffectiveUserName());
 	}]]></xp:this.afterPageLoad>
 
 	<xp:this.resources>
@@ -69,6 +73,7 @@ sessionScope.remove("Tyolaput_viikko");}]]></xp:this.beforePageLoad>
 	viewScope.tlv_oviluokka = "Kaikki";
 	viewScope.tlv_markkina = "Kaikki";
 	viewScope.tlv_haku = "";
+	viewScope.tlv_tilaamatta = "";
 	Tyolaput_viikko.setVirheviesti("");
 	Tyolaput_viikko.haku_viikkovalinnalla(viewScope.tlv_viikko);
 }
@@ -116,80 +121,168 @@ catch(e){
 			<div class="panel-body tl-toolbar">
 
 				<div class="tl-group">
-					<div class="tl-group-title">Tilaukset toimittajille</div>
+					<div class="tl-group-title">Tilaukset toimittajille <span class="tl-hint">&#x2713; = merkitse valitut rivit tilatuiksi</span></div>
 					<div class="tl-buttons">
-						<xp:button value="Lasitilaus" id="bLasi" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.lasitilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Karmitilaus (ulko- ja sisäovet)" id="bKarmi" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Karmitilaus (POA)" id="bKarmiPoa" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux_poa(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Karmitilaus (POA Jiiri)" id="bKarmiJiiri" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_jiiri_poa(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Karmitilaus (viennin ovet)" id="bKarmiVienti" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_vienti(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Kehätilaus" id="bKeha" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kehatilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Maalitilaus" id="bMaali" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.maalitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Lasitilaus" id="bLasi" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.lasitilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mLasi" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Lasi tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("lasi", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Lasi tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Karmitilaus (ulko- ja sisäovet)" id="bKarmi" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mKarmi" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("karmi", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Karmi tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Karmitilaus (POA)" id="bKarmiPoa" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux_poa(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mKarmiPoa" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi POA tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("karmi_poa", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Karmi POA tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Karmitilaus (POA Jiiri)" id="bKarmiJiiri" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_jiiri_poa(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mKarmiJiiri" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi POA Jiiri tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("karmi_jiiri", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Karmi POA Jiiri tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Karmitilaus (viennin ovet)" id="bKarmiVienti" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_vienti(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mKarmiVienti" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi vienti tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("karmi_vienti", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Karmi vienti tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Kehätilaus" id="bKeha" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kehatilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mKeha" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Kehä tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("keha", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Kehä tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Maalitilaus" id="bMaali" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.maalitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mMaali" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Maali tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("maali", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Maali tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
 						<xp:button value="Maalitilauskooste" id="bMaaliKooste" styleClass="btn btn-primary btn-sm">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
 								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.maalitilauskooste(); } catch(e){ print(e); }}]]></xp:this.action>
 								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
 							</xp:eventHandler>
 						</xp:button>
-						<xp:button value="Potkupeltitilaus" id="bPotku" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.potkupeltitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Tarviketilaus" id="bTarvike" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausEXCEL_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Kaihdintilaus (CSV)" id="bKaihdin" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausCSV_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
-						<xp:button value="Siirtotiedosto ALUTEC" id="bAlutec" styleClass="btn btn-primary btn-sm">
-							<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-								<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.ALUTEC_siirtotiedosto(); } catch(e){ print(e); }}]]></xp:this.action>
-								<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
-							</xp:eventHandler>
-						</xp:button>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Potkupeltitilaus" id="bPotku" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.potkupeltitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mPotku" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Potkupelti tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("potkupelti", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Potkupelti tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Tarviketilaus" id="bTarvike" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausEXCEL_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mTarvike" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Tarvike tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("tarvike", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Tarvike tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Kaihdintilaus (CSV)" id="bKaihdin" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausCSV_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mKaihdin" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Kaihdin tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("kaihdin", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Kaihdin tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+						<div class="btn-group tl-tilaus" role="group">
+							<xp:button value="Siirtotiedosto ALUTEC" id="bAlutec" styleClass="btn btn-primary btn-sm">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.ALUTEC_siirtotiedosto(); } catch(e){ print(e); }}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+							<xp:button value="&#x2713;" id="mAlutec" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Alutec tilattu">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+									<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi("alutec", viewScope.tlv_kayttaja);}]]></xp:this.action>
+									<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Merkit\u00e4\u00e4nk\u00f6 valituille riveille: Alutec tilattu?");]]></xp:this.script>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
 					</div>
 				</div>
 
@@ -367,6 +460,18 @@ Tyolaput_viikko.suodata();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:comboBox>
 				</div>
+				<div class="tl-field tl-field-narrow">
+					<label>Tilaamatta</label>
+					<xp:comboBox id="fTilaamatta" value="#{viewScope.tlv_tilaamatta}" styleClass="form-control" title="Näytä vain rivit, joiden tilausta ei ole vielä merkitty tilatuksi">
+						<xp:selectItem itemLabel="Kaikki rivit" itemValue=""></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:return Tyolaput_viikko.getTilaustyyppivalinnat();}]]></xp:this.value>
+						</xp:selectItems>
+						<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="ovilista">
+							<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.suodata();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:comboBox>
+				</div>
 				<div class="tl-field tl-field-search">
 					<label>Haku (tilausnumero, merkki, ovimalli, väri, rakenne)</label>
 					<xp:inputText id="fHaku" value="#{viewScope.tlv_haku}" styleClass="form-control">
@@ -401,6 +506,31 @@ Tyolaput_viikko.suodata();}]]></xp:this.action>
 				</div>
 			</div>
 
+			<!-- Tilausmerkinnät: valituille riveille "tavarat tilattu" (myös tilauspainikkeiden vieressä olevilla ✓-napeilla) -->
+			<div class="tl-merkinnat">
+				<span class="tl-merkinnat-otsikko">Tilausmerkint&#228; valituille:</span>
+				<xp:comboBox id="mTyyppi" value="#{viewScope.tlv_tilaustyyppi}" styleClass="form-control input-sm tl-merkinnat-valinta">
+					<xp:selectItem itemLabel="&#8212; valitse tilaus &#8212;" itemValue=""></xp:selectItem>
+					<xp:selectItems>
+						<xp:this.value><![CDATA[#{javascript:return Tyolaput_viikko.getTilaustyyppivalinnat();}]]></xp:this.value>
+					</xp:selectItems>
+				</xp:comboBox>
+				<xp:button value="&#x2713; Merkitse tilatuksi" id="mMerkitse" styleClass="btn btn-success btn-sm">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+						<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.merkitse_tilatuksi(viewScope.tlv_tilaustyyppi, viewScope.tlv_kayttaja);}]]></xp:this.action>
+						<xp:this.script><![CDATA[XSP.allowSubmit();]]></xp:this.script>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Poista merkint&#228;" id="mPoista" styleClass="btn btn-default btn-sm">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+						<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.poista_tilausmerkinta(viewScope.tlv_tilaustyyppi, viewScope.tlv_kayttaja);}]]></xp:this.action>
+						<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Poistetaanko valituilta riveilt\u00e4 tilausmerkint\u00e4?");]]></xp:this.script>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:text escape="true" id="merkintaIlmoitus" styleClass="tl-ilmoitus" value="#{javascript:return Tyolaput_viikko.getIlmoitus();}"></xp:text>
+				<xp:text escape="true" id="merkintaVirhe" styleClass="tl-merkintavirhe" value="#{javascript:return Tyolaput_viikko.getMerkintavirhe();}"></xp:text>
+			</div>
+
 			<!-- Taulukko -->
 			<div class="tl-table-wrap">
 				<table class="table table-condensed table-hover tl-table">
@@ -419,6 +549,7 @@ Tyolaput_viikko.suodata();}]]></xp:this.action>
 							<th>Ovimitat</th>
 							<th>Karmisyv.</th>
 							<th>Lasiaukkosäännöt</th>
+							<th>Tilattu</th>
 							<th></th>
 						</tr>
 					</thead>
@@ -450,6 +581,9 @@ Tyolaput_viikko.suodata();}]]></xp:this.action>
 										<xp:this.value><![CDATA[#{javascript:return viewScope.tlv_polku + "/levikkeen_lasitus.xsp?TID=" + Tyolaput_viikko.teksti(ovi, "tilausid") + "&OID=" + ovi.getFormID() + "&type=levike";}]]></xp:this.value>
 										<xp:this.styleClass><![CDATA[#{javascript:return Tyolaput_viikko.on_poikkeava_valoaukko(ovi, "levikeovi") ? "tl-rule tl-rule-on" : "tl-rule";}]]></xp:this.styleClass>
 									</xp:link>
+								</td>
+								<td class="tl-c-tilattu">
+									<xp:text escape="false" value="#{javascript:Tyolaput_viikko.tilausmerkinnat_html(ovi)}"></xp:text>
 								</td>
 								<td class="tl-nowrap">
 									<xp:button value="Kokoonpanoluettelo" id="bRivi" styleClass="btn btn-default btn-xs">

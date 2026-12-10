@@ -74,7 +74,7 @@ public class Liite_potkupeltitilaus_EXCEL {
 
 			String toimitusviikko = "";
 			if (ovet.size() > 0) {
-				toimitusviikko = ovet.get(0).hae_tuotantoviikko();
+				toimitusviikko = Viikkotilaus.toimitusviikko(ovet.get(0).hae_tuotantoviikko());
 			}
 
 			// ESITIEDOT
@@ -138,7 +138,11 @@ public class Liite_potkupeltitilaus_EXCEL {
 			}
 			row = sheet1.createRow(++rowCount);
 		
-			HashMap<String, Yhteenvetorivi> yhteenvetomap = new HashMap<String, Yhteenvetorivi>();
+			//Viikon tilaus (Viikkotilaus): ovet sarjoittain ja rivit samassa järjestyksessä, sarjan nimi otsikkorivinä
+			boolean viikkotilaus = Viikkotilaus.voimassa();
+			Viikkotilaus.lajittele_sarjoittain(ovet);
+			HashMap<String, Yhteenvetorivi> yhteenvetomap = viikkotilaus ? new java.util.LinkedHashMap<String, Yhteenvetorivi>() : new HashMap<String, Yhteenvetorivi>();
+			HashMap<String, String> sarjaByTiiviste = new HashMap<String, String>();
 			for(Ovi2 ovi: ovet){
 
 				for(Tietokantaolio lisavaruste: ovi.getSisalto().get(TIETOKANTALUOKKA.LISAVARUSTE)){
@@ -147,6 +151,10 @@ public class Liite_potkupeltitilaus_EXCEL {
 					List<Yhteenvetorivi> yhteenvedot = Liite_potkupeltitilaus_EXCEL.tayta_yhteenvedot(ovi, valinta_lcase, lisavaruste);
 					for(Yhteenvetorivi yvr: yhteenvedot){
 						String tiiviste = yvr.getTilausnumero() + yvr.getMateriaali() + yvr.getLeveys() + yvr.getKorkeus();
+						if(viikkotilaus){
+							tiiviste = Viikkotilaus.sarja(ovi) + "|" + tiiviste;
+							sarjaByTiiviste.put(tiiviste, Viikkotilaus.sarja(ovi));
+						}
 						Yhteenvetorivi yvr_paivitetty = yhteenvetomap.get(tiiviste);
 						if(yvr_paivitetty == null){
 							yvr_paivitetty = yvr;
@@ -162,8 +170,21 @@ public class Liite_potkupeltitilaus_EXCEL {
 				
 			}
 			
+			CellStyle sarjaotsikko = viikkotilaus ? Viikkotilaus.otsikkotyyli(sheet1) : null;
+			String edellinen_sarja = null;
 			for(String tiiviste: yhteenvetomap.keySet()){
 				Yhteenvetorivi yvr_paivitetty = yhteenvetomap.get(tiiviste);
+				if(viikkotilaus){
+					String sarja = sarjaByTiiviste.get(tiiviste);
+					if(sarja != null && !sarja.equals(edellinen_sarja)){
+						if(edellinen_sarja != null){
+							row = sheet1.createRow(++rowCount);
+						}
+						Viikkotilaus.kirjoita_otsikko(row, sarja, sarjaotsikko);
+						row = sheet1.createRow(++rowCount);
+						edellinen_sarja = sarja;
+					}
+				}
 				Liite_potkupeltitilaus_EXCEL.tayta_rivi(row, sarakkeet, yvr_paivitetty);
 				row = sheet1.createRow(++rowCount);
 			}

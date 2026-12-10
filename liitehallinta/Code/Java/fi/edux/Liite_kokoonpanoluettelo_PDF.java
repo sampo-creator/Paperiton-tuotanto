@@ -861,6 +861,10 @@ public static String mallikuvan_nimi(Ovi2 ovi){
 
 public static String hae_tilaussarja(List<Ovi2> tilatut_ovet) {
 
+	//Viikon tilaus Tyolaput_viikko-sivulta: "Vk51" (Viikkotilaus)
+	if(Viikkotilaus.voimassa()){
+		return Viikkotilaus.tilauksen_nimi(tilatut_ovet);
+	}
 	//M‰‰ritet‰‰n tilaussarja
 	String tilaussarja = "null";
 	for(int i = 0; i < tilatut_ovet.size(); ++i){
@@ -873,6 +877,10 @@ public static String hae_tilaussarja(List<Ovi2> tilatut_ovet) {
 }
 public static String hae_tilaussarja_tiivis(List<Ovi2> tilatut_ovet) {
 
+	//Viikon tilaus Tyolaput_viikko-sivulta: tiedoston nimeen "vko51_2026" (Viikkotilaus)
+	if(Viikkotilaus.voimassa()){
+		return Viikkotilaus.tiedostonimi();
+	}
 	//M‰‰ritet‰‰n tilaussarja
 	String tilaussarja = "null";
 	for(int i = 0; i < tilatut_ovet.size(); ++i){

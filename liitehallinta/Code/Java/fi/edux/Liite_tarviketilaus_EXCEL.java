@@ -109,7 +109,23 @@ public class Liite_tarviketilaus_EXCEL {
 			}
 			row = sheet1.createRow(++rowCount);
 		
+			//Viikon tilaus (Viikkotilaus): ovet sarjoittain, sarjan nimi otsikkorivinä
+			Viikkotilaus.lajittele_sarjoittain(kaihtimelliset_ovet);
+			Viikkotilaus.lajittele_sarjoittain(ristikolliset_ovet);
+			CellStyle sarjaotsikko = Viikkotilaus.voimassa() ? Viikkotilaus.otsikkotyyli(sheet1) : null;
+			String edellinen_sarja = null;
 			for(Ovi2 ovi: kaihtimelliset_ovet){
+				if(sarjaotsikko != null){
+					String sarja = Viikkotilaus.sarja(ovi);
+					if(!sarja.equals(edellinen_sarja)){
+						if(edellinen_sarja != null){
+							row = sheet1.createRow(++rowCount);
+						}
+						Viikkotilaus.kirjoita_otsikko(row, sarja, sarjaotsikko);
+						row = sheet1.createRow(++rowCount);
+						edellinen_sarja = sarja;
+					}
+				}
 				double ovilehden_leveys = ovi.getDokumentin_kentat().get("ovilehden_leveys").getDoubleValue();
 				double ovilehden_leveys_levike = ovi.getDokumentin_kentat().get("ovilehden_leveys_levikeovi").getDoubleValue() - ovi.getDokumentin_kentat().get("lisalimitys").getDoubleValue();
 				if(
@@ -157,7 +173,19 @@ public class Liite_tarviketilaus_EXCEL {
 			}
 			row = sheet2.createRow(++rowCount);
 		
+			edellinen_sarja = null;
 			for(Ovi2 ovi: ristikolliset_ovet){
+				if(sarjaotsikko != null){
+					String sarja = Viikkotilaus.sarja(ovi);
+					if(!sarja.equals(edellinen_sarja)){
+						if(edellinen_sarja != null){
+							row = sheet2.createRow(++rowCount);
+						}
+						Viikkotilaus.kirjoita_otsikko(row, sarja, sarjaotsikko);
+						row = sheet2.createRow(++rowCount);
+						edellinen_sarja = sarja;
+					}
+				}
 				double ovilehden_leveys = ovi.getDokumentin_kentat().get("ovilehden_leveys").getDoubleValue();
 				double ovilehden_leveys_levike = ovi.getDokumentin_kentat().get("ovilehden_leveys_levikeovi").getDoubleValue() - ovi.getDokumentin_kentat().get("lisalimitys").getDoubleValue();
 				double lkm = ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
@@ -168,7 +196,7 @@ public class Liite_tarviketilaus_EXCEL {
 					Liite_tarviketilaus_EXCEL.tayta_sarake(row, ristikkosarakkeet, ovi, ovilehden_leveys, lkm);
 					Tietokantaolio levikkeen_lasiaukko = TietokantaKasittely.hae_olio_nakymasta_hakusanalla(ovi.getFormID() + "levike", TIETOKANTALUOKKA.OVIKOHTAISET_VALOAUKKOASETUKSET, TietokantaluokatTuotannon_ohjaus.VIEW_POIKKEAVAT_VALOAUKKOASETUKSET, TietokantaluokatTuotannon_ohjaus.TUOTANNON_OHJAUS);
 					if(levikkeen_lasiaukko != null || OVILUOKKA.PARVEKEOVI.equals(ovi.getOviluokka())){
-						row = sheet1.createRow(++rowCount);
+						row = sheet2.createRow(++rowCount);	//korjattu: oli sheet1 (levikerivi meni Kaihtimet-välilehdelle)
 						Liite_tarviketilaus_EXCEL.tayta_sarake(row, ristikkosarakkeet, ovi, ovilehden_leveys_levike, lkm);
 					}
 				}

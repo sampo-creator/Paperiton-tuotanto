@@ -59,7 +59,7 @@ public class Liite_karmitilaus_EXCEL_vienti {
 
 			String toimitusviikko = "";
 			if(ovet.size() > 0){
-				toimitusviikko = ovet.get(0).hae_tuotantoviikko2();
+				toimitusviikko = Viikkotilaus.toimitusviikko(ovet.get(0).hae_tuotantoviikko2());
 			}
 			
 			String workbookName = "Karmitilaus_EDUX_" + Liite_kokoonpanoluettelo_PDF.hae_tilaussarja_tiivis(ovet);
@@ -108,7 +108,7 @@ public class Liite_karmitilaus_EXCEL_vienti {
 			CellStyle sub_header = wb.createCellStyle();
 			sub_header.setAlignment(HorizontalAlignment.CENTER);
 			//LAJITELLAAN OVET
-			Collections.sort(ovet, OVILAJITTELU);
+			Collections.sort(ovet, Viikkotilaus.<Ovi2>lajittelu(OVILAJITTELU));
 			
 			
 			//Create additional sheets using same sytnax and different sheet name
@@ -174,7 +174,7 @@ public class Liite_karmitilaus_EXCEL_vienti {
 //	        dataCell.setCellStyle(bold_text);
 //	        dataCell.setCellValue("Tuotantoviikko");
 //	        dataCell = row.createCell(1);
-//	        dataCell.setCellValue(ovet.get(0).hae_tuotantoviikko2());
+//	        dataCell.setCellValue(Viikkotilaus.tuotantoviikko(ovet.get(0).hae_tuotantoviikko2()));
 	        
 			row = sheet1.createRow(++rowCount);
 			row = sheet1.createRow(++rowCount);
@@ -186,7 +186,7 @@ public class Liite_karmitilaus_EXCEL_vienti {
 			}
 			
 
-			Collections.sort(karmilliset_ovet, OVILAJITTELU);
+			Collections.sort(karmilliset_ovet, Viikkotilaus.<Ovi2>lajittelu(OVILAJITTELU));
 			Liite_karmitilaus_EXCEL_vienti.tayta_sarakkeet_edux(cs, karmisarakkeet, sub_header, rowCount, dataCell, row, sheet1, karmilliset_ovet);
 	        	        
 //			for(int j = 0 ; j < karmisarakkeet.size() ; j++){
@@ -225,7 +225,7 @@ public class Liite_karmitilaus_EXCEL_vienti {
 
 			row = sheet3.createRow(++rowCount);
 	        dataCell = row.createCell(0);
-	        dataCell.setCellValue("Tuotantoviikko: " + ovet.get(0).hae_tuotantoviikko2());
+	        dataCell.setCellValue("Tuotantoviikko: " + Viikkotilaus.tuotantoviikko(ovet.get(0).hae_tuotantoviikko2()));
 			row = sheet3.createRow(++rowCount);
 			row = sheet3.createRow(++rowCount);
 			
@@ -634,6 +634,9 @@ public class Liite_karmitilaus_EXCEL_vienti {
 
 	public static void tayta_sarakkeet_edux(CellStyle cs, List<SARAKKEET_EDUX> sarakkeet, CellStyle sub_header, int rowCount, Cell dataCell, Row row, Sheet sheet1, Vector<Ovi2> ovet){
 		double edellisen_oven_karmisyvyys = 0;
+		//Viikon tilaus (Viikkotilaus): rivit tilaussarjoittain, sarjan nimi otsikkorivinä
+		String edellinen_sarja = null;
+		CellStyle sarjaotsikko = Viikkotilaus.voimassa() ? Viikkotilaus.otsikkotyyli(sheet1) : null;
 		for(int i = 0; i < ovet.size(); ++i){
 			Ovi2 ovi = ovet.get(i);
 			
@@ -708,8 +711,28 @@ public class Liite_karmitilaus_EXCEL_vienti {
 				}
 			}
 
+			boolean sarja_vaihtui = false;
+			if(sarjaotsikko != null){
+				String sarja = Viikkotilaus.sarja(ovi);
+				if(!sarja.equals(edellinen_sarja)){
+					if(i > 0){
+						//tyhjä rivi ja sarakeotsikot kuten karmisyvyyden vaihtuessa
+						row = sheet1.createRow(++rowCount);
+						row = sheet1.createRow(++rowCount);
+						for(int j = 0 ; j < sarakkeet.size() ; j++){
+					        dataCell = row.createCell(j);
+					        dataCell.setCellValue(sarakkeet.get(j).toString());
+					        dataCell.setCellStyle(sub_header);
+						}
+					}
+					row = sheet1.createRow(++rowCount);
+					Viikkotilaus.kirjoita_otsikko(row, sarja, sarjaotsikko);
+					edellinen_sarja = sarja;
+					sarja_vaihtui = true;
+				}
+			}
 			double karmisyvyyserotus = edellisen_oven_karmisyvyys - ovi.getDokumenttiin_kuulumattomat_kentat().get("karmisyvyys").getDoubleValue();
-			if(i >0 && Math.abs(karmisyvyyserotus) > 0.1){
+			if(!sarja_vaihtui && i >0 && Math.abs(karmisyvyyserotus) > 0.1){
 				row = sheet1.createRow(++rowCount);
 				row = sheet1.createRow(++rowCount);
 				
