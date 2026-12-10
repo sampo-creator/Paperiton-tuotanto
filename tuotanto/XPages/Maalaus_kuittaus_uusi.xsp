@@ -134,7 +134,7 @@ function mkVirhe(){
 		<div class="mk-yla">
 			<div class="mk-ylarivi">
 				<div class="mk-seg">
-					<xp:div styleClass="#{javascript:return 'ovi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
+					<xp:div id="mk_btn_ovet" styleClass="#{javascript:return 'ovi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
 						Ovet
 						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
@@ -142,7 +142,7 @@ function mkVirhe(){
 sessionScope.mk_tyyppi = "ovi";}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:div>
-					<xp:div styleClass="#{javascript:return 'karmi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
+					<xp:div id="mk_btn_karmit" styleClass="#{javascript:return 'karmi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
 						Karmit
 						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
@@ -153,7 +153,7 @@ sessionScope.mk_tyyppi = "karmi";}]]></xp:this.action>
 				</div>
 
 				<div class="mk-seg">
-					<xp:div>
+					<xp:div id="mk_btn_robotti">
 						<xp:this.styleClass><![CDATA[#{javascript:if("karmi" == viewScope.mk_tyyppi){
 	return "mk-seg-item mk-seg-pois";
 }
@@ -167,7 +167,7 @@ return "0" == viewScope.mk_kone ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></
 }}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:div>
-					<xp:div>
+					<xp:div id="mk_btn_statiikka">
 						<xp:this.styleClass><![CDATA[#{javascript:return ("1" == viewScope.mk_kone || "karmi" == viewScope.mk_tyyppi) ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></xp:this.styleClass>
 						Statiikka
 						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
@@ -186,8 +186,8 @@ sessionScope.mk_kone = "1";}]]></xp:this.action>
 					<xp:eventHandler event="onchange" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 						onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 						<xp:this.action><![CDATA[#{javascript:sessionScope.put(viewScope.tyopisteid + "viivakoodikuittauspvm", viewScope.pvm);
-viewScope.mk_auki = new java.util.HashSet();
-viewScope.mk_lista = mkPaivanSarjat();
+sessionScope.mk_auki = new java.util.HashSet();
+sessionScope.mk_lista = mkPaivanSarjat();
 mkLataaLista();}]]></xp:this.action>
 					</xp:eventHandler>
 				</xp:comboBox>
@@ -209,17 +209,17 @@ mkLataaLista();}]]></xp:this.action>
 						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:var hakusana = viewScope.mk_hakusana;
-viewScope.mk_auki = new java.util.HashSet();
+sessionScope.mk_auki = new java.util.HashSet();
 if(hakusana == null || "".equals(("" + hakusana).trim())){
 	viewScope.mk_haku = null;
-	viewScope.mk_lista = mkPaivanSarjat();
+	sessionScope.mk_lista = mkPaivanSarjat();
 }
 else{
 	viewScope.mk_haku = ("" + hakusana).trim();
-	viewScope.mk_lista = mkHakuSarjat(hakusana);
+	sessionScope.mk_lista = mkHakuSarjat(hakusana);
 	// Yksi osuma avataan suoraan
-	if(viewScope.mk_lista.size() == 1){
-		viewScope.mk_auki.add(viewScope.mk_lista.get(0).get("id"));
+	if(sessionScope.mk_lista.size() == 1){
+		sessionScope.mk_auki.add(sessionScope.mk_lista.get(0).get("id"));
 	}
 }
 mkLataaLista();}]]></xp:this.action>
@@ -233,7 +233,7 @@ mkLataaLista();}]]></xp:this.action>
 						<xp:this.action><![CDATA[#{javascript:if(viewScope.mk_haku == null){
 	viewScope.tyolistat = Toc.hae_tyolista(viewScope.tyopisteid);
 	fi.edux.Tyopistejarjestys.jarjesta(viewScope.tyolistat, viewScope.tyopisteid);
-	viewScope.mk_lista = mkPaivanSarjat();
+	sessionScope.mk_lista = mkPaivanSarjat();
 }
 mkLataaLista();}]]></xp:this.action>
 					</xp:eventHandler>
@@ -274,14 +274,14 @@ return "Työlista " + mkPaiva() + " – " + tyyppi + " – napauta sarjaa nähd�
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:viewScope.mk_haku = null;
 viewScope.mk_hakusana = null;
-viewScope.mk_auki = new java.util.HashSet();
-viewScope.mk_lista = mkPaivanSarjat();
+sessionScope.mk_auki = new java.util.HashSet();
+sessionScope.mk_lista = mkPaivanSarjat();
 mkLataaLista();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:link>
 				</div>
 
-				<xp:repeat id="mk_sarjat" rows="200" var="sarja" value="#{javascript:return viewScope.mk_lista;}" removeRepeat="true">
+				<xp:repeat id="mk_sarjat" rows="200" var="sarja" value="#{javascript:return sessionScope.mk_lista;}" removeRepeat="true">
 					<xp:panel rendered="#{javascript:return '1' == sarja.get('erotin') &amp;&amp; viewScope.mk_haku == null;}">
 						<div class="mk-erotin">Muut sarjat</div>
 					</xp:panel>
@@ -301,7 +301,7 @@ else if(y.valmiit_rivit == y.rivit){
 return luokka;}]]></xp:this.styleClass>
 						<div class="mk-paa">
 							<!-- Napautus avaa / sulkee sarjan -->
-							<xp:div styleClass="mk-avaa">
+							<xp:div id="mk_avaa" styleClass="mk-avaa">
 								<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 									onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 									<xp:this.action><![CDATA[#{javascript:mkAvaaSulje(sarja.get("id"));}]]></xp:this.action>
@@ -448,7 +448,7 @@ return !mkSarjakuittausKaytossa() && y.rivit > 0 && y.valmiit_rivit < y.rivit;}]
 				</xp:repeat>
 
 				<xp:text escape="true" tagName="div" styleClass="mk-tyhja"
-					rendered="#{javascript:return viewScope.mk_lista == null || viewScope.mk_lista.size() == 0;}">
+					rendered="#{javascript:return sessionScope.mk_lista == null || sessionScope.mk_lista.size() == 0;}">
 					<xp:this.value><![CDATA[#{javascript:if(viewScope.mk_haku != null){
 	return "Haulla ei löytynyt sarjoja.";
 }
