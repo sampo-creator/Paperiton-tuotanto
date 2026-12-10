@@ -352,7 +352,7 @@ public class Tyolappu_luonti {
 
 					doc = Tyolappu.hae_tai_luo(db, "ovi|" + rivi.oviid, Tyolappu.FORM_OVI);
 					String vanha_sarja = doc.getItemValueString("tilaussarjaid");
-					Tyolappu.kirjoita_ovitiedot(doc, t, kuvat[0], kuvat[1]);
+					Tyolappu.kirjoita_ovitiedot(doc, t, kuvat[0], kuvat[1], kuvat[2]);
 					doc.save(true, false);
 
 					if(vanha_sarja != null && !"".equals(vanha_sarja) && !vanha_sarja.equals(rivi.tilaussarjaid)){
@@ -621,12 +621,13 @@ public class Tyolappu_luonti {
 		return r;
 	}
 
-	/** Täyttää työlapun tiedot. @return { mittakuva PNG tai null, mittakuva PDF tai null } */
+	/** Täyttää työlapun tiedot. @return { mittakuva PNG tai null, mittakuva PDF tai null, mittakuva SVG tai null } */
 	private static byte[][] tayta_ovitiedot(Ovi2 ovi, Ovitiedot t, List<Tietokantaolio> lasirakenteet_uudet,
 			List<Tietokantaolio> lasirakenteet_vanhat, HashMap<String, List<Tietokantaolio>> lasikoot,
 			HashMap<String, String> varikoodit, boolean tee_mittakuva) {
 		byte[] png = null;
 		byte[] pdf = null;
+		byte[] svg = null;
 		t.rakenne = ovi.getRakenne() == null ? "" : ovi.getRakenne().toString();
 		t.tuotantoviikko = ovi.hae_tuotantoviikko();
 		t.littera = kentta(ovi, "littera");
@@ -658,6 +659,7 @@ public class Tyolappu_luonti {
 			PdfPTable taulukko = (PdfPTable) tulos[0];
 			png = (byte[]) tulos[1];
 			pdf = tulos.length > 2 ? (byte[]) tulos[2] : null;
+			svg = tulos.length > 3 ? (byte[]) tulos[3] : null;
 			if(taulukko != null){
 				lue_taulukko(taulukko, t);
 			}
@@ -675,7 +677,7 @@ public class Tyolappu_luonti {
 				t.osiot.remove(i);
 			}
 		}
-		return new byte[][] { png, pdf };
+		return new byte[][] { png, pdf, svg };
 	}
 
 	/** Värin #RRGGBB-koodi; sama väri haetaan vain kerran luonnin aikana. */

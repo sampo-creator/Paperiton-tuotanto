@@ -308,8 +308,16 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						</div>
 					</div>
 
-					<!-- Mittakuva: sama piirros kuin PDF:ssä (ovilehti, lasiaukot, mitat) -->
-					<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMittakuvallinen()}" styleClass="tl-card tl-drawing">
+					<!-- Mittakuva: sama piirros kuin PDF:ssä (ovilehti, lasiaukot, mitat). Piirretty SVG:ksi jo työlappujen luonnissa
+					     (SvgCanvas, kenttä mittakuvasvg), joten sivu vain näyttää sen. Napautus suurentaa koko näytölle. -->
+					<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMittakuva_svgllinen()}" styleClass="tl-card tl-drawing tl-drawing-svg">
+						<xp:this.attrs>
+							<xp:attr name="onclick" value="this.classList.toggle('tl-drawing-iso')"></xp:attr>
+						</xp:this.attrs>
+						<span class="tl-card-title">Mittakuva <span class="tl-drawing-vihje">(napauta suurentaaksesi)</span></span>
+						<xp:text escape="false" value="#{javascript:Tyolappu.getAvattu().getMittakuva_svg()}"></xp:text>
+					</xp:panel>
+					<xp:panel rendered="#{javascript:!Tyolappu.getAvattu().isMittakuva_svgllinen() &amp;&amp; Tyolappu.getAvattu().isMittakuvallinen()}" styleClass="tl-card tl-drawing">
 						<span class="tl-card-title">Mittakuva</span>
 						<img src="#{javascript:Tyolappu.getAvattu().getMittakuva()}" alt="Oven mittakuva" />
 					</xp:panel>
@@ -347,7 +355,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 					</xp:button>
 					<!-- Mittakuva: luonnissa tallennettu PDF, avautuu uuteen välilehteen (Mittakuva.xsp, ei laskentaa) -->
 					<xp:link id="mittakuva" styleClass="btn btn-default tl-btn tl-btn-big" target="_blank" text="Mittakuva"
-						rendered="#{javascript:Tyolappu.getAvattu().isMittakuva_pdf()}"
+						rendered="#{javascript:Tyolappu.getAvattu().isMittakuva_pdf() &amp;&amp; !Tyolappu.getAvattu().isMittakuva_svgllinen()}"
 						value="#{javascript:Tyolappu.getAvattu().getMittakuva_osoite()}">
 					</xp:link>
 					<xp:link id="pdf" styleClass="btn btn-default tl-btn tl-btn-big" target="_blank" text="Kokoonpanoluettelo (PDF)"

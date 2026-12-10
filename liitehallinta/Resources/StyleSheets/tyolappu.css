@@ -117,3 +117,10 @@ a.tl-swatch-puuttuu { display: flex; align-items: center; justify-content: cente
 	.tl-side, .tl-left { width: 100%; }
 	.tl-sections { column-count: 1; }
 }
+
+/* Mittakuva SVG:nä (piirretty luonnissa) */
+.tl-drawing-svg { cursor: zoom-in; }
+.tl-drawing-svg svg { display: block; width: 100%; height: auto; max-height: 460px; background: #fff; }
+.tl-drawing-vihje { font-weight: 400; color: #6b7280; text-transform: none; letter-spacing: 0; }
+.tl-drawing-svg.tl-drawing-iso { position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; padding: 16px; background: #fff; cursor: zoom-out; display: flex; flex-direction: column; }
+.tl-drawing-svg.tl-drawing-iso svg { flex: 1; max-height: none; height: 100%; }

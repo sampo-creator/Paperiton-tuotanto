@@ -732,6 +732,7 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, boolean tee_mittakuva, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId, boolean tee_mittakuva_pdf){
 	byte[] mittakuva = null;
 	byte[] mittakuva_pdf = null;
+	byte[] mittakuva_svg = null;
 	boolean on_kiintea_levike = Oviluonti.on_kiintea_levike(ovi);
 	Image check_list = null;
 	PdfPTable table = null;
@@ -761,6 +762,12 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 		catch(Throwable e){
 			System.out.println("mittakuva_pdf: " + e);
 		}
+		try {
+			mittakuva_svg = mittakuva_svg(ovi, ovimallikohtaiset_lasikoot);
+		}
+		catch(Throwable e){
+			System.out.println("mittakuva_svg: " + e);
+		}
 	}
 
 	OVILUOKKA oviluokka_rakenteesta = Oviluonti.oviluokka_rakenteen_perusteella(ovi);
@@ -779,7 +786,7 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 	if(ENUMS.OVILUOKKA.ULKO_OVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.ULKO_OVI.equals(oviluokka_rakenteesta)){
 		table = ulko_oven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
 	}
-	return new Object[]{ table, mittakuva, mittakuva_pdf };
+	return new Object[]{ table, mittakuva, mittakuva_pdf, mittakuva_svg };
 }
 
 private static final float MITTAKUVA_LEVEYS = 700f, MITTAKUVA_KORKEUS = 480f;
@@ -797,6 +804,17 @@ public static byte[] mittakuva_pdf(Ovi2 ovi, List<Tietokantaolio> ovimallikohtai
 	new Piirto3(ovi, 135).piirra_ovi_muotoineen(writer.getDirectContent(), ovi, ovimallikohtaiset_lasikoot);
 	pdfdoc.close();
 	return pdf.toByteArray();
+}
+
+/**
+ * Tyolappu.xsp: oven mittakuva (Piirto3) SVG-kuvana UTF-8-tavuina, tai null jos mitään ei piirtynyt.
+ * Piirretään työlappujen luonnissa ja tallennetaan, joten työlappusivu vain näyttää sen.
+ */
+public static byte[] mittakuva_svg(Ovi2 ovi, List<Tietokantaolio> ovimallikohtaiset_lasikoot) throws Exception {
+	SvgCanvas canvas = new SvgCanvas();
+	new Piirto3(ovi, 135).piirra_ovi_muotoineen(canvas, ovi, ovimallikohtaiset_lasikoot);
+	String svg = canvas.getSvg();
+	return svg == null ? null : svg.getBytes("UTF-8");
 }
 
 /**
