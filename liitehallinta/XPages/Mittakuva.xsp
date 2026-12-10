@@ -22,6 +22,9 @@ try {
 		if(pdf == null){
 			teksti = "Mittakuvaa ei ole tallennettu. Luo tabletin työlappu uudelleen Työlaput-sivulla.";
 		}
+		else if(context.getUrlParameter("tiedot") != ""){
+			teksti = "Mittakuvan PDF: " + pdf.length + " tavua, alku: " + new java.lang.String(pdf, 0, java.lang.Math.min(8, pdf.length), "ISO-8859-1");
+		}
 	}
 }
 catch(e){
@@ -39,7 +42,6 @@ try {
 		ulos.setContentType("application/pdf");
 		ulos.setHeader("Content-Disposition", "inline; filename=\"mittakuva.pdf\"");
 		ulos.setHeader("Cache-Control", "no-cache");
-		ulos.setContentLength(pdf.length);
 		var virta = ulos.getOutputStream();
 		virta.write(pdf);
 		virta.flush();
