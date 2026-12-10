@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<!--
+		Kuormittajan oma navigaatio (12/2026). Lisataan kuormittajan sivuille tavallisen navbarin
+		tilalle: <xp:include pageName="/Kuormittaja_navi.xsp" id="ko_navi"></xp:include>
+		Puhelimelle tehty: ylarivilla etusivu ja uloskirjautuminen, alla vaakasuunnassa
+		vieritettavat valilehdet kuormittajan paasivuille. Aktiivinen valilehti merkitaan
+		selaimessa osoitteen perusteella. Ei palvelinkutsuja.
+		(Ei custom controlina, koska GitHubin kautta tuodut custom controlit eivat toimineet.)
+	-->
+
+	<style type="text/css">
+		body { padding-top: 0 !important; margin-top: 0 !important; }
+		.kon { position: sticky; top: 0; z-index: 1000; background: #17221c; color: #fff; font-size: 15px; font-family: inherit; }
+		.kon * { box-sizing: border-box; }
+		.kon a { text-decoration: none; }
+		.kon-yla { display: flex; align-items: center; max-width: 760px; margin: 0 auto; padding: 8px 12px 4px 12px; }
+		.kon-koti { flex: 1; color: #fff !important; font-size: 18px; font-weight: 700; }
+		.kon-koti span { color: #6fcf97; margin-right: 6px; }
+		.kon-ulos { flex: none; color: #c9d4cd !important; font-size: 13px; }
+		.kon-tabit { display: flex; max-width: 760px; margin: 0 auto; padding: 4px 8px 8px 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+		.kon-tabit::-webkit-scrollbar { display: none; }
+		.kon-tab { flex: none; color: #c9d4cd !important; background: #2a3a31; border-radius: 18px; padding: 7px 14px; margin: 0 4px; font-size: 14px; font-weight: 600; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+		.kon-tab.kon-on { background: #6fcf97; color: #17221c !important; }
+	</style>
+
+	<div class="kon">
+		<div class="kon-yla">
+			<a class="kon-koti" href="Kuormittaja.xsp"><span>&#8249;</span>Kuormittaja</a>
+			<a class="kon-ulos" href="./?logout">Kirjaudu ulos</a>
+		</div>
+		<div class="kon-tabit">
+			<a class="kon-tab" href="Paivakuormitus_mobiili.xsp" data-sivu="paivakuormitus_mobiili">Päiväkuormitus</a>
+			<a class="kon-tab" href="Tyopistejarjestys.xsp" data-sivu="tyopistejarjestys">Työpisteet</a>
+			<a class="kon-tab" href="Sarjasuunnittelu.xsp" data-sivu="sarjasuunnittelu">Sarjoitus</a>
+			<a class="kon-tab" href="pikakuittaus_uusi.xsp" data-sivu="pikakuittaus_uusi">Työlaput</a>
+			<a class="kon-tab" href="Kuormitus.xsp" data-sivu="kuormitus">Viikkokuormitus</a>
+			<a class="kon-tab" href="Kapasiteetit.xsp" data-sivu="kapasiteetit">Kapasiteetit</a>
+		</div>
+	</div>
+
+	<xp:scriptBlock id="kon_skripti">
+		<xp:this.value><![CDATA[
+(function(){
+	var polku = window.location.pathname.toLowerCase();
+	var sivu = polku.substring(polku.lastIndexOf("/") + 1).replace(".xsp", "");
+	var tabit = document.querySelectorAll(".kon-tab");
+	for(var i = 0; i < tabit.length; i++){
+		if(tabit[i].getAttribute("data-sivu") == sivu){
+			tabit[i].className += " kon-on";
+			if(tabit[i].scrollIntoView && i > 2){
+				tabit[i].parentNode.scrollLeft = tabit[i].offsetLeft - 20;
+			}
+		}
+	}
+})();
+]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>
