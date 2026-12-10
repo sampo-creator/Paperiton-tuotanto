@@ -313,7 +313,7 @@ public class Tyolappu implements Serializable {
 					double y = B - Double.parseDouble(o[1]) * (B - T);
 					double lukolta = Double.parseDouble(o[2]) * (R - L);
 					double x = sisa ? R - lukolta : L + lukolta;
-					if("luukku".equals(o[0]) && o[5].toLowerCase().contains("primo")){
+					if("luukku".equals(o[0]) && on_primo31(o[5])){
 						// Primo 31 (Sampon kuva): musta pyöristetty kehys, vaalea alumiiniläppä kolmella uralla,
 						// musta alaosa, jossa vaalea vaakaura ja teksti "EDUX OVET OY". Piirretään 100 x 47,5 -ruudukkoon.
 						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
@@ -342,6 +342,11 @@ public class Tyolappu implements Serializable {
 			}
 			sb.append("</svg>");
 			return sb.toString();
+		}
+		/** Primo 31 -luukku: valinnassa "Primo" tai malli 31 (esim. "Abloy 31 Kirjeluukku"). */
+		static boolean on_primo31(String valinta) {
+			String lc = valinta == null ? "" : valinta.toLowerCase();
+			return lc.contains("primo") || lc.matches(".*(^|[^0-9])31([^0-9]|$).*");
 		}
 		/** Primo 31 -kirjeluukku SVG-ryhmänä annettuun laatikkoon. id = gradienttien tunnisteen loppu (sama sivu, kaksi kuvaa). */
 		static String primo31(double x, double y, double w, double h, String id) {
