@@ -80,6 +80,8 @@ public class Tyolappu implements Serializable {
 		String viivakoodi = "";
 		/** vaihe -> kuittaustieto ("kuittaaja aika"); avain puuttuu = ei kuitattu */
 		HashMap<String, String> kuittaukset = new HashMap<String, String>();
+		/** vaihe -> osittainen kuittaus "valmiit\tsyy\tkuittaaja aika"; ovi on yhä avoin */
+		HashMap<String, String> osittaiset = new HashMap<String, String>();
 
 		public String getOviid() { return oviid; }
 		public String getTilaussarjaid() { return tilaussarjaid; }
@@ -150,7 +152,30 @@ public class Tyolappu implements Serializable {
 		}
 
 		public String riviluokka(String vaihe) {
-			return onKuitattu(vaihe) ? "tl-row tl-row-done" : "tl-row";
+			return onKuitattu(vaihe) ? "tl-row tl-row-done" : (onOsittain(vaihe) ? "tl-row tl-row-osittain" : "tl-row");
+		}
+
+		/** Onko osa ovista kuitattu valmiiksi (syy kirjattu), mutta rivi yhä kesken. */
+		public boolean onOsittain(String vaihe) {
+			return !onKuitattu(vaihe) && osittaiset.containsKey(vaihe);
+		}
+
+		/** Osittain valmiiden määrä, 0 jos ei osittaista kuittausta. */
+		public int osittain_valmiita(String vaihe) {
+			String t = osittaiset.get(vaihe);
+			return t == null ? 0 : luvuksi(t.split("\t", -1)[0]);
+		}
+
+		/** "3 / 5 valmiina. Syy: lasi rikki (Sampo 10.12.2026 14:20)" tai "". */
+		public String osittaistieto(String vaihe) {
+			String t = osittaiset.get(vaihe);
+			if(t == null || onKuitattu(vaihe)){
+				return "";
+			}
+			String[] o = t.split("\t", -1);
+			String syy = o.length > 1 ? o[1] : "";
+			String kuka = o.length > 2 ? o[2] : "";
+			return luvuksi(o[0]) + " / " + kpl + " valmiina. Syy: " + syy + ("".equals(kuka) ? "" : " (" + kuka + ")");
 		}
 	}
 
@@ -598,6 +623,42 @@ public class Tyolappu implements Serializable {
 		}
 	}
 
+	/**
+	 * Osittainen kuittaus avatulle ovelle: valmiit kpl ja syy, miksi loput jäivät kesken.
+	 * Rivi pysyy avoimena jonossa. Jos valmiita on yhtä monta kuin kpl, rivi kuitataan kokonaan.
+	 * @return true, jos tallennus onnistui
+	 */
+	public boolean kuittaa_osittain_avattu(String vaihe, String kayttaja, Object valmiit, String syy) {
+		virheviesti = "";
+		if(avattu == null || avattu.rivi == null){
+			return false;
+		}
+		int n;
+		try {
+			n = (int) Math.round(Double.parseDouble(String.valueOf(valmiit).trim().replace(',', '.')));
+		}
+		catch(Exception e){
+			virheviesti = "Valitse, montako ovea on valmiina.";
+			return false;
+		}
+		Rivi rivi = avattu.rivi;
+		if(n < 0 || (rivi.kpl > 0 && n > rivi.kpl)){
+			virheviesti = "Valmiiden määrän pitää olla 0 - " + rivi.kpl + ".";
+			return false;
+		}
+		List<Rivi> yksi = new Vector<Rivi>();
+		yksi.add(rivi);
+		if(rivi.kpl > 0 && n == rivi.kpl){
+			return tallenna_kuittaukset(rivi.tilaussarjaid, yksi, tarkista_vaihe(vaihe), true, kayttaja) > 0;
+		}
+		String s = syy == null ? "" : siisti(syy).trim();
+		if("".equals(s)){
+			virheviesti = "Kirjoita syy, miksi osa ovista jäi kesken.";
+			return false;
+		}
+		return tallenna(rivi.tilaussarjaid, yksi, tarkista_vaihe(vaihe), OSITTAIN, kayttaja, n + "\t" + s.replace('\t', ' ')) > 0;
+	}
+
 	public void kuittaa(Rivi rivi, String vaihe, String kayttaja) {
 		if(rivi == null){
 			return;
@@ -624,7 +685,8 @@ public class Tyolappu implements Serializable {
 		String v = tarkista_vaihe(vaihe);
 		List<Rivi> avoimet = new Vector<Rivi>();
 		for(Rivi r: rivit){
-			if(sarjaid.equals(r.tilaussarjaid) && !r.onKuitattu(v)){
+			// osittain kuitatut jätetään kesken: niiden puuttuvat ovet kuitataan erikseen
+			if(sarjaid.equals(r.tilaussarjaid) && !r.onKuitattu(v) && !r.onOsittain(v)){
 				avoimet.add(r);
 			}
 		}
@@ -640,8 +702,19 @@ public class Tyolappu implements Serializable {
 	 * tallennus ei onnistu ja yritetään uudelleen, joten kenenkään kuittaus ei katoa.
 	 */
 	private int tallenna_kuittaukset(String sarjaid, List<Rivi> kasiteltavat, String vaihe, boolean kuitattu, String kayttaja) {
+		return tallenna(sarjaid, kasiteltavat, vaihe, kuitattu ? KUITTAA : PERU, kayttaja, null);
+	}
+
+	private static final int KUITTAA = 1, PERU = 2, OSITTAIN = 3;
+
+	/** @param osittain OSITTAIN-toiminnolle "valmiit\tsyy" */
+	private int tallenna(String sarjaid, List<Rivi> kasiteltavat, String vaihe, int toiminto, String kayttaja, String osittain) {
 		virheviesti = "";
-		String nimi = siisti(kayttaja);
+		String nimi = siisti(kayttaja).trim();
+		if("".equals(nimi)){
+			virheviesti = "Valitse ensin tekijä (oma nimesi) painikkeesta \"Valitse tekijä\".";
+			return 0;
+		}
 		String aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
 		String avain = "kuittaus|" + sarjaid + "|" + vaihe;
 		Throwable virhe = null;
@@ -651,14 +724,26 @@ public class Tyolappu implements Serializable {
 				Database db = new Basics().getDatabase();
 				doc = hae_tai_luo(db, avain, FORM_KUITTAUS);
 				LinkedHashMap<String, String> kuitatut = lue_kuittaukset(doc);
+				LinkedHashMap<String, String> osittaiset = lue_kuittaukset(doc, "osittaiset");
 				for(Rivi r: kasiteltavat){
-					if(kuitattu){
+					if(toiminto == KUITTAA){
 						kuitatut.put(r.oviid, (nimi + " " + aika).trim());
+						osittaiset.remove(r.oviid);
+					}
+					else if(toiminto == OSITTAIN){
+						kuitatut.remove(r.oviid);
+						osittaiset.put(r.oviid, osittain + "\t" + (nimi + " " + aika).trim());
 					}
 					else {
 						kuitatut.remove(r.oviid);
+						osittaiset.remove(r.oviid);
 					}
 				}
+				Vector<String> osittaislista = new Vector<String>();
+				for(java.util.Map.Entry<String, String> e: osittaiset.entrySet()){
+					osittaislista.add(e.getKey() + "\t" + e.getValue());
+				}
+				kirjoita_lista(doc, "osittaiset", osittaislista);
 				Vector<String> rivilista = new Vector<String>();
 				for(java.util.Map.Entry<String, String> e: kuitatut.entrySet()){
 					rivilista.add(e.getKey() + "\t" + e.getValue());
@@ -668,7 +753,7 @@ public class Tyolappu implements Serializable {
 				kirjoita_lista(doc, "rivit", rivilista);
 				doc.replaceItemValue("muokattu", nimi + " " + aika);
 				if(doc.save(false, false)){
-					merkitse_kuittaukset(sarjaid, vaihe, kuitatut);
+					merkitse_kuittaukset(sarjaid, vaihe, kuitatut, osittaiset);
 					return kasiteltavat.size();
 				}
 			}
@@ -687,8 +772,13 @@ public class Tyolappu implements Serializable {
 	}
 
 	private static LinkedHashMap<String, String> lue_kuittaukset(Document doc) throws Exception {
+		return lue_kuittaukset(doc, "rivit");
+	}
+
+	/** Lukee kentän rivit "oviid\tloput" järjestyksessä. */
+	private static LinkedHashMap<String, String> lue_kuittaukset(Document doc, String kentta) throws Exception {
 		LinkedHashMap<String, String> kuitatut = new LinkedHashMap<String, String>();
-		for(String rivi: lue_lista(doc, "rivit")){
+		for(String rivi: lue_lista(doc, kentta)){
 			int i = rivi.indexOf('\t');
 			if(i > 0){
 				kuitatut.put(rivi.substring(0, i), rivi.substring(i + 1));
@@ -704,19 +794,34 @@ public class Tyolappu implements Serializable {
 			return;
 		}
 		try {
-			merkitse_kuittaukset(sarjaid, vaihe, lue_kuittaukset(doc));
+			merkitse_kuittaukset(sarjaid, vaihe, lue_kuittaukset(doc), lue_kuittaukset(doc, "osittaiset"));
 		}
 		finally {
 			kierrata(doc);
 		}
 	}
 
-	private void merkitse_kuittaukset(String sarjaid, String vaihe, HashMap<String, String> kuitatut) {
+	private void merkitse_kuittaukset(String sarjaid, String vaihe, HashMap<String, String> kuitatut, HashMap<String, String> osittaiset) {
 		for(Rivi r: rivit){
 			merkitse(r, sarjaid, vaihe, kuitatut);
+			merkitse_osittain(r, sarjaid, vaihe, osittaiset);
 		}
 		if(avattu != null && avattu.rivi != null){
 			merkitse(avattu.rivi, sarjaid, vaihe, kuitatut);
+			merkitse_osittain(avattu.rivi, sarjaid, vaihe, osittaiset);
+		}
+	}
+
+	private static void merkitse_osittain(Rivi r, String sarjaid, String vaihe, HashMap<String, String> osittaiset) {
+		if(!sarjaid.equals(r.tilaussarjaid)){
+			return;
+		}
+		String tieto = osittaiset.get(r.oviid);
+		if(tieto == null){
+			r.osittaiset.remove(vaihe);
+		}
+		else {
+			r.osittaiset.put(vaihe, tieto);
 		}
 	}
 
@@ -731,6 +836,68 @@ public class Tyolappu implements Serializable {
 		else {
 			r.kuittaukset.put(vaihe, tieto);
 		}
+	}
+
+	// ------------------------------------------------------------------
+	// Tekijä (työntekijä): tabletilla on työpistekohtainen tai yhteinen tunnus, joten kuittaaja valitaan listasta
+	// ------------------------------------------------------------------
+
+	/** Työntekijät ovat tuotannonohjauksen tietokannassa (Form "Tyontekija", kentät etunimi, sukunimi). */
+	public static final String TYONTEKIJAKANTA = "edux/tuotanto.nsf";
+	private static List<String> tyontekijat_muisti = null;
+	private static long tyontekijat_haettu = 0;
+
+	/**
+	 * Työntekijöiden nimet "Etunimi Sukunimi" aakkosjärjestyksessä, 10 min välimuisti kaikille käyttäjille.
+	 * @param s sessionAsSigner (tabletin tunnuksella ei välttämättä ole lukuoikeutta työntekijätietoihin)
+	 */
+	public static synchronized List<String> tyontekijat(lotus.domino.Session s) {
+		long nyt = System.currentTimeMillis();
+		if(tyontekijat_muisti != null && nyt - tyontekijat_haettu < 10 * 60 * 1000L){
+			return tyontekijat_muisti;
+		}
+		List<String> nimet = new Vector<String>();
+		Database db = null;
+		lotus.domino.DocumentCollection dc = null;
+		try {
+			db = s.getDatabase("", TYONTEKIJAKANTA);
+			if(db != null && db.isOpen()){
+				dc = db.search("Form = \"Tyontekija\"");
+				Document d = dc.getFirstDocument();
+				while(d != null){
+					String nimi = (d.getItemValueString("etunimi") + " " + d.getItemValueString("sukunimi")).trim().replaceAll("\\s+", " ");
+					if(!"".equals(nimi) && !nimet.contains(nimi)){
+						nimet.add(nimi);
+					}
+					Document seuraava = dc.getNextDocument(d);
+					kierrata(d);
+					d = seuraava;
+				}
+			}
+		}
+		catch(Exception e){
+			System.out.println("Tyolappu.tyontekijat: " + e);
+		}
+		finally {
+			kierrata(dc);
+			kierrata(db);
+		}
+		Collections.sort(nimet, java.text.Collator.getInstance(new Locale("fi", "FI")));
+		tyontekijat_muisti = nimet;
+		tyontekijat_haettu = nyt;
+		return nimet;
+	}
+
+	/**
+	 * Kuittaajan nimi: valittu tekijä. Jos työntekijälistaa ei saada, käytetään tabletin tunnusta.
+	 * "" = tekijää ei ole valittu (kuittaus pyytää valitsemaan).
+	 */
+	public static String kuittaaja(Object tekija, String kayttaja, lotus.domino.Session s) {
+		String t = tekija == null ? "" : String.valueOf(tekija).trim();
+		if(!"".equals(t)){
+			return t;
+		}
+		return tyontekijat(s).isEmpty() ? (kayttaja == null ? "" : kayttaja) : "";
 	}
 
 	// ------------------------------------------------------------------
