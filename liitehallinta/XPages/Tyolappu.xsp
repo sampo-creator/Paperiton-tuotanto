@@ -266,7 +266,11 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 
 						<div class="tl-colors">
 							<div class="tl-color">
-								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getUlkovari_hex())}"></xp:div>
+								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getUlkovari_hex())}"
+									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}"></xp:div>
+								<!-- Värikoodi puuttuu: muokkausoikeudellinen käyttäjä pääsee laatasta Varikoodit-sivulle (tuotantotunnuksille ei näytetä) -->
+								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="/Varikoodit.xsp" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
+									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}"></xp:link>
 								<div>
 									<div class="tl-color-label">Ulkopuoli</div>
 									<xp:text escape="true" styleClass="tl-color-name" value="#{javascript:Tyolappu.getAvattu().getUlkovari()}"></xp:text>
@@ -276,7 +280,11 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								</div>
 							</div>
 							<div class="tl-color">
-								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getSisavari_hex())}"></xp:div>
+								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getSisavari_hex())}"
+									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}"></xp:div>
+								<!-- Värikoodi puuttuu: muokkausoikeudellinen käyttäjä pääsee laatasta Varikoodit-sivulle (tuotantotunnuksille ei näytetä) -->
+								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="/Varikoodit.xsp" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
+									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}"></xp:link>
 								<div>
 									<div class="tl-color-label">Sisäpuoli</div>
 									<xp:text escape="true" styleClass="tl-color-name" value="#{javascript:Tyolappu.getAvattu().getSisavari()}"></xp:text>

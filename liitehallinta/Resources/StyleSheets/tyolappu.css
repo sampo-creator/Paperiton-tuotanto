@@ -81,6 +81,7 @@
 .tl-colors { display: flex; flex-direction: column; gap: 10px; background: #f4f5f7; border-radius: 10px; padding: 12px; }
 .tl-color { display: flex; gap: 12px; align-items: center; }
 .tl-swatch { width: 64px; height: 64px; border-radius: 8px; border: 1px solid #8a909a; flex: none; }
+a.tl-swatch-puuttuu { display: flex; align-items: center; justify-content: center; text-align: center; border: 2px dashed #b45309; background: #fff6d6; color: #b45309; font-size: 13px; font-weight: 700; line-height: 1.1; text-decoration: none; }
 .tl-color-label { font-size: 13px; color: #5d6470; text-transform: uppercase; letter-spacing: 0.05em; }
 .tl-color-name { display: block; font-size: 19px; font-weight: 700; }
 .tl-color-key { display: block; font-size: 12px; color: #6b717c; }
