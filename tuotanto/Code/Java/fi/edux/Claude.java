@@ -280,7 +280,7 @@ public class Claude {
 		}
 	}
 
-	private static void tarkista_kuukausiraja() throws Exception {
+	public static void tarkista_kuukausiraja() throws Exception {
 		double kaytetty = kuukauden_kaytto_usd();
 		double raja = kuukausiraja_usd();
 		if (kaytetty >= raja) {
