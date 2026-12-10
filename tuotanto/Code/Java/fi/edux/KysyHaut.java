@@ -234,6 +234,8 @@ public class KysyHaut {
 		KysyData d = KysyData.hae();
 		String tanaan = KysyData.tanaan();
 		int[] nyt = KysyData.tama_viikko();
+		String raja = vanhuusraja(tanaan);
+		int vanhoja = 0;
 		List<Sarja> osumat = new ArrayList<Sarja>();
 		Map<String, List<String>> syyt = new HashMap<String, List<String>>();
 		for (Sarja sa : d.sarjat.values()) {
@@ -254,6 +256,15 @@ public class KysyHaut {
 				if (t.toimitusviikko > 0 && t.toimitusvuosi > 0 && (toimitus == null || KysyData.vertaa(tv, toimitus) < 0)) {
 					toimitus = tv;
 				}
+			}
+			// Yli puoli vuotta vanhat (luvattu paiva tai toimitusviikko) jatetaan pois:
+			// ne ovat yleensa unohtuneita tiloja, eivat oikeasti myohassa olevia.
+			String vertailu = lupaus.length() > 0 ? lupaus
+					: toimitus != null ? KysyData.paivamaara(toimitus[0], toimitus[1], "ma")
+					: KysyData.paivamaara(sa.viikko, sa.vuosi, "ma");
+			if (vertailu.length() > 0 && vertailu.compareTo(raja) < 0) {
+				vanhoja++;
+				continue;
 			}
 			if (lupaus.length() > 0) {
 				if (lupaus.compareTo(tanaan) < 0) s.add("luvattu " + lupaus + " on ohitettu");
@@ -279,6 +290,7 @@ public class KysyHaut {
 		JsonObject tulos = viikko > 0 ? otsikko(viikko, vuosi) : new JsonObject();
 		tulos.addProperty("tanaan", tanaan);
 		tulos.addProperty("myohassa_sarjoja", osumat.size());
+		if (vanhoja > 0) tulos.addProperty("pois_jatetyt_vanhat", vanhoja);
 		JsonArray rivit = new JsonArray();
 		for (Sarja sa : rajaa(osumat, tulos)) {
 			JsonObject o = sarja_json(d, sa);
@@ -288,7 +300,8 @@ public class KysyHaut {
 			rivit.add(o);
 		}
 		tulos.add("sarjat", rivit);
-		tulos.addProperty("huom", "Reklamaatioiden korjaussarjat (rekut, rekku, /R1) on jätetty pois. Myöhässä = kesken (lavoitettu < kpl) ja jokin syy täyttyy. Luvattu päivä on tilauksen LuvattuPvm; "
+		tulos.addProperty("huom", "Reklamaatioiden korjaussarjat (rekut, rekku, /R1) on jätetty pois. Samoin sarjat, joiden luvattu päivä tai toimitusviikko on yli puoli vuotta sitten (ennen " + raja + "); "
+				+ "niiden määrä on kentässä pois_jatetyt_vanhat. Myöhässä = kesken (lavoitettu < kpl) ja jokin syy täyttyy. Luvattu päivä on tilauksen LuvattuPvm; "
 				+ "jos sitä ei ole, verrataan toimitusviikkoon.");
 		return tulos;
 	}
@@ -699,6 +712,15 @@ public class KysyHaut {
 	// ------------------------------------------------------------------
 	// apurit
 	// ------------------------------------------------------------------
+
+	/** Paivamaara (yyyy-MM-dd) puoli vuotta (183 pv) ennen annettua paivaa. */
+	public static String vanhuusraja(String tanaan) throws Exception {
+		java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd");
+		java.util.Calendar c = java.util.Calendar.getInstance();
+		c.setTime(f.parse(tanaan));
+		c.add(java.util.Calendar.DAY_OF_MONTH, -183);
+		return f.format(c.getTime());
+	}
 
 	/**
 	 * Reklamaatioiden korjaussarjat (nimessa "rekut", "rekku", "reklamaatio" tai
