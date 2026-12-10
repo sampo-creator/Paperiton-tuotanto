@@ -313,7 +313,27 @@ public class Tyolappu implements Serializable {
 					double y = B - Double.parseDouble(o[1]) * (B - T);
 					double lukolta = Double.parseDouble(o[2]) * (R - L);
 					double x = sisa ? R - lukolta : L + lukolta;
-					if("luukku".equals(o[0])){
+					if("luukku".equals(o[0]) && o[5].toLowerCase().contains("primo")){
+						// Primo 31: musta kehys, vaalea uritettu läppä ja musta alakaista, jossa teksti (Sampo: "Edux Ovet Oy")
+						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
+						double lh = lw / 2.1;
+						double x0 = x - lw / 2, y0 = y - lh / 2, k = lw * 0.03;
+						double lappa = lh * 0.58;
+						sb.append("<rect x=\"").append(n1(x0)).append("\" y=\"").append(n1(y0)).append("\" width=\"").append(n1(lw)).append("\" height=\"").append(n1(lh))
+							.append("\" rx=\"").append(n1(k * 1.5)).append("\" fill=\"#141414\"/>");
+						sb.append("<rect x=\"").append(n1(x0 + k)).append("\" y=\"").append(n1(y0)).append("\" width=\"").append(n1(lw - 2 * k)).append("\" height=\"").append(n1(lappa))
+							.append("\" fill=\"#eceff1\"/>");
+						for(int u = 1; u <= 3; u++){
+							double uy = y0 + lappa * (0.18 + 0.27 * (u - 1));
+							sb.append("<line x1=\"").append(n1(x0 + k)).append("\" y1=\"").append(n1(uy)).append("\" x2=\"").append(n1(x0 + lw - k)).append("\" y2=\"").append(n1(uy))
+								.append("\" stroke=\"#8a9096\" stroke-width=\"").append(n1(Math.max(lh * 0.012, 0.1))).append("\"/>");
+						}
+						double ty = y0 + lappa + (lh - lappa - k) * 0.68;
+						sb.append("<text x=\"").append(n1(x)).append("\" y=\"").append(n1(ty)).append("\" font-size=\"").append(n1(lh * 0.16))
+							.append("\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-family=\"Arial, Helvetica, sans-serif\" letter-spacing=\"").append(n1(lh * 0.015))
+							.append("\" textLength=\"").append(n1(lw * 0.62)).append("\" lengthAdjust=\"spacingAndGlyphs\">EDUX OVET OY</text>");
+					}
+					else if("luukku".equals(o[0])){
 						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
 						double lh = Math.max(Double.parseDouble(o[4]) * (B - T), 2.2);
 						sb.append("<rect x=\"").append(n1(x - lw / 2)).append("\" y=\"").append(n1(y - lh / 2)).append("\" width=\"").append(n1(lw)).append("\" height=\"").append(n1(lh))
