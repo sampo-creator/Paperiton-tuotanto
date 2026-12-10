@@ -42,7 +42,7 @@ public class Liite_tarviketilaus_CSV {
         return ovi.getDokumentin_kentat().get(kentta).getStringValue();
     }
 
-    private static boolean on_kaihdintuote(String valinta) {
+    static boolean on_kaihdintuote(String valinta) {	// package-private: myos Tyolaput_viikko (tilausmerkinnat)
         String v = valinta.toLowerCase();
         return v.contains("s\u00e4lekaihdin") || v.contains("solar handy");
     }
