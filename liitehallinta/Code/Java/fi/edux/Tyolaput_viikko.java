@@ -970,7 +970,7 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		//valitut rivit koko haetusta joukosta (sama joukko kuin tulosteissa), vain tilaukseen kuuluvat
 		List<Ovi2> kasiteltavat = new Vector<Ovi2>();
 		int valittuja = 0;
-		HashMap<String, List<Tietokantaolio>> lasikoot = (TILAUS_LASI.equals(tyyppi) || TILAUS_KEHA.equals(tyyppi)) ? hae_lasikoot() : null;
+		HashMap<String, List<Tietokantaolio>> lasikoot = tilattu && (TILAUS_LASI.equals(tyyppi) || TILAUS_KEHA.equals(tyyppi)) ? hae_lasikoot() : null;
 		List<Tietokantaolio> ovet = this.getSisalto().get(TIETOKANTALUOKKA.OVI);
 		if(ovet != null){
 			for(Tietokantaolio olio: ovet){
@@ -979,7 +979,8 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 				}
 				++valittuja;
 				Ovi2 ovi = (Ovi2) olio;
-				if(kuuluu_tilaukseen(ovi, tyyppi, lasikoot) && onTilattu(ovi, tyyppi) != tilattu){
+				//poistossa ei rajata: myös aiemmin väärin merkityiltä riveiltä merkinnän saa pois
+				if(onTilattu(ovi, tyyppi) != tilattu && (!tilattu || kuuluu_tilaukseen(ovi, tyyppi, lasikoot))){
 					kasiteltavat.add(ovi);
 				}
 			}
