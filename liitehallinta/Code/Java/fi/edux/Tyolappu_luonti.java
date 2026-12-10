@@ -647,6 +647,12 @@ public class Tyolappu_luonti {
 			t.katisyyskuva = "";
 		}
 		try {
+			t.varusteet = Liite_kokoonpanoluettelo_PDF.varusteet_kuvaan(ovi);
+		}
+		catch(Throwable e){
+			t.varusteet = new java.util.Vector<String>();
+		}
+		try {
 			String kilpi = Liite_kokoonpanoluettelo_PDF.kilpikuvan_nimi(ovi);
 			t.kilpikuva = "".equals(kilpi) ? "" : kuvan_osoite(kilpi + ".jpg");
 		}

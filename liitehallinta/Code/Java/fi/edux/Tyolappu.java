@@ -229,6 +229,8 @@ public class Tyolappu implements Serializable {
 		String ulkovari_hex = "";
 		String sisavari_hex = "";
 		List<String> huomiot = new Vector<String>();
+		/** ovisilmä/ovikello/kirjeluukku värikuvaan: tyyppi|y|x lukolta|leveys|korkeus|valinta (Liite_kokoonpanoluettelo_PDF.varusteet_kuvaan) */
+		List<String> varusteet = new Vector<String>();
 		List<Osio> osiot = new Vector<Osio>();
 
 		public Rivi getRivi() { return rivi; }
@@ -277,6 +279,86 @@ public class Tyolappu implements Serializable {
 			return "tl-big-merkki";
 		}
 		public List<String> getHuomiot() { return huomiot; }
+		/** Varusteiden nimet värikuvan alle, esim. "Kirjeluukku Primo 31 · Ovikello". */
+		public String getVarustenimet() {
+			StringBuilder sb = new StringBuilder();
+			for(String v : varusteet){
+				String[] o = v.split("\\|", 6);
+				if(o.length == 6 && o[5].length() > 0){
+					if(sb.length() > 0){
+						sb.append(" · ");
+					}
+					sb.append(o[5]);
+				}
+			}
+			return sb.toString();
+		}
+		/**
+		 * Varusteet SVG:nä oven värikuvan päälle (viewBox = mallikuvan koko 76x159, ovilehti n. 3..73 x 3..156).
+		 * Mallikuvassa kahva on vasemmalla; sisäpuolen kuva on peilattu, joten siinä lukkopuoli on oikealla.
+		 */
+		public String getVarustekuva(boolean sisa) {
+			if(varusteet.isEmpty()){
+				return "";
+			}
+			final double L = 3, R = 73, T = 3, B = 156;
+			StringBuilder sb = new StringBuilder();
+			sb.append("<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"tl-varustekuva\" viewBox=\"0 0 76 159\" preserveAspectRatio=\"none\" aria-hidden=\"true\">");
+			for(String v : varusteet){
+				String[] o = v.split("\\|", 6);
+				if(o.length < 6){
+					continue;
+				}
+				try {
+					double y = B - Double.parseDouble(o[1]) * (B - T);
+					double lukolta = Double.parseDouble(o[2]) * (R - L);
+					double x = sisa ? R - lukolta : L + lukolta;
+					if("luukku".equals(o[0]) && o[5].toLowerCase().contains("primo")){
+						// Primo 31: musta kehys, vaalea uritettu läppä ja musta alakaista, jossa teksti (Sampo: "Edux Ovet Oy")
+						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
+						double lh = lw / 2.1;
+						double x0 = x - lw / 2, y0 = y - lh / 2, k = lw * 0.03;
+						double lappa = lh * 0.58;
+						sb.append("<rect x=\"").append(n1(x0)).append("\" y=\"").append(n1(y0)).append("\" width=\"").append(n1(lw)).append("\" height=\"").append(n1(lh))
+							.append("\" rx=\"").append(n1(k * 1.5)).append("\" fill=\"#141414\"/>");
+						sb.append("<rect x=\"").append(n1(x0 + k)).append("\" y=\"").append(n1(y0)).append("\" width=\"").append(n1(lw - 2 * k)).append("\" height=\"").append(n1(lappa))
+							.append("\" fill=\"#eceff1\"/>");
+						for(int u = 1; u <= 3; u++){
+							double uy = y0 + lappa * (0.18 + 0.27 * (u - 1));
+							sb.append("<line x1=\"").append(n1(x0 + k)).append("\" y1=\"").append(n1(uy)).append("\" x2=\"").append(n1(x0 + lw - k)).append("\" y2=\"").append(n1(uy))
+								.append("\" stroke=\"#8a9096\" stroke-width=\"").append(n1(Math.max(lh * 0.012, 0.1))).append("\"/>");
+						}
+						double ty = y0 + lappa + (lh - lappa - k) * 0.68;
+						sb.append("<text x=\"").append(n1(x)).append("\" y=\"").append(n1(ty)).append("\" font-size=\"").append(n1(lh * 0.16))
+							.append("\" text-anchor=\"middle\" fill=\"#f2f2f2\" font-family=\"Arial, Helvetica, sans-serif\" letter-spacing=\"").append(n1(lh * 0.015))
+							.append("\" textLength=\"").append(n1(lw * 0.62)).append("\" lengthAdjust=\"spacingAndGlyphs\">EDUX OVET OY</text>");
+					}
+					else if("luukku".equals(o[0])){
+						double lw = Math.max(Double.parseDouble(o[3]) * (R - L), 8);
+						double lh = Math.max(Double.parseDouble(o[4]) * (B - T), 2.2);
+						sb.append("<rect x=\"").append(n1(x - lw / 2)).append("\" y=\"").append(n1(y - lh / 2)).append("\" width=\"").append(n1(lw)).append("\" height=\"").append(n1(lh))
+							.append("\" rx=\"0.5\" fill=\"#b0b5ba\" stroke=\"#3a3f44\" stroke-width=\"0.5\"/>");
+						sb.append("<line x1=\"").append(n1(x - lw / 2 + 1)).append("\" y1=\"").append(n1(y)).append("\" x2=\"").append(n1(x + lw / 2 - 1)).append("\" y2=\"").append(n1(y))
+							.append("\" stroke=\"#3a3f44\" stroke-width=\"0.4\"/>");
+					}
+					else if("kello".equals(o[0])){
+						sb.append("<circle cx=\"").append(n1(x)).append("\" cy=\"").append(n1(y)).append("\" r=\"2.2\" fill=\"#c9a227\" stroke=\"#3a3f44\" stroke-width=\"0.5\"/>");
+						sb.append("<circle cx=\"").append(n1(x)).append("\" cy=\"").append(n1(y)).append("\" r=\"0.8\" fill=\"#3a3f44\"/>");
+					}
+					else {
+						sb.append("<circle cx=\"").append(n1(x)).append("\" cy=\"").append(n1(y)).append("\" r=\"1.4\" fill=\"#1c1f22\" stroke=\"#d0d4d8\" stroke-width=\"0.6\"/>");
+					}
+				}
+				catch(NumberFormatException e){
+					// ohitetaan virheellinen rivi
+				}
+			}
+			sb.append("</svg>");
+			return sb.toString();
+		}
+		private static String n1(double d) {
+			return String.format(java.util.Locale.US, "%.1f", d);
+		}
 
 		/** "Kerrostaso-ovi lasiaukolla · 990 × 2090" */
 		public String getMalli_teksti() {
@@ -1002,6 +1084,7 @@ public class Tyolappu implements Serializable {
 		t.sisavari_hex = doc.getItemValueString("sisavari_hex");
 		t.luotu = doc.getItemValueString("luotu");
 		t.huomiot = lue_lista(doc, "huomiot");
+		t.varusteet = lue_lista(doc, "varusteet");
 		Osio osio = null;
 		for(String rivi: lue_lista(doc, "osiot")){
 			if(rivi.startsWith("#")){
@@ -1085,6 +1168,7 @@ public class Tyolappu implements Serializable {
 		doc.replaceItemValue("sisavari_hex", t.sisavari_hex);
 		doc.replaceItemValue("luotu", t.luotu);
 		kirjoita_lista(doc, "huomiot", t.huomiot);
+		kirjoita_lista(doc, "varusteet", t.varusteet);
 		List<String> osiorivit = new Vector<String>();
 		for(Osio o: t.osiot){
 			osiorivit.add("#" + siisti(o.otsikko));
