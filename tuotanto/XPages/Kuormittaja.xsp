@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Kuormittajan etusivu (12/2026). Puhelimelle tehty kokoomasivu, josta tuotannon kuormittaja
+		paasee kaikkiin tarvitsemiinsa sivuihin: paivakuormitus, tyopistekohtainen kuormitus
+		(Tyopistejarjestys.xsp), sarjoitus, uudet tyolaput (pikakuittaus_uusi.xsp) seka suunnittelun,
+		seurannan ja tyopisteiden sivut. Linkit ovat tavallisia a-elementteja, joten sivulla ei ole
+		palvelinkutsuja. Ainoa palvelinhaku on tyopistelista pikavalintaa varten sivun avauksessa.
+		Navbaria ei kayteta, jotta sivu mahtuu puhelimen nayttoon.
+	-->
+
+	<xp:this.resources>
+		<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+
+	<style type="text/css">
+		body { background: #eef0ec; padding-top: 0 !important; margin-top: 0 !important; }
+		.ko { max-width: 640px; margin: 0 auto; padding: 0 10px 40px 10px; font-size: 16px; color: #17221c; }
+		.ko * { box-sizing: border-box; }
+		.ko a { text-decoration: none; }
+		.ko-yla { background: #17221c; color: #fff; margin: 0 -10px 14px -10px; padding: 14px 14px 16px 14px; }
+		.ko-otsikko { font-size: 22px; font-weight: 700; overflow: hidden; }
+		.ko-otsikko a { float: right; color: #c9d4cd; font-size: 13px; font-weight: 400; line-height: 30px; }
+		.ko-pvm { font-size: 14px; color: #9fb0a6; margin-top: 2px; }
+		.ko-paa { display: flex; flex-wrap: wrap; margin: 0 -5px 6px -5px; }
+		.ko-laatta { flex: 1 1 45%; display: flex; flex-direction: column; justify-content: center; min-height: 110px; margin: 0 5px 10px 5px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid #c9cfc8; color: #17221c; box-shadow: 0 1px 3px rgba(0,0,0,0.08); -webkit-tap-highlight-color: transparent; }
+		.ko-laatta:active { background: #e3e8e2; }
+		.ko-laatta b { display: block; font-size: 18px; line-height: 1.2; }
+		.ko-laatta span { display: block; font-size: 13px; color: #66736b; margin-top: 4px; line-height: 1.25; }
+		.ko-laatta i { display: block; font-style: normal; font-size: 26px; line-height: 1; margin-bottom: 8px; }
+		.ko-laatta.ko-tumma { background: #17221c; border-color: #17221c; color: #fff; }
+		.ko-laatta.ko-tumma span { color: #9fb0a6; }
+		.ko-laatta.ko-tumma:active { background: #2a3a31; }
+		.ko-laatikko { background: #fff; border: 1px solid #d5dad3; border-radius: 12px; padding: 10px 12px 12px 12px; margin-bottom: 12px; }
+		.ko-laatikko-otsikko { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #66736b; font-weight: 700; margin-bottom: 8px; }
+		.ko-valinta { display: flex; }
+		.ko-valinta-kentta { flex: 1; min-width: 0; display: flex; }
+		.ko-valinta select { flex: 1; min-width: 0; height: 48px; border-radius: 8px; border: 1px solid #c9cfc8; background: #fff; font-size: 16px; padding: 0 8px; color: #17221c; }
+		.ko-valinta button { flex: none; height: 48px; margin-left: 8px; padding: 0 16px; border-radius: 8px; border: 0; background: #17221c; color: #fff; font-size: 15px; font-weight: 700; }
+		.ko-valinta-ohje { font-size: 13px; color: #66736b; margin-top: 6px; }
+		.ko-lista a { display: flex; align-items: center; min-height: 52px; padding: 8px 4px; border-top: 1px solid #e3e7e2; color: #17221c; -webkit-tap-highlight-color: transparent; }
+		.ko-lista a:first-child { border-top: 0; }
+		.ko-lista a:active { background: #eef0ec; }
+		.ko-lista a b { display: block; font-size: 16px; }
+		.ko-lista a span { display: block; font-size: 13px; color: #66736b; }
+		.ko-lista a div { flex: 1; min-width: 0; }
+		.ko-lista a:after { content: "\203A"; flex: none; font-size: 26px; color: #a9b3ac; padding-left: 10px; }
+		.ko-lista > :not(a) { display: block; }
+		.ko-ala { text-align: center; font-size: 14px; margin-top: 18px; }
+		.ko-ala a { color: #66736b; margin: 0 10px; }
+	</style>
+
+	<div class="ko">
+		<div class="ko-yla">
+			<div class="ko-otsikko">
+				<a href="./?logout">Kirjaudu ulos</a>
+				Kuormittaja
+			</div>
+			<div class="ko-pvm" id="ko-pvm"></div>
+		</div>
+
+		<!-- Paatoiminnot -->
+		<div class="ko-paa">
+			<a class="ko-laatta ko-tumma" href="Paivakuormitus_mobiili.xsp">
+				<i>&#128197;</i>
+				<b>Päiväkuormitus</b>
+				<span>Sarjat päiville, järjestys ja tasapainotus</span>
+			</a>
+			<a class="ko-laatta ko-tumma" href="Tyopistejarjestys.xsp">
+				<i>&#128295;</i>
+				<b>Työpisteiden kuormitus</b>
+				<span>Työpistekohtainen järjestys</span>
+			</a>
+			<a class="ko-laatta" href="Sarjasuunnittelu.xsp">
+				<i>&#128230;</i>
+				<b>Sarjoitus</b>
+				<span>Sarjasuunnittelu</span>
+			</a>
+			<a class="ko-laatta" href="pikakuittaus_uusi.xsp">
+				<i>&#128203;</i>
+				<b>Työlaput</b>
+				<span>Uudet työpistesivut</span>
+			</a>
+		</div>
+
+		<!-- Pikavalinta: suoraan yhden tyopisteen kuormitukseen -->
+		<div class="ko-laatikko">
+			<div class="ko-laatikko-otsikko">Avaa työpisteen kuormitus</div>
+			<div class="ko-valinta">
+				<xp:text escape="false" id="ko_tyopisteet" tagName="div" styleClass="ko-valinta-kentta">
+					<xp:this.value><![CDATA[#{javascript:var suojaa = function(s){
+	return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+};
+var html = "<select id=\"ko-tyopiste\" aria-label=\"Työpiste\"><option value=\"\">Valitse työpiste…</option>";
+try {
+	var lista = fi.edux.Tyopistejarjestys.tyopisteet(Toc);
+	for(var i = 0; i < lista.size(); i++){
+		var rivi = "" + lista.get(i);
+		var erotin = rivi.lastIndexOf("|");
+		html += "<option value=\"" + suojaa(rivi.substring(erotin + 1)) + "\">" + suojaa(rivi.substring(0, erotin)) + "</option>";
+	}
+} catch(e) {
+	print("Kuormittaja.xsp tyopistelista: " + e);
+}
+return html + "</select>";}]]></xp:this.value>
+				</xp:text>
+				<button type="button" onclick="koAvaaTyopiste('Tyopistejarjestys.xsp?tyopiste=')">Avaa</button>
+			</div>
+			<div class="ko-valinta-ohje">Avaa valitun työpisteen järjestyksen suoraan.</div>
+		</div>
+
+		<div class="ko-laatikko">
+			<div class="ko-laatikko-otsikko">Suunnittelu</div>
+			<div class="ko-lista">
+				<a href="Kuormitus.xsp"><div><b>Viikkokuormitus</b><span>Sarjat viikoille (Suunnittelu)</span></div></a>
+				<a href="Kapasiteetit.xsp"><div><b>Kapasiteetit</b><span>Työpisteiden viikkokapasiteetit</span></div></a>
+				<a href="Seuranta.xsp"><div><b>Tilauskanta</b><span>Tilausten seuranta</span></div></a>
+				<a href="Lakana.xsp"><div><b>Tuotantotilanne</b><span>Sarjojen tilanne työpisteittäin</span></div></a>
+				<a href="Paivakuormitus.xsp"><div><b>Päiväkuormitus, työpöytäversio</b><span>Koko viikko kerralla isolla näytöllä</span></div></a>
+			</div>
+		</div>
+
+		<div class="ko-laatikko">
+			<div class="ko-laatikko-otsikko">Seuranta</div>
+			<div class="ko-lista">
+				<a href="Tyopisteseuranta4.xsp"><div><b>Päivittäisraportointi</b><span>Työpisteiden tehdyt työt</span></div></a>
+				<a href="kuittaukset.xsp"><div><b>Kuittaukset</b><span>Viimeisimmät kuittaukset</span></div></a>
+				<a href="tavoitteet.xsp"><div><b>Tavoitteet</b></div></a>
+				<a href="Reklamaatiot.xsp"><div><b>Reklamaatiot</b></div></a>
+				<xp:div id="ko_kysy" disableTheme="true">
+					<xp:this.rendered><![CDATA[#{javascript:return context.getUser().getRoles().contains('[JOHTO]');}]]></xp:this.rendered>
+					<a href="Kysy_tuotannolta.xsp"><div><b>Kysy tuotannolta</b><span>Kysymykset tuotannon tiedoista</span></div></a>
+				</xp:div>
+			</div>
+		</div>
+
+		<div class="ko-laatikko">
+			<div class="ko-laatikko-otsikko">Työpisteet</div>
+			<div class="ko-lista">
+				<a href="Maalaus_kuittaus_uusi.xsp"><div><b>Maalauksen kuittaus</b><span>Kuittaus listasta (tabletti)</span></div></a>
+				<a href="Maalaus_uusi.xsp"><div><b>Maalauslinja</b></div></a>
+				<a href="hoylantyolista.xsp"><div><b>Höylän työlista</b></div></a>
+				<a href="lavakuittaus.xsp"><div><b>Pakkaus / lavakuittaus</b></div></a>
+				<a href="pikakuittaus.xsp"><div><b>Pikakuittaus, vanha</b></div></a>
+			</div>
+		</div>
+
+		<div class="ko-laatikko">
+			<div class="ko-laatikko-otsikko">Muut</div>
+			<div class="ko-lista">
+				<a href="tulosteet.xsp"><div><b>Tulosteet</b></div></a>
+				<a href="tyontekijat.xsp"><div><b>Työntekijät</b></div></a>
+				<a href="Tuotanto.xsp"><div><b>Tuotannon etusivu</b><span>Vanha etusivu valikkoineen</span></div></a>
+			</div>
+		</div>
+
+		<div class="ko-ala">
+			<a href="Kuormittaja.xsp">Päivitä</a>
+			<a href="./?logout">Kirjaudu ulos</a>
+		</div>
+	</div>
+
+	<xp:scriptBlock id="ko_skripti">
+		<xp:this.value><![CDATA[
+function koAvaaTyopiste(osoite){
+	var valinta = document.getElementById("ko-tyopiste");
+	if(valinta && valinta.value){
+		window.location.href = osoite + encodeURIComponent(valinta.value);
+	}
+}
+(function(){
+	var nyt = new Date();
+	var paivat = ["sunnuntai","maanantai","tiistai","keskiviikko","torstai","perjantai","lauantai"];
+	// ISO-viikkonumero
+	var d = new Date(Date.UTC(nyt.getFullYear(), nyt.getMonth(), nyt.getDate()));
+	var vp = d.getUTCDay() || 7;
+	d.setUTCDate(d.getUTCDate() + 4 - vp);
+	var vuodenAlku = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+	var viikko = Math.ceil((((d - vuodenAlku) / 86400000) + 1) / 7);
+	var teksti = paivat[nyt.getDay()] + " " + nyt.getDate() + "." + (nyt.getMonth() + 1) + "." + nyt.getFullYear() + " · viikko " + viikko;
+	var el = document.getElementById("ko-pvm");
+	if(el){ el.innerHTML = teksti.charAt(0).toUpperCase() + teksti.substring(1); }
+	// muistetaan viimeksi valittu tyopiste
+	var valinta = document.getElementById("ko-tyopiste");
+	if(valinta && window.localStorage){
+		try {
+			var vanha = localStorage.getItem("ko_tyopiste");
+			if(vanha){ valinta.value = vanha; }
+			valinta.onchange = function(){ localStorage.setItem("ko_tyopiste", valinta.value); };
+		} catch(e) {}
+	}
+})();
+]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>

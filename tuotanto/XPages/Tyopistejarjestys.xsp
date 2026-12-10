@@ -37,6 +37,7 @@ viewScope.tj_omat_avain = null;
 	<style type="text/css">
 		.tj { max-width: 760px; margin: 0 auto; padding: 0 10px 40px 10px; font-size: 16px; color: #17221c; }
 		.tj * { box-sizing: border-box; }
+		.tj-koti { display: inline-block; margin-top: 12px; font-size: 14px; color: #1f5f99; }
 		.tj h2 { font-size: 22px; font-weight: 700; margin: 16px 0 4px 0; }
 		.tj-ohje { color: #66736b; font-size: 14px; margin-bottom: 14px; }
 		.tj-otsikko { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: #66736b; font-weight: 700; margin: 14px 0 6px 0; }
@@ -148,6 +149,7 @@ XSP.addOnLoad(tjAlustaRaahaus);
 	return true;
 	}]]></xp:this.rendered>
 
+		<a href="Kuormittaja.xsp" class="tj-koti">&#8249; Kuormittajan etusivu</a>
 		<h2>Työpisteiden järjestykset</h2>
 		<div class="tj-ohje">Valitse työpiste ja päivä ja muuta järjestystä raahaamalla riviä ⋮⋮-kahvasta tai nuolilla. Järjestys koskee vain valittua työpistettä; yleinen työlista ei muutu.</div>
 

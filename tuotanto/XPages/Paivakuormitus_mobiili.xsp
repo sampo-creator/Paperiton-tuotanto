@@ -46,6 +46,7 @@
 		.pkm * { box-sizing: border-box; }
 		.pkm-yla { position: sticky; top: 0; z-index: 50; background: #17221c; color: #fff; margin: 0 -8px 10px -8px; padding: 10px 12px; }
 		.pkm-otsikko { font-size: 17px; font-weight: 600; overflow: hidden; margin-bottom: 8px; }
+		.pkm-otsikko a.pkm-koti { float: none; margin-right: 10px; color: #c9d4cd; }
 		.pkm-otsikko a { float: right; color: #c9d4cd; font-size: 13px; font-weight: 400; line-height: 24px; }
 		.pkm-rivi { display: flex; align-items: center; }
 		.pkm-nuoli { flex: none; background: #2a3a31; color: #fff; width: 46px; height: 44px; line-height: 42px; border-radius: 8px; font-size: 24px; text-align: center; cursor: pointer; -webkit-user-select: none; user-select: none; }
@@ -282,6 +283,7 @@ if(siirto != null && !"".equals("" + siirto)){
 		<div class="pkm-yla">
 			<div class="pkm-otsikko">
 				<a href="Paivakuormitus.xsp">Työpöytäversio</a>
+				<a href="Kuormittaja.xsp" class="pkm-koti">&#8249; Etusivu</a>
 				Päivien tasapainotus
 			</div>
 			<div class="pkm-rivi">
