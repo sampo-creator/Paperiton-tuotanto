@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom">
+	<!--
+		Kysy tuotannolta: johdon kysymykset luonnollisella kielellä.
+		Vain [JOHTO]-roolille, vain luku. Logiikka: fi.edux.KysyTuotannolta, KysyHaut, KysyData, Claude.
+	-->
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+	context.redirectToPage("Tyopiste");
+}
+if (viewScope.taso == null) viewScope.taso = "nopea";
+if (viewScope.historia == null) viewScope.historia = new java.util.ArrayList();}]]></xp:this.beforePageLoad>
+
+	<style type="text/css">
+		.kt { max-width: 960px; margin: 20px auto; font-family: sans-serif; font-size: 15px; }
+		.kt textarea { width: 100%; font-size: 16px; padding: 8px; box-sizing: border-box; }
+		.kt-rivi { margin: 10px 0; }
+		.kt-esim { display: inline-block; margin: 3px 6px 3px 0; padding: 4px 10px; border: 1px solid #ccc;
+			border-radius: 14px; cursor: pointer; font-size: 13px; background: #f7f7f7; }
+		.kt-esim:hover { background: #e8eef8; }
+		.kt-vastaus { border: 1px solid #ddd; border-radius: 6px; padding: 12px 16px; margin: 14px 0; background: #fff; }
+		.kt-kysymys { font-weight: bold; margin-bottom: 6px; }
+		.kt-tiedot { color: #777; font-size: 12px; margin-top: 8px; }
+		.kt-taulukko { border-collapse: collapse; margin: 6px 0; }
+		.kt-taulukko th, .kt-taulukko td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; vertical-align: top; }
+		.kt-taulukko th { background: #f2f2f2; }
+		.kt-virhe { color: #b00020; }
+		.kt-odota { display: none; color: #555; margin-left: 10px; }
+		.kt p { margin: 4px 0; }
+	</style>
+
+	<div class="kt">
+		<h2>Kysy tuotannolta</h2>
+		<div class="kt-rivi">
+			<xp:text escape="true" id="kuukausi" value="#{javascript:fi.edux.Claude.kuukauden_tilanne()}"
+				style="color: #777; font-size: 13px" />
+		</div>
+
+		<xp:inputTextarea id="kysymys" value="#{viewScope.kysymys}" rows="3">
+			<xp:this.attrs>
+				<xp:attr name="placeholder" value="Esim. Mitkä viikon 50 sarjat ovat myöhässä?" />
+			</xp:this.attrs>
+		</xp:inputTextarea>
+
+		<div class="kt-rivi">
+			<span class="kt-esim" onclick="ktEsim(this)">Mitkä tämän viikon sarjat ovat myöhässä?</span>
+			<span class="kt-esim" onclick="ktEsim(this)">Mitä sarjoja ensi viikolla tehdään päivittäin?</span>
+			<span class="kt-esim" onclick="ktEsim(this)">Onko ensi viikolla ylikuormaa jollain päivällä?</span>
+			<span class="kt-esim" onclick="ktEsim(this)">Mitkä olivat yleisimmät reklamaatiosyyt viime kuussa?</span>
+		</div>
+
+		<div class="kt-rivi">
+			Taso:
+			<xp:comboBox id="taso" value="#{viewScope.taso}">
+				<xp:selectItem itemLabel="Nopea (Haiku, n. 0,002 $)" itemValue="nopea" />
+				<xp:selectItem itemLabel="Tarkka (Sonnet, n. 0,03 $)" itemValue="tarkka" />
+				<xp:selectItem itemLabel="Paras (Opus, n. 0,06 $)" itemValue="paras" />
+			</xp:comboBox>
+			&#160;
+			<xp:button value="Kysy" id="kysy">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tulokset"
+					onStart="ktOdota(true)" onComplete="ktOdota(false)" onError="ktOdota(false)">
+					<xp:this.action><![CDATA[#{javascript:
+viewScope.virhe = null;
+try {
+	var v = fi.edux.KysyTuotannolta.kysy(viewScope.taso, viewScope.kysymys);
+	viewScope.historia.add(0, v);
+	while (viewScope.historia.size() > 10) viewScope.historia.remove(viewScope.historia.size() - 1);
+} catch (e) {
+	viewScope.virhe = "Virhe: " + (e.getCause ? e.getCause() : e);
+}}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+			<span class="kt-odota" id="ktOdota">Haetaan... (voi kestää 10-30 s)</span>
+		</div>
+
+		<xp:panel id="tulokset">
+			<xp:text escape="true" id="virhe" value="#{viewScope.virhe}" styleClass="kt-virhe" />
+			<xp:repeat id="historia" value="#{viewScope.historia}" var="ktv" indexVar="kti" rows="10">
+				<div class="kt-vastaus">
+					<div class="kt-kysymys">
+						<xp:text escape="true" value="#{javascript:ktv.getKysymys()}" />
+					</div>
+					<xp:text escape="false" value="#{javascript:ktv.getHtml()}" />
+					<div class="kt-tiedot">
+						<xp:text escape="true" value="#{javascript:ktv.getKuvaus()}" />
+						<br />
+						Haut:
+						<xp:text escape="true" value="#{javascript:ktv.getHaut()}" />
+					</div>
+					<xp:button id="tarkemmin" styleClass="kt-tarkemmin"
+						value="#{javascript:'Kysy tarkemmin (' + fi.edux.Claude.tason_nimi(ktv.getTarkempi_taso()) + ')'}"
+						rendered="#{javascript:kti == 0 &amp;&amp; ktv.getTarkempi_taso() != null}">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tulokset"
+							onStart="ktOdota(true)" onComplete="ktOdota(false)" onError="ktOdota(false)">
+							<xp:this.action><![CDATA[#{javascript:
+viewScope.virhe = null;
+try {
+	var edellinen = viewScope.historia.get(0);
+	var v = fi.edux.KysyTuotannolta.kysy(edellinen.getTarkempi_taso(), edellinen.getKysymys());
+	viewScope.historia.add(0, v);
+	while (viewScope.historia.size() > 10) viewScope.historia.remove(viewScope.historia.size() - 1);
+} catch (e) {
+	viewScope.virhe = "Virhe: " + (e.getCause ? e.getCause() : e);
+}}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+			</xp:repeat>
+		</xp:panel>
+	</div>
+
+	<xp:scriptBlock id="ktSkripti">
+		<xp:this.value><![CDATA[
+function ktEsim(el) {
+	var t = document.getElementById("#{id:kysymys}");
+	t.value = el.innerText || el.textContent;
+	t.focus();
+}
+function ktOdota(paalla) {
+	var o = document.getElementById("ktOdota");
+	if (o) o.style.display = paalla ? "inline" : "none";
+	var b = document.getElementById("#{id:kysy}");
+	if (b) b.disabled = paalla;
+}
+]]></xp:this.value>
+	</xp:scriptBlock>
+</xp:view>
