@@ -812,9 +812,131 @@ public static byte[] mittakuva_pdf(Ovi2 ovi, List<Tietokantaolio> ovimallikohtai
  */
 public static byte[] mittakuva_svg(Ovi2 ovi, List<Tietokantaolio> ovimallikohtaiset_lasikoot) throws Exception {
 	SvgCanvas canvas = new SvgCanvas();
-	new Piirto3(ovi, 135).piirra_ovi_muotoineen(canvas, ovi, ovimallikohtaiset_lasikoot);
+	Piirto3 piirto = new Piirto3(ovi, 135);
+	piirto.piirra_ovi_muotoineen(canvas, ovi, ovimallikohtaiset_lasikoot);
+	try {
+		piirra_varusteet_svg(canvas, piirto, ovi);
+	}
+	catch(Throwable e){
+		System.out.println("mittakuva_svg varusteet: " + e);
+	}
 	String svg = canvas.getSvg();
 	return svg == null ? null : svg.getBytes("UTF-8");
+}
+
+/**
+ * Tyolappu.xsp: ovisilma, ovikello ja kirjeluukku (oven lisavarusteet, valinta-teksti) mittakuvaan kayntioven ovilehteen.
+ * Sijainti lisavarusteen apumitoista (alhaalta / ylhaalta / vasemmalta, mm) jos annettu, muuten likimaarainen
+ * vakiopaikka (keskella; silma 1500, kello 1350, luukku 850 mm alhaalta), jolloin mittaa ei kirjoiteta kuvaan.
+ */
+private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 ovi){
+	List<Tietokantaolio> varusteet = ovi.getSisalto().get(TIETOKANTALUOKKA.LISAVARUSTE);
+	if(varusteet == null || varusteet.isEmpty()){
+		return;
+	}
+	float[] alue = piirto.kayntioven_alue(ovi);
+	float x0 = alue[0], y0 = alue[1], w = alue[2], h = alue[3];
+	double s = piirto.getMuuntosuhde();
+	if(w <= 0 || h <= 0 || s <= 0){
+		return;
+	}
+	double korkeus_mm = h / s;
+	for(Tietokantaolio v : varusteet){
+		String valinta = "";
+		try {
+			valinta = v.getDokumenttiin_kuulumattomat_kentat().get("valinta").getStringValue();
+		}
+		catch(Exception e){
+			continue;
+		}
+		if(valinta == null){
+			continue;
+		}
+		String lc = valinta.toLowerCase();
+		String nimi = null;
+		double vakio = 0;
+		if(lc.contains("ovisilm") || lc.contains("silmä")){
+			nimi = "Ovisilmä";
+			vakio = 1500;
+		}
+		else if(lc.contains("luukku") && !lc.contains("savunpoisto")){
+			nimi = "Kirjeluukku";
+			vakio = 850;
+		}
+		else if(lc.contains("ovikello") || lc.contains("kello")){
+			nimi = "Ovikello";
+			vakio = 1350;
+		}
+		if(nimi == null){
+			continue;
+		}
+		double alhaalta = varusteen_mitta(v, "apumitta_korkeus_alhaalta");
+		double ylhaalta = varusteen_mitta(v, "apumitta_korkeus_ylhaalta");
+		double vasemmalta = varusteen_mitta(v, "apumitta_leveys");
+		double y_mm = vakio;
+		String mitta = "";
+		if(alhaalta > 0){
+			y_mm = alhaalta;
+			mitta = " " + Formatointi.format1(alhaalta);
+		}
+		else if(ylhaalta > 0){
+			y_mm = korkeus_mm - ylhaalta;
+			mitta = " ylh. " + Formatointi.format1(ylhaalta);
+		}
+		if(y_mm < 0 || y_mm > korkeus_mm){
+			y_mm = Math.min(Math.max(y_mm, 0), korkeus_mm);
+		}
+		float x = x0 + w / 2;
+		if(vasemmalta > 0 && vasemmalta * s < w){
+			x = x0 + (float) (vasemmalta * s);
+		}
+		float y = y0 + (float) (y_mm * s);
+		if("Kirjeluukku".equals(nimi)){
+			float lw = (float) Math.min(340 * s, w * 0.8);
+			canvas.varuste_laatikko(x, y, lw, (float) (70 * s), nimi + mitta);
+		}
+		else if("Ovikello".equals(nimi)){
+			canvas.varuste_ympyra(x, y, (float) (30 * s), true, nimi + mitta);
+		}
+		else {
+			canvas.varuste_ympyra(x, y, (float) (16 * s), false, nimi + mitta);
+		}
+	}
+}
+
+private static double varusteen_mitta(Tietokantaolio v, String kentta){
+	try {
+		return v.getDokumentin_kentat().get(kentta).getDoubleValue();
+	}
+	catch(Exception e){
+		return 0;
+	}
+}
+
+/**
+ * Tyolappu.xsp: tyyppihyvaksyntakilven kuvan (Image-resurssi Kilpi1...Kilpi7) nimi, sama valinta kuin
+ * kokoonpanoluettelon PDF:ssa (tyyppihyvaksynta sisaltaa "Kilpi N"). "" jos kilpea ei ole.
+ */
+public static String kilpikuvan_nimi(Ovi2 ovi){
+	String tyyppihyvaksynta = "";
+	try {
+		tyyppihyvaksynta = ovi.getDokumenttiin_kuulumattomat_kentat().get("tyyppihyvaksynta").getStringValue();
+	}
+	catch(Exception e){
+		return "";
+	}
+	if(tyyppihyvaksynta == null){
+		return "";
+	}
+	String lc = tyyppihyvaksynta.toLowerCase();
+	String nimi = "";
+	// PDF:ssa viimeinen osuma jaa paallimmaiseksi, joten sama tassa
+	for(int i = 1; i <= 7; i++){
+		if(lc.contains("kilpi " + i)){
+			nimi = "Kilpi" + i;
+		}
+	}
+	return nimi;
 }
 
 /**

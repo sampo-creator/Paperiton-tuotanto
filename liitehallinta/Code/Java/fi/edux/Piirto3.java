@@ -1659,6 +1659,33 @@ public class Piirto3 {
 		}
 	}
 
+	/**
+	 * Tyolappu.xsp: kayntioven ovilehden alue kuvan koordinaateissa {x, y, leveys, korkeus, kahvan puoli},
+	 * sama sijainti kuin piirra_vakio_osat piirtaa. Kahvan puoli: 1 = oikea reuna, -1 = vasen reuna, 0 = ei tiedossa.
+	 * Katisyys kaannetaan kuten piirra_ovi_muotoineen-metodissa.
+	 */
+	public float[] kayntioven_alue(Ovi2 ovi) {
+		KATISYYS katisyys = ovi.getOvikatisyys();
+		if (RAKENNE.POA_SA.equals(ovi.getRakenne())
+				|| Ovi2.sisaanavattava_karmi(ovi)) {
+			if (KATISYYS.OIKEA.equals(ovi.getOvikatisyys())) {
+				katisyys = KATISYYS.VASEN;
+			}
+			if (KATISYYS.VASEN.equals(ovi.getOvikatisyys())) {
+				katisyys = KATISYYS.OIKEA;
+			}
+		}
+		float kahva = 0;
+		if (KATISYYS.VASEN.equals(katisyys)) {
+			kahva = 1;
+		}
+		if (KATISYYS.OIKEA.equals(katisyys)) {
+			kahva = -1;
+		}
+		return new float[] { x_nolla + hae_x_nolla_kayntiovi(ovi, katisyys),
+				y_nolla, getKayntioven_leveys_kuvassa(), korkeus, kahva };
+	}
+
 	public int hae_x_nolla_kayntiovi(Ovi2 ovi, KATISYYS katisyys) {
 		if (ENUMS.PARIOVITIETO.TASAJAKOINEN_PARIOVI.equals(ovi
 				.getPariovitieto())
