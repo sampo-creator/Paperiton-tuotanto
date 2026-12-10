@@ -402,26 +402,36 @@ function tlKatisyys(img){
 	if(tyyppi.indexOf("LPO") == 0){ aktiivinen = 91; }
 	if(tyyppi.indexOf("TJPO") == 0){ aktiivinen = 65; }
 	var passiivinen = aukko - aktiivinen;
-	var x1 = 55, x2 = 185, y = 100, kulma = 30 * Math.PI / 180;
+	var x1 = 55, x2 = 185, y = 100, kulma = 40 * Math.PI / 180;
 	var hx = oikea ? x2 : x1, suunta = oikea ? -1 : 1;
-	var ex = hx + suunta * aktiivinen * Math.cos(kulma), ey = y + aktiivinen * Math.sin(kulma);
-	var kx = hx + suunta * aktiivinen;
+	var ex = (hx + suunta * aktiivinen * Math.cos(kulma)).toFixed(1), ey = (y + aktiivinen * Math.sin(kulma)).toFixed(1);
+	var kx = hx + suunta * aktiivinen, kaari = oikea ? 0 : 1;
+	// tyylit suoraan attribuutteina, jotta kuva näkyy oikein vaikka tyylitiedosto olisi selaimen välimuistissa vanha
+	var SININEN = "#1f6fb2", TUMMA = "#2b2f36";
 	var osat = [];
-	osat.push('<rect x="37" y="30" width="18" height="70" rx="2" class="k-karmi"/>');
-	osat.push('<rect x="185" y="30" width="18" height="70" rx="2" class="k-karmi"/>');
-	osat.push('<path d="M' + kx + ' ' + y + ' A' + aktiivinen + ' ' + aktiivinen + ' 0 0 ' + (oikea ? 0 : 1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" class="k-kaari"/>');
-	osat.push('<line x1="' + hx + '" y1="' + y + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" class="k-lehti"/>');
-	osat.push('<circle cx="' + hx + '" cy="' + y + '" r="4" class="k-sarana"/>');
+	// seinä karmien ulkopuolella
+	osat.push('<rect x="4" y="30" width="51" height="70" fill="#e3e6eb"/><rect x="185" y="30" width="51" height="70" fill="#e3e6eb"/>');
+	// karmit
+	osat.push('<rect x="41" y="30" width="14" height="70" rx="2" fill="#9aa3ae" stroke="' + TUMMA + '" stroke-width="2"/>');
+	osat.push('<rect x="185" y="30" width="14" height="70" rx="2" fill="#9aa3ae" stroke="' + TUMMA + '" stroke-width="2"/>');
+	// aukeamisalue + kaari
+	osat.push('<path d="M' + hx + ' ' + y + ' L' + kx + ' ' + y + ' A' + aktiivinen + ' ' + aktiivinen + ' 0 0 ' + kaari + ' ' + ex + ' ' + ey + ' Z" fill="' + SININEN + '" fill-opacity="0.15"/>');
+	osat.push('<path d="M' + kx + ' ' + y + ' A' + aktiivinen + ' ' + aktiivinen + ' 0 0 ' + kaari + ' ' + ex + ' ' + ey + '" fill="none" stroke="' + SININEN + '" stroke-width="2.5" stroke-dasharray="7 5"/>');
+	// ovilehti ja sarana
+	osat.push('<line x1="' + hx + '" y1="' + y + '" x2="' + ex + '" y2="' + ey + '" stroke="' + SININEN + '" stroke-width="9" stroke-linecap="round"/>');
+	osat.push('<circle cx="' + hx + '" cy="' + y + '" r="6" fill="#fff" stroke="' + TUMMA + '" stroke-width="2.5"/>');
 	if(passiivinen > 0){
 		var px = oikea ? x1 : x2;
-		osat.push('<line x1="' + px + '" y1="' + y + '" x2="' + (px - suunta * passiivinen) + '" y2="' + y + '" class="k-lehti k-levike"/>');
+		osat.push('<line x1="' + px + '" y1="' + y + '" x2="' + (px - suunta * passiivinen) + '" y2="' + y + '" stroke="#6d7c8c" stroke-width="9" stroke-linecap="round"/>');
 	}
-	var ryhma = '<g' + (sisaan ? ' transform="rotate(180 120 97.5)"' : '') + '>' + osat.join('') + '</g>';
+	var ryhma = '<g' + (sisaan ? ' transform="rotate(180 120 100)"' : '') + '>' + osat.join('') + '</g>';
 	var vas = oikea ? ["SP", "UP"] : ["+", "−"], oik = oikea ? ["+", "−"] : ["SP", "UP"];
-	var tekstit = '<text x="8" y="20" class="k-teksti">' + vas[0] + '</text><text x="8" y="192" class="k-teksti">' + vas[1] + '</text>'
-		+ '<text x="232" y="20" class="k-teksti" text-anchor="end">' + oik[0] + '</text><text x="232" y="192" class="k-teksti" text-anchor="end">' + oik[1] + '</text>';
+	var t = function(x, yy, teksti, loppu){
+		return '<text x="' + x + '" y="' + yy + '" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="' + TUMMA + '"' + (loppu ? ' text-anchor="end"' : '') + '>' + teksti + '</text>';
+	};
+	var tekstit = t(6, 20, vas[0]) + t(6, 196, vas[1]) + t(234, 20, oik[0], true) + t(234, 196, oik[1], true);
 	var kehys = document.createElement("div");
-	kehys.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" class="tl-katsvg" role="img" aria-label="Kätisyys">' + ryhma + tekstit + '</svg>';
+	kehys.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="220" height="183" style="display:block" role="img" aria-label="Kätisyys">' + ryhma + tekstit + '</svg>';
 	img.style.display = "none";
 	img.parentNode.insertBefore(kehys.firstChild, img);
 }
