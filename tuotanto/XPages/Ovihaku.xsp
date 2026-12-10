@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" pageTitle="Ovihaku">
+	<!--
+		Ovihaku: kaikki tieto yhdestä ovesta, tilauksesta tai sarjasta. Vain luku.
+		Ovihaku.xsp?haku=12345 (tilaus), 12345/3 (ovi), viivakoodi tai sarjan nimi.
+		Logiikka: fi.edux.Ovihaku (HTML kootaan Javassa, arvot escapoitu).
+	-->
+	<style type="text/css">
+		body { background: #f3f4f6; }
+		.oh { max-width: 1100px; margin: 16px auto; padding: 0 10px; font-family: sans-serif; font-size: 15px; color: #222; }
+		.oh-haku { display: flex; gap: 8px; margin-bottom: 14px; }
+		.oh-haku input { flex: 1; font-size: 20px; padding: 10px 12px; border: 1px solid #bbb; border-radius: 6px; }
+		.oh-haku button { font-size: 18px; padding: 10px 22px; border: 0; border-radius: 6px; background: #1f5fa8; color: #fff; cursor: pointer; }
+		.oh-kortti { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 0 0 12px 0; }
+		.oh-kortti h3 { margin: 0 0 8px 0; font-size: 17px; }
+		.oh-kortti h4 { margin: 10px 0 4px 0; font-size: 15px; }
+		.oh-otsikko { font-size: 22px; font-weight: bold; }
+		.oh-alaotsikko { color: #555; margin: 2px 0 8px 0; }
+		.oh-tila { border-radius: 6px; padding: 10px 14px; margin: 8px 0 10px 0; }
+		.oh-tila-iso { font-size: 19px; font-weight: bold; margin-bottom: 2px; }
+		.oh-tila-valmis { background: #e3f4e5; border-left: 6px solid #2e8b3e; }
+		.oh-tila-kesken { background: #eaf1fb; border-left: 6px solid #1f5fa8; }
+		.oh-tila-myoh { background: #fdecea; border-left: 6px solid #c62828; }
+		.oh-tiedot th { text-align: left; font-weight: normal; color: #666; padding: 2px 16px 2px 0; vertical-align: top; }
+		.oh-tiedot td { padding: 2px 0; }
+		.oh-taulu { border-collapse: collapse; width: 100%; margin: 4px 0; }
+		.oh-taulu th, .oh-taulu td { border-bottom: 1px solid #e5e5e5; padding: 6px 8px; text-align: left; vertical-align: top; }
+		.oh-taulu th { background: #f5f5f5; font-weight: 600; }
+		.oh-taulu tr.oh-valmis td { background: #f0f9f1; }
+		.oh-taulu tr.oh-kesken td { background: #f2f6fc; }
+		.oh-taulu tr.oh-myoh td { color: #b71c1c; }
+		.oh-kentat td:first-child { color: #666; width: 30%; }
+		.oh-harmaa { color: #888; }
+		.oh-virhe { color: #b00020; font-weight: bold; }
+		.oh-ohje { color: #555; }
+		.oh details summary { cursor: pointer; font-weight: 600; }
+		.oh a { color: #1f5fa8; }
+	</style>
+
+	<div class="oh">
+		<h2 style="margin: 4px 0 10px 0">Ovihaku</h2>
+		<div class="oh-haku">
+			<input type="text" id="ohHaku" autofocus="autofocus" autocomplete="off"
+				placeholder="Tilausnumero, tilausnumero/rivi, viivakoodi tai sarjan nimi"
+				onkeydown="if (event.keyCode == 13) { ohHae(); return false; }" />
+			<button type="button" onclick="ohHae(); return false;">Hae</button>
+		</div>
+
+		<xp:text escape="false" id="tulos">
+			<xp:this.value><![CDATA[#{javascript:fi.edux.Ovihaku.html(context.getUrlParameter("haku"))}]]></xp:this.value>
+		</xp:text>
+	</div>
+
+	<script type="text/javascript">
+		function ohHae() {
+			var v = document.getElementById("ohHaku").value.replace(/^\s+|\s+$/g, "");
+			if (v.length == 0) return;
+			location.href = "Ovihaku.xsp?haku=" + encodeURIComponent(v);
+		}
+		(function () {
+			var m = /[?&]haku=([^&]*)/.exec(location.search);
+			if (m) document.getElementById("ohHaku").value = decodeURIComponent(m[1].replace(/\+/g, " "));
+		})();
+	</script>
+</xp:view>
