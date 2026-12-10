@@ -10,23 +10,45 @@
 
 	<xp:this.afterRenderResponse><![CDATA[#{javascript:
 var ulos = facesContext.getExternalContext().getResponse();
-var pdf = fi.edux.Tyolappu.mittakuva_pdf(param.oviid);
-if(pdf == null){
-	ulos.setContentType("text/plain; charset=UTF-8");
-	var kirjoitin = ulos.getWriter();
-	kirjoitin.write("Mittakuvaa ei ole tallennettu. Luo tabletin työlappu uudelleen Työlaput-sivulla.");
-	kirjoitin.flush();
-	kirjoitin.close();
+var teksti = null;
+var pdf = null;
+try {
+	var oviid = context.getUrlParameter("oviid");
+	if(oviid == null || oviid == ""){
+		teksti = "Oven tunnus puuttuu. Avaa mittakuva työlappusivun Mittakuva-painikkeesta.";
+	}
+	else {
+		pdf = fi.edux.Tyolappu.mittakuva_pdf(oviid);
+		if(pdf == null){
+			teksti = "Mittakuvaa ei ole tallennettu. Luo tabletin työlappu uudelleen Työlaput-sivulla.";
+		}
+		else if(context.getUrlParameter("tiedot") != ""){
+			teksti = "Mittakuvan PDF: " + pdf.length + " tavua, alku: " + new java.lang.String(pdf, 0, java.lang.Math.min(8, pdf.length), "ISO-8859-1");
+		}
+	}
 }
-else {
-	ulos.setContentType("application/pdf");
-	ulos.setHeader("Content-Disposition", "inline; filename=\"mittakuva.pdf\"");
-	ulos.setHeader("Cache-Control", "no-cache");
-	ulos.setContentLength(pdf.length);
-	var virta = ulos.getOutputStream();
-	virta.write(pdf);
-	virta.flush();
-	virta.close();
+catch(e){
+	teksti = "Mittakuvan haku epäonnistui: " + e;
+	print("Mittakuva.xsp: " + e);
+}
+try {
+	if(teksti != null){
+		ulos.setContentType("text/plain; charset=UTF-8");
+		var kirjoitin = ulos.getWriter();
+		kirjoitin.write(teksti);
+		kirjoitin.flush();
+	}
+	else {
+		ulos.setContentType("application/pdf");
+		ulos.setHeader("Content-Disposition", "inline; filename=\"mittakuva.pdf\"");
+		ulos.setHeader("Cache-Control", "no-cache");
+		var virta = ulos.getOutputStream();
+		virta.write(pdf);
+		virta.flush();
+	}
+}
+catch(e){
+	print("Mittakuva.xsp: " + e);
 }
 facesContext.responseComplete();
 }]]></xp:this.afterRenderResponse>

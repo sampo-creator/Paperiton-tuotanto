@@ -229,10 +229,11 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<div class="tl-hand">
 									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
 								</div>
-								<!-- Kätisyyskuva: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (katisyys*.jpg). Puuttuva kuva piilotetaan. -->
+								<!-- Kätisyyskuva: Image-resurssin (katisyys*.jpg) nimen perusteella selain piirtää siistin SVG-kuvan (tlKatisyys). Tuntematon nimi: alkuperäinen kuva, puuttuva piilotetaan. -->
 								<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isKatisyyskuvallinen()}" styleClass="tl-handimg">
 									<xp:image id="katisyyskuva" url="#{javascript:Tyolappu.getAvattu().getKatisyyskuva()}" alt="Kätisyys">
 										<xp:this.attrs>
+											<xp:attr name="onload" value="tlKatisyys(this)"></xp:attr>
 											<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
 										</xp:this.attrs>
 									</xp:image>
@@ -380,6 +381,43 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 
 	<xp:scriptBlock>
 		<xp:this.value><![CDATA[
+// Kätisyyskuva siistinä SVG:nä ylhäältä katsottuna. Tyyppi luetaan kuvan nimestä (sama valinta kuin PDF:ssä):
+// katisyys / katisyysoikea = yksiosainen vasen/oikea, LPO / LPO2 = levikkeellinen, TJPO / TJPO2 = tasajakoinen pariovi,
+// loppu-U = sisäänaukeava (kuva käännetään 180 astetta, merkinnät pysyvät paikallaan kuten PDF:n kuvissa).
+function tlKatisyys(img){
+	var m = /katisyys(oikea|LPO2|LPO|TJPO2|TJPO)?(U)?\.jpg/.exec(img.src || "");
+	if(!m || img.getAttribute("data-svg")){ return; }
+	img.setAttribute("data-svg", "1");
+	var tyyppi = m[1] || "", sisaan = !!m[2];
+	var oikea = (tyyppi == "oikea" || tyyppi == "LPO2" || tyyppi == "TJPO2");
+	var aukko = 130, aktiivinen = aukko;
+	if(tyyppi.indexOf("LPO") == 0){ aktiivinen = 91; }
+	if(tyyppi.indexOf("TJPO") == 0){ aktiivinen = 65; }
+	var passiivinen = aukko - aktiivinen;
+	var x1 = 55, x2 = 185, y = 100, kulma = 30 * Math.PI / 180;
+	var hx = oikea ? x2 : x1, suunta = oikea ? -1 : 1;
+	var ex = hx + suunta * aktiivinen * Math.cos(kulma), ey = y + aktiivinen * Math.sin(kulma);
+	var kx = hx + suunta * aktiivinen;
+	var osat = [];
+	osat.push('<rect x="37" y="30" width="18" height="70" rx="2" class="k-karmi"/>');
+	osat.push('<rect x="185" y="30" width="18" height="70" rx="2" class="k-karmi"/>');
+	osat.push('<path d="M' + kx + ' ' + y + ' A' + aktiivinen + ' ' + aktiivinen + ' 0 0 ' + (oikea ? 0 : 1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1) + '" class="k-kaari"/>');
+	osat.push('<line x1="' + hx + '" y1="' + y + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" class="k-lehti"/>');
+	osat.push('<circle cx="' + hx + '" cy="' + y + '" r="4" class="k-sarana"/>');
+	if(passiivinen > 0){
+		var px = oikea ? x1 : x2;
+		osat.push('<line x1="' + px + '" y1="' + y + '" x2="' + (px - suunta * passiivinen) + '" y2="' + y + '" class="k-lehti k-levike"/>');
+	}
+	var ryhma = '<g' + (sisaan ? ' transform="rotate(180 120 97.5)"' : '') + '>' + osat.join('') + '</g>';
+	var vas = oikea ? ["SP", "UP"] : ["+", "−"], oik = oikea ? ["+", "−"] : ["SP", "UP"];
+	var tekstit = '<text x="8" y="20" class="k-teksti">' + vas[0] + '</text><text x="8" y="192" class="k-teksti">' + vas[1] + '</text>'
+		+ '<text x="232" y="20" class="k-teksti" text-anchor="end">' + oik[0] + '</text><text x="232" y="192" class="k-teksti" text-anchor="end">' + oik[1] + '</text>';
+	var kehys = document.createElement("div");
+	kehys.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" class="tl-katsvg" role="img" aria-label="Kätisyys">' + ryhma + tekstit + '</svg>';
+	img.style.display = "none";
+	img.parentNode.insertBefore(kehys.firstChild, img);
+}
+
 // Värjää oven mallikuvan: vaaleat, lähes harmaat pikselit (ovilehti, karmi, ristikot) kerrotaan
 // oven värillä, joten varjostukset säilyvät. Siniset lasit, tummat ääriviivat ja kynnys jäävät ennalleen.
 function tlVarjaa(img){
