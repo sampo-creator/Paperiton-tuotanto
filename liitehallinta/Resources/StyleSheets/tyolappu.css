@@ -55,8 +55,14 @@
 .tl-door-main { display: flex; gap: 14px; align-items: stretch; height: calc(100vh - 186px); min-height: 480px; }
 .tl-door-main > div { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .tl-left { width: 380px; flex: none; display: flex; flex-direction: column; gap: 12px; }
-.tl-mid { flex: 1 1 0; min-width: 260px; display: flex; flex-direction: column; }
-.tl-mid:not(:has(.tl-drawing)) { display: none; }
+.tl-mid { flex: 1 1 0; min-width: 260px; display: flex; flex-direction: row; gap: 10px; }
+.tl-mid:not(:has(.tl-drawing, .tl-kilpi)) { display: none; }
+.tl-mid:not(:has(.tl-drawing)) { flex: none; min-width: 0; }
+/* Tyyppihyväksyntäkilpi mittakuvan vieressä, napautus suurentaa */
+.tl-kilpi { flex: none; width: 120px; display: flex; flex-direction: column; cursor: zoom-in; }
+.tl-kilpi img { display: block; width: 100%; height: auto; max-height: 100%; object-fit: contain; border: 1px solid #d9dde3; border-radius: 4px; }
+.tl-kilpi.tl-kilpi-iso { position: fixed; inset: 0; z-index: 1000; width: auto; margin: 0; border-radius: 0; padding: 16px; background: #fff; cursor: zoom-out; align-items: center; }
+.tl-kilpi.tl-kilpi-iso img { width: auto; height: calc(100vh - 60px); max-height: none; }
 .tl-mid .tl-drawing { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tl-mid .tl-drawing img { flex: 1; min-height: 0; object-fit: contain; }
 .tl-ident { display: flex; flex-direction: column; gap: 10px; }

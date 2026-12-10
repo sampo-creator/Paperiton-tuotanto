@@ -646,6 +646,13 @@ public class Tyolappu_luonti {
 		catch(Throwable e){
 			t.katisyyskuva = "";
 		}
+		try {
+			String kilpi = Liite_kokoonpanoluettelo_PDF.kilpikuvan_nimi(ovi);
+			t.kilpikuva = "".equals(kilpi) ? "" : kuvan_osoite(kilpi + ".jpg");
+		}
+		catch(Throwable e){
+			t.kilpikuva = "";
+		}
 
 		HashMap<String, String> varit = Apufunktiot.aseta_pintakasittelyvarit(ovi, true);
 		t.ulkovari = siisti_teksti(varit.get("ulkovari"));

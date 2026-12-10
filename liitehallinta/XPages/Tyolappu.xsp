@@ -397,6 +397,18 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						<span class="tl-card-title">Mittakuva</span>
 						<img src="#{javascript:Tyolappu.getAvattu().getMittakuva()}" alt="Oven mittakuva" />
 					</xp:panel>
+					<!-- Tyyppihyväksyntäkilpi (sama Kilpi1...7.jpg kuin kokoonpanoluettelon PDF:ssä), napautus suurentaa -->
+					<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isKilvellinen()}" styleClass="tl-card tl-kilpi">
+						<xp:this.attrs>
+							<xp:attr name="onclick" value="this.classList.toggle('tl-kilpi-iso')"></xp:attr>
+						</xp:this.attrs>
+						<span class="tl-card-title">Kilpi</span>
+						<xp:image url="#{javascript:Tyolappu.getAvattu().getKilpikuva()}" alt="Tyyppihyväksyntäkilpi">
+							<xp:this.attrs>
+								<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
+							</xp:this.attrs>
+						</xp:image>
+					</xp:panel>
 					</div>
 
 					<!-- Oikea sarake: lisätiedot ja työpisteen tiedot -->

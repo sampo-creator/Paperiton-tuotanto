@@ -18,6 +18,8 @@ public class SvgCanvas extends PdfContentByte {
 	private final StringBuilder polut = new StringBuilder();
 	private final StringBuilder laatikot = new StringBuilder();
 	private final StringBuilder tekstit = new StringBuilder();
+	/** lisavarusteet (ovisilma, ovikello, kirjeluukku) oranssilla, piirretaan paallimmaiseksi */
+	private final StringBuilder varusteet = new StringBuilder();
 	private StringBuilder polku = new StringBuilder();
 	private float fonttikoko = 7f;
 	private float ta = 1, tb = 0, te = 0, tf = 0;
@@ -114,6 +116,38 @@ public class SvgCanvas extends PdfContentByte {
 		tekstit.append('>').append(suojaa(teksti)).append("</text>");
 	}
 
+	/** Lisavaruste ympyrana (ovisilma, ovikello), keskipiste x,y ja sade r PDF-koordinaateissa. */
+	public void varuste_ympyra(float x, float y, float r, boolean piste_keskelle, String nimi) {
+		piste(x - r, y - r);
+		piste(x + r, y + r);
+		varusteet.append("<circle cx=\"").append(n(x)).append("\" cy=\"").append(n(-y)).append("\" r=\"").append(n(r)).append("\"/>");
+		if(piste_keskelle){
+			varusteet.append("<circle cx=\"").append(n(x)).append("\" cy=\"").append(n(-y)).append("\" r=\"").append(n(r * 0.35f)).append("\" fill-opacity=\"1\"/>");
+		}
+		varuste_teksti(x + r + 1.5f, y, nimi);
+	}
+
+	/** Lisavaruste suorakaiteena (kirjeluukku), keskipiste x,y PDF-koordinaateissa. */
+	public void varuste_laatikko(float x, float y, float w, float h, String nimi) {
+		piste(x - w / 2, y - h / 2);
+		piste(x + w / 2, y + h / 2);
+		varusteet.append("<rect x=\"").append(n(x - w / 2)).append("\" y=\"").append(n(-(y + h / 2)))
+			.append("\" width=\"").append(n(w)).append("\" height=\"").append(n(h)).append("\" rx=\"0.8\"/>");
+		varuste_teksti(x + w / 2 + 1.5f, y, nimi);
+	}
+
+	private void varuste_teksti(float x, float y, String nimi) {
+		if(nimi == null || nimi.length() == 0){
+			return;
+		}
+		float koko = 5.5f;
+		piste(x, y - koko / 2);
+		piste(x + nimi.length() * koko * 0.58f, y + koko / 2);
+		varusteet.append("<text x=\"").append(n(x)).append("\" y=\"").append(n(-y + koko * 0.35f))
+			.append("\" font-size=\"").append(n(koko)).append("\" stroke=\"#fff\" stroke-width=\"1.6\" paint-order=\"stroke\" fill=\"#e65100\" fill-opacity=\"1\">")
+			.append(suojaa(nimi)).append("</text>");
+	}
+
 	private static String suojaa(String s) {
 		return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
 	}
@@ -133,6 +167,9 @@ public class SvgCanvas extends PdfContentByte {
 		sb.append("<g fill=\"#1f6fb2\" fill-opacity=\"0.07\" stroke=\"#263238\" stroke-width=\"0.9\" stroke-linejoin=\"round\">").append(laatikot).append("</g>");
 		sb.append("<g fill=\"none\" stroke=\"#263238\" stroke-width=\"0.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\">").append(polut).append("</g>");
 		sb.append("<g fill=\"#0d47a1\" font-family=\"Arial, Helvetica, sans-serif\" font-weight=\"700\">").append(tekstit).append("</g>");
+		if(varusteet.length() > 0){
+			sb.append("<g class=\"tl-varusteet\" fill=\"#ff9800\" fill-opacity=\"0.35\" stroke=\"#e65100\" stroke-width=\"0.9\" font-family=\"Arial, Helvetica, sans-serif\" font-weight=\"700\">").append(varusteet).append("</g>");
+		}
 		sb.append("</svg>");
 		return sb.toString();
 	}

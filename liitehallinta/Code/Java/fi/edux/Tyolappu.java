@@ -220,6 +220,8 @@ public class Tyolappu implements Serializable {
 		String mittakuva_svg = "";
 		/** kätisyyskuvan osoite (Image-resurssi), "" jos ei ole */
 		String katisyyskuva = "";
+		/** tyyppihyvaksyntakilven kuvan osoite (Image-resurssi Kilpi1...7.jpg), "" jos ei kilpea */
+		String kilpikuva = "";
 		/** milloin työlappu on luotu, esim. "7.12.2026 14:05" */
 		String luotu = "";
 		String ulkovari = "";
@@ -254,6 +256,8 @@ public class Tyolappu implements Serializable {
 		}
 		public String getKatisyyskuva() { return katisyyskuva; }
 		public boolean isKatisyyskuvallinen() { return !"".equals(katisyyskuva); }
+		public String getKilpikuva() { return kilpikuva; }
+		public boolean isKilvellinen() { return !"".equals(kilpikuva); }
 		public String getLuotu() { return luotu; }
 		public String getUlkovari() { return ulkovari; }
 		public String getSisavari() { return sisavari; }
@@ -1014,6 +1018,7 @@ public class Tyolappu implements Serializable {
 			}
 		}
 		t.katisyyskuva = doc.getItemValueString("katisyyskuva");
+		t.kilpikuva = doc.getItemValueString("kilpikuva");
 		t.mittakuva_pdf = doc.hasItem("mittakuvapdf");
 		if(doc.hasItem("mittakuvasvg")){
 			try {
@@ -1055,6 +1060,7 @@ public class Tyolappu implements Serializable {
 		}
 		Rivi r = t.rivi;
 		doc.replaceItemValue("katisyyskuva", t.katisyyskuva);
+		doc.replaceItemValue("kilpikuva", t.kilpikuva);
 		doc.replaceItemValue("oviid", r.oviid);
 		doc.replaceItemValue("tilaussarjaid", r.tilaussarjaid);
 		doc.replaceItemValue("tilaussarja", r.tilaussarja);
