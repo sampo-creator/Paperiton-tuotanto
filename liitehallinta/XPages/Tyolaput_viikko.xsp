@@ -689,7 +689,18 @@ Tyolaput_viikko.suodata();}]]></xp:this.action>
 									</xp:link>
 								</td>
 								<td class="tl-c-tilattu">
-									<xp:text escape="false" value="#{javascript:Tyolaput_viikko.tilausmerkinnat_html(ovi)}"></xp:text>
+									<!-- Merkkiä painamalla rivin merkintä poistetaan (kysyy vahvistuksen) -->
+									<xp:repeat id="merkintaRepeat" var="tyyppi" removeRepeat="true"
+										value="#{javascript:return Tyolaput_viikko.rivin_tilatut(ovi);}">
+										<xp:link escape="true" id="poistaMerkinta" styleClass="tl-tilattu">
+											<xp:this.text><![CDATA[#{javascript:return "\u2713 " + Tyolaput_viikko.tilaustyypin_nimi(tyyppi);}]]></xp:this.text>
+											<xp:this.title><![CDATA[#{javascript:return Tyolaput_viikko.merkinnan_tiedot(ovi, tyyppi);}]]></xp:this.title>
+											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="ovilista">
+												<xp:this.action><![CDATA[#{javascript:Tyolaput_viikko.poista_rivin_merkinta(ovi, tyyppi, viewScope.tlv_kayttaja);}]]></xp:this.action>
+												<xp:this.script><![CDATA[XSP.allowSubmit(); return confirm("Poistetaanko t\u00e4m\u00e4n rivin merkint\u00e4 \"" + ((typeof thisEvent != "undefined" && thisEvent.target && thisEvent.target.textContent) || "").replace("\u2713", "").trim() + " tilattu\"?");]]></xp:this.script>
+											</xp:eventHandler>
+										</xp:link>
+									</xp:repeat>
 								</td>
 								<td class="tl-nowrap">
 									<xp:button value="Kokoonpanoluettelo" id="bRivi" styleClass="btn btn-default btn-xs">

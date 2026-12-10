@@ -935,6 +935,27 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		}
 
 		String kuka = kayttaja == null ? "" : kayttaja.trim();
+		int tallennettu = kirjoita_merkinnat(kasiteltavat, tyyppi, nimi, tilattu, kuka);
+		if("".equals(this.merkintavirhe)){
+			this.ilmoitus = nimi + (tilattu ? " merkitty tilatuksi " : ": merkint‰ poistettu ")
+					+ tallennettu + " riville."
+					+ (valittuja > kasiteltavat.size() ? " (" + (valittuja - kasiteltavat.size())
+							+ " valittua rivi‰ ohitettiin: jo merkitty tai ei kuulu t‰h‰n tilaukseen.)" : "");
+		}
+		//"Tilaamatta"-suodatin piilottaa juuri merkityt rivit: valinnat pois, jotta piiloon j‰‰neit‰
+		//valittuja rivej‰ ei mene huomaamatta seuraaviin tulosteisiin (sama periaate kuin suodata())
+		Object tilaamatta = FacesContext.getCurrentInstance().getViewRoot().getViewMap().get("tlv_tilaamatta");
+		if(tilaamatta != null && !"".equals(tilaamatta.toString())){
+			tyhjenna_valinnat();
+		}
+		this.suodatetut_ovet = null;
+	}
+
+	/**
+	 * Tallentaa merkint‰dokumentit annetuille riveille ja p‰ivitt‰‰ muistissa olevat merkinn‰t.
+	 * Virhe kirjataan merkintavirhe-kentt‰‰n. @return tallennettujen rivien m‰‰r‰
+	 */
+	private int kirjoita_merkinnat(List<Ovi2> kasiteltavat, String tyyppi, String nimi, boolean tilattu, String kuka){
 		DateTime dt = null;
 		int tallennettu = 0;
 		try {
@@ -995,10 +1016,6 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 					kierrata(doc);
 				}
 			}
-			this.ilmoitus = nimi + (tilattu ? " merkitty tilatuksi " : ": merkint‰ poistettu ")
-					+ tallennettu + " riville."
-					+ (valittuja > kasiteltavat.size() ? " (" + (valittuja - kasiteltavat.size())
-							+ " valittua rivi‰ ohitettiin: jo merkitty tai ei kuulu t‰h‰n tilaukseen.)" : "");
 		}
 		catch(Exception e){
 			e.printStackTrace();
@@ -1007,11 +1024,39 @@ public class Tyolaput_viikko extends Liitehallinta_uusi {
 		finally {
 			kierrata(dt);
 		}
-		//"Tilaamatta"-suodatin piilottaa juuri merkityt rivit: valinnat pois, jotta piiloon j‰‰neit‰
-		//valittuja rivej‰ ei mene huomaamatta seuraaviin tulosteisiin (sama periaate kuin suodata())
-		Object tilaamatta = FacesContext.getCurrentInstance().getViewRoot().getViewMap().get("tlv_tilaamatta");
-		if(tilaamatta != null && !"".equals(tilaamatta.toString())){
-			tyhjenna_valinnat();
+		return tallennettu;
+	}
+
+	/** Rivin tilatut tilaukset (tunnukset) sivun j‰rjestyksess‰: Tilattu-sarakkeen merkit. */
+	public List<String> rivin_tilatut(Tietokantaolio ovi){
+		List<String> lista = new Vector<String>();
+		for(String[] t: TILAUSTYYPIT){
+			if(tilausmerkinnat.containsKey(ovi.getFormID() + "|" + t[0])){
+				lista.add(t[0]);
+			}
+		}
+		return lista;
+	}
+
+	/** Merkin tyˆkaluvihje: "Lasi tilattu: Nimi 10.12.2026 12:00. Paina poistaaksesi merkinn‰n." */
+	public String merkinnan_tiedot(Tietokantaolio ovi, String tyyppi){
+		String kuka = tilausmerkinnat.get(ovi.getFormID() + "|" + tyyppi);
+		return tilaustyypin_nimi(tyyppi) + " tilattu: " + (kuka == null ? "" : kuka) + ". Paina poistaaksesi merkinn\u00e4n.";
+	}
+
+	/** Poistaa yhden rivin yhden tilauksen merkinn‰n (Tilattu-sarakkeen merkki‰ painamalla). */
+	public void poista_rivin_merkinta(Tietokantaolio ovi, String tyyppi, String kayttaja){
+		this.ilmoitus = "";
+		this.merkintavirhe = "";
+		String nimi = tilaustyypin_nimi(tyyppi);
+		if(nimi == null || !onTilattu(ovi, tyyppi)){
+			return;
+		}
+		List<Ovi2> rivi = new Vector<Ovi2>();
+		rivi.add((Ovi2) ovi);
+		int n = kirjoita_merkinnat(rivi, tyyppi, nimi, false, kayttaja == null ? "" : kayttaja.trim());
+		if(n > 0){
+			this.ilmoitus = nimi + ": merkint\u00e4 poistettu rivilt\u00e4 " + tilausnumero_ja_rivi(ovi) + ".";
 		}
 		this.suodatetut_ovet = null;
 	}
