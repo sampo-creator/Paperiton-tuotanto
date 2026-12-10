@@ -827,7 +827,7 @@ public static byte[] mittakuva_svg(Ovi2 ovi, List<Tietokantaolio> ovimallikohtai
 /**
  * Tyolappu.xsp: ovisilmä, ovikello ja kirjeluukku (oven lisävarusteet, valinta-teksti) mittakuvaan käyntioven ovilehteen.
  * Sijainti: oven lisävarusteen apumitat (alhaalta / ylhäältä / vasemmalta) ensin, sitten Varustemitat.xsp:n
- * vakiomitat (korkeus, etäisyys lukkopuolelta, luukun koko). Jos mittaa ei ole kummassakaan, varuste piirretään
+ * vakiomitat (korkeus, etäisyys lukko- tai saranapuolelta, luukun koko). Jos mittaa ei ole kummassakaan, varuste piirretään
  * likimääräiseen paikkaan keskelle ovea eikä mittaa kirjoiteta kuvaan.
  */
 private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 ovi){
@@ -877,6 +877,7 @@ private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 
 		double vasemmalta = varusteen_mitta(v, "apumitta_leveys");
 		double vakio_korkeus = Varustemitat.mitta(tyyppi, "korkeus");
 		double vakio_lukolta = Varustemitat.mitta(tyyppi, "lukolta");
+		double vakio_saranalta = Varustemitat.mitta(tyyppi, "saranalta");
 
 		double y_mm = arvio;
 		String mitta = "";
@@ -902,6 +903,10 @@ private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 
 		else if(vakio_lukolta > 0 && vakio_lukolta * s < w && kahva != 0){
 			x = kahva > 0 ? x0 + w - (float) (vakio_lukolta * s) : x0 + (float) (vakio_lukolta * s);
 			mitta += ", lukolta " + Formatointi.format1(vakio_lukolta);
+		}
+		else if(vakio_saranalta > 0 && vakio_saranalta * s < w && kahva != 0){
+			x = kahva > 0 ? x0 + (float) (vakio_saranalta * s) : x0 + w - (float) (vakio_saranalta * s);
+			mitta += ", saranalta " + Formatointi.format1(vakio_saranalta);
 		}
 		float y = y0 + (float) (y_mm * s);
 		if("luukku".equals(tyyppi)){

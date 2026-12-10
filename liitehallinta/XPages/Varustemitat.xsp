@@ -18,8 +18,8 @@
 		<p>
 			Näillä mitoilla ovisilmä, ovikello ja kirjeluukku piirretään tabletin työlapun mittakuvaan, kun ne on valittu oven
 			lisävarusteeksi. Jos lisävarusteelle on oven tiedoissa annettu oma apumitta, se on etusijalla.
-			Korkeus mitataan oven alareunasta varusteen keskikohtaan. Etäisyys lukkopuolelta mitataan ovilehden lukkopuoleisesta
-			reunasta keskikohtaan; tyhjä = keskellä ovea. Tyhjä korkeus = varuste piirretään ilman mittaa.
+			Korkeus mitataan oven alareunasta varusteen keskikohtaan. Sivusuunnan etäisyys mitataan joko ovilehden lukkopuolen tai saranapuolen
+			reunasta keskikohtaan (täytä vain toinen); molemmat tyhjiä = keskellä ovea. Tyhjä korkeus = varuste piirretään ilman mittaa.
 		</p>
 		<p style="color:#555;">Muutokset näkyvät, kun työlaput luodaan uudelleen.</p>
 
@@ -32,6 +32,7 @@
 					<th>Varuste</th>
 					<th>Korkeus alareunasta</th>
 					<th>Etäisyys lukkopuolelta</th>
+					<th>tai saranapuolelta</th>
 					<th>Leveys</th>
 					<th>Korkeus (luukku)</th>
 				</tr>
@@ -41,6 +42,9 @@
 						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
 					</xp:inputText> mm</td>
 					<td><xp:inputText id="silma_lukolta" value="#{viewScope.vm.silma_lukolta}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="silma_saranalta" value="#{viewScope.vm.silma_saranalta}" style="width:90px; font-size:16px; padding:4px;">
 						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
 					</xp:inputText> mm</td>
 					<td style="color:#999;">-</td>
@@ -54,6 +58,9 @@
 					<td><xp:inputText id="kello_lukolta" value="#{viewScope.vm.kello_lukolta}" style="width:90px; font-size:16px; padding:4px;">
 						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
 					</xp:inputText> mm</td>
+					<td><xp:inputText id="kello_saranalta" value="#{viewScope.vm.kello_saranalta}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
 					<td style="color:#999;">-</td>
 					<td style="color:#999;">-</td>
 				</tr>
@@ -63,6 +70,9 @@
 						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
 					</xp:inputText> mm</td>
 					<td><xp:inputText id="luukku_lukolta" value="#{viewScope.vm.luukku_lukolta}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="luukku_saranalta" value="#{viewScope.vm.luukku_saranalta}" style="width:90px; font-size:16px; padding:4px;">
 						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
 					</xp:inputText> mm</td>
 					<td><xp:inputText id="luukku_leveys" value="#{viewScope.vm.luukku_leveys}" style="width:90px; font-size:16px; padding:4px;">

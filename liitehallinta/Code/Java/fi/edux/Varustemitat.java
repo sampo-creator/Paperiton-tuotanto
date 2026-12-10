@@ -14,14 +14,23 @@ import lotus.domino.DocumentCollection;
  *
  * Jokainen mitta on omassa Asetus-dokumentissaan: Avain = varuste_<tyyppi>_<kenttä>, Arvo = millimetrit.
  * tyyppi = silma / kello / luukku, kenttä = korkeus (keskikohta oven alareunasta), lukolta (keskikohta
- * lukkopuolen reunasta, tyhjä = keskellä ovea), leveys ja luukun_korkeus (vain kirjeluukku).
+ * lukkopuolen reunasta) tai saranalta (keskikohta saranapuolen reunasta), molemmat tyhjiä = keskellä ovea, leveys ja luukun_korkeus (vain kirjeluukku).
  * Oven lisävarusteen omat apumitat menevät vakiomittojen edelle. Mitat luetaan työlappujen luonnissa,
  * joten muutos näkyy vasta kun työlaput luodaan uudelleen.
  */
 public class Varustemitat {
 
 	public static final String[] TYYPIT = { "silma", "kello", "luukku" };
-	public static final String[] KENTAT = { "korkeus", "lukolta", "leveys", "luukun_korkeus" };
+	public static final String[] KENTAT = { "korkeus", "lukolta", "saranalta", "leveys", "luukun_korkeus" };
+	/** Sampon antamat vakiomitat (10.12.2026); käytetään, kunnes sivulla on tallennettu jotain muuta. */
+	private static final HashMap<String, String> OLETUKSET = new HashMap<String, String>();
+	static {
+		OLETUKSET.put(avain("silma", "korkeus"), "1450");
+		OLETUKSET.put(avain("silma", "lukolta"), "200");
+		OLETUKSET.put(avain("kello", "korkeus"), "1050");
+		OLETUKSET.put(avain("kello", "saranalta"), "70");
+		OLETUKSET.put(avain("luukku", "korkeus"), "650");
+	}
 	private static final String FORM_ASETUS = "Asetus";
 
 	private Varustemitat() {
@@ -34,10 +43,13 @@ public class Varustemitat {
 	/** Vakiomitta millimetreinä, 0 jos ei asetettu. */
 	public static double mitta(String tyyppi, String kentta) {
 		try {
-			return luku(Asetukset.hae_valinnainen(avain(tyyppi, kentta)));
+			String a = avain(tyyppi, kentta);
+			String arvo = Asetukset.hae_valinnainen(a);
+			// Asetus-dokumenttia ei ole -> oletus; tyhjäksi tallennettu = ei käytössä
+			return luku(arvo == null ? OLETUKSET.get(a) : arvo);
 		}
 		catch(Throwable e){
-			return 0;
+			return luku(OLETUKSET.get(avain(tyyppi, kentta)));
 		}
 	}
 
@@ -87,6 +99,13 @@ public class Varustemitat {
 				}
 			}
 		}
+		for(String t : TYYPIT){
+			Object l = arvot.get(t + "_lukolta");
+			Object s = arvot.get(t + "_saranalta");
+			if(luku(l == null ? "" : l.toString()) > 0 && luku(s == null ? "" : s.toString()) > 0){
+				return nimi(t) + ": täytä joko etäisyys lukkopuolelta tai saranapuolelta, ei molempia.";
+			}
+		}
 		if(virheet.length() > 0){
 			return "Tarkista mitat (millimetreinä 1-5000, tyhjä = ei käytössä): " + virheet;
 		}
@@ -120,7 +139,7 @@ public class Varustemitat {
 		try {
 			Document doc = dc.getFirstDocument();
 			if(doc == null){
-				if("".equals(arvo)){
+				if("".equals(arvo) && !OLETUKSET.containsKey(avain)){
 					return;
 				}
 				doc = db.createDocument();
