@@ -1,7 +1,7 @@
 /*
  * SSJS-kirjasto: tp_uusi (12/2026)
  *
- * Uusien työpistesivujen (Tyopiste_uusi*.xsp + cc_tp_uusi) ja uuden
+ * Uusien työpistesivujen (Tyopiste_uusi*.xsp + Tyopiste_uusi_runko.xsp) ja uuden
  * pikakuittaussivun (pikakuittaus_uusi.xsp) yhteiset funktiot.
  * Vanhat sivut (pikakuittaus.xsp, Tyopiste_cacheton*.xsp) eivät käytä tätä.
  *

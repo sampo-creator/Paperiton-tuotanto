@@ -4,7 +4,7 @@
 
 	<!--
 		Materiaalin vastaanotto (alumiinit) – uusi työpistesivu (12/2026).
-		Ulkoasu ja toiminnot tulevat komponentista cc_tp_uusi, asetukset alla (ks. tp_uusi.jss / tpAlusta).
+		Ulkoasu ja toiminnot tulevat yhteiseltä sivulta Tyopiste_uusi_runko.xsp (xp:include), asetukset alla (ks. tp_uusi.jss / tpAlusta).
 		Vanha sivu jää ennalleen.
 	-->
 
@@ -17,5 +17,5 @@
 	sarjakuittaus: true
 });}]]></xp:this.afterPageLoad>
 
-	<xc:cc_tp_uusi></xc:cc_tp_uusi>
+	<xp:include pageName="/Tyopiste_uusi_runko.xsp" id="tp_runko"></xp:include>
 </xp:view>
