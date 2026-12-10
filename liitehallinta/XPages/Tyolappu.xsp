@@ -269,7 +269,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getUlkovari_hex())}"
 									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}"></xp:div>
 								<!-- Värikoodi puuttuu: muokkausoikeudellinen käyttäjä pääsee laatasta Varikoodit-sivulle (tuotantotunnuksille ei näytetä) -->
-								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="/Varikoodit.xsp" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
+								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="#{javascript:facesContext.getExternalContext().getRequestContextPath() + '/Varikoodit.xsp'}" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
 									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}"></xp:link>
 								<div>
 									<div class="tl-color-label">Ulkopuoli</div>
@@ -283,7 +283,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getSisavari_hex())}"
 									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}"></xp:div>
 								<!-- Värikoodi puuttuu: muokkausoikeudellinen käyttäjä pääsee laatasta Varikoodit-sivulle (tuotantotunnuksille ei näytetä) -->
-								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="/Varikoodit.xsp" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
+								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="#{javascript:facesContext.getExternalContext().getRequestContextPath() + '/Varikoodit.xsp'}" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
 									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}"></xp:link>
 								<div>
 									<div class="tl-color-label">Sisäpuoli</div>
@@ -308,6 +308,10 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						</div>
 					</div>
 
+					</div>
+
+					<!-- Keskisarake: mittakuva täyttää näytön korkeuden -->
+					<div class="tl-mid">
 					<!-- Mittakuva: sama piirros kuin PDF:ssä (ovilehti, lasiaukot, mitat). Piirretty SVG:ksi jo työlappujen luonnissa
 					     (SvgCanvas, kenttä mittakuvasvg), joten sivu vain näyttää sen. Napautus suurentaa koko näytölle. -->
 					<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMittakuva_svgllinen()}" styleClass="tl-card tl-drawing tl-drawing-svg">
