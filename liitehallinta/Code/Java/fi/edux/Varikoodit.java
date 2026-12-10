@@ -49,6 +49,8 @@ public class Varikoodit implements Serializable {
 		public void setKoodi(String koodi) { this.koodi = koodi == null ? "" : koodi.trim(); }
 		public int getOvia() { return ovia; }
 		public boolean isPuuttuu() { return "".equals(tallennettu); }
+		/** Pintakuvan (viilu/laminaatti) osoite; kuvaa ei välttämättä ole (sivu piilottaa puuttuvan). */
+		public String getPinta_osoite() { return Tyolappu.pinta_osoite(nimi); }
 
 		/** Värivalitsimen arvo (selain vaatii muodon #rrggbb). */
 		public String getPoimija() {
@@ -273,6 +275,118 @@ public class Varikoodit implements Serializable {
 	}
 
 	/** "#383e42", "383E42" -> "#383E42"; "" -> ""; virheellinen -> null. */
+	// ------------------------------------------------------------------
+	// Pintakuvat (viilu, laminaatti): kuva korvaa värin työlapun laatassa ja oven kuvassa
+	// ------------------------------------------------------------------
+
+	private static final String FORM_PINTA = "Pintakuva";
+	private static final long PINTA_MAX = 3L * 1024 * 1024;
+
+	/** Valitsimen arvot: "nimi|nimi" kaikille väreille. */
+	public List<String> getPinta_valinnat() {
+		List<String> l = new Vector<String>();
+		for(Vari v: varit){
+			l.add(v.nimi + "|" + v.nimi);
+		}
+		return l;
+	}
+
+	/**
+	 * Tallentaa värille pintakuvan (jpg/png) Form "Pintakuva" -dokumenttiin liitteeksi pinta.jpg.
+	 * Dokumentin UNID tulee värin nimestä (Tyolappu.pinta_id), joten työlappuja ei tarvitse luoda uudelleen.
+	 * @param tiedosto palvelimelle ladattu tiedosto (xp:fileUpload, getServerFile())
+	 */
+	public void tallenna_pinta(String vari, java.io.File tiedosto, String alkuperainen_nimi) {
+		viesti = "";
+		if(vari == null || "".equals(vari.trim()) || "".equals(Tyolappu.varin_avain(vari))){
+			viesti = "Valitse väri, jolle kuva tallennetaan.";
+			return;
+		}
+		if(tiedosto == null || !tiedosto.exists() || tiedosto.length() == 0){
+			viesti = "Valitse kuvatiedosto.";
+			return;
+		}
+		String nimi = alkuperainen_nimi == null ? "" : alkuperainen_nimi.toLowerCase();
+		if(!(nimi.endsWith(".jpg") || nimi.endsWith(".jpeg") || nimi.endsWith(".png"))){
+			viesti = "Kuvan pitää olla jpg- tai png-tiedosto.";
+			return;
+		}
+		if(tiedosto.length() > PINTA_MAX){
+			viesti = "Kuva on liian suuri (enintään 3 Mt). Pienennä kuvaa, n. 500 x 500 px riittää.";
+			return;
+		}
+		java.io.File kansio = null;
+		java.io.File kopio = null;
+		try {
+			Database db = new Basics().getDatabase();
+			String avain = Tyolappu.varin_avain(vari);
+			Document doc = Tyolappu.hae_tai_luo(db, "pinta|" + avain, FORM_PINTA);
+			poista_liitteet(doc);
+			// liite nimetään aina pinta.jpg, jotta osoite on vakio (selain tunnistaa png:n sisällöstä)
+			kansio = new java.io.File(System.getProperty("java.io.tmpdir"), "pinta" + System.nanoTime());
+			kansio.mkdirs();
+			kopio = new java.io.File(kansio, "pinta.jpg");
+			kopioi(tiedosto, kopio);
+			lotus.domino.RichTextItem rt = doc.createRichTextItem("Tiedosto");
+			rt.embedObject(lotus.domino.EmbeddedObject.EMBED_ATTACHMENT, "", kopio.getAbsolutePath(), null);
+			doc.replaceItemValue("Avain", avain);
+			doc.replaceItemValue("Vari", vari);
+			doc.save(true, false);
+			viesti = "Pintakuva tallennettu värille " + vari + ". Päivitä työlappusivu (Ctrl+F5).";
+		}
+		catch(Exception e){
+			e.printStackTrace();
+			viesti = "Pintakuvan tallennus epäonnistui: " + e;
+		}
+		finally {
+			if(kopio != null) kopio.delete();
+			if(kansio != null) kansio.delete();
+		}
+	}
+
+	/** Poistaa värin pintakuvan, jolloin työlapulla käytetään taas värikoodia. */
+	public void poista_pinta(String vari) {
+		viesti = "";
+		try {
+			Document doc = Tyolappu.hae_dokumentti(new Basics().getDatabase(), "pinta|" + Tyolappu.varin_avain(vari));
+			if(doc == null){
+				viesti = "Värillä " + vari + " ei ole pintakuvaa.";
+				return;
+			}
+			doc.remove(true);
+			viesti = "Pintakuva poistettu väriltä " + vari + ".";
+		}
+		catch(Exception e){
+			e.printStackTrace();
+			viesti = "Pintakuvan poisto epäonnistui: " + e;
+		}
+	}
+
+	private static void poista_liitteet(Document doc) throws Exception {
+		if(doc.hasItem("Tiedosto")){
+			doc.removeItem("Tiedosto");
+		}
+		while(doc.hasItem("$FILE")){
+			doc.removeItem("$FILE");
+		}
+	}
+
+	private static void kopioi(java.io.File mista, java.io.File mihin) throws java.io.IOException {
+		java.io.InputStream in = new java.io.FileInputStream(mista);
+		java.io.OutputStream out = new java.io.FileOutputStream(mihin);
+		try {
+			byte[] b = new byte[8192];
+			int n;
+			while((n = in.read(b)) > 0){
+				out.write(b, 0, n);
+			}
+		}
+		finally {
+			in.close();
+			out.close();
+		}
+	}
+
 	static String normalisoi(String koodi) {
 		String k = koodi == null ? "" : koodi.trim();
 		if("".equals(k)){
