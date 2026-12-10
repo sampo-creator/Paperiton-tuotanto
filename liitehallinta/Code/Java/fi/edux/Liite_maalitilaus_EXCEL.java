@@ -71,6 +71,9 @@ public class Liite_maalitilaus_EXCEL {
 			Workbook wb = new XSSFWorkbook();
 			if(vain_kooste){
 				workbookName = "Maalitilaus";
+				if(Viikkotilaus.voimassa()){
+					workbookName = "Maalitilaus_kooste_" + Viikkotilaus.tiedostonimi();
+				}
 			}
 			Sheet sheet1 = wb.createSheet("Ovikohtainen");
 			sheet1.getPrintSetup().setLandscape(true);
@@ -95,8 +98,23 @@ public class Liite_maalitilaus_EXCEL {
 			}
 			row = sheet1.createRow(++rowCount);
 		
+			//Viikon tilaus (Viikkotilaus): ovet sarjoittain, sarjan nimi otsikkorivinä
+			Viikkotilaus.lajittele_sarjoittain(ovet);
+			CellStyle sarjaotsikko = Viikkotilaus.voimassa() ? Viikkotilaus.otsikkotyyli(sheet1) : null;
+			String edellinen_sarja = null;
 			HashMap<String, Double> yhteenvetomap = new HashMap<String, Double>();
 			for(Ovi2 ovi: ovet){
+				if(sarjaotsikko != null){
+					String sarja = Viikkotilaus.sarja(ovi);
+					if(!sarja.equals(edellinen_sarja)){
+						if(edellinen_sarja != null){
+							row = sheet1.createRow(++rowCount);
+						}
+						Viikkotilaus.kirjoita_otsikko(row, sarja, sarjaotsikko);
+						row = sheet1.createRow(++rowCount);
+						edellinen_sarja = sarja;
+					}
+				}
 				Yhteenvetorivi yhteenvetorivi = Liite_maalitilaus_EXCEL.tayta_sarakkeet(row, sarakkeet, ovi, vain_kooste);
 				
 				//sisälitrat
