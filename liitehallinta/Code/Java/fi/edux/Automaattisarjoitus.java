@@ -1430,6 +1430,57 @@ public class Automaattisarjoitus {
 	}
 
 	/////////////////////////////////////////
+	// MANUAALISARJOITUS: VIIKKO LUKITUKSI HETI
+	/////////////////////////////////////////
+
+	//Kutsutaan, kun ovia sarjoitetaan valmiiseen (ei alustavaan) sarjaan.
+	//Jos sarjalla ei viela ole lukittua tuotantoviikkoa, viikko otetaan
+	//sarjan nimesta ("hdf 49 sarja 1" -> 49) ja lukitaan. Silloin sarja
+	//nakyy Tyolaput_viikko-sivulla heti oikealla viikolla, eika
+	//kuormituksen "Siirra viikon tilaukset tuotantoon" -nappia tarvita
+	//sita varten. Jo lukittua viikkoa ei muuteta (kuormituksessa tehty
+	//viikkosiirto sailyy). Alustavat sarjat ohitetaan: ne lukitaan
+	//vahvistuksessa (vahvista_alustava_sarja).
+	//Palauttaa lukitun viikon muodossa "49/2026", tai "" jos ei lukittu.
+	public static String lukitse_viikko_nimesta(List<Tietokantaolio> tilaussarjat, String tilaussarjaid){
+		if(tilaussarjat == null || tilaussarjaid == null || "".equals(tilaussarjaid)){
+			return "";
+		}
+		try{
+			for(Tietokantaolio tilaussarja: tilaussarjat){
+				if(!tilaussarjaid.equals(tilaussarja.getFormID())){
+					continue;
+				}
+				String nimi = lue_kentta_jos_maaritelty(tilaussarja, "nimi").trim();
+				if(nimi.toUpperCase().startsWith(ALUSTAVA_ETULIITE.trim())
+						|| !"".equals(lue_kentta_jos_maaritelty(tilaussarja, "alustava_tuotantoviikko"))){
+					return "";
+				}
+				if(!"".equals(lue_kentta_jos_maaritelty(tilaussarja, "lukittu_tuotantoviikko").trim())){
+					return "";
+				}
+				String viikko = viikko_nimesta(nimi);
+				if("".equals(viikko)){
+					return "";
+				}
+				java.util.Calendar nyt = iso_kalenteri();
+				String vuosi = paattele_tuotantovuosi(viikko, nyt.get(java.util.Calendar.YEAR),
+						nyt.get(java.util.Calendar.WEEK_OF_YEAR));
+				tilaussarja.getDokumentin_kentat().get("lukittu_tuotantoviikko").setStringValue(viikko);
+				tilaussarja.getDokumentin_kentat().get("lukittu_tuotantovuosi").setStringValue(vuosi);
+				tilaussarja.tallenna_kaikki_tiedot();
+				return viikko + "/" + vuosi;
+			}
+		}
+		catch(Throwable t){
+			//lukitus ei saa kaataa sarjoitusta
+			System.out.println("Automaattisarjoitus.lukitse_viikko_nimesta: " + t);
+			t.printStackTrace();
+		}
+		return "";
+	}
+
+	/////////////////////////////////////////
 	// YHDISTÄMINEN — VAIN ALUSTAVILLE SARJOILLE
 	/////////////////////////////////////////
 
