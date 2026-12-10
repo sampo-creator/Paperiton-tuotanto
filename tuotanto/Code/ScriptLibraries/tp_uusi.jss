@@ -312,10 +312,10 @@ function mkJarjestaRivit(taulukko) {
 /*
  * Lataa sarjojen sisällön maalauksen näkökulmasta. Mukaan otetaan vain työt, joiden
  * tuotantopolulla on maalaus (kuten sarjan_sisalto.xsp). Kynnykset jätetään pois.
- * idt = JS-taulukko sarjojen ID:istä. Tulos viewScope.mk_sisalto.
+ * idt = JS-taulukko sarjojen ID:istä. Tulos sessionScope.mk_sisalto.
  */
 function mkLataaSisalto(idt) {
-	var kartta = viewScope.mk_sisalto;
+	var kartta = sessionScope.mk_sisalto;
 	if (kartta == null) {
 		kartta = new java.util.HashMap();
 	}
@@ -380,26 +380,26 @@ function mkLataaSisalto(idt) {
 		sisalto.put("karmi", mkJarjestaRivit(karmit));
 		kartta.put(sarjaid, sisalto);
 	}
-	viewScope.mk_sisalto = kartta;
+	sessionScope.mk_sisalto = kartta;
 }
 
 /* Lataa listan kaikkien sarjojen sisällön. */
 function mkLataaLista() {
 	var idt = [];
-	var lista = viewScope.mk_lista;
+	var lista = sessionScope.mk_lista;
 	for (var i = 0; i < lista.size(); i++) {
 		idt.push("" + lista.get(i).get("id"));
 	}
-	viewScope.mk_sisalto = new java.util.HashMap();
+	sessionScope.mk_sisalto = new java.util.HashMap();
 	mkLataaSisalto(idt);
 }
 
 /* Sarjan rivit valitulle tyypille. */
 function mkRivit(sarjaid) {
-	if (viewScope.mk_sisalto == null) {
+	if (sessionScope.mk_sisalto == null) {
 		return new java.util.ArrayList();
 	}
-	var sisalto = viewScope.mk_sisalto.get("" + sarjaid);
+	var sisalto = sessionScope.mk_sisalto.get("" + sarjaid);
 	if (sisalto == null) {
 		return new java.util.ArrayList();
 	}
@@ -439,18 +439,18 @@ function mkSarjaValmis(sarjaid) {
 }
 
 function mkOnAuki(sarjaid) {
-	return viewScope.mk_auki != null && viewScope.mk_auki.contains("" + sarjaid);
+	return sessionScope.mk_auki != null && sessionScope.mk_auki.contains("" + sarjaid);
 }
 
 function mkAvaaSulje(sarjaid) {
-	if (viewScope.mk_auki == null) {
-		viewScope.mk_auki = new java.util.HashSet();
+	if (sessionScope.mk_auki == null) {
+		sessionScope.mk_auki = new java.util.HashSet();
 	}
 	var id = "" + sarjaid;
-	if (viewScope.mk_auki.contains(id)) {
-		viewScope.mk_auki.remove(id);
+	if (sessionScope.mk_auki.contains(id)) {
+		sessionScope.mk_auki.remove(id);
 	} else {
-		viewScope.mk_auki.add(id);
+		sessionScope.mk_auki.add(id);
 	}
 }
 
@@ -513,8 +513,8 @@ function mkAlusta() {
 		viewScope.mk_kone = "" + kone;
 	}
 	viewScope.mk_nayta_valmiit = sessionScope.mk_nayta_valmiit != null ? sessionScope.mk_nayta_valmiit : "1";
-	viewScope.mk_auki = new java.util.HashSet();
+	sessionScope.mk_auki = new java.util.HashSet();
 	viewScope.mk_haku = null;
-	viewScope.mk_lista = mkPaivanSarjat();
+	sessionScope.mk_lista = mkPaivanSarjat();
 	mkLataaLista();
 }
