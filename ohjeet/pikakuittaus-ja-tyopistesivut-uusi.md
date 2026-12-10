@@ -10,7 +10,7 @@ tehdä työpiste kerrallaan.
 | Tiedosto | Mitä |
 |---|---|
 | `XPages/pikakuittaus_uusi.xsp` | Uusi pikakuittaus. Sama sarakejako ja värit kuin vanhassa, napit täyttävät näytön. |
-| `CustomControls/cc_tp_uusi.xsp` (+ `.xsp-config`) | Uusien työpistesivujen yhteinen runko, ulkoasu sama kuin Maalaus_uusi-sivulla. |
+| `XPages/Tyopiste_uusi_runko.xsp` | Uusien työpistesivujen yhteinen runko (liitetään sivuille xp:includella), ulkoasu sama kuin Maalaus_uusi-sivulla. Ei avata suoraan. |
 | `Code/ScriptLibraries/tp_uusi.jss` | Yhteiset funktiot: sivujen alustus ja pikakuittauksen nappien osoitteet. |
 | `XPages/Tyopiste_uusi_*.xsp` | Oma sivu jokaiselle työpisteelle (lista alla). |
 | `XPages/Tyopiste_uusi.xsp` | Yleinen sivu työpisteille, joilla ei vielä ole omaa sivua. |
@@ -68,3 +68,7 @@ Työpisteet, joilla ei ole omaa sivua (esim. karmityöpisteet), aukeavat yleisel
 - Maalaus_uusi-sivun "Edellisellä työpisteellä tehdyt" -linkissä oli virhe (sarjan sisältöön
   välitettiin työpisteeksi sarjan ID). Uusilla sivuilla se on korjattu; Maalaus_uusi-sivuun
   ei koskettu.
+- Yhteinen runko oli ensin custom control `cc_tp_uusi`, mutta Designer ei tunnistanut
+  GitHubin kautta tullutta custom controlia ("unknown tag xc:cc_tp_uusi"). Runko on nyt
+  tavallinen XPage `Tyopiste_uusi_runko.xsp`, joka liitetään `xp:include`-komponentilla.
+  Jos `cc_tp_uusi` jää vielä Designerin Custom Controls -listaan synkkauksen jälkeen, sen voi poistaa.
