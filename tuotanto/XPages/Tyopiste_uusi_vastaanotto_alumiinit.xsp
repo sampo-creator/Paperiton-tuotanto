@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Materiaalin vastaanotto (alumiinit) – uusi työpistesivu (12/2026).
+		Ulkoasu ja toiminnot tulevat komponentista cc_tp_uusi, asetukset alla (ks. tp_uusi.jss / tpAlusta).
+		Vanha sivu jää ennalleen.
+	-->
+
+	<xp:this.resources>
+		<xp:script src="/tp_uusi.jss" clientSide="false"></xp:script>
+	</xp:this.resources>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:tpAlusta({
+	tyopisteid: "606E1BA59F768D69C22587360037D679",
+	sarjakuittaus: true
+});}]]></xp:this.afterPageLoad>
+
+	<xc:cc_tp_uusi></xc:cc_tp_uusi>
+</xp:view>

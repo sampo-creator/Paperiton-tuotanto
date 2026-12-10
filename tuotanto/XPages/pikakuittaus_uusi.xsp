@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Pikakuittaus, uusi versio (12/2026). Vanha pikakuittaus.xsp jää ennalleen.
+		Sama jako ja samat värit kuin vanhassa (sarake aikataulun mukaan -5 ... 0), mutta
+		napit täyttävät koko näytön ja vievät uusille työpistesivuille (tp_uusi.jss / tpSivuUrl):
+		- maalauslinja -> Maalaus_uusi.xsp, kokoonpanon linjat -> Tyopiste_uusi_kokoonpano.xsp
+		- omat sivut: CNC, heloitus, katkonta, vastaanotot, levysahaus, prässi, ruiskut
+		- muut ovi- ja karmityöpisteet -> Tyopiste_uusi.xsp?tyopisteid=...
+		- höylä ja pakkaus nykyisille sivuille (hoylantyolista, lavakuittaus)
+		Napit ovat tavallisia linkkejä, joten sivun vaihto ei vaadi palvelinkutsua.
+	-->
+
+	<xp:this.resources>
+		<xp:script src="/tp_uusi.jss" clientSide="false"></xp:script>
+	</xp:this.resources>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:// Vanha pikakuittaus tyhjensi palautushaun napin painalluksella; tehdään se sivun avauksessa
+sessionScope.reklamaatiohakusana_tyopistesivulla = null;
+var kaikki = Toc.tyopistelista2();
+var lista = new java.util.Vector();
+for(var i = 0; i < kaikki.size(); i++){
+	var tp = kaikki.get(i);
+	// Samat napit kuin vanhassa: ovi-, pakkaus- ja karmityöpisteet
+	if(tp.onovipiste() || tp.onpakkauspiste() || tp.onkarmipiste()){
+		lista.add(tp);
+	}
+}
+viewScope.tpk_lista = lista;}]]></xp:this.afterPageLoad>
+
+	<style type="text/css">
+		.tpk-sivu { display: flex; padding: 10px; height: calc(100vh - 62px); min-height: 480px; box-sizing: border-box; background: #f3f4f6; }
+		.tpk-sarake { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; margin: 0 5px; }
+		.tpk-laatta, .tpk-laatta:hover, .tpk-laatta:focus { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 48px; max-height: 170px; margin-bottom: 8px; padding: 6px 8px; border-radius: 8px; white-space: normal; text-align: center; line-height: 1.15; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+		.tpk-laatta:active { box-shadow: inset 0 2px 6px rgba(0,0,0,0.3); }
+		.tpk-nimi { font-size: 22px; font-weight: bold; }
+		.tpk-ala { font-size: 13px; font-weight: normal; opacity: 0.85; margin-top: 3px; }
+		.tpk-ala:empty { display: none; }
+		@media (max-width: 1400px) { .tpk-nimi { font-size: 18px; } }
+		@media (max-width: 991px) {
+			.tpk-sivu { flex-wrap: wrap; height: auto; }
+			.tpk-sarake { flex: 1 1 45%; margin-bottom: 10px; }
+			.tpk-laatta, .tpk-laatta:hover, .tpk-laatta:focus { flex: none; min-height: 64px; }
+		}
+	</style>
+
+	<xc:navbar title="Pikakuittaus"></xc:navbar>
+
+	<div class="tpk-sivu">
+		<xp:repeat id="tpk_sarakkeet" rows="30" var="aikataulunumero" disableOutputTag="true">
+			<xp:this.value><![CDATA[#{javascript:return [-5,-4,-3,-2,-1,0];}]]></xp:this.value>
+			<div class="tpk-sarake">
+				<xp:repeat id="tpk_napit" rows="100" var="tyopiste" disableOutputTag="true">
+					<xp:this.value><![CDATA[#{javascript:var sarake = new java.util.Vector();
+var lista = viewScope.tpk_lista;
+for(var i = 0; i < lista.size(); i++){
+	if(lista.get(i).getAikataulu() == aikataulunumero){
+		sarake.add(lista.get(i));
+	}
+}
+return sarake;}]]></xp:this.value>
+					<xp:link escape="true" id="tpk_nappi" value="#{javascript:return tpSivuUrl(tyopiste);}">
+						<xp:this.styleClass><![CDATA[#{javascript:var a = tyopiste.getAikataulu();
+var vari = "btn-default";
+if(a == 0 || a == -4){ vari = "btn-success"; }
+if(a == -1){ vari = "btn-info"; }
+if(a == -2){ vari = "btn-warning"; }
+if(a == -3){ vari = "btn-danger"; }
+if(a == -5){ vari = "btn-primary"; }
+return "btn " + vari + " tpk-laatta";}]]></xp:this.styleClass>
+						<xp:text escape="true" id="tpk_nimi" tagName="span" styleClass="tpk-nimi">
+							<xp:this.value><![CDATA[#{javascript:return tyopiste.getKone() != null ? tyopiste.getKone() : tyopiste.getNimi();}]]></xp:this.value>
+						</xp:text>
+						<xp:text escape="true" id="tpk_ala" tagName="span" styleClass="tpk-ala">
+							<xp:this.value><![CDATA[#{javascript:return tyopiste.getKone() != null ? tyopiste.getNimi() : "";}]]></xp:this.value>
+						</xp:text>
+					</xp:link>
+				</xp:repeat>
+			</div>
+		</xp:repeat>
+	</div>
+</xp:view>
