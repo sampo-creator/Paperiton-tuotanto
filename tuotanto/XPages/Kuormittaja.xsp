@@ -28,7 +28,9 @@
 		.ko-laatta:active { background: #e3e8e2; }
 		.ko-laatta b { display: block; font-size: 18px; line-height: 1.2; }
 		.ko-laatta span { display: block; font-size: 13px; color: #66736b; margin-top: 4px; line-height: 1.25; }
-		.ko-laatta i { display: block; font-style: normal; font-size: 26px; line-height: 1; margin-bottom: 8px; }
+		.ko-laatta i { display: block; font-style: normal; line-height: 0; margin-bottom: 8px; color: #17221c; }
+		.ko-laatta.ko-tumma i { color: #6fcf97; }
+		.ko-laatta svg { display: block; width: 28px; height: 28px; }
 		.ko-laatta.ko-tumma { background: #17221c; border-color: #17221c; color: #fff; }
 		.ko-laatta.ko-tumma span { color: #9fb0a6; }
 		.ko-laatta.ko-tumma:active { background: #2a3a31; }
@@ -63,22 +65,22 @@
 		<!-- Paatoiminnot -->
 		<div class="ko-paa">
 			<a class="ko-laatta ko-tumma" href="Paivakuormitus_mobiili.xsp">
-				<i>&#128197;</i>
+				<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></i>
 				<b>Päiväkuormitus</b>
 				<span>Sarjat päiville, järjestys ja tasapainotus</span>
 			</a>
 			<a class="ko-laatta ko-tumma" href="Tyopistejarjestys.xsp">
-				<i>&#128295;</i>
+				<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></i>
 				<b>Työpisteiden kuormitus</b>
 				<span>Työpistekohtainen järjestys</span>
 			</a>
 			<a class="ko-laatta" href="Sarjasuunnittelu.xsp">
-				<i>&#128230;</i>
+				<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"></rect><rect x="2" y="10" width="20" height="5" rx="1"></rect><rect x="2" y="17" width="20" height="5" rx="1"></rect></svg></i>
 				<b>Sarjoitus</b>
 				<span>Sarjasuunnittelu</span>
 			</a>
 			<a class="ko-laatta" href="pikakuittaus_uusi.xsp">
-				<i>&#128203;</i>
+				<i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="19" rx="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg></i>
 				<b>Työlaput</b>
 				<span>Uudet työpistesivut</span>
 			</a>
