@@ -107,7 +107,11 @@
 
 	<xp:scriptBlock id="mk_skripti">
 		<xp:this.value><![CDATA[
-function mkLataa(paalla){
+function mkLataa(paalla, teksti){
+	var t = document.getElementById("mk_lataa_teksti");
+	if(t){
+		t.innerHTML = teksti ? teksti : "Hetki...";
+	}
 	var el = document.getElementById("mk_lataa");
 	if(el){
 		el.style.display = paalla ? "block" : "none";
@@ -122,7 +126,7 @@ function mkVirhe(){
 
 	<xc:navbar title="Maalaus – kuittaus listasta"></xc:navbar>
 
-	<div id="mk_lataa"><div>Kuitataan...</div></div>
+	<div id="mk_lataa"><div id="mk_lataa_teksti">Hetki...</div></div>
 
 	<xp:panel id="mk_paneeli" styleClass="mk-sivu">
 
@@ -132,7 +136,7 @@ function mkVirhe(){
 				<div class="mk-seg">
 					<xp:div styleClass="#{javascript:return 'ovi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
 						Ovet
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:viewScope.mk_tyyppi = "ovi";
 sessionScope.mk_tyyppi = "ovi";}]]></xp:this.action>
@@ -140,7 +144,7 @@ sessionScope.mk_tyyppi = "ovi";}]]></xp:this.action>
 					</xp:div>
 					<xp:div styleClass="#{javascript:return 'karmi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
 						Karmit
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:viewScope.mk_tyyppi = "karmi";
 sessionScope.mk_tyyppi = "karmi";}]]></xp:this.action>
@@ -155,7 +159,7 @@ sessionScope.mk_tyyppi = "karmi";}]]></xp:this.action>
 }
 return "0" == viewScope.mk_kone ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></xp:this.styleClass>
 						Robotti
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:if("karmi" != viewScope.mk_tyyppi){
 	viewScope.mk_kone = "0";
@@ -166,7 +170,7 @@ return "0" == viewScope.mk_kone ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></
 					<xp:div>
 						<xp:this.styleClass><![CDATA[#{javascript:return ("1" == viewScope.mk_kone || "karmi" == viewScope.mk_tyyppi) ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></xp:this.styleClass>
 						Statiikka
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:viewScope.mk_kone = "1";
 sessionScope.mk_kone = "1";}]]></xp:this.action>
@@ -175,11 +179,11 @@ sessionScope.mk_kone = "1";}]]></xp:this.action>
 				</div>
 
 				<xp:comboBox id="mk_pvm" value="#{viewScope.pvm}" styleClass="form-control mk-pvm"
-					rendered="#{javascript:return viewScope.mk_haku == null;}">
+					rendered="#{javascript:return viewScope.mk_haku == null &amp;&amp; Toc.paivavalintalista(viewScope.tyolistat).size() > 0;}">
 					<xp:selectItems>
 						<xp:this.value><![CDATA[#{javascript:return Toc.paivavalintalista(viewScope.tyolistat);}]]></xp:this.value>
 					</xp:selectItems>
-					<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+					<xp:eventHandler event="onchange" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 						onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 						<xp:this.action><![CDATA[#{javascript:sessionScope.put(viewScope.tyopisteid + "viivakoodikuittauspvm", viewScope.pvm);
 viewScope.mk_auki = new java.util.HashSet();
@@ -202,7 +206,7 @@ mkLataaLista();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:inputText>
 					<xp:button id="mk_hae" value="Hae" styleClass="btn btn-primary">
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:var hakusana = viewScope.mk_hakusana;
 viewScope.mk_auki = new java.util.HashSet();
@@ -224,7 +228,7 @@ mkLataaLista();}]]></xp:this.action>
 				</div>
 
 				<xp:link escape="true" id="mk_paivita" text="Päivitä" styleClass="mk-linkki">
-					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+					<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 						onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 						<xp:this.action><![CDATA[#{javascript:if(viewScope.mk_haku == null){
 	viewScope.tyolistat = Toc.hae_tyolista(viewScope.tyopisteid);
@@ -236,13 +240,14 @@ mkLataaLista();}]]></xp:this.action>
 				</xp:link>
 				<xp:link escape="true" id="mk_valmiit" styleClass="mk-linkki">
 					<xp:this.text><![CDATA[#{javascript:return "1" == viewScope.mk_nayta_valmiit ? "Piilota valmiit" : "Näytä valmiit";}]]></xp:this.text>
-					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli">
+					<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli">
 						<xp:this.action><![CDATA[#{javascript:viewScope.mk_nayta_valmiit = "1" == viewScope.mk_nayta_valmiit ? "0" : "1";
 sessionScope.mk_nayta_valmiit = viewScope.mk_nayta_valmiit;}]]></xp:this.action>
 					</xp:eventHandler>
 				</xp:link>
 			</div>
 
+			<xp:messages id="mk_virheet" styleClass="mk-viimeisin mk-viimeisin-virhe" layout="list"></xp:messages>
 			<xp:div rendered="#{javascript:return '' != mkViimeisin();}">
 				<xp:this.styleClass><![CDATA[#{javascript:return mkOnVirhe(mkViimeisin()) ? "mk-viimeisin mk-viimeisin-virhe" : "mk-viimeisin";}]]></xp:this.styleClass>
 				<xp:text escape="true" value="#{javascript:return mkViimeisin();}"></xp:text>
@@ -265,7 +270,7 @@ return "Työlista " + mkPaiva() + " – " + tyyppi + " – napauta sarjaa nähd�
 					</xp:text>
 					<xp:link escape="true" id="mk_takaisin" text="  × Takaisin työlistaan" style="text-transform:none;margin-left:10px"
 						rendered="#{javascript:return viewScope.mk_haku != null;}">
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 							<xp:this.action><![CDATA[#{javascript:viewScope.mk_haku = null;
 viewScope.mk_hakusana = null;
@@ -297,7 +302,7 @@ return luokka;}]]></xp:this.styleClass>
 						<div class="mk-paa">
 							<!-- Napautus avaa / sulkee sarjan -->
 							<xp:div styleClass="mk-avaa">
-								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+								<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
 									onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
 									<xp:this.action><![CDATA[#{javascript:mkAvaaSulje(sarja.get("id"));}]]></xp:this.action>
 								</xp:eventHandler>
@@ -360,8 +365,8 @@ return mkOnAuki(sarja.get("id")) ? "▲ Sulje" : "▼ Näytä " + sana + " ja ku
 return mkSarjakuittausKaytossa() && y.rivit > 0 && y.valmiit_rivit < y.rivit;}]]></xp:this.rendered>
 									<span class="glyphicon glyphicon-ok"></span>
 									<span>Kuittaa sarja valmiiksi</span>
-									<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
-										onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+									<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
+										onStart="mkLataa(true, 'Kuitataan...');" onComplete="mkLataa(false);" onError="mkVirhe();">
 										<xp:this.action>
 											<xp:actionGroup>
 												<xp:confirm>
@@ -405,8 +410,8 @@ return !mkSarjakuittausKaytossa() && y.rivit > 0 && y.valmiit_rivit < y.rivit;}]
 									<div class="mk-rivi-napit">
 										<xp:button value="Peru" id="mk_peru" styleClass="btn btn-default mk-btn-pieni"
 											rendered="#{javascript:return mkLuku(rivi.get('valmiina')) > 0;}">
-											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
-												onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+											<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
+												onStart="mkLataa(true, 'Kuitataan...');" onComplete="mkLataa(false);" onError="mkVirhe();">
 												<xp:this.action>
 													<xp:actionGroup>
 														<xp:confirm>
@@ -421,15 +426,15 @@ return !mkSarjakuittausKaytossa() && y.rivit > 0 && y.valmiit_rivit < y.rivit;}]
 										</xp:button>
 										<xp:button value="+1" id="mk_plus" styleClass="btn btn-primary mk-btn-pieni" style="min-width:60px">
 											<xp:this.rendered><![CDATA[#{javascript:return mkLuku(rivi.get("kpl")) > 1 && !mkRiviValmis(rivi);}]]></xp:this.rendered>
-											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
-												onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+											<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
+												onStart="mkLataa(true, 'Kuitataan...');" onComplete="mkLataa(false);" onError="mkVirhe();">
 												<xp:this.action><![CDATA[#{javascript:mkKuittaaRivi(sarja.get("id"), rivi, false);}]]></xp:this.action>
 											</xp:eventHandler>
 										</xp:button>
 										<xp:button value="✓ Valmis" id="mk_valmis" styleClass="btn btn-success mk-btn mk-btn-valmis"
 											rendered="#{javascript:return !mkRiviValmis(rivi);}">
-											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
-												onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+											<xp:eventHandler event="onclick" submit="true" disableValidators="true" refreshMode="partial" refreshId="mk_paneeli"
+												onStart="mkLataa(true, 'Kuitataan...');" onComplete="mkLataa(false);" onError="mkVirhe();">
 												<xp:this.action><![CDATA[#{javascript:mkKuittaaRivi(sarja.get("id"), rivi, true);}]]></xp:this.action>
 											</xp:eventHandler>
 										</xp:button>
