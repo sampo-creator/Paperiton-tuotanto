@@ -182,6 +182,8 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 										<td><xp:text escape="true" value="#{r.katisyys}"></xp:text></td>
 										<td class="num"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
 										<td class="tl-c-action">
+											<xp:text escape="true" styleClass="tl-osittain-teksti" rendered="#{javascript:r.onOsittain(sessionScope.tl_vaihe)}"
+												value="#{javascript:'⚠ ' + r.osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
 											<xp:button value="Valmis" id="kuittaa" styleClass="btn btn-success tl-btn"
 												rendered="#{javascript:!r.onKuitattu(sessionScope.tl_vaihe)}">
 												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
@@ -377,6 +379,46 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 					</div>
 				</div>
 
+				<!-- Osittainen kuittaus: montako ovista on valmiina ja miksi loput jäivät kesken. Avautuu "Osa valmiina" -painikkeesta. -->
+				<xp:panel styleClass="tl-osittain-paneeli" id="osittainPaneeli"
+					rendered="#{javascript:!Tyolappu.getAvattu().getRivi().onKuitattu(sessionScope.tl_vaihe) &amp;&amp; Tyolappu.getAvattu().getRivi().getKpl() &gt; 1}">
+					<div class="tl-osittain-kortti">
+						<div class="tl-osittain-otsikko">Osa ovista valmiina</div>
+						<label class="tl-osittain-label">Montako valmiina?</label>
+						<xp:comboBox id="osittainMaara" value="#{viewScope.tl_osittain_maara}" styleClass="form-control tl-osittain-maara">
+							<xp:selectItems>
+								<xp:this.value><![CDATA[#{javascript:var kpl = Tyolappu.getAvattu().getRivi().getKpl();
+var l = [];
+for(var i = kpl - 1; i >= 0; --i){ l.push(i + " / " + kpl + "|" + i); }
+return l;}]]></xp:this.value>
+							</xp:selectItems>
+						</xp:comboBox>
+						<label class="tl-osittain-label">Miksi loput jäivät kesken?</label>
+						<div class="tl-osittain-syyt">
+							<button type="button" class="btn btn-default" onclick="tlSyy(this)">Osa puuttuu</button>
+							<button type="button" class="btn btn-default" onclick="tlSyy(this)">Odottaa lasia</button>
+							<button type="button" class="btn btn-default" onclick="tlSyy(this)">Odottaa heloja</button>
+							<button type="button" class="btn btn-default" onclick="tlSyy(this)">Vaurio</button>
+							<button type="button" class="btn btn-default" onclick="tlSyy(this)">Mittavirhe</button>
+						</div>
+						<xp:inputTextarea id="osittainSyy" value="#{viewScope.tl_osittain_syy}" styleClass="form-control tl-osittain-syy" rows="2">
+							<xp:this.attrs>
+								<xp:attr name="placeholder" value="Kirjoita tai valitse syy"></xp:attr>
+							</xp:this.attrs>
+						</xp:inputTextarea>
+						<div class="tl-osittain-napit">
+							<button type="button" class="btn btn-default tl-btn tl-btn-big" onclick="tlOsittain(false)">Peruuta</button>
+							<xp:button id="tallennaOsittain" styleClass="btn btn-warning tl-btn tl-btn-big" value="Tallenna">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+									<xp:this.action><![CDATA[#{javascript:if(Tyolappu.kuittaa_osittain_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja, viewScope.tl_osittain_maara, viewScope.tl_osittain_syy)){
+	viewScope.tl_osittain_syy = "";
+}}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:button>
+						</div>
+					</div>
+				</xp:panel>
+
 				<!-- Alapalkki -->
 				<div class="tl-footer">
 					<xp:button id="jonoon" styleClass="btn btn-default tl-btn tl-btn-big">
@@ -395,6 +437,19 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						value="#{javascript:Tyolappu.getAvattu().getRivi().getPdf_osoite()}">
 					</xp:link>
 					<div class="tl-spacer"></div>
+
+					<!-- osittain kuitattu: määrä ja syy näkyvissä, loput voi kuitata myöhemmin -->
+					<xp:panel styleClass="tl-osittain-tila" rendered="#{javascript:Tyolappu.getAvattu().getRivi().onOsittain(sessionScope.tl_vaihe)}">
+						<xp:text escape="true" value="#{javascript:'⚠ ' + Tyolappu.getAvattu().getRivi().osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
+						<xp:link id="peruOsittain" text="Peru" styleClass="tl-osittain-peru">
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+							</xp:eventHandler>
+						</xp:link>
+					</xp:panel>
+					<xp:span rendered="#{javascript:!Tyolappu.getAvattu().getRivi().onKuitattu(sessionScope.tl_vaihe) &amp;&amp; Tyolappu.getAvattu().getRivi().getKpl() &gt; 1}">
+						<button type="button" class="btn btn-default tl-btn tl-btn-big tl-btn-osittain" onclick="tlOsittain(true)">Osa valmiina…</button>
+					</xp:span>
 
 					<xp:button id="kuittaaOvi" styleClass="btn tl-btn tl-btn-done"
 						rendered="#{javascript:!Tyolappu.getAvattu().getRivi().onKuitattu(sessionScope.tl_vaihe)}">
@@ -432,6 +487,16 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 // Kätisyyskuva siistinä SVG:nä ylhäältä katsottuna. Tyyppi luetaan kuvan nimestä (sama valinta kuin PDF:ssä):
 // katisyys / katisyysoikea = yksiosainen vasen/oikea, LPO / LPO2 = levikkeellinen, TJPO / TJPO2 = tasajakoinen pariovi,
 // loppu-U = sisäänaukeava (kuva käännetään 180 astetta, merkinnät pysyvät paikallaan kuten PDF:n kuvissa).
+// Osittainen kuittaus: paneelin avaus/sulku ja syyn pikavalinta
+function tlOsittain(auki){
+	var p = document.querySelector(".tl-osittain-paneeli");
+	if(p){ p.style.display = auki ? "flex" : "none"; }
+}
+function tlSyy(nappi){
+	var t = nappi.parentNode.parentNode.querySelector("textarea");
+	if(t){ t.value = t.value ? t.value + ", " + nappi.textContent : nappi.textContent; t.focus(); }
+}
+
 function tlKatisyys(img){
 	var m = /katisyys(oikea|LPO2|LPO|TJPO2|TJPO)?(U)?\.jpg/.exec(img.src || "");
 	if(!m || img.getAttribute("data-svg")){ return; }

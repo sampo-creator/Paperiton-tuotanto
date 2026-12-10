@@ -145,3 +145,19 @@ body:has(.tl-page) { padding-top: 0 !important; margin-top: 0 !important; }
 .tl-page:has(.tl-door) .tl-header { display: none; }
 .tl-page:has(.tl-door) .tl-content { padding-top: 10px; }
 .tl-page:has(.tl-door) .tl-door-main { height: calc(100vh - 112px); }
+
+/* Osittainen kuittaus */
+.tl-btn-osittain { border: 2px solid #b45309; color: #92400e; }
+.tl-row-osittain td { background: #fff7e6; }
+.tl-osittain-teksti { display: block; font-size: 14px; font-weight: 700; color: #92400e; margin-bottom: 6px; white-space: normal; max-width: 360px; margin-left: auto; text-align: right; }
+.tl-osittain-tila { display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 10px 14px; border-radius: 12px; background: #fff4cc; border: 2px solid #e0b400; color: #4a3700; font-size: 16px; font-weight: 700; }
+.tl-osittain-peru { font-weight: 400; white-space: nowrap; }
+.tl-osittain-paneeli { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.35); align-items: center; justify-content: center; }
+.tl-osittain-kortti { background: #fff; border-radius: 16px; padding: 22px 24px; width: 560px; max-width: 94vw; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.tl-osittain-otsikko { font-size: 22px; font-weight: 800; }
+.tl-osittain-label { font-size: 15px; color: #4a505c; margin: 6px 0 0; }
+.tl-page select.tl-osittain-maara { height: 56px; font-size: 22px; }
+.tl-osittain-syyt { display: flex; flex-wrap: wrap; gap: 8px; }
+.tl-osittain-syyt .btn { min-height: 48px; font-size: 16px; border-radius: 10px; }
+.tl-osittain-syy { font-size: 18px; }
+.tl-osittain-napit { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
