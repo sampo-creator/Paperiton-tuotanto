@@ -229,15 +229,6 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<div class="tl-hand">
 									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
 								</div>
-								<!-- Kätisyyskuva: Image-resurssin (katisyys*.jpg) nimen perusteella selain piirtää siistin SVG-kuvan (tlKatisyys). Tuntematon nimi: alkuperäinen kuva, puuttuva piilotetaan. -->
-								<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isKatisyyskuvallinen()}" styleClass="tl-handimg">
-									<xp:image id="katisyyskuva" url="#{javascript:Tyolappu.getAvattu().getKatisyyskuva()}" alt="Kätisyys">
-										<xp:this.attrs>
-											<xp:attr name="onload" value="tlKatisyys(this)"></xp:attr>
-											<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
-										</xp:this.attrs>
-									</xp:image>
-								</xp:panel>
 							</div>
 							<!-- Oven mallikuva värjättynä: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (valkoinen ovi).
 							     Selain värjää kuvan vaaleat harmaat sävyt oven värillä (tlVarjaa, värikoodi luokassa tl-vari-RRGGBB); lasit ja ääriviivat säilyvät.
@@ -263,6 +254,15 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								</figure>
 							</xp:panel>
 						</div>
+						<!-- Kätisyyskuva: Image-resurssin (katisyys*.jpg) nimen perusteella selain piirtää siistin SVG-kuvan (tlKatisyys). Tuntematon nimi: alkuperäinen kuva, puuttuva piilotetaan. -->
+						<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isKatisyyskuvallinen()}" styleClass="tl-handimg">
+							<xp:image id="katisyyskuva" url="#{javascript:Tyolappu.getAvattu().getKatisyyskuva()}" alt="Kätisyys">
+								<xp:this.attrs>
+									<xp:attr name="onload" value="tlKatisyys(this)"></xp:attr>
+									<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
+								</xp:this.attrs>
+							</xp:image>
+						</xp:panel>
 
 						<div class="tl-colors">
 							<div class="tl-color">
@@ -431,7 +431,7 @@ function tlKatisyys(img){
 	};
 	var tekstit = t(6, 20, vas[0]) + t(6, 196, vas[1]) + t(234, 20, oik[0], true) + t(234, 196, oik[1], true);
 	var kehys = document.createElement("div");
-	kehys.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="220" height="183" style="display:block" role="img" aria-label="Kätisyys">' + ryhma + tekstit + '</svg>';
+	kehys.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" style="display:block;width:100%;max-width:260px;height:auto" role="img" aria-label="Kätisyys">' + ryhma + tekstit + '</svg>';
 	img.style.display = "none";
 	img.parentNode.insertBefore(kehys.firstChild, img);
 }

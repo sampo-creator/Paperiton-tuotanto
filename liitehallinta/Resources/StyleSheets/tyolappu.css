@@ -68,7 +68,7 @@
 .tl-kpl { font-size: 19px; font-weight: 600; color: #4a505c; }
 .tl-model { font-size: 18px; color: #2c3038; }
 .tl-hand { font-size: 18px; font-weight: 700; }
-.tl-handimg { margin-top: 8px; }
+.tl-handimg { display: flex; justify-content: center; padding: 4px 0; border-top: 1px solid #e5e7eb; }
 .tl-handimg img { display: block; max-width: 180px; max-height: 110px; }
 .tl-katsvg { display: block; width: 200px; height: auto; }
 .tl-katsvg .k-karmi { fill: #c9ced6; stroke: #2b2f36; stroke-width: 2; }
