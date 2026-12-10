@@ -240,7 +240,12 @@ public class Tyolappu implements Serializable {
 		/** Merkki-tekstin tyyliluokka: pitkä merkki (esim. taloyhtiön nimi) pienemmällä fontilla. */
 		public String getMerkki_luokka() {
 			String m = rivi == null ? "" : rivi.merkki;
-			return m.length() > 12 ? "tl-big-merkki tl-big-merkki-pitka" : "tl-big-merkki";
+			// fonttikoko pituuden mukaan, jotta pitkä merkki ei mene ovikuvien alle
+			int n = m.length();
+			if(n > 45) return "tl-big-merkki tl-big-merkki-xpitka";
+			if(n > 24) return "tl-big-merkki tl-big-merkki-hpitka";
+			if(n > 12) return "tl-big-merkki tl-big-merkki-pitka";
+			return "tl-big-merkki";
 		}
 		public List<String> getHuomiot() { return huomiot; }
 

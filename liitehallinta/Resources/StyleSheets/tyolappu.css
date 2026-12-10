@@ -71,6 +71,10 @@
 .tl-ident-top { display: flex; justify-content: space-between; align-items: baseline; }
 .tl-big-merkki { font-size: 38px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
 .tl-big-merkki-pitka { font-size: 26px; }
+.tl-big-merkki-hpitka { font-size: 21px; line-height: 1.2; }
+.tl-big-merkki-xpitka { font-size: 17px; line-height: 1.25; }
+.tl-big-merkki { overflow-wrap: anywhere; hyphens: auto; }
+.tl-ident-text { overflow: hidden; }
 .tl-kpl { font-size: 19px; font-weight: 600; color: #4a505c; }
 .tl-model { font-size: 18px; color: #2c3038; }
 .tl-hand { font-size: 18px; font-weight: 700; }
@@ -135,3 +139,9 @@ a.tl-swatch-puuttuu { display: flex; align-items: center; justify-content: cente
 .tl-drawing-vihje { font-weight: 400; color: #6b7280; text-transform: none; letter-spacing: 0; }
 .tl-drawing-svg.tl-drawing-iso { position: fixed; inset: 0; z-index: 1000; margin: 0; border-radius: 0; padding: 16px; background: #fff; cursor: zoom-out; display: flex; flex-direction: column; }
 .tl-drawing-svg.tl-drawing-iso svg { flex: 1; max-height: none; height: 100%; }
+
+/* Avatulla työlapulla ei yläpalkkia eikä teeman tyhjää yläreunaa: koko näyttö työlapulle */
+body:has(.tl-page) { padding-top: 0 !important; margin-top: 0 !important; }
+.tl-page:has(.tl-door) .tl-header { display: none; }
+.tl-page:has(.tl-door) .tl-content { padding-top: 10px; }
+.tl-page:has(.tl-door) .tl-door-main { height: calc(100vh - 112px); }
