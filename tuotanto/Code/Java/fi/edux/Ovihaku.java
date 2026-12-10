@@ -83,6 +83,8 @@ public class Ovihaku {
 		String kuittaaja = "";
 		String kone = "";
 		Date aloitettu;
+		/** Ei kuitattu, mutta joku myöhempi vaihe on kuitattu: ei lasketa avoimeksi eikä myöhästyneeksi. */
+		boolean ohitettu;
 	}
 
 	/** Oven yhteenveto tilaus- ja sarjalistoihin. */
@@ -426,6 +428,9 @@ public class Ovihaku {
 			if (v.kuitattu != null) {
 				luokka = "oh-valmis";
 				tila = "&#10003; Valmis " + aika(v.kuitattu);
+			} else if (v.ohitettu) {
+				luokka = "oh-ohitettu";
+				tila = "Ei kuitattu (myöhempi vaihe kuitattu)";
 			} else if (v.aloitettu != null) {
 				luokka = "oh-kesken";
 				tila = "Aloitettu " + aika(v.aloitettu);
@@ -433,13 +438,13 @@ public class Ovihaku {
 				luokka = "";
 				tila = "Odottaa";
 			}
-			if (v.kuitattu == null && v.suunniteltu != null && v.suunniteltu.before(nyt)) {
+			if (v.kuitattu == null && !v.ohitettu && v.suunniteltu != null && v.suunniteltu.before(nyt)) {
 				luokka += " oh-myoh";
 				tila += " &middot; myöhässä";
 			}
 			b.append("<tr class=\"").append(luokka).append("\"><td>").append(esc(v.nimi)).append("</td><td>")
 					.append(v.suunniteltu == null ? "" : pvm(v.suunniteltu)).append("</td><td>").append(tila)
-					.append("</td><td>").append(esc(v.kuittaaja)).append(v.kone.length() > 0 ? " (" + esc(v.kone) + ")" : "")
+					.append("</td><td>").append(esc(v.kuittaaja)).append(v.kone.length() > 0 ? (v.kuittaaja.length() > 0 ? " (" + esc(v.kone) + ")" : esc(v.kone)) : "")
 					.append("</td></tr>");
 		}
 		b.append("</table>");
@@ -487,7 +492,7 @@ public class Ovihaku {
 						tila.viimeisin = v.nimi + (tyot.size() > 1 ? " (" + ty.osa.toLowerCase() + ")" : "") + " "
 								+ aika(v.kuitattu) + (v.kuittaaja.length() > 0 ? ", " + v.kuittaaja : "");
 					}
-				} else {
+				} else if (!v.ohitettu) {
 					kaikki_kuitattu = false;
 					if (seuraava == null && "Ovi".equals(ty.osa)) seuraava = v;
 					if (v.suunniteltu != null) {
@@ -590,7 +595,8 @@ public class Ovihaku {
 			if (k != null) {
 				v.kuitattu = k.length > 1 ? jasenna(k[1]) : null;
 				if (v.kuitattu == null) v.kuitattu = new Date(0);
-				v.kuittaaja = k.length > 2 ? k[2] : "";
+				v.kuittaaja = k.length > 2 ? k[2].trim() : "";
+				if ("-".equals(v.kuittaaja)) v.kuittaaja = "";
 				v.kone = k.length > 3 ? k[3] : "";
 			}
 			v.aloitettu = alo.get(sp.id);
@@ -601,6 +607,13 @@ public class Ovihaku {
 				return Double.compare(a.jarjestys, b.jarjestys);
 			}
 		});
+		int viimeinen_kuitattu = -1;
+		for (int i = 0; i < ty.vaiheet.size(); ++i) {
+			if (ty.vaiheet.get(i).kuitattu != null) viimeinen_kuitattu = i;
+		}
+		for (int i = 0; i < viimeinen_kuitattu; ++i) {
+			if (ty.vaiheet.get(i).kuitattu == null) ty.vaiheet.get(i).ohitettu = true;
+		}
 		for (String r : arvot(d, "osittaiskuittaushistoria")) {
 			String[] p = r.split("\\|");
 			Steppi sp = p.length > 0 ? st.get(p[0]) : null;
@@ -740,7 +753,7 @@ public class Ovihaku {
 				if (n.contains("vastaanot") || n.contains("tilaus") || n.contains("saapu")) {
 					v.append("<li>").append(esc(va.nimi)).append(tyot.size() > 1 ? " (" + esc(ty.osa.toLowerCase()) + ")" : "")
 							.append(": ").append(va.kuitattu != null ? "&#10003; " + aika(va.kuitattu) + " " + esc(va.kuittaaja)
-									: "ei kuitattu" + (va.suunniteltu != null ? ", suunniteltu " + pvm(va.suunniteltu) : ""))
+									: (va.ohitettu ? "ei kuitattu (myöhempi vaihe kuitattu)" : "ei kuitattu") + (va.suunniteltu != null ? ", suunniteltu " + pvm(va.suunniteltu) : ""))
 							.append("</li>");
 				}
 			}
@@ -969,13 +982,25 @@ public class Ovihaku {
 	private String ovin_kuvaus(Document od) throws Exception {
 		StringBuilder b = new StringBuilder();
 		lisaa(b, valinta(od.getItemValueString("ovimalli")));
-		String lev = luku(od.getItemValueDouble("ovileveys"));
-		String kor = luku(od.getItemValueDouble("ovikorkeus"));
-		if (od.getItemValueDouble("ovileveys") > 0) lisaa(b, lev + " x " + kor);
+		String lev = arvo(od, "ovileveys");
+		String kor = arvo(od, "ovikorkeus");
+		if (lev.length() > 0 && !"0".equals(lev)) lisaa(b, lev + (kor.length() > 0 ? " x " + kor : ""));
 		lisaa(b, valinta(od.getItemValueString("ovikatisyys")));
 		lisaa(b, valinta(od.getItemValueString("vari")));
 		if (b.length() == 0) lisaa(b, valinta(od.getItemValueString("oviluokka")));
 		return b.toString();
+	}
+
+	/** Kentän ensimmäinen arvo tekstinä, oli se luku tai teksti. */
+	private static String arvo(Document d, String kentta) {
+		try {
+			Vector<?> v = d.getItemValue(kentta);
+			if (v == null || v.size() == 0 || v.get(0) == null) return "";
+			Object o = v.get(0);
+			return o instanceof Double ? luku(((Double) o).doubleValue()) : o.toString().trim();
+		} catch (Throwable e) {
+			return "";
+		}
 	}
 
 	private static void lisaa(StringBuilder b, String s) {
@@ -998,7 +1023,9 @@ public class Ovihaku {
 				Vector<?> c = ve.getColumnValues();
 				if (c.size() > 1 && c.get(1) != null && c.get(1).toString().length() > 0) nimi = c.get(1).toString();
 			} else {
-				String sn = sarjanimi(a);
+				Document md = dokumentti(ovihallinta(), "(talomallitByTalomalliID)", a);
+				String malli = md == null ? "" : md.getItemValueString("Talomalli");
+				String sn = malli.length() > 0 ? malli : sarjanimi(a);
 				if (sn != null) nimi = sn;
 			}
 		} catch (Throwable e) {
@@ -1025,7 +1052,8 @@ public class Ovihaku {
 		if (asiakasid == null || asiakasid.length() == 0) return "";
 		Document d = null;
 		try {
-			d = dokumentti(ovihallinta(), "(asiakkaatbyAsiakasID)", asiakasid);
+			d = dokumentti(ovihallinta(), "(asiakkaatbyAsiakasID2)", asiakasid);
+			if (d == null) d = dokumentti(ovihallinta(), "(asiakkaatbyAsiakasID)", asiakasid);
 		} catch (Throwable e) {
 			d = null;
 		}
