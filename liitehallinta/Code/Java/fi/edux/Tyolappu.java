@@ -255,6 +255,12 @@ public class Tyolappu implements Serializable {
 		}
 		public List<Osio> getOsiot() { return osiot; }
 
+		/** Pintakuvan (viilu/laminaatti) tunnus ja osoite, "" jos v‰ri puuttuu (kuvaa ei v‰ltt‰m‰tt‰ ole). */
+		public String getUlkovari_pinta() { return pinta_id(ulkovari); }
+		public String getSisavari_pinta() { return pinta_id(sisavari); }
+		public String getUlkovari_pinta_osoite() { return pinta_osoite(ulkovari); }
+		public String getSisavari_pinta_osoite() { return pinta_osoite(sisavari); }
+
 		/** V‰rilaatan tyyli; tyhj‰ v‰ri n‰ytet‰‰n harmaana ruudukkona. */
 		public String laatta(String hex) {
 			if(hex == null || "".equals(hex)){
@@ -959,6 +965,30 @@ public class Tyolappu implements Serializable {
 			return "";
 		}
 		return varin_avain(vari);
+	}
+
+	/**
+	 * Pintakuvan (viilu, laminaatti) dokumentin UNID v‰rin nimest‰, "" jos v‰ri puuttuu. Kuva on liitteen‰
+	 * pinta.jpg Form "Pintakuva" -dokumentissa (Varikoodit.xsp), osoite suhteessa sivuun: 0/<UNID>/$FILE/pinta.jpg.
+	 * Sivu kokeilee kuvaa selaimessa; jos sit‰ ei ole, k‰ytet‰‰n v‰rikoodia.
+	 */
+	public static String pinta_id(String vari) {
+		String avain = varin_avain(vari);
+		if("".equals(avain)){
+			return "";
+		}
+		try {
+			return unid("pinta|" + avain);
+		}
+		catch(Exception e){
+			return "";
+		}
+	}
+
+	/** Pintakuvan osoite suhteessa tietokannan XPageen, "" jos v‰ri puuttuu. */
+	public static String pinta_osoite(String vari) {
+		String id = pinta_id(vari);
+		return "".equals(id) ? "" : "0/" + id + "/$FILE/pinta.jpg";
 	}
 
 	/** Asetus-dokumentin avain v‰rille: "RAL 7016" -> "vari_ral_7016". "" jos v‰ri puuttuu. */

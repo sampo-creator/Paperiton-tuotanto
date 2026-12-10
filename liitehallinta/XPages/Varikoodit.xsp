@@ -21,6 +21,36 @@
 			Tyhjä koodi poistaa värin.
 		</p>
 
+		<!-- Pintakuva (viilu, laminaatti): kuva korvaa värin työlapun laatassa ja oven kuvassa. Tiedoston lataus vaatii koko sivun lähetyksen. -->
+		<div style="padding:12px 14px; margin-bottom:16px; background:#f4f5f7; border-radius:6px;">
+			<div style="font-weight:bold; margin-bottom:6px;">Pintakuva viilulle tai laminaatille</div>
+			<div style="color:#555; margin-bottom:8px;">Kun värille on tallennettu pintakuva, työlapulla näytetään värikoodin sijaan tämä kuva ja oven kuva muuttuu tälle pinnalle. Sopiva koko on n. 500 x 500 px (jpg tai png, enintään 3 Mt).</div>
+			<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+				<xp:comboBox id="pintaVari" value="#{viewScope.pinta_vari}" styleClass="form-control" style="width:280px;">
+					<xp:selectItem itemLabel="- valitse väri -" itemValue=""></xp:selectItem>
+					<xp:selectItems value="#{javascript:Varikoodit.getPinta_valinnat()}"></xp:selectItems>
+				</xp:comboBox>
+				<xp:fileUpload id="pintaTiedosto" value="#{viewScope.pinta_tiedosto}" accept="image/jpeg,image/png"></xp:fileUpload>
+				<xp:button value="Tallenna pintakuva" id="tallennaPinta" styleClass="btn btn-primary">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete" disableValidators="true">
+						<xp:this.action><![CDATA[#{javascript:var f = viewScope.pinta_tiedosto;
+if(f == null){
+	Varikoodit.tallenna_pinta(viewScope.pinta_vari, null, "");
+}
+else {
+	Varikoodit.tallenna_pinta(viewScope.pinta_vari, f.getServerFile(), f.getClientFileName());
+}
+viewScope.pinta_tiedosto = null;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+				<xp:button value="Poista pintakuva" id="poistaPinta" styleClass="btn btn-default">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete" disableValidators="true">
+						<xp:this.action><![CDATA[#{javascript:Varikoodit.poista_pinta(viewScope.pinta_vari);}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</div>
+
 		<xp:panel id="varit">
 			<xp:panel rendered="#{javascript:!''.equals(Varikoodit.getViesti())}" style="padding:10px 14px; margin-bottom:12px; background:#fff6d6; border-radius:6px; font-weight:bold;">
 				<xp:text escape="true" value="#{javascript:Varikoodit.getViesti()}"></xp:text>
@@ -47,7 +77,15 @@
 					<xp:repeat id="rivit" var="vk_vari" rows="1000" value="#{javascript:Varikoodit.getVarit()}">
 						<tr>
 							<td>
-								<xp:div style="#{javascript:'width:44px; height:28px; border:1px solid #ccc; border-radius:4px; ' + (vk_vari.getLaatta() == '' ? 'background:repeating-linear-gradient(45deg,#fff,#fff 4px,#eee 4px,#eee 8px);' : vk_vari.getLaatta())}"></xp:div>
+								<xp:div style="#{javascript:'width:44px; height:28px; border:1px solid #ccc; border-radius:4px; ' + (vk_vari.getLaatta() == '' ? 'background:repeating-linear-gradient(45deg,#fff,#fff 4px,#eee 4px,#eee 8px);' : vk_vari.getLaatta())}">
+									<!-- pintakuva, jos tallennettu: näytetään laatassa; puuttuva poistetaan -->
+									<xp:image url="#{javascript:vk_vari.getPinta_osoite()}" style="display:none" alt="">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="var p=this.parentNode;p.style.backgroundImage='url('+this.src+')';p.style.backgroundSize='cover';p.title='Pintakuva tallennettu';"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.removeChild(this)"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
+								</xp:div>
 							</td>
 							<td>
 								<xp:text escape="true" value="#{vk_vari.nimi}" style="font-weight:bold;"></xp:text>

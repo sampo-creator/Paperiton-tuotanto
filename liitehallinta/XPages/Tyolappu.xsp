@@ -235,7 +235,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							     Sisäpuoli näytetään peilattuna. Jos värikoodia ei ole, näytetään alkuperäinen kuva. -->
 							<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isMallikuvallinen()}" styleClass="tl-modelimg">
 								<figure>
-									<xp:image id="mallikuvaUlko" styleClass="#{javascript:'tl-vari-' + ('' + Tyolappu.getAvattu().getUlkovari_hex()).replace('#', '')}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva ulkopuolelta">
+									<xp:image id="mallikuvaUlko" styleClass="#{javascript:'tl-vari-' + ('' + Tyolappu.getAvattu().getUlkovari_hex()).replace('#', '') + ' tl-pinta-' + Tyolappu.getAvattu().getUlkovari_pinta()}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva ulkopuolelta">
 										<xp:this.attrs>
 											<xp:attr name="onload" value="tlVarjaa(this)"></xp:attr>
 											<xp:attr name="onerror" value="this.parentNode.parentNode.style.display='none'"></xp:attr>
@@ -244,7 +244,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 									<figcaption>Ulko</figcaption>
 								</figure>
 								<figure>
-									<xp:image id="mallikuvaSisa" styleClass="#{javascript:'tl-peilattu tl-vari-' + ('' + Tyolappu.getAvattu().getSisavari_hex()).replace('#', '')}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva sisäpuolelta">
+									<xp:image id="mallikuvaSisa" styleClass="#{javascript:'tl-peilattu tl-vari-' + ('' + Tyolappu.getAvattu().getSisavari_hex()).replace('#', '') + ' tl-pinta-' + Tyolappu.getAvattu().getSisavari_pinta()}" url="#{javascript:Tyolappu.getAvattu().getMallikuva()}" alt="Oven mallikuva sisäpuolelta">
 										<xp:this.attrs>
 											<xp:attr name="onload" value="tlVarjaa(this)"></xp:attr>
 											<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
@@ -267,10 +267,24 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						<div class="tl-colors">
 							<div class="tl-color">
 								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getUlkovari_hex())}"
-									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}"></xp:div>
+									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}">
+									<xp:image url="#{javascript:Tyolappu.getAvattu().getUlkovari_pinta_osoite()}" style="display:none" alt="">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="var p=this.parentNode;p.style.backgroundImage='url('+this.src+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center';p.style.color='transparent';p.style.borderStyle='solid';"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.removeChild(this)"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
+								</xp:div>
 								<!-- Värikoodi puuttuu: muokkausoikeudellinen käyttäjä pääsee laatasta Varikoodit-sivulle (tuotantotunnuksille ei näytetä) -->
 								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="#{javascript:facesContext.getExternalContext().getRequestContextPath() + '/Varikoodit.xsp'}" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
-									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}"></xp:link>
+									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getUlkovari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getUlkovari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}">
+									<xp:image url="#{javascript:Tyolappu.getAvattu().getUlkovari_pinta_osoite()}" style="display:none" alt="">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="var p=this.parentNode;p.style.backgroundImage='url('+this.src+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center';p.style.color='transparent';p.style.borderStyle='solid';"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.removeChild(this)"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
+								</xp:link>
 								<div>
 									<div class="tl-color-label">Ulkopuoli</div>
 									<xp:text escape="true" styleClass="tl-color-name" value="#{javascript:Tyolappu.getAvattu().getUlkovari()}"></xp:text>
@@ -281,10 +295,24 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							</div>
 							<div class="tl-color">
 								<xp:div styleClass="tl-swatch" style="#{javascript:Tyolappu.getAvattu().laatta(Tyolappu.getAvattu().getSisavari_hex())}"
-									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}"></xp:div>
+									rendered="#{javascript:!(''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]')))))}">
+									<xp:image url="#{javascript:Tyolappu.getAvattu().getSisavari_pinta_osoite()}" style="display:none" alt="">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="var p=this.parentNode;p.style.backgroundImage='url('+this.src+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center';p.style.color='transparent';p.style.borderStyle='solid';"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.removeChild(this)"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
+								</xp:div>
 								<!-- Värikoodi puuttuu: muokkausoikeudellinen käyttäjä pääsee laatasta Varikoodit-sivulle (tuotantotunnuksille ei näytetä) -->
 								<xp:link styleClass="tl-swatch tl-swatch-puuttuu" value="#{javascript:facesContext.getExternalContext().getRequestContextPath() + '/Varikoodit.xsp'}" target="_blank" text="Lisää koodi" title="Lisää puuttuva värikoodi"
-									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}"></xp:link>
+									rendered="#{javascript:''.equals(Tyolappu.getAvattu().getSisavari_hex()) &amp;&amp; !''.equals(Tyolappu.getAvattu().getSisavari_avain()) &amp;&amp; (viewScope.tlVarioikeus != null ? viewScope.tlVarioikeus : (viewScope.tlVarioikeus = (database.queryAccess(session.getEffectiveUserName()) &gt;= 5 || context.getUser().getRoles().contains('[Admin]'))))}">
+									<xp:image url="#{javascript:Tyolappu.getAvattu().getSisavari_pinta_osoite()}" style="display:none" alt="">
+										<xp:this.attrs>
+											<xp:attr name="onload" value="var p=this.parentNode;p.style.backgroundImage='url('+this.src+')';p.style.backgroundSize='cover';p.style.backgroundPosition='center';p.style.color='transparent';p.style.borderStyle='solid';"></xp:attr>
+											<xp:attr name="onerror" value="this.parentNode.removeChild(this)"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
+								</xp:link>
 								<div>
 									<div class="tl-color-label">Sisäpuoli</div>
 									<xp:text escape="true" styleClass="tl-color-name" value="#{javascript:Tyolappu.getAvattu().getSisavari()}"></xp:text>
@@ -452,26 +480,59 @@ function tlKatisyys(img){
 // oven värillä, joten varjostukset säilyvät. Siniset lasit, tummat ääriviivat ja kynnys jäävät ennalleen.
 function tlVarjaa(img){
 	if(img.getAttribute("data-varjatty")){ return; }
-	// värikoodi tulee luokasta tl-vari-RRGGBB (laskettu data-*-attribuutti ei käänny XPagesissa)
+	// värikoodi tulee luokasta tl-vari-RRGGBB ja pintakuvan (viilu/laminaatti) tunnus luokasta tl-pinta-<UNID>
+	// (laskettu data-*-attribuutti ei käänny XPagesissa)
 	var osuma = /(?:^|\s)tl-vari-([0-9A-Fa-f]{6})(?:\s|$)/.exec(img.className || "");
-	if(!osuma){ return; }
-	var vari = "#" + osuma[1];
+	var pinta = /(?:^|\s)tl-pinta-([0-9A-Fa-f]{32})(?:\s|$)/.exec(img.className || "");
+	if(!osuma && !pinta){ return; }
 	img.setAttribute("data-varjatty", "1");
+	var vari = osuma ? osuma[1] : null;
+	if(pinta){
+		// kokeillaan pintakuvaa; jos sitä ei ole, käytetään värikoodia
+		var tekstuuri = new Image();
+		tekstuuri.onload = function(){ tlVarjaaKuva(img, vari, tekstuuri); };
+		tekstuuri.onerror = function(){ if(vari){ tlVarjaaKuva(img, vari, null); } };
+		tekstuuri.src = "0/" + pinta[1] + "/$FILE/pinta.jpg";
+	}
+	else {
+		tlVarjaaKuva(img, vari, null);
+	}
+}
+
+// Värjää oven kuvan vaaleat, lähes harmaat pikselit (ovilehti, karmi, ristikot) joko värillä tai pintakuvalla
+// kertomalla, joten varjostukset säilyvät. Siniset lasit, tummat ääriviivat ja kynnys jäävät ennalleen.
+function tlVarjaaKuva(img, vari, tekstuuri){
 	try {
-		var cr = parseInt(vari.substr(1, 2), 16), cg = parseInt(vari.substr(3, 2), 16), cb = parseInt(vari.substr(5, 2), 16);
+		var w = img.naturalWidth, h = img.naturalHeight;
 		var c = document.createElement("canvas");
-		c.width = img.naturalWidth;
-		c.height = img.naturalHeight;
+		c.width = w;
+		c.height = h;
 		var g = c.getContext("2d");
+		var tp = null;
+		if(tekstuuri){
+			// pintakuva venytetään oven kokoiseksi (syyt pystyyn), luetaan pikselit ja piirretään ovi päälle
+			g.drawImage(tekstuuri, 0, 0, w, h);
+			tp = g.getImageData(0, 0, w, h).data;
+			g.clearRect(0, 0, w, h);
+		}
 		g.drawImage(img, 0, 0);
-		var data = g.getImageData(0, 0, c.width, c.height);
+		var data = g.getImageData(0, 0, w, h);
 		var p = data.data;
+		var cr = 0, cg = 0, cb = 0;
+		if(vari){
+			cr = parseInt(vari.substr(0, 2), 16); cg = parseInt(vari.substr(2, 2), 16); cb = parseInt(vari.substr(4, 2), 16);
+		}
 		for(var i = 0; i < p.length; i += 4){
 			var r = p[i], gr = p[i + 1], b = p[i + 2];
 			var mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
 			if(mx > 120 && (mx - mn) <= 0.12 * mx){
 				var k = Math.min(1, mx / 250);
-				p[i] = cr * k; p[i + 1] = cg * k; p[i + 2] = cb * k;
+				if(tp){
+					p[i] = tp[i] * k; p[i + 1] = tp[i + 1] * k; p[i + 2] = tp[i + 2] * k;
+				}
+				else {
+					p[i] = cr * k; p[i + 1] = cg * k; p[i + 2] = cb * k;
+				}
 			}
 		}
 		g.putImageData(data, 0, 0);
