@@ -423,6 +423,11 @@ public class Sarjoituksen_hallinta_uusi extends Kayttoliittymamalli implements S
 				
 				//Siirrä tilaukset tuotantoon
 				this.siirra_tilaukset_tuotantoon(valitut_ovet);
+
+				//sarja nakyviin Tyolaput_viikko-sivulle heti (viikko nimesta)
+				if(valitut_ovet.size() > 0){
+					Automaattisarjoitus.lukitse_viikko_nimesta(this.getSisalto().get(TIETOKANTALUOKKA.TILAUSSARJA), tilaussarjaid);
+				}
 //			}
 			
 		}
