@@ -76,6 +76,20 @@ Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);}]]></xp:this.ac
 
 		<xp:panel id="sisalto" styleClass="tl-content">
 
+			<!-- Kameraluku: live-kuva (vaatii https-yhteyden ja kameraluvan), muuten valokuva kameralla -->
+			<div class="tl-kamera-paneeli">
+				<div class="tl-kamera-kortti">
+					<div class="tl-tekija-otsikko">Näytä oven viivakoodi kameralle</div>
+					<video class="tl-kamera-video" playsinline="playsinline" muted="muted"></video>
+					<div class="tl-kamera-tila"></div>
+					<input type="file" accept="image/*" capture="environment" class="tl-kamera-kuva" style="display:none" />
+					<div class="tl-osittain-napit">
+						<button type="button" class="btn btn-default tl-btn tl-btn-big tl-kamera-otakuva" onclick="tlKameraKuva()">Ota kuva</button>
+						<button type="button" class="btn btn-default tl-btn tl-btn-big" onclick="tlKameraSulje()">Sulje</button>
+					</div>
+				</div>
+			</div>
+
 			<!-- Tekijän valinta: napauta omaa nimeä. Lista tuotannonohjauksen työntekijöistä (Tyolappu.tyontekijat, 10 min välimuisti). -->
 			<div class="tl-tekija-paneeli" onclick="if(event.target === this) tlTekija(false)">
 				<div class="tl-tekija-kortti">
@@ -127,6 +141,9 @@ Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);}]]></xp:this.ac
 viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
+						<!-- Viivakoodin luku tabletin kameralla (selaimen BarcodeDetector). Löydetty koodi kirjoitetaan kenttään ja ovi avataan. -->
+						<button type="button" class="btn btn-default tl-btn tl-btn-block tl-kamera-nappi"
+							onclick="tlKamera('#{id:viivakoodi}', '#{id:avaaViivakoodi}')">📷 Lue kameralla</button>
 					</div>
 
 					<div class="tl-card">
@@ -518,6 +535,89 @@ return l;}]]></xp:this.value>
 // Kätisyyskuva siistinä SVG:nä ylhäältä katsottuna. Tyyppi luetaan kuvan nimestä (sama valinta kuin PDF:ssä):
 // katisyys / katisyysoikea = yksiosainen vasen/oikea, LPO / LPO2 = levikkeellinen, TJPO / TJPO2 = tasajakoinen pariovi,
 // loppu-U = sisäänaukeava (kuva käännetään 180 astetta, merkinnät pysyvät paikallaan kuten PDF:n kuvissa).
+// ---------- Viivakoodin luku kameralla ----------
+// Käyttää selaimen BarcodeDetectoria (Chrome / Android WebView). Live-kuva vaatii https-yhteyden ja kameraluvan;
+// jos sitä ei saada, voi ottaa valokuvan, josta koodi luetaan.
+var tlKam = { stream: null, ajastin: null, kentta: null, nappi: null, tunnistin: null };
+function tlKameraTila(teksti){
+	var t = document.querySelector(".tl-kamera-tila");
+	if(t){ t.textContent = teksti; }
+}
+function tlKameraTunnistin(){
+	if(tlKam.tunnistin){ return tlKam.tunnistin; }
+	if(!("BarcodeDetector" in window)){ return null; }
+	try {
+		tlKam.tunnistin = new BarcodeDetector({ formats: ["code_128", "code_39", "code_93", "ean_13", "ean_8", "itf", "codabar", "qr_code", "data_matrix"] });
+	}
+	catch(e){
+		tlKam.tunnistin = new BarcodeDetector();
+	}
+	return tlKam.tunnistin;
+}
+function tlKamera(kenttaId, nappiId){
+	tlKam.kentta = kenttaId;
+	tlKam.nappi = nappiId;
+	var p = document.querySelector(".tl-kamera-paneeli");
+	p.style.display = "flex";
+	var video = p.querySelector("video");
+	if(!tlKameraTunnistin()){
+		video.style.display = "none";
+		tlKameraTila("Tämä selain ei osaa lukea viivakoodeja kamerasta. Käytä viivakoodinlukijaa tai kirjoita koodi.");
+		return;
+	}
+	if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+		video.style.display = "none";
+		tlKameraTila("Live-kuva ei ole käytössä (vaatii https-yhteyden). Paina \"Ota kuva\" ja kuvaa viivakoodi.");
+		return;
+	}
+	video.style.display = "block";
+	tlKameraTila("Avataan kameraa...");
+	navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false }).then(function(stream){
+		tlKam.stream = stream;
+		video.srcObject = stream;
+		video.play();
+		tlKameraTila("Pidä viivakoodi kuvan keskellä.");
+		tlKam.ajastin = setInterval(function(){
+			if(video.readyState < 2){ return; }
+			tlKameraTunnistin().detect(video).then(tlKameraLoytyi).catch(function(){});
+		}, 250);
+	}).catch(function(e){
+		video.style.display = "none";
+		tlKameraTila("Kameraa ei saatu auki (" + e.name + "). Salli kamera selaimen asetuksista tai paina \"Ota kuva\".");
+	});
+}
+function tlKameraLoytyi(koodit){
+	if(!koodit || koodit.length == 0 || !tlKam.kentta){ return; }
+	var koodi = koodit[0].rawValue;
+	var kentta = document.getElementById(tlKam.kentta), nappi = document.getElementById(tlKam.nappi);
+	tlKameraSulje();
+	if(kentta && nappi){
+		kentta.value = koodi;
+		nappi.click();
+	}
+}
+function tlKameraKuva(){
+	var input = document.querySelector(".tl-kamera-kuva");
+	input.onchange = function(){
+		if(!input.files || !input.files[0]){ return; }
+		var tunnistin = tlKameraTunnistin();
+		if(!tunnistin){ tlKameraTila("Tämä selain ei osaa lukea viivakoodeja kuvasta."); return; }
+		tlKameraTila("Luetaan kuvaa...");
+		createImageBitmap(input.files[0]).then(function(kuva){ return tunnistin.detect(kuva); }).then(function(koodit){
+			if(koodit && koodit.length > 0){ tlKameraLoytyi(koodit); }
+			else { tlKameraTila("Viivakoodia ei löytynyt kuvasta. Kuvaa lähempää ja suoraan."); }
+		}).catch(function(e){ tlKameraTila("Kuvan luku epäonnistui (" + e + ")."); });
+		input.value = "";
+	};
+	input.click();
+}
+function tlKameraSulje(){
+	if(tlKam.ajastin){ clearInterval(tlKam.ajastin); tlKam.ajastin = null; }
+	if(tlKam.stream){ tlKam.stream.getTracks().forEach(function(t){ t.stop(); }); tlKam.stream = null; }
+	var p = document.querySelector(".tl-kamera-paneeli");
+	if(p){ p.style.display = "none"; }
+}
+
 // Tekijän valinta: paneelin avaus ja tarkistus ennen kuittausta
 function tlTekija(auki){
 	var p = document.querySelector(".tl-tekija-paneeli");

@@ -175,3 +175,9 @@ body:has(.tl-page) { padding-top: 0 !important; margin-top: 0 !important; }
 a.tl-tekija-nappi { display: inline-flex; align-items: center; min-height: 60px; min-width: 200px; padding: 0 18px; border: 2px solid #c5cad2; border-radius: 12px; font-size: 19px; font-weight: 700; color: #16181d; text-decoration: none; }
 a.tl-tekija-nappi:hover, a.tl-tekija-nappi:focus { background: #dce8fa; text-decoration: none; }
 a.tl-tekija-valittu { border-color: #1f5fbf; background: #dce8fa; }
+
+/* Viivakoodin luku kameralla */
+.tl-kamera-paneeli { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
+.tl-kamera-kortti { background: #fff; border-radius: 16px; padding: 20px 22px; width: 760px; max-width: 96vw; display: flex; flex-direction: column; gap: 12px; }
+.tl-kamera-video { width: 100%; max-height: 60vh; background: #000; border-radius: 10px; object-fit: cover; }
+.tl-kamera-tila { font-size: 18px; font-weight: 600; color: #2c3038; min-height: 24px; }
