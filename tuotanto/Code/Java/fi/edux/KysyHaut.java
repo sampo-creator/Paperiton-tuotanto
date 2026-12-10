@@ -239,6 +239,7 @@ public class KysyHaut {
 		for (Sarja sa : d.sarjat.values()) {
 			if (sa.ovet.size() == 0 || sa.valmis() || sa.viikko == 0) continue;
 			if (viikko > 0 && (sa.viikko != viikko || sa.vuosi != vuosi)) continue;
+			if (on_reklamaatiosarja(sa)) continue;
 			List<String> s = new ArrayList<String>();
 			String tuotantopvm = KysyData.paivamaara(sa.viikko, sa.vuosi, sa.tuotantopaiva());
 			String lupaus = "";
@@ -287,7 +288,7 @@ public class KysyHaut {
 			rivit.add(o);
 		}
 		tulos.add("sarjat", rivit);
-		tulos.addProperty("huom", "Myöhässä = kesken (lavoitettu < kpl) ja jokin syy täyttyy. Luvattu päivä on tilauksen LuvattuPvm; "
+		tulos.addProperty("huom", "Reklamaatioiden korjaussarjat (rekut, rekku, /R1) on jätetty pois. Myöhässä = kesken (lavoitettu < kpl) ja jokin syy täyttyy. Luvattu päivä on tilauksen LuvattuPvm; "
 				+ "jos sitä ei ole, verrataan toimitusviikkoon.");
 		return tulos;
 	}
@@ -698,6 +699,16 @@ public class KysyHaut {
 	// ------------------------------------------------------------------
 	// apurit
 	// ------------------------------------------------------------------
+
+	/**
+	 * Reklamaatioiden korjaussarjat (nimessa "rekut", "rekku", "reklamaatio" tai
+	 * tilausnumero muotoa 12345/R1). Niita ei lasketa myohassa oleviksi, koska
+	 * niilla ei ole varsinaista toimituslupausta.
+	 */
+	public static boolean on_reklamaatiosarja(Sarja sa) {
+		String n = sa.nimi == null ? "" : sa.nimi.toLowerCase();
+		return n.matches(".*\\brek(ut|ku|lamaatio).*") || n.matches(".*/r\\d+.*");
+	}
 
 	private static JsonObject otsikko(int viikko, int vuosi) {
 		JsonObject o = new JsonObject();
