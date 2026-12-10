@@ -229,6 +229,14 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<div class="tl-hand">
 									<xp:text escape="true" value="#{javascript:Tyolappu.getAvattu().getKatisyys_teksti()}"></xp:text>
 								</div>
+								<!-- Kätisyyskuva: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (katisyys*.jpg). Puuttuva kuva piilotetaan. -->
+								<xp:panel rendered="#{javascript:Tyolappu.getAvattu().isKatisyyskuvallinen()}" styleClass="tl-handimg">
+									<xp:image id="katisyyskuva" url="#{javascript:Tyolappu.getAvattu().getKatisyyskuva()}" alt="Kätisyys">
+										<xp:this.attrs>
+											<xp:attr name="onerror" value="this.parentNode.style.display='none'"></xp:attr>
+										</xp:this.attrs>
+									</xp:image>
+								</xp:panel>
 							</div>
 							<!-- Oven mallikuva värjättynä: sama Image-resurssi kuin kokoonpanoluettelon PDF:ssä (valkoinen ovi).
 							     Selain värjää kuvan vaaleat harmaat sävyt oven värillä (tlVarjaa, värikoodi luokassa tl-vari-RRGGBB); lasit ja ääriviivat säilyvät.
@@ -328,6 +336,11 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 							<xp:this.action><![CDATA[#{javascript:Tyolappu.sulje_ovi();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
+					<!-- Mittakuva: luonnissa tallennettu PDF, avautuu uuteen välilehteen (Mittakuva.xsp, ei laskentaa) -->
+					<xp:link id="mittakuva" styleClass="btn btn-default tl-btn tl-btn-big" target="_blank" text="Mittakuva"
+						rendered="#{javascript:Tyolappu.getAvattu().isMittakuva_pdf()}"
+						value="#{javascript:Tyolappu.getAvattu().getMittakuva_osoite()}">
+					</xp:link>
 					<xp:link id="pdf" styleClass="btn btn-default tl-btn tl-btn-big" target="_blank" text="Kokoonpanoluettelo (PDF)"
 						rendered="#{javascript:!''.equals(Tyolappu.getAvattu().getRivi().getViivakoodi())}"
 						value="#{javascript:Tyolappu.getAvattu().getRivi().getPdf_osoite()}">

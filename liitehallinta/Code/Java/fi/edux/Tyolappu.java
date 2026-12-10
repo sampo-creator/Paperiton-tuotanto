@@ -189,6 +189,10 @@ public class Tyolappu implements Serializable {
 		String mallikuva = "";
 		/** mittakuva data-URI:na (PNG), "" jos ei ole */
 		String mittakuva = "";
+		/** onko mittakuva tallennettu PDF:nä (avataan Mittakuva.xsp-sivulla) */
+		boolean mittakuva_pdf = false;
+		/** kätisyyskuvan osoite (Image-resurssi), "" jos ei ole */
+		String katisyyskuva = "";
 		/** milloin työlappu on luotu, esim. "7.12.2026 14:05" */
 		String luotu = "";
 		String ulkovari = "";
@@ -209,6 +213,18 @@ public class Tyolappu implements Serializable {
 		public String getMittakuva() { return mittakuva; }
 		public boolean isMallikuvallinen() { return !"".equals(mallikuva); }
 		public boolean isMittakuvallinen() { return !"".equals(mittakuva); }
+		public boolean isMittakuva_pdf() { return mittakuva_pdf; }
+		/** Mittakuvan PDF:n osoite (Mittakuva.xsp avaa tallennetun PDF:n uuteen välilehteen). */
+		public String getMittakuva_osoite() {
+			try {
+				return "Mittakuva.xsp?oviid=" + java.net.URLEncoder.encode(rivi.oviid, "UTF-8");
+			}
+			catch(Exception e){
+				return "Mittakuva.xsp?oviid=" + rivi.oviid;
+			}
+		}
+		public String getKatisyyskuva() { return katisyyskuva; }
+		public boolean isKatisyyskuvallinen() { return !"".equals(katisyyskuva); }
 		public String getLuotu() { return luotu; }
 		public String getUlkovari() { return ulkovari; }
 		public String getSisavari() { return sisavari; }
@@ -815,6 +831,8 @@ public class Tyolappu implements Serializable {
 				osio.kohdat.add(k);
 			}
 		}
+		t.katisyyskuva = doc.getItemValueString("katisyyskuva");
+		t.mittakuva_pdf = doc.hasItem("mittakuvapdf");
 		if(doc.hasItem("mittakuva")){
 			byte[] png = doc.getItemValueCustomDataBytes("mittakuva", "png");
 			if(png != null && png.length > 0){
@@ -826,7 +844,13 @@ public class Tyolappu implements Serializable {
 
 	/** Kirjoittaa oven työlapun TyolappuOvi-dokumenttiin (ei tallenna). */
 	static void kirjoita_ovitiedot(Document doc, Ovitiedot t, byte[] mittakuva_png) throws Exception {
+		kirjoita_ovitiedot(doc, t, mittakuva_png, null);
+	}
+
+	/** Kirjoittaa oven työlapun TyolappuOvi-dokumenttiin (ei tallenna); mittakuva sekä kuvana että PDF:nä. */
+	static void kirjoita_ovitiedot(Document doc, Ovitiedot t, byte[] mittakuva_png, byte[] mittakuva_pdf) throws Exception {
 		Rivi r = t.rivi;
+		doc.replaceItemValue("katisyyskuva", t.katisyyskuva);
 		doc.replaceItemValue("oviid", r.oviid);
 		doc.replaceItemValue("tilaussarjaid", r.tilaussarjaid);
 		doc.replaceItemValue("tilaussarja", r.tilaussarja);
@@ -865,6 +889,34 @@ public class Tyolappu implements Serializable {
 		// kentän enimmäiskoko on 64 kt; isompi kuva jätetään pois
 		if(mittakuva_png != null && mittakuva_png.length > 0 && mittakuva_png.length < 60000){
 			doc.replaceItemValueCustomDataBytes("mittakuva", "png", mittakuva_png);
+		}
+		if(doc.hasItem("mittakuvapdf")){
+			doc.removeItem("mittakuvapdf");
+		}
+		if(mittakuva_pdf != null && mittakuva_pdf.length > 0 && mittakuva_pdf.length < 60000){
+			doc.replaceItemValueCustomDataBytes("mittakuvapdf", "pdf", mittakuva_pdf);
+		}
+	}
+
+	/** Mittakuva.xsp: oven tallennettu mittakuva-PDF tai null, jos sitä ei ole. Ei laskentaa, vain luku. */
+	public static byte[] mittakuva_pdf(String oviid) {
+		if(oviid == null || "".equals(oviid.trim())){
+			return null;
+		}
+		Document doc = null;
+		try {
+			doc = hae_dokumentti(new Basics().getDatabase(), "ovi|" + oviid.trim());
+			if(doc == null || !doc.hasItem("mittakuvapdf")){
+				return null;
+			}
+			return doc.getItemValueCustomDataBytes("mittakuvapdf", "pdf");
+		}
+		catch(Throwable e){
+			e.printStackTrace();
+			return null;
+		}
+		finally {
+			kierrata(doc);
 		}
 	}
 

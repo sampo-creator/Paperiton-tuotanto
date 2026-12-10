@@ -143,6 +143,10 @@ public class Tyolappu_luonti {
 		/** milloin käynnissä oleva erä alkoi (ms), 0 = ei erää käynnissä */
 		volatile long eran_alku = 0;
 		volatile long viimeksi = System.currentTimeMillis();
+		/** Luotavat ovet muistissa (ei tallennu sivun tilaan). */
+		transient HashMap<String, Ovi2> ovet;
+
+		public String getTunniste() { return tunniste; }
 
 		public boolean isKesken() { return jonossa.size() > 0 && "".equals(keskeytys); }
 
@@ -195,13 +199,40 @@ public class Tyolappu_luonti {
 		}
 		tila.kaikki_listan_ovet = valitut.size() == 0;
 		tila.jonossa = valitut.size() > 0 ? valitut : kaikki;
+		tila.ovet = new HashMap<String, Ovi2>();
+		if(ovilista != null){
+			for(Tietokantaolio olio: ovilista){
+				if(olio instanceof Ovi2 && tila.jonossa.contains(olio.getFormID())){
+					tila.ovet.put(olio.getFormID(), (Ovi2) olio);
+				}
+			}
+		}
 		tila.yhteensa = tila.jonossa.size();
 		tila.aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
 		tila.kayttaja = kayttaja();
-		if(tila.yhteensa > 0){
-			ajot.put(tila.tunniste, tila);
-		}
+		siivoa_ajot();
+		ajot.put(tila.tunniste, tila);
 		return tila;
+	}
+
+	/**
+	 * Käynnissä oleva luonti tunnisteella. Luonnin tila pidetään palvelimen muistissa eikä sivun
+	 * tilassa: sivun tila ei välttämättä tallennu GET-päivityksessä, jolloin luonti alkaisi joka
+	 * kerta alusta (usean oven luonti ei etene).
+	 */
+	public static Tila hae(String tunniste) {
+		return tunniste == null ? null : ajot.get(tunniste);
+	}
+
+	/** Poistaa muistista valmiit yli 10 min vanhat ja hylätyt (ei jatkettu 30 min) luonnit. */
+	private static void siivoa_ajot() {
+		long nyt = System.currentTimeMillis();
+		for(Tila t: ajot.values()){
+			long ika = nyt - t.viimeksi;
+			if((!t.isKesken() && ika > 10L * 60 * 1000) || ika > 30L * 60 * 1000){
+				ajot.remove(t.tunniste);
+			}
+		}
 	}
 
 	/**
@@ -246,7 +277,20 @@ public class Tyolappu_luonti {
 
 	/** Luo työlappuja noin ERAN_KESTO_MS ajan ja palaa. Kutsutaan uudelleen, kunnes tila.isKesken() on false. */
 	public static void jatka(Tila tila, List<Tietokantaolio> ovilista) {
-		if(tila == null || !tila.isKesken()){
+		if(tila == null){
+			return;
+		}
+		Tila muistissa = ajot.get(tila.tunniste);
+		if(muistissa != null){
+			tila = muistissa;
+		}
+		synchronized(tila) {
+			jatka_era(tila, ovilista);
+		}
+	}
+
+	private static void jatka_era(Tila tila, List<Tietokantaolio> ovilista) {
+		if(!tila.isKesken()){
 			return;
 		}
 		try {
@@ -254,13 +298,12 @@ public class Tyolappu_luonti {
 				tila.keskeytys = "pysäytetty";
 				return;
 			}
-			ajot.put(tila.tunniste, tila);
 			tila.eran_alku = System.currentTimeMillis();
 			loki("erä alkaa, jonossa " + tila.jonossa.size() + " ovea");
 			lataa_valimuisti();
 			boolean mittakuva = tee_mittakuva();
-			HashMap<String, Ovi2> ovet_idlla = new HashMap<String, Ovi2>();
-			if(ovilista != null){
+			HashMap<String, Ovi2> ovet_idlla = tila.ovet != null ? tila.ovet : new HashMap<String, Ovi2>();
+			if(tila.ovet == null && ovilista != null){
 				for(Tietokantaolio olio: ovilista){
 					if(olio instanceof Ovi2){
 						ovet_idlla.put(olio.getFormID(), (Ovi2) olio);
@@ -305,11 +348,11 @@ public class Tyolappu_luonti {
 					t.rivi = rivi;
 					t.luotu = aika;
 					long oven_alku = System.currentTimeMillis();
-					byte[] png = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit, mittakuva);
+					byte[][] kuvat = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit, mittakuva);
 
 					doc = Tyolappu.hae_tai_luo(db, "ovi|" + rivi.oviid, Tyolappu.FORM_OVI);
 					String vanha_sarja = doc.getItemValueString("tilaussarjaid");
-					Tyolappu.kirjoita_ovitiedot(doc, t, png);
+					Tyolappu.kirjoita_ovitiedot(doc, t, kuvat[0], kuvat[1]);
 					doc.save(true, false);
 
 					if(vanha_sarja != null && !"".equals(vanha_sarja) && !vanha_sarja.equals(rivi.tilaussarjaid)){
@@ -578,11 +621,12 @@ public class Tyolappu_luonti {
 		return r;
 	}
 
-	/** Täyttää työlapun tiedot. @return mittakuva PNG-tavuina tai null */
-	private static byte[] tayta_ovitiedot(Ovi2 ovi, Ovitiedot t, List<Tietokantaolio> lasirakenteet_uudet,
+	/** Täyttää työlapun tiedot. @return { mittakuva PNG tai null, mittakuva PDF tai null } */
+	private static byte[][] tayta_ovitiedot(Ovi2 ovi, Ovitiedot t, List<Tietokantaolio> lasirakenteet_uudet,
 			List<Tietokantaolio> lasirakenteet_vanhat, HashMap<String, List<Tietokantaolio>> lasikoot,
 			HashMap<String, String> varikoodit, boolean tee_mittakuva) {
 		byte[] png = null;
+		byte[] pdf = null;
 		t.rakenne = ovi.getRakenne() == null ? "" : ovi.getRakenne().toString();
 		t.tuotantoviikko = ovi.hae_tuotantoviikko();
 		t.littera = kentta(ovi, "littera");
@@ -595,6 +639,12 @@ public class Tyolappu_luonti {
 		catch(Throwable e){
 			t.mallikuva = "";
 		}
+		try {
+			t.katisyyskuva = kuvan_osoite(Liite_kokoonpanoluettelo_PDF.katisyyskuvan_nimi(ovi));
+		}
+		catch(Throwable e){
+			t.katisyyskuva = "";
+		}
 
 		HashMap<String, String> varit = Apufunktiot.aseta_pintakasittelyvarit(ovi, true);
 		t.ulkovari = siisti_teksti(varit.get("ulkovari"));
@@ -604,9 +654,10 @@ public class Tyolappu_luonti {
 
 		// Jos kokoonpanotietojen haku kaatuu, työlappu luodaan silti ja virhe näytetään keltaisena.
 		try {
-			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, tee_mittakuva, lasikoot);
+			Object[] tulos = Liite_kokoonpanoluettelo_PDF.kokoonpanotiedot_ja_mittakuva(ovi, lasirakenteet_uudet, lasirakenteet_vanhat, tee_mittakuva, lasikoot, true);
 			PdfPTable taulukko = (PdfPTable) tulos[0];
 			png = (byte[]) tulos[1];
+			pdf = tulos.length > 2 ? (byte[]) tulos[2] : null;
 			if(taulukko != null){
 				lue_taulukko(taulukko, t);
 			}
@@ -624,7 +675,7 @@ public class Tyolappu_luonti {
 				t.osiot.remove(i);
 			}
 		}
-		return png;
+		return new byte[][] { png, pdf };
 	}
 
 	/** Värin #RRGGBB-koodi; sama väri haetaan vain kerran luonnin aikana. */

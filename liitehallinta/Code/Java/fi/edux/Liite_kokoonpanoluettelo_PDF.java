@@ -721,7 +721,17 @@ public static HashMap<String, List<Tietokantaolio>> hae_lasikootByOvimalliId(){
 
 /** Kuten yllä, mutta lasikootByOvimalliId annetaan valmiina (hae_lasikootByOvimalliId()). */
 public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, boolean tee_mittakuva, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId){
+	return kokoonpanotiedot_ja_mittakuva(ovi, lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, tee_mittakuva, lasikootByOvimalliId, false);
+}
+
+/**
+ * Tyolappu_luonti: palauttaa { PdfPTable, mittakuva PNG (tai null), mittakuva PDF (tai null) }.
+ * tee_mittakuva = piirretäänkö PNG (AWT, voi olla hidas palvelimella); tee_mittakuva_pdf = tehdäänkö
+ * mittakuvasta pelkkä PDF (iText, sama kuin kokoonpanoluettelossa, ei AWT:tä).
+ */
+public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, boolean tee_mittakuva, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId, boolean tee_mittakuva_pdf){
 	byte[] mittakuva = null;
+	byte[] mittakuva_pdf = null;
 	boolean on_kiintea_levike = Oviluonti.on_kiintea_levike(ovi);
 	Image check_list = null;
 	PdfPTable table = null;
@@ -744,6 +754,14 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 			System.out.println("mittakuva_png: " + e);
 		}
 	}
+	if(tee_mittakuva_pdf){
+		try {
+			mittakuva_pdf = mittakuva_pdf(ovi, ovimallikohtaiset_lasikoot);
+		}
+		catch(Throwable e){
+			System.out.println("mittakuva_pdf: " + e);
+		}
+	}
 
 	OVILUOKKA oviluokka_rakenteesta = Oviluonti.oviluokka_rakenteen_perusteella(ovi);
 	if(ENUMS.OVILUOKKA.MUUT.equals(ovi.getOviluokka()) && !on_kiintea_levike){
@@ -761,7 +779,63 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 	if(ENUMS.OVILUOKKA.ULKO_OVI.equals(ovi.getOviluokka()) || ENUMS.OVILUOKKA.ULKO_OVI.equals(oviluokka_rakenteesta)){
 		table = ulko_oven_tiedot(check_list, ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId,lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat);
 	}
-	return new Object[]{ table, mittakuva };
+	return new Object[]{ table, mittakuva, mittakuva_pdf };
+}
+
+private static final float MITTAKUVA_LEVEYS = 700f, MITTAKUVA_KORKEUS = 480f;
+
+/**
+ * Tyolappu.xsp: oven mittakuva (Piirto3, sama piirros kuin kokoonpanoluettelossa) omana yhden sivun PDF:nä muistissa.
+ * Pelkkää iTextiä, ei AWT:tä, joten tämä on yhtä kevyt kuin kokoonpanoluettelon tulostus.
+ */
+public static byte[] mittakuva_pdf(Ovi2 ovi, List<Tietokantaolio> ovimallikohtaiset_lasikoot) throws Exception {
+	ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+	Document pdfdoc = new Document(new Rectangle(MITTAKUVA_LEVEYS, MITTAKUVA_KORKEUS), 0, 0, 0, 0);
+	PdfWriter writer = PdfWriter.getInstance(pdfdoc, pdf);
+	pdfdoc.open();
+	// oven alareuna korkeudelle 100, jotta myös alapuolelle piirtyvät mitat mahtuvat
+	new Piirto3(ovi, 135).piirra_ovi_muotoineen(writer.getDirectContent(), ovi, ovimallikohtaiset_lasikoot);
+	pdfdoc.close();
+	return pdf.toByteArray();
+}
+
+/**
+ * Tyolappu.xsp: kätisyyskuvan (Image-resurssi) tiedostonimi, sama valinta kuin kokoonpanoluettelon PDF:ssä
+ * (hae_katisyyskuva): katisyys / katisyysoikea / LPO / TJPO, sisäänaukeava + "U". "" jos kätisyyttä ei tunneta.
+ */
+public static String katisyyskuvan_nimi(Ovi2 ovi){
+	Interface_ENUMS pariovitieto_enum = ovi.getPariovitieto();
+	Interface_ENUMS katisyys_enum = ovi.getDokumenttiin_kuulumattomat_kentat().get("enum_katisyys").getEnumerointi();
+	String hakusana = "";
+	if(ENUMS.KATISYYS.VASEN.equals(katisyys_enum)){
+		if(ENUMS.PARIOVITIETO.EI_PARIOVI.equals(pariovitieto_enum)){
+			hakusana = "katisyys";
+		}
+		if(ENUMS.PARIOVITIETO.LEVIKE.equals(pariovitieto_enum)){
+			hakusana = "katisyysLPO";
+		}
+		if(ENUMS.PARIOVITIETO.TASAJAKOINEN_PARIOVI.equals(pariovitieto_enum)){
+			hakusana = "katisyysTJPO";
+		}
+	}
+	if(ENUMS.KATISYYS.OIKEA.equals(katisyys_enum)){
+		if(ENUMS.PARIOVITIETO.EI_PARIOVI.equals(pariovitieto_enum)){
+			hakusana = "katisyysoikea";
+		}
+		if(ENUMS.PARIOVITIETO.LEVIKE.equals(pariovitieto_enum)){
+			hakusana = "katisyysLPO2";
+		}
+		if(ENUMS.PARIOVITIETO.TASAJAKOINEN_PARIOVI.equals(pariovitieto_enum)){
+			hakusana = "katisyysTJPO2";
+		}
+	}
+	if("".equals(hakusana)){
+		return "";
+	}
+	if(RAKENNE.POA_SA.equals(ovi.getRakenne()) || Ovi2.sisaanavattava_karmi(ovi)){
+		hakusana = hakusana + "U";
+	}
+	return hakusana + ".jpg";
 }
 
 /**
@@ -769,18 +843,12 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
  * kuvaksi (pdf-renderer.jar) ja rajaa tyhjän reunan pois. Palauttaa PNG:n tai null, jos mitään ei piirtynyt.
  */
 public static byte[] mittakuva_png(Ovi2 ovi, List<Tietokantaolio> ovimallikohtaiset_lasikoot) throws Exception {
-	final float sivun_leveys = 700f, sivun_korkeus = 480f;
+	final float sivun_leveys = MITTAKUVA_LEVEYS, sivun_korkeus = MITTAKUVA_KORKEUS;
 	final double skaala = 2.5;
 
-	ByteArrayOutputStream pdf = new ByteArrayOutputStream();
-	Document pdfdoc = new Document(new Rectangle(sivun_leveys, sivun_korkeus), 0, 0, 0, 0);
-	PdfWriter writer = PdfWriter.getInstance(pdfdoc, pdf);
-	pdfdoc.open();
-	// oven alareuna korkeudelle 100, jotta myös alapuolelle piirtyvät mitat mahtuvat
-	new Piirto3(ovi, 135).piirra_ovi_muotoineen(writer.getDirectContent(), ovi, ovimallikohtaiset_lasikoot);
-	pdfdoc.close();
+	byte[] pdf = mittakuva_pdf(ovi, ovimallikohtaiset_lasikoot);
 
-	com.sun.pdfview.PDFFile tiedosto = new com.sun.pdfview.PDFFile(java.nio.ByteBuffer.wrap(pdf.toByteArray()));
+	com.sun.pdfview.PDFFile tiedosto = new com.sun.pdfview.PDFFile(java.nio.ByteBuffer.wrap(pdf));
 	com.sun.pdfview.PDFPage sivu = tiedosto.getPage(1);
 	int leveys = (int) (sivun_leveys * skaala);
 	int korkeus = (int) (sivun_korkeus * skaala);

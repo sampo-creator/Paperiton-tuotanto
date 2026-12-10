@@ -68,6 +68,8 @@
 .tl-kpl { font-size: 19px; font-weight: 600; color: #4a505c; }
 .tl-model { font-size: 18px; color: #2c3038; }
 .tl-hand { font-size: 18px; font-weight: 700; }
+.tl-handimg { margin-top: 8px; }
+.tl-handimg img { display: block; max-width: 180px; max-height: 110px; }
 
 .tl-colors { display: flex; flex-direction: column; gap: 10px; background: #f4f5f7; border-radius: 10px; padding: 12px; }
 .tl-color { display: flex; gap: 12px; align-items: center; }
