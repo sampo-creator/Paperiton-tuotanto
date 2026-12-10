@@ -48,6 +48,9 @@ public class Ovihaku {
 	private static final int MAX_LISTA = 300;
 	private static final long STEPIT_MS = 10 * 60 * 1000;
 
+	/** Kentät, joita ei näytetä "Kaikki tiedot" -listoissa (pienillä kirjaimilla). */
+	private static final java.util.Set<String> PIILOTETUT = new java.util.HashSet<String>(java.util.Arrays.asList(
+			"form", "fivaldiresponse", "testi", "toimitusviikko2", "toimitusvuosi2"));
 	private static final Pattern HEX32 = Pattern.compile("^[0-9A-Fa-f]{32}$");
 	private static final Pattern TILAUS_RIVI = Pattern.compile("^(.+?)\\s*[/\\-]\\s*(\\d{1,4})$");
 
@@ -1079,7 +1082,7 @@ public class Ovihaku {
 		for (Object o : items) {
 			Item it = (Item) o;
 			String nimi = it.getName();
-			if (nimi.startsWith("$") || "Form".equalsIgnoreCase(nimi)) continue;
+			if (nimi.startsWith("$") || PIILOTETUT.contains(nimi.toLowerCase())) continue;
 			String arvo;
 			try {
 				if (it.getType() == Item.DATETIMES) {
