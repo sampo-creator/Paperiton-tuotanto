@@ -825,9 +825,10 @@ public static byte[] mittakuva_svg(Ovi2 ovi, List<Tietokantaolio> ovimallikohtai
 }
 
 /**
- * Tyolappu.xsp: ovisilma, ovikello ja kirjeluukku (oven lisavarusteet, valinta-teksti) mittakuvaan kayntioven ovilehteen.
- * Sijainti lisavarusteen apumitoista (alhaalta / ylhaalta / vasemmalta, mm) jos annettu, muuten likimaarainen
- * vakiopaikka (keskella; silma 1500, kello 1350, luukku 850 mm alhaalta), jolloin mittaa ei kirjoiteta kuvaan.
+ * Tyolappu.xsp: ovisilm‰, ovikello ja kirjeluukku (oven lis‰varusteet, valinta-teksti) mittakuvaan k‰yntioven ovilehteen.
+ * Sijainti: oven lis‰varusteen apumitat (alhaalta / ylh‰‰lt‰ / vasemmalta) ensin, sitten Varustemitat.xsp:n
+ * vakiomitat (korkeus, et‰isyys lukkopuolelta, luukun koko). Jos mittaa ei ole kummassakaan, varuste piirret‰‰n
+ * likim‰‰r‰iseen paikkaan keskelle ovea eik‰ mittaa kirjoiteta kuvaan.
  */
 private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 ovi){
 	List<Tietokantaolio> varusteet = ovi.getSisalto().get(TIETOKANTALUOKKA.LISAVARUSTE);
@@ -835,7 +836,7 @@ private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 
 		return;
 	}
 	float[] alue = piirto.kayntioven_alue(ovi);
-	float x0 = alue[0], y0 = alue[1], w = alue[2], h = alue[3];
+	float x0 = alue[0], y0 = alue[1], w = alue[2], h = alue[3], kahva = alue[4];
 	double s = piirto.getMuuntosuhde();
 	if(w <= 0 || h <= 0 || s <= 0){
 		return;
@@ -853,27 +854,31 @@ private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 
 			continue;
 		}
 		String lc = valinta.toLowerCase();
-		String nimi = null;
-		double vakio = 0;
+		String tyyppi = null;
+		double arvio = 0;
 		if(lc.contains("ovisilm") || lc.contains("silm‰")){
-			nimi = "Ovisilm‰";
-			vakio = 1500;
+			tyyppi = "silma";
+			arvio = 1500;
 		}
 		else if(lc.contains("luukku") && !lc.contains("savunpoisto")){
-			nimi = "Kirjeluukku";
-			vakio = 850;
+			tyyppi = "luukku";
+			arvio = 850;
 		}
 		else if(lc.contains("ovikello") || lc.contains("kello")){
-			nimi = "Ovikello";
-			vakio = 1350;
+			tyyppi = "kello";
+			arvio = 1350;
 		}
-		if(nimi == null){
+		if(tyyppi == null){
 			continue;
 		}
+		String nimi = Varustemitat.nimi(tyyppi);
 		double alhaalta = varusteen_mitta(v, "apumitta_korkeus_alhaalta");
 		double ylhaalta = varusteen_mitta(v, "apumitta_korkeus_ylhaalta");
 		double vasemmalta = varusteen_mitta(v, "apumitta_leveys");
-		double y_mm = vakio;
+		double vakio_korkeus = Varustemitat.mitta(tyyppi, "korkeus");
+		double vakio_lukolta = Varustemitat.mitta(tyyppi, "lukolta");
+
+		double y_mm = arvio;
 		String mitta = "";
 		if(alhaalta > 0){
 			y_mm = alhaalta;
@@ -883,19 +888,39 @@ private static void piirra_varusteet_svg(SvgCanvas canvas, Piirto3 piirto, Ovi2 
 			y_mm = korkeus_mm - ylhaalta;
 			mitta = " ylh. " + Formatointi.format1(ylhaalta);
 		}
-		if(y_mm < 0 || y_mm > korkeus_mm){
-			y_mm = Math.min(Math.max(y_mm, 0), korkeus_mm);
+		else if(vakio_korkeus > 0){
+			y_mm = vakio_korkeus;
+			mitta = " " + Formatointi.format1(vakio_korkeus);
 		}
+		y_mm = Math.min(Math.max(y_mm, 0), korkeus_mm);
+
 		float x = x0 + w / 2;
 		if(vasemmalta > 0 && vasemmalta * s < w){
 			x = x0 + (float) (vasemmalta * s);
+			mitta += ", vas. " + Formatointi.format1(vasemmalta);
+		}
+		else if(vakio_lukolta > 0 && vakio_lukolta * s < w && kahva != 0){
+			x = kahva > 0 ? x0 + w - (float) (vakio_lukolta * s) : x0 + (float) (vakio_lukolta * s);
+			mitta += ", lukolta " + Formatointi.format1(vakio_lukolta);
 		}
 		float y = y0 + (float) (y_mm * s);
-		if("Kirjeluukku".equals(nimi)){
-			float lw = (float) Math.min(340 * s, w * 0.8);
-			canvas.varuste_laatikko(x, y, lw, (float) (70 * s), nimi + mitta);
+		if("luukku".equals(tyyppi)){
+			double leveys_mm = Varustemitat.mitta(tyyppi, "leveys");
+			double luukku_mm = Varustemitat.mitta(tyyppi, "luukun_korkeus");
+			String koko = "";
+			if(leveys_mm > 0 && luukku_mm > 0){
+				koko = " " + Formatointi.format1(leveys_mm) + "x" + Formatointi.format1(luukku_mm);
+			}
+			if(leveys_mm <= 0){
+				leveys_mm = 340;
+			}
+			if(luukku_mm <= 0){
+				luukku_mm = 70;
+			}
+			float lw = (float) Math.min(leveys_mm * s, w * 0.9);
+			canvas.varuste_laatikko(x, y, lw, (float) (luukku_mm * s), nimi + mitta + ("".equals(koko) ? "" : ("".equals(mitta) ? koko : "," + koko)));
 		}
-		else if("Ovikello".equals(nimi)){
+		else if("kello".equals(tyyppi)){
 			canvas.varuste_ympyra(x, y, (float) (30 * s), true, nimi + mitta);
 		}
 		else {

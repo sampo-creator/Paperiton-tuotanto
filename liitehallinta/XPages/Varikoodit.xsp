@@ -15,6 +15,7 @@
 
 	<div style="max-width:1000px; margin:20px auto; font-size:15px;">
 		<h2>Ovien värikoodit</h2>
+		<p><xp:link value="#{javascript:facesContext.getExternalContext().getRequestContextPath() + '/Varustemitat.xsp'}" text="Ovisilmän, ovikellon ja kirjeluukun vakiomitat »"></xp:link></p>
 		<p>
 			Värikoodia käytetään tabletin työlapulla värilaattaan ja oven värikuvaan. Syötä koodi muodossa #RRGGBB
 			tai valitse se värivalitsimesta. RAL-värin koodin löytää hakemalla esim. "RAL 7016 hex".

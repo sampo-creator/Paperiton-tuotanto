@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+
+	<!--
+		Varustemitat - ovisilmän, ovikellon ja kirjeluukun vakiomitat tabletin työlapun mittakuvaan.
+		Java: fi.edux.Varustemitat. Mitat tallentuvat Asetus-dokumentteihin (Avain = varuste_<tyyppi>_<kenttä>).
+		Oven lisävarusteen omat apumitat menevät näiden edelle. Mitat luetaan työlappujen luonnissa.
+	-->
+
+	<xp:this.beforePageLoad><![CDATA[#{javascript:viewScope.vm = fi.edux.Varustemitat.arvot();}]]></xp:this.beforePageLoad>
+
+	<xp:this.resources>
+		<xp:metaData name="viewport" content="width=device-width, initial-scale=1"></xp:metaData>
+	</xp:this.resources>
+
+	<div style="max-width:1000px; margin:20px auto; font-size:15px; font-family:Arial, Helvetica, sans-serif;">
+		<h2>Ovivarusteiden vakiomitat</h2>
+		<p>
+			Näillä mitoilla ovisilmä, ovikello ja kirjeluukku piirretään tabletin työlapun mittakuvaan, kun ne on valittu oven
+			lisävarusteeksi. Jos lisävarusteelle on oven tiedoissa annettu oma apumitta, se on etusijalla.
+			Korkeus mitataan oven alareunasta varusteen keskikohtaan. Etäisyys lukkopuolelta mitataan ovilehden lukkopuoleisesta
+			reunasta keskikohtaan; tyhjä = keskellä ovea. Tyhjä korkeus = varuste piirretään ilman mittaa.
+		</p>
+		<p style="color:#555;">Muutokset näkyvät, kun työlaput luodaan uudelleen.</p>
+
+		<xp:panel id="mitat">
+			<xp:panel rendered="#{javascript:viewScope.vm_viesti != null &amp;&amp; !''.equals(viewScope.vm_viesti)}" style="padding:10px 14px; margin-bottom:12px; background:#fff6d6; border-radius:6px; font-weight:bold;">
+				<xp:text escape="true" value="#{viewScope.vm_viesti}"></xp:text>
+			</xp:panel>
+			<table style="border-collapse:collapse; width:100%;" cellpadding="8">
+				<tr style="background:#f4f5f7; text-align:left;">
+					<th>Varuste</th>
+					<th>Korkeus alareunasta</th>
+					<th>Etäisyys lukkopuolelta</th>
+					<th>Leveys</th>
+					<th>Korkeus (luukku)</th>
+				</tr>
+				<tr>
+					<td style="font-weight:bold;">Ovisilmä</td>
+					<td><xp:inputText id="silma_korkeus" value="#{viewScope.vm.silma_korkeus}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="silma_lukolta" value="#{viewScope.vm.silma_lukolta}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td style="color:#999;">-</td>
+					<td style="color:#999;">-</td>
+				</tr>
+				<tr>
+					<td style="font-weight:bold;">Ovikello</td>
+					<td><xp:inputText id="kello_korkeus" value="#{viewScope.vm.kello_korkeus}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="kello_lukolta" value="#{viewScope.vm.kello_lukolta}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td style="color:#999;">-</td>
+					<td style="color:#999;">-</td>
+				</tr>
+				<tr>
+					<td style="font-weight:bold;">Kirjeluukku</td>
+					<td><xp:inputText id="luukku_korkeus" value="#{viewScope.vm.luukku_korkeus}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="luukku_lukolta" value="#{viewScope.vm.luukku_lukolta}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="luukku_leveys" value="#{viewScope.vm.luukku_leveys}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+					<td><xp:inputText id="luukku_luukun_korkeus" value="#{viewScope.vm.luukku_luukun_korkeus}" style="width:90px; font-size:16px; padding:4px;">
+						<xp:this.attrs><xp:attr name="inputmode" value="numeric"></xp:attr></xp:this.attrs>
+					</xp:inputText> mm</td>
+				</tr>
+			</table>
+			<div style="margin-top:14px;">
+				<xp:button value="Tallenna" id="tallenna" styleClass="btn btn-primary" style="font-size:16px; padding:8px 20px;">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mitat">
+						<xp:this.action><![CDATA[#{javascript:viewScope.vm_viesti = fi.edux.Varustemitat.tallenna(viewScope.vm);}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+		</xp:panel>
+	</div>
+</xp:view>
