@@ -143,7 +143,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						</xp:button>
 						<!-- Viivakoodin luku tabletin kameralla (selaimen BarcodeDetector). Löydetty koodi kirjoitetaan kenttään ja ovi avataan. -->
 						<button type="button" class="btn btn-default tl-btn tl-btn-block tl-kamera-nappi"
-							onclick="tlKamera('#{id:viivakoodi}', '#{id:avaaViivakoodi}')">📷 Lue kameralla</button>
+							onclick="tlKamera('#{id:viivakoodi}', '#{id:avaaViivakoodi}')"><svg class="tl-ikoni" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4h6l1.6 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"></circle></svg> Lue kameralla</button>
 					</div>
 
 					<div class="tl-card">
@@ -225,7 +225,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 										<td class="num"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
 										<td class="tl-c-action">
 											<xp:text escape="true" styleClass="tl-osittain-teksti" rendered="#{javascript:r.onOsittain(sessionScope.tl_vaihe)}"
-												value="#{javascript:'⚠ ' + r.osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
+												value="#{javascript:'Kesken: ' + r.osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
 											<xp:button value="Valmis" id="kuittaa" styleClass="btn btn-success tl-btn"
 												rendered="#{javascript:!r.onKuitattu(sessionScope.tl_vaihe)}">
 												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" script="return tlTekijaValittu();">
@@ -488,7 +488,7 @@ return l;}]]></xp:this.value>
 
 					<!-- osittain kuitattu: määrä ja syy näkyvissä, loput voi kuitata myöhemmin -->
 					<xp:panel styleClass="tl-osittain-tila" rendered="#{javascript:Tyolappu.getAvattu().getRivi().onOsittain(sessionScope.tl_vaihe)}">
-						<xp:text escape="true" value="#{javascript:'⚠ ' + Tyolappu.getAvattu().getRivi().osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
+						<xp:text escape="true" value="#{javascript:'Kesken: ' + Tyolappu.getAvattu().getRivi().osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
 						<xp:link id="peruOsittain" text="Peru" styleClass="tl-osittain-peru">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
 								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
