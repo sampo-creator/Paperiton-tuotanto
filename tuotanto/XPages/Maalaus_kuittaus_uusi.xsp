@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core"
+	xmlns:xc="http://www.ibm.com/xsp/custom">
+
+	<!--
+		Maalauksen kuittaussivu (12/2026): ovien ja karmien kuittaus listasta, myös tabletilla.
+		Sarjat ovat isoina kortteina, joissa näkyy sarjan sisältö (ovinumerot ja valmius).
+		Koko sarjan voi kuitata yhdellä napilla, tai sarjan voi avata ja kuitata ovi kerrallaan.
+		Kuittaukset tehdään samoilla Toc-metodeilla kuin viivakoodikuittauksessa.
+		Logiikka: tp_uusi.jss, funktiot mk*. Maalaus_uusi.xsp jää ennalleen.
+		Osoite: Maalaus_kuittaus_uusi.xsp (kone=0 robotti, kone=1 statiikka, oletus statiikka).
+	-->
+
+	<xp:this.resources>
+		<xp:script src="/tp_uusi.jss" clientSide="false"></xp:script>
+	</xp:this.resources>
+
+	<xp:this.afterPageLoad><![CDATA[#{javascript:mkAlusta();}]]></xp:this.afterPageLoad>
+
+	<style type="text/css">
+		.mk-sivu { padding: 10px 10px 40px 10px; background: #f3f4f6; min-height: 100vh; }
+		.mk-yla { background: #fff; border: 1px solid #dcdfe4; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); padding: 10px 12px; margin-bottom: 12px; }
+		.mk-ylarivi { display: flex; flex-wrap: wrap; align-items: center; margin: -4px; }
+		.mk-ylarivi > * { margin: 4px; }
+		.mk-seg { display: flex; border: 2px solid #2f5d8a; border-radius: 8px; overflow: hidden; background: #fff; }
+		.mk-seg-item { min-width: 110px; padding: 12px 14px; text-align: center; font-size: 17px; font-weight: bold; color: #2f5d8a; background: #fff; cursor: pointer; border-left: 2px solid #2f5d8a; -webkit-user-select: none; user-select: none; }
+		.mk-seg-item:first-child { border-left: none; }
+		.mk-seg-on { background: #2f5d8a; color: #fff; }
+		.mk-seg-on:before { content: "\2713\00a0"; }
+		.mk-seg-pois { color: #b0b8c2; cursor: not-allowed; }
+		.mk-pvm { width: auto; min-width: 150px; height: 50px; font-size: 17px; }
+		.mk-haku { display: flex; flex: 1 1 260px; }
+		.mk-haku input { height: 50px; font-size: 17px; border-radius: 6px 0 0 6px; }
+		.mk-haku .btn { height: 50px; font-size: 17px; border-radius: 0 6px 6px 0; padding: 0 18px; }
+		.mk-linkki { font-size: 15px; padding: 10px 8px; }
+		.mk-viimeisin { margin-top: 8px; padding: 9px 12px; border-left: 5px solid #5cb85c; background: #f4faf4; border-radius: 4px; font-size: 16px; font-weight: bold; }
+		.mk-viimeisin-virhe { border-left-color: #d9534f; background: #fdf1f0; color: #a02622; }
+		.mk-huom { margin-top: 8px; font-size: 14px; color: #8a5a00; background: #fff6e0; border-radius: 4px; padding: 6px 10px; }
+		.mk-otsikko { font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #6b7785; margin: 6px 2px 8px 2px; }
+		.mk-erotin { font-size: 13px; color: #6b7785; text-transform: uppercase; border-top: 2px dashed #c9d1da; margin: 14px 0 10px 0; padding-top: 6px; }
+		.mk-tyhja { color: #6b7785; font-style: italic; padding: 20px 4px; font-size: 16px; }
+
+		.mk-sarja { background: #fff; border: 1px solid #dcdfe4; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 12px; overflow: hidden; }
+		.mk-sarja-kiire { border-color: #d9534f; border-left: 6px solid #d9534f; }
+		.mk-sarja-valmis { border-color: #9fd3a1; background: #f4fbf4; }
+		.mk-sarja-tyhja { opacity: 0.6; }
+		.mk-paa { display: flex; align-items: stretch; }
+		.mk-avaa { flex: 1 1 auto; min-width: 0; padding: 14px 16px; cursor: pointer; -webkit-tap-highlight-color: rgba(47,93,138,0.15); }
+		.mk-avaa:active { background: #eef3f8; }
+		.mk-nimi { font-size: 21px; font-weight: bold; color: #1f2d3d; line-height: 1.25; }
+		.mk-kiire { display: inline-block; background: #d9534f; color: #fff; font-size: 13px; font-weight: bold; border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; }
+		.mk-tila { font-size: 16px; color: #55606e; margin: 4px 0 8px 0; }
+		.mk-tila b { color: #1f2d3d; }
+		.mk-palkki { height: 10px; background: #e3e7ec; border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
+		.mk-palkki-tayte { height: 100%; background: #5cb85c; }
+		.mk-chipit { line-height: 1; }
+		.mk-chip { display: inline-block; min-width: 38px; text-align: center; padding: 6px 7px; margin: 0 5px 5px 0; border-radius: 5px; font-size: 14px; font-weight: bold; background: #e8eef5; color: #2f5d8a; border: 1px solid #c9d6e4; }
+		.mk-chip-osittain { background: #fff3d6; color: #8a5a00; border-color: #f0d58a; }
+		.mk-chip-valmis { background: #5cb85c; color: #fff; border-color: #4cae4c; }
+		.mk-lisaa { font-size: 14px; color: #6b7785; }
+		.mk-nayta { display: inline-block; margin-top: 4px; font-size: 16px; font-weight: bold; color: #2f5d8a; }
+		.mk-napit { flex: none; display: flex; border-left: 1px solid #e3e7ec; }
+		.mk-sarjanappi, .mk-sarjanappi:hover, .mk-sarjanappi:focus { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: none; border-radius: 0; font-size: 18px; font-weight: bold; white-space: normal; line-height: 1.25; color: #fff; text-decoration: none; }
+		.mk-sarjanappi .glyphicon { display: block; font-size: 28px; margin-bottom: 6px; }
+		.mk-valmismerkki { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #3c8d3c; font-size: 18px; font-weight: bold; text-align: center; }
+		.mk-valmismerkki .glyphicon { font-size: 30px; margin-bottom: 6px; }
+		.mk-statiikka { width: 150px; display: flex; align-items: center; justify-content: center; text-align: center; color: #8a94a0; font-size: 13px; padding: 8px; }
+
+		.mk-rivit { border-top: 1px solid #e3e7ec; background: #fafbfc; padding: 6px 10px 10px 10px; }
+		.mk-rivi { display: flex; align-items: center; flex-wrap: wrap; padding: 8px 6px; border-bottom: 1px solid #e8eaee; }
+		.mk-rivi:last-child { border-bottom: none; }
+		.mk-rivi-valmis { background: #eef8ee; }
+		.mk-rivi-nro { flex: none; min-width: 80px; font-size: 22px; font-weight: bold; color: #1f2d3d; margin-right: 12px; }
+		.mk-rivi-tiedot { flex: 1 1 160px; min-width: 0; font-size: 15px; color: #55606e; }
+		.mk-rivi-tiedot .mk-vk { font-size: 13px; color: #8a94a0; }
+		.mk-rivi-maara { flex: none; font-size: 18px; font-weight: bold; color: #1f2d3d; margin: 0 14px; white-space: nowrap; }
+		.mk-rivi-napit { flex: none; display: flex; align-items: center; }
+		.mk-rivi-napit .btn { margin-left: 8px; }
+		.mk-btn { min-height: 52px; font-size: 18px; font-weight: bold; padding: 10px 18px; border-radius: 8px; }
+		.mk-btn-valmis { min-width: 140px; }
+		.mk-btn-pieni { min-height: 52px; font-size: 15px; padding: 10px 12px; border-radius: 8px; }
+		.mk-ok { color: #3c8d3c; font-size: 18px; font-weight: bold; margin-left: 8px; min-width: 140px; text-align: center; }
+
+		.mk-viesti { padding: 7px 10px; border-left: 4px solid #5cb85c; background: #f4faf4; margin-bottom: 5px; font-size: 14px; border-radius: 3px; }
+		.mk-viesti-virhe { border-left-color: #d9534f; background: #fdf1f0; color: #a02622; font-weight: bold; }
+		.mk-kortti { background: #fff; border: 1px solid #dcdfe4; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+
+		#mk_lataa { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 3000; background: rgba(255,255,255,0.45); }
+		#mk_lataa div { position: absolute; top: 120px; left: 50%; margin-left: -160px; width: 320px; background: #2f5d8a; color: #fff; font-size: 24px; font-weight: bold; text-align: center; padding: 16px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+
+		/* Korkealla näytöllä (esim. tabletti pystyssä) yläpalkki pysyy näkyvissä vieritettäessä */
+		@media (min-height: 1000px) {
+			.mk-yla { position: -webkit-sticky; position: sticky; top: 50px; z-index: 900; }
+		}
+		@media (max-width: 767px) {
+			.mk-paa { flex-direction: column; }
+			.mk-napit { border-left: none; border-top: 1px solid #e3e7ec; }
+			.mk-sarjanappi, .mk-valmismerkki, .mk-statiikka { width: 100%; min-height: 58px; }
+			.mk-sarjanappi { flex-direction: row; }
+			.mk-sarjanappi .glyphicon { display: inline; font-size: 18px; margin: 0 6px 0 0; }
+			.mk-valmismerkki { flex-direction: row; padding: 10px; }
+			.mk-valmismerkki .glyphicon { font-size: 20px; margin: 0 8px 0 0; }
+			.mk-rivi-nro { min-width: 60px; }
+			.mk-rivi-napit { width: 100%; justify-content: flex-end; margin-top: 6px; }
+		}
+	</style>
+
+	<xp:scriptBlock id="mk_skripti">
+		<xp:this.value><![CDATA[
+function mkLataa(paalla){
+	var el = document.getElementById("mk_lataa");
+	if(el){
+		el.style.display = paalla ? "block" : "none";
+	}
+}
+function mkVirhe(){
+	mkLataa(false);
+	alert("Kuittaus ei onnistunut tai kesti liian kauan. Lataa sivu uudelleen ja tarkista tilanne.");
+}
+]]></xp:this.value>
+	</xp:scriptBlock>
+
+	<xc:navbar title="Maalaus – kuittaus listasta"></xc:navbar>
+
+	<div id="mk_lataa"><div>Kuitataan...</div></div>
+
+	<xp:panel id="mk_paneeli" styleClass="mk-sivu">
+
+		<!-- ================= YLÄPALKKI: VALINNAT JA VIIMEISIN KUITTAUS ================= -->
+		<div class="mk-yla">
+			<div class="mk-ylarivi">
+				<div class="mk-seg">
+					<xp:div styleClass="#{javascript:return 'ovi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
+						Ovet
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:viewScope.mk_tyyppi = "ovi";
+sessionScope.mk_tyyppi = "ovi";}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+					<xp:div styleClass="#{javascript:return 'karmi' == viewScope.mk_tyyppi ? 'mk-seg-item mk-seg-on' : 'mk-seg-item';}">
+						Karmit
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:viewScope.mk_tyyppi = "karmi";
+sessionScope.mk_tyyppi = "karmi";}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+
+				<div class="mk-seg">
+					<xp:div>
+						<xp:this.styleClass><![CDATA[#{javascript:if("karmi" == viewScope.mk_tyyppi){
+	return "mk-seg-item mk-seg-pois";
+}
+return "0" == viewScope.mk_kone ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></xp:this.styleClass>
+						Robotti
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:if("karmi" != viewScope.mk_tyyppi){
+	viewScope.mk_kone = "0";
+	sessionScope.mk_kone = "0";
+}}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+					<xp:div>
+						<xp:this.styleClass><![CDATA[#{javascript:return ("1" == viewScope.mk_kone || "karmi" == viewScope.mk_tyyppi) ? "mk-seg-item mk-seg-on" : "mk-seg-item";}]]></xp:this.styleClass>
+						Statiikka
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:viewScope.mk_kone = "1";
+sessionScope.mk_kone = "1";}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:div>
+				</div>
+
+				<xp:comboBox id="mk_pvm" value="#{viewScope.pvm}" styleClass="form-control mk-pvm"
+					rendered="#{javascript:return viewScope.mk_haku == null;}">
+					<xp:selectItems>
+						<xp:this.value><![CDATA[#{javascript:return Toc.paivavalintalista(viewScope.tyolistat);}]]></xp:this.value>
+					</xp:selectItems>
+					<xp:eventHandler event="onchange" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:sessionScope.put(viewScope.tyopisteid + "viivakoodikuittauspvm", viewScope.pvm);
+viewScope.mk_auki = new java.util.HashSet();
+viewScope.mk_lista = mkPaivanSarjat();
+mkLataaLista();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:comboBox>
+
+				<div class="mk-haku">
+					<xp:inputText id="mk_hakukentta" value="#{viewScope.mk_hakusana}" styleClass="form-control">
+						<xp:this.attrs>
+							<xp:attr name="placeholder" value="Hae sarja: tilausnro, sarja tai viivakoodi"></xp:attr>
+						</xp:this.attrs>
+						<xp:eventHandler event="onkeypress" submit="false">
+							<xp:this.script><![CDATA[if(thisEvent.keyCode == 13){
+	thisEvent.preventDefault ? thisEvent.preventDefault() : (thisEvent.returnValue = false);
+	document.getElementById("#{id:mk_hae}").click();
+	return false;
+}]]></xp:this.script>
+						</xp:eventHandler>
+					</xp:inputText>
+					<xp:button id="mk_hae" value="Hae" styleClass="btn btn-primary">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:var hakusana = viewScope.mk_hakusana;
+viewScope.mk_auki = new java.util.HashSet();
+if(hakusana == null || "".equals(("" + hakusana).trim())){
+	viewScope.mk_haku = null;
+	viewScope.mk_lista = mkPaivanSarjat();
+}
+else{
+	viewScope.mk_haku = ("" + hakusana).trim();
+	viewScope.mk_lista = mkHakuSarjat(hakusana);
+	// Yksi osuma avataan suoraan
+	if(viewScope.mk_lista.size() == 1){
+		viewScope.mk_auki.add(viewScope.mk_lista.get(0).get("id"));
+	}
+}
+mkLataaLista();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:button>
+				</div>
+
+				<xp:link escape="true" id="mk_paivita" text="Päivitä" styleClass="mk-linkki">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+						onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+						<xp:this.action><![CDATA[#{javascript:if(viewScope.mk_haku == null){
+	viewScope.tyolistat = Toc.hae_tyolista(viewScope.tyopisteid);
+	fi.edux.Tyopistejarjestys.jarjesta(viewScope.tyolistat, viewScope.tyopisteid);
+	viewScope.mk_lista = mkPaivanSarjat();
+}
+mkLataaLista();}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:link>
+				<xp:link escape="true" id="mk_valmiit" styleClass="mk-linkki">
+					<xp:this.text><![CDATA[#{javascript:return "1" == viewScope.mk_nayta_valmiit ? "Piilota valmiit" : "Näytä valmiit";}]]></xp:this.text>
+					<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli">
+						<xp:this.action><![CDATA[#{javascript:viewScope.mk_nayta_valmiit = "1" == viewScope.mk_nayta_valmiit ? "0" : "1";
+sessionScope.mk_nayta_valmiit = viewScope.mk_nayta_valmiit;}]]></xp:this.action>
+					</xp:eventHandler>
+				</xp:link>
+			</div>
+
+			<xp:div rendered="#{javascript:return '' != mkViimeisin();}">
+				<xp:this.styleClass><![CDATA[#{javascript:return mkOnVirhe(mkViimeisin()) ? "mk-viimeisin mk-viimeisin-virhe" : "mk-viimeisin";}]]></xp:this.styleClass>
+				<xp:text escape="true" value="#{javascript:return mkViimeisin();}"></xp:text>
+			</xp:div>
+			<xp:div styleClass="mk-huom" rendered="#{javascript:return !mkSarjakuittausKaytossa();}">
+				Robotilla kuitataan ovi kerrallaan. Koko sarjan kuittaus on käytössä statiikalla.
+			</xp:div>
+		</div>
+
+		<div class="row">
+			<!-- ================= SARJAT ================= -->
+			<div class="col-lg-8 col-md-12">
+				<div class="mk-otsikko">
+					<xp:text escape="true">
+						<xp:this.value><![CDATA[#{javascript:var tyyppi = "karmi" == viewScope.mk_tyyppi ? "karmit" : "ovet";
+if(viewScope.mk_haku != null){
+	return "Haku \"" + viewScope.mk_haku + "\" – " + tyyppi;
+}
+return "Työlista " + mkPaiva() + " – " + tyyppi + " – napauta sarjaa nähdäksesi ovet";}]]></xp:this.value>
+					</xp:text>
+					<xp:link escape="true" id="mk_takaisin" text="  × Takaisin työlistaan" style="text-transform:none;margin-left:10px"
+						rendered="#{javascript:return viewScope.mk_haku != null;}">
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+							onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+							<xp:this.action><![CDATA[#{javascript:viewScope.mk_haku = null;
+viewScope.mk_hakusana = null;
+viewScope.mk_auki = new java.util.HashSet();
+viewScope.mk_lista = mkPaivanSarjat();
+mkLataaLista();}]]></xp:this.action>
+						</xp:eventHandler>
+					</xp:link>
+				</div>
+
+				<xp:repeat id="mk_sarjat" rows="200" var="sarja" value="#{javascript:return viewScope.mk_lista;}" removeRepeat="true">
+					<xp:panel rendered="#{javascript:return '1' == sarja.get('erotin') &amp;&amp; viewScope.mk_haku == null;}">
+						<div class="mk-erotin">Muut sarjat</div>
+					</xp:panel>
+					<xp:panel>
+						<xp:this.rendered><![CDATA[#{javascript:return "1" == viewScope.mk_nayta_valmiit || !mkSarjaValmis(sarja.get("id"));}]]></xp:this.rendered>
+						<xp:this.styleClass><![CDATA[#{javascript:var luokka = "mk-sarja";
+var y = mkYhteenveto(sarja.get("id"));
+if("1" == sarja.get("kiire")){
+	luokka += " mk-sarja-kiire";
+}
+if(y.rivit == 0){
+	luokka += " mk-sarja-tyhja";
+}
+else if(y.valmiit_rivit == y.rivit){
+	luokka += " mk-sarja-valmis";
+}
+return luokka;}]]></xp:this.styleClass>
+						<div class="mk-paa">
+							<!-- Napautus avaa / sulkee sarjan -->
+							<xp:div styleClass="mk-avaa">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+									onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+									<xp:this.action><![CDATA[#{javascript:mkAvaaSulje(sarja.get("id"));}]]></xp:this.action>
+								</xp:eventHandler>
+								<div class="mk-nimi">
+									<xp:text escape="true" value="#{javascript:return sarja.get('nimi');}"></xp:text>
+									<xp:text escape="true" styleClass="mk-kiire" value="KIIRE"
+										rendered="#{javascript:return '1' == sarja.get('kiire');}"></xp:text>
+								</div>
+								<xp:text escape="false" tagName="div" styleClass="mk-tila">
+									<xp:this.value><![CDATA[#{javascript:var y = mkYhteenveto(sarja.get("id"));
+var sana = "karmi" == viewScope.mk_tyyppi ? "karmia" : "ovea";
+if(y.rivit == 0){
+	return "Ei maalattavia " + ("karmi" == viewScope.mk_tyyppi ? "karmeja" : "ovia") + " tässä sarjassa";
+}
+var tag = "<b>" + y.valmiina + " / " + y.kpl + "</b> kpl valmiina";
+tag += " &middot; " + y.valmiit_rivit + " / " + y.rivit + " riviä";
+return tag;}]]></xp:this.value>
+								</xp:text>
+								<xp:text escape="false" tagName="div" styleClass="mk-palkki"
+									rendered="#{javascript:return mkYhteenveto(sarja.get('id')).rivit > 0;}">
+									<xp:this.value><![CDATA[#{javascript:var y = mkYhteenveto(sarja.get("id"));
+var pros = y.kpl > 0 ? Math.round(100 * y.valmiina / y.kpl) : 0;
+return "<div class=\"mk-palkki-tayte\" style=\"width:" + pros + "%\"></div>";}]]></xp:this.value>
+								</xp:text>
+								<!-- Sarjan sisältö: ovinumerot, vihreä = valmis, keltainen = osittain -->
+								<xp:text escape="false" tagName="div" styleClass="mk-chipit"
+									rendered="#{javascript:return !mkOnAuki(sarja.get('id'));}">
+									<xp:this.value><![CDATA[#{javascript:var rivit = mkRivit(sarja.get("id"));
+var tag = "";
+var max = 40;
+for(var i = 0; i < rivit.size() && i < max; i++){
+	var r = rivit.get(i);
+	var kpl = mkLuku(r.get("kpl"));
+	var valmiina = mkLuku(r.get("valmiina"));
+	var luokka = "mk-chip";
+	if(valmiina >= kpl){
+		luokka += " mk-chip-valmis";
+	}
+	else if(valmiina > 0){
+		luokka += " mk-chip-osittain";
+	}
+	var nro = ("" + r.get("nro")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+	tag += "<span class=\"" + luokka + "\">" + nro + (kpl > 1 ? " ×" + kpl : "") + "</span>";
+}
+if(rivit.size() > max){
+	tag += "<span class=\"mk-lisaa\">+" + (rivit.size() - max) + " muuta</span>";
+}
+return tag;}]]></xp:this.value>
+								</xp:text>
+								<xp:text escape="true" styleClass="mk-nayta"
+									rendered="#{javascript:return mkYhteenveto(sarja.get('id')).rivit > 0;}">
+									<xp:this.value><![CDATA[#{javascript:var sana = "karmi" == viewScope.mk_tyyppi ? "karmit" : "ovet";
+return mkOnAuki(sarja.get("id")) ? "▲ Sulje" : "▼ Näytä " + sana + " ja kuittaa yksitellen";}]]></xp:this.value>
+								</xp:text>
+							</xp:div>
+
+							<div class="mk-napit">
+								<xp:link escape="true" id="mk_kuittaa_sarja" styleClass="btn btn-success mk-sarjanappi">
+									<xp:this.rendered><![CDATA[#{javascript:var y = mkYhteenveto(sarja.get("id"));
+return mkSarjakuittausKaytossa() && y.rivit > 0 && y.valmiit_rivit < y.rivit;}]]></xp:this.rendered>
+									<span class="glyphicon glyphicon-ok"></span>
+									<span>Kuittaa sarja valmiiksi</span>
+									<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+										onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+										<xp:this.action>
+											<xp:actionGroup>
+												<xp:confirm>
+													<xp:this.message><![CDATA[#{javascript:var y = mkYhteenveto(sarja.get("id"));
+var sana = "karmi" == viewScope.mk_tyyppi ? "karmit" : "ovet";
+return "Kuitataanko sarjan " + sarja.get("nimi") + " kaikki " + sana + " valmiiksi? (" + (y.rivit - y.valmiit_rivit) + " riviä kesken)";}]]></xp:this.message>
+												</xp:confirm>
+												<xp:executeScript>
+													<xp:this.script><![CDATA[#{javascript:mkKuittaaSarja(sarja.get("id"), sarja.get("nimi"));}]]></xp:this.script>
+												</xp:executeScript>
+											</xp:actionGroup>
+										</xp:this.action>
+									</xp:eventHandler>
+								</xp:link>
+								<xp:div styleClass="mk-valmismerkki"
+									rendered="#{javascript:return mkSarjaValmis(sarja.get('id'));}">
+									<span class="glyphicon glyphicon-ok-circle"></span>
+									Valmis
+								</xp:div>
+								<xp:div styleClass="mk-statiikka">
+									<xp:this.rendered><![CDATA[#{javascript:var y = mkYhteenveto(sarja.get("id"));
+return !mkSarjakuittausKaytossa() && y.rivit > 0 && y.valmiit_rivit < y.rivit;}]]></xp:this.rendered>
+									Koko sarjan kuittaus statiikalla
+								</xp:div>
+							</div>
+						</div>
+
+						<!-- Avattu sarja: rivit yksitellen -->
+						<xp:panel styleClass="mk-rivit">
+							<xp:this.rendered><![CDATA[#{javascript:return mkOnAuki(sarja.get("id")) && mkYhteenveto(sarja.get("id")).rivit > 0;}]]></xp:this.rendered>
+							<xp:repeat id="mk_rivit" rows="300" var="rivi" value="#{javascript:return mkRivit(sarja.get('id'));}" removeRepeat="true">
+								<xp:div styleClass="#{javascript:return mkRiviValmis(rivi) ? 'mk-rivi mk-rivi-valmis' : 'mk-rivi';}">
+									<xp:text escape="true" styleClass="mk-rivi-nro" value="#{javascript:return rivi.get('nro');}"></xp:text>
+									<div class="mk-rivi-tiedot">
+										<xp:text escape="true" tagName="div" value="#{javascript:return rivi.get('merkki');}"></xp:text>
+										<xp:text escape="true" tagName="div" styleClass="mk-vk" value="#{javascript:return rivi.get('viivakoodi');}"></xp:text>
+									</div>
+									<xp:text escape="true" styleClass="mk-rivi-maara">
+										<xp:this.value><![CDATA[#{javascript:return Math.min(mkLuku(rivi.get("valmiina")), mkLuku(rivi.get("kpl"))) + " / " + mkLuku(rivi.get("kpl"));}]]></xp:this.value>
+									</xp:text>
+									<div class="mk-rivi-napit">
+										<xp:button value="Peru" id="mk_peru" styleClass="btn btn-default mk-btn-pieni"
+											rendered="#{javascript:return mkLuku(rivi.get('valmiina')) > 0;}">
+											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+												onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+												<xp:this.action>
+													<xp:actionGroup>
+														<xp:confirm>
+															<xp:this.message><![CDATA[#{javascript:return "Perutaanko yksi kuittaus riviltä " + rivi.get("nro") + "?";}]]></xp:this.message>
+														</xp:confirm>
+														<xp:executeScript>
+															<xp:this.script><![CDATA[#{javascript:mkPeruRivi(sarja.get("id"), rivi);}]]></xp:this.script>
+														</xp:executeScript>
+													</xp:actionGroup>
+												</xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+										<xp:button value="+1" id="mk_plus" styleClass="btn btn-primary mk-btn-pieni" style="min-width:60px">
+											<xp:this.rendered><![CDATA[#{javascript:return mkLuku(rivi.get("kpl")) > 1 && !mkRiviValmis(rivi);}]]></xp:this.rendered>
+											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+												onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+												<xp:this.action><![CDATA[#{javascript:mkKuittaaRivi(sarja.get("id"), rivi, false);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+										<xp:button value="✓ Valmis" id="mk_valmis" styleClass="btn btn-success mk-btn mk-btn-valmis"
+											rendered="#{javascript:return !mkRiviValmis(rivi);}">
+											<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="mk_paneeli"
+												onStart="mkLataa(true);" onComplete="mkLataa(false);" onError="mkVirhe();">
+												<xp:this.action><![CDATA[#{javascript:mkKuittaaRivi(sarja.get("id"), rivi, true);}]]></xp:this.action>
+											</xp:eventHandler>
+										</xp:button>
+										<xp:text escape="true" styleClass="mk-ok" value="✓ Valmis"
+											rendered="#{javascript:return mkRiviValmis(rivi);}"></xp:text>
+									</div>
+								</xp:div>
+							</xp:repeat>
+						</xp:panel>
+					</xp:panel>
+				</xp:repeat>
+
+				<xp:text escape="true" tagName="div" styleClass="mk-tyhja"
+					rendered="#{javascript:return viewScope.mk_lista == null || viewScope.mk_lista.size() == 0;}">
+					<xp:this.value><![CDATA[#{javascript:if(viewScope.mk_haku != null){
+	return "Haulla ei löytynyt sarjoja.";
+}
+if(Toc.paivavalintalista(viewScope.tyolistat).size() == 0){
+	return "Maalaukselle ei ole tallennettu työlistoja tästä päivästä eteenpäin. Työlistat tallennetaan Kuormitus-sivun Tallenna työlista -painikkeella. Sarjan voi myös hakea yllä olevalla haulla.";
+}
+return "Ei sarjoja tälle päivälle.";}]]></xp:this.value>
+				</xp:text>
+			</div>
+
+			<!-- ================= VIIMEISIMMÄT KUITTAUKSET ================= -->
+			<div class="col-lg-4 col-md-12">
+				<div class="mk-kortti">
+					<div class="mk-otsikko" style="margin-top:0px">Viimeisimmät kuittaukset</div>
+					<xp:repeat id="mk_viestit" rows="20" var="kuittaus" value="#{javascript:return sessionScope.viimeisimmat_kuittaukset;}">
+						<xp:div styleClass="#{javascript:return mkOnVirhe(kuittaus) ? 'mk-viesti mk-viesti-virhe' : 'mk-viesti';}">
+							<xp:text escape="true" value="#{kuittaus}"></xp:text>
+						</xp:div>
+					</xp:repeat>
+					<xp:text escape="true" tagName="div" styleClass="mk-tyhja" style="padding:4px"
+						value="Ei kuittauksia tässä istunnossa."
+						rendered="#{javascript:return sessionScope.viimeisimmat_kuittaukset == null || sessionScope.viimeisimmat_kuittaukset.length == 0;}">
+					</xp:text>
+				</div>
+			</div>
+		</div>
+	</xp:panel>
+
+	<xp:text id="keepSessionAlive" escape="true" value="#{javascript:Toc.blankRefresh();}"></xp:text>
+</xp:view>
