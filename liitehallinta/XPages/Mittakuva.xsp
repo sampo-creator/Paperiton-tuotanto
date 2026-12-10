@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" rendered="false">
+
+	<!--
+		Mittakuva - avaa oven mittakuvan PDF:nä (Tyolappu.xsp, painike "Mittakuva").
+
+		Mittakuva.xsp?oviid=<oven id>. PDF on piirretty ja tallennettu jo työlapun luonnissa
+		(Tyolappu_luonti, TyolappuOvi-dokumentin kenttä mittakuvapdf), joten tämä sivu vain lukee sen.
+	-->
+
+	<xp:this.afterRenderResponse><![CDATA[#{javascript:
+var ulos = facesContext.getExternalContext().getResponse();
+var pdf = fi.edux.Tyolappu.mittakuva_pdf(param.oviid);
+if(pdf == null){
+	ulos.setContentType("text/plain; charset=UTF-8");
+	var kirjoitin = ulos.getWriter();
+	kirjoitin.write("Mittakuvaa ei ole tallennettu. Luo tabletin työlappu uudelleen Työlaput-sivulla.");
+	kirjoitin.flush();
+	kirjoitin.close();
+}
+else {
+	ulos.setContentType("application/pdf");
+	ulos.setHeader("Content-Disposition", "inline; filename=\"mittakuva.pdf\"");
+	ulos.setHeader("Cache-Control", "no-cache");
+	ulos.setContentLength(pdf.length);
+	var virta = ulos.getOutputStream();
+	virta.write(pdf);
+	virta.flush();
+	virta.close();
+}
+facesContext.responseComplete();
+}]]></xp:this.afterRenderResponse>
+</xp:view>
