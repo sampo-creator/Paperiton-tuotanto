@@ -119,15 +119,41 @@ catch(e){
 		<!-- ================= TULOSTEET ================= -->
 		<div class="panel panel-default tl-panel">
 			<div class="panel-body tl-toolbar">
+				<!-- Tilauspainike kysyy, merkitäänkö valitut rivit samalla tilatuiksi: vastaus välitetään tässä kentässä -->
+				<xp:inputHidden id="merkitseTilaus" value="#{viewScope.tlv_merkitse_tilaus}"></xp:inputHidden>
+				<xp:scriptBlock>
+					<xp:this.value><![CDATA[
+function tilaa_ja_kysy_merkinta(nimi){
+	XSP.allowSubmit();
+	var merkitse = confirm("Merkit\u00e4\u00e4nk\u00f6 valitut rivit samalla tilatuiksi (" + nimi + ")?\n\nOK = tiedosto ja merkint\u00e4, Peruuta = vain tiedosto");
+	document.getElementById("#{id:merkitseTilaus}").value = merkitse ? "1" : "";
+	if(merkitse){
+		// tiedoston lataus ei päivitä sivua: päivitetään ovilista hetken päästä, jotta Tilattu-merkinnät näkyvät
+		setTimeout(function(){
+			try { XSP.allowSubmit(); XSP.partialRefreshGet("#{id:ovilista}"); } catch(e){}
+		}, 6000);
+	}
+	return true;
+}
+]]></xp:this.value>
+				</xp:scriptBlock>
 
 				<div class="tl-group">
-					<div class="tl-group-title">Tilaukset toimittajille <span class="tl-hint">&#x2713; = merkitse valitut rivit tilatuiksi</span></div>
+					<div class="tl-group-title">Tilaukset toimittajille <span class="tl-hint">tilauspainike kysyy merkinn&#228;n, &#x2713; = merkitse my&#246;hemmin</span></div>
 					<div class="tl-buttons">
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Lasitilaus" id="bLasi" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.lasitilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.lasitilaus_EXCEL_uusi();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("lasi", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Lasi");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mLasi" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Lasi tilattu">
@@ -140,8 +166,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Karmitilaus (ulko- ja sisäovet)" id="bKarmi" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.karmitilaus_EXCEL_edux();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("karmi", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Karmi");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mKarmi" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi tilattu">
@@ -154,8 +188,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Karmitilaus (POA)" id="bKarmiPoa" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_edux_poa(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.karmitilaus_EXCEL_edux_poa();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("karmi_poa", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Karmi POA");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mKarmiPoa" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi POA tilattu">
@@ -168,8 +210,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Karmitilaus (POA Jiiri)" id="bKarmiJiiri" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_jiiri_poa(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.karmitilaus_EXCEL_jiiri_poa();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("karmi_jiiri", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Karmi POA Jiiri");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mKarmiJiiri" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi POA Jiiri tilattu">
@@ -182,8 +232,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Karmitilaus (viennin ovet)" id="bKarmiVienti" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.karmitilaus_EXCEL_vienti(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.karmitilaus_EXCEL_vienti();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("karmi_vienti", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Karmi vienti");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mKarmiVienti" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Karmi vienti tilattu">
@@ -196,8 +254,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Kehätilaus" id="bKeha" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.kehatilaus_EXCEL_uusi(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.kehatilaus_EXCEL_uusi();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("keha", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Kehä");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mKeha" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Kehä tilattu">
@@ -210,8 +276,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Maalitilaus" id="bMaali" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.maalitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.maalitilaus_EXCEL();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("maali", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Maali");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mMaali" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Maali tilattu">
@@ -230,8 +304,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Potkupeltitilaus" id="bPotku" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.potkupeltitilaus_EXCEL(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.potkupeltitilaus_EXCEL();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("potkupelti", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Potkupelti");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mPotku" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Potkupelti tilattu">
@@ -244,8 +326,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Tarviketilaus" id="bTarvike" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausEXCEL_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.tarviketilausEXCEL_parvekeovet();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("tarvike", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Tarvike");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mTarvike" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Tarvike tilattu">
@@ -258,8 +348,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Kaihdintilaus (CSV)" id="bKaihdin" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.tarviketilausCSV_parvekeovet(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.tarviketilausCSV_parvekeovet();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("kaihdin", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Kaihdin");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mKaihdin" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Kaihdin tilattu">
@@ -272,8 +370,16 @@ catch(e){
 						<div class="btn-group tl-tilaus" role="group">
 							<xp:button value="Siirtotiedosto ALUTEC" id="bAlutec" styleClass="btn btn-primary btn-sm">
 								<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
-									<xp:this.action><![CDATA[#{javascript:try{ Tyolaput_viikko.ALUTEC_siirtotiedosto(); } catch(e){ print(e); }}]]></xp:this.action>
-									<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+									<xp:this.action><![CDATA[#{javascript:try{
+										Tyolaput_viikko.setVirheviesti("");
+										Tyolaput_viikko.ALUTEC_siirtotiedosto();
+										// kysymys tilauspainiketta painettaessa: merkitäänkö valitut rivit samalla tilatuiksi
+										if("1".equals(viewScope.tlv_merkitse_tilaus) && "".equals(Tyolaput_viikko.getVirheviesti())){
+											Tyolaput_viikko.merkitse_tilatuksi("alutec", viewScope.tlv_kayttaja);
+										}
+									} catch(e){ print(e); }
+									viewScope.tlv_merkitse_tilaus = "";}]]></xp:this.action>
+									<xp:this.script><![CDATA[tilaa_ja_kysy_merkinta("Alutec");]]></xp:this.script>
 								</xp:eventHandler>
 							</xp:button>
 							<xp:button value="&#x2713;" id="mAlutec" styleClass="btn btn-default btn-sm tl-merkitse" title="Merkitse valitut rivit: Alutec tilattu">
