@@ -710,7 +710,11 @@ public class Tyolappu implements Serializable {
 	/** @param osittain OSITTAIN-toiminnolle "valmiit\tsyy" */
 	private int tallenna(String sarjaid, List<Rivi> kasiteltavat, String vaihe, int toiminto, String kayttaja, String osittain) {
 		virheviesti = "";
-		String nimi = siisti(kayttaja);
+		String nimi = siisti(kayttaja).trim();
+		if("".equals(nimi)){
+			virheviesti = "Valitse ensin tekijä (oma nimesi) painikkeesta \"Valitse tekijä\".";
+			return 0;
+		}
 		String aika = new SimpleDateFormat("d.M.yyyy HH:mm", Locale.GERMAN).format(new Date());
 		String avain = "kuittaus|" + sarjaid + "|" + vaihe;
 		Throwable virhe = null;
@@ -832,6 +836,68 @@ public class Tyolappu implements Serializable {
 		else {
 			r.kuittaukset.put(vaihe, tieto);
 		}
+	}
+
+	// ------------------------------------------------------------------
+	// Tekijä (työntekijä): tabletilla on työpistekohtainen tai yhteinen tunnus, joten kuittaaja valitaan listasta
+	// ------------------------------------------------------------------
+
+	/** Työntekijät ovat tuotannonohjauksen tietokannassa (Form "Tyontekija", kentät etunimi, sukunimi). */
+	public static final String TYONTEKIJAKANTA = "edux/tuotanto.nsf";
+	private static List<String> tyontekijat_muisti = null;
+	private static long tyontekijat_haettu = 0;
+
+	/**
+	 * Työntekijöiden nimet "Etunimi Sukunimi" aakkosjärjestyksessä, 10 min välimuisti kaikille käyttäjille.
+	 * @param s sessionAsSigner (tabletin tunnuksella ei välttämättä ole lukuoikeutta työntekijätietoihin)
+	 */
+	public static synchronized List<String> tyontekijat(lotus.domino.Session s) {
+		long nyt = System.currentTimeMillis();
+		if(tyontekijat_muisti != null && nyt - tyontekijat_haettu < 10 * 60 * 1000L){
+			return tyontekijat_muisti;
+		}
+		List<String> nimet = new Vector<String>();
+		Database db = null;
+		lotus.domino.DocumentCollection dc = null;
+		try {
+			db = s.getDatabase("", TYONTEKIJAKANTA);
+			if(db != null && db.isOpen()){
+				dc = db.search("Form = \"Tyontekija\"");
+				Document d = dc.getFirstDocument();
+				while(d != null){
+					String nimi = (d.getItemValueString("etunimi") + " " + d.getItemValueString("sukunimi")).trim().replaceAll("\\s+", " ");
+					if(!"".equals(nimi) && !nimet.contains(nimi)){
+						nimet.add(nimi);
+					}
+					Document seuraava = dc.getNextDocument(d);
+					kierrata(d);
+					d = seuraava;
+				}
+			}
+		}
+		catch(Exception e){
+			System.out.println("Tyolappu.tyontekijat: " + e);
+		}
+		finally {
+			kierrata(dc);
+			kierrata(db);
+		}
+		Collections.sort(nimet, java.text.Collator.getInstance(new Locale("fi", "FI")));
+		tyontekijat_muisti = nimet;
+		tyontekijat_haettu = nyt;
+		return nimet;
+	}
+
+	/**
+	 * Kuittaajan nimi: valittu tekijä. Jos työntekijälistaa ei saada, käytetään tabletin tunnusta.
+	 * "" = tekijää ei ole valittu (kuittaus pyytää valitsemaan).
+	 */
+	public static String kuittaaja(Object tekija, String kayttaja, lotus.domino.Session s) {
+		String t = tekija == null ? "" : String.valueOf(tekija).trim();
+		if(!"".equals(t)){
+			return t;
+		}
+		return tyontekijat(s).isEmpty() ? (kayttaja == null ? "" : kayttaja) : "";
 	}
 
 	// ------------------------------------------------------------------

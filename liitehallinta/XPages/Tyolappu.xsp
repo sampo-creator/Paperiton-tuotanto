@@ -76,6 +76,25 @@ Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);}]]></xp:this.ac
 
 		<xp:panel id="sisalto" styleClass="tl-content">
 
+			<!-- Tekijän valinta: napauta omaa nimeä. Lista tuotannonohjauksen työntekijöistä (Tyolappu.tyontekijat, 10 min välimuisti). -->
+			<div class="tl-tekija-paneeli" onclick="if(event.target === this) tlTekija(false)">
+				<div class="tl-tekija-kortti">
+					<div class="tl-tekija-otsikko">Kuka tekee? Napauta omaa nimeäsi</div>
+					<div class="tl-tekija-lista">
+						<xp:repeat id="tekijat" var="tl_nimi" rows="500" value="#{javascript:fi.edux.Tyolappu.tyontekijat(sessionAsSigner)}">
+							<xp:link text="#{tl_nimi}" styleClass="#{javascript:tl_nimi == sessionScope.tl_tekija ? 'tl-tekija-nappi tl-tekija-valittu' : 'tl-tekija-nappi'}">
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
+									<xp:this.action><![CDATA[#{javascript:sessionScope.tl_tekija = tl_nimi;}]]></xp:this.action>
+								</xp:eventHandler>
+							</xp:link>
+						</xp:repeat>
+					</div>
+					<div class="tl-osittain-napit">
+						<button type="button" class="btn btn-default tl-btn tl-btn-big" onclick="tlTekija(false)">Sulje</button>
+					</div>
+				</div>
+			</div>
+
 			<xp:panel styleClass="tl-alert" rendered="#{javascript:!''.equals(Tyolappu.getVirheviesti())}">
 				<xp:text escape="true" value="#{javascript:Tyolappu.getVirheviesti()}"></xp:text>
 			</xp:panel>
@@ -84,6 +103,12 @@ Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);}]]></xp:this.ac
 			<xp:panel styleClass="tl-queue" rendered="#{javascript:!Tyolappu.isOvi_auki()}">
 
 				<div class="tl-side">
+					<!-- Tekijä: kuittaukseen tallentuu valittu työntekijä (tabletilla on yhteinen tai työpistekohtainen tunnus) -->
+					<xp:panel styleClass="#{javascript:''.equals(fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner)) ? 'tl-tekija tl-tekija-puuttuu' : 'tl-tekija'}">
+						<xp:this.attrs><xp:attr name="onclick" value="tlTekija(true)"></xp:attr></xp:this.attrs>
+						<span class="tl-tekija-label">Tekijä</span>
+						<xp:text escape="true" styleClass="tl-tekija-nimi" value="#{javascript:''.equals(fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner)) ? 'Valitse tekijä' : fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner)}"></xp:text>
+					</xp:panel>
 					<div class="tl-card">
 						<label class="tl-card-title" for="#{id:viivakoodi}">Lue oven viivakoodi</label>
 						<xp:inputText id="viivakoodi" value="#{viewScope.tl_viivakoodi}" styleClass="tl-scan">
@@ -125,8 +150,8 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						<xp:button id="kuittaaSarja" styleClass="btn btn-success tl-btn tl-btn-block"
 							rendered="#{javascript:!'Kaikki'.equals(viewScope.tl_sarja) &amp;&amp; Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) > 0}">
 							<xp:this.value><![CDATA[#{javascript:return "Kuittaa koko sarja (" + Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) + " ovea)";}]]></xp:this.value>
-							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-								<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_sarja(viewScope.tl_sarja, sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" script="return tlTekijaValittu();">
+								<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_sarja(viewScope.tl_sarja, sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
 								<xp:this.script><![CDATA[return confirm("Kuitataanko sarjan kaikki avoimet ovet valmiiksi?");]]></xp:this.script>
 							</xp:eventHandler>
 						</xp:button>
@@ -186,8 +211,8 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 												value="#{javascript:'⚠ ' + r.osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
 											<xp:button value="Valmis" id="kuittaa" styleClass="btn btn-success tl-btn"
 												rendered="#{javascript:!r.onKuitattu(sessionScope.tl_vaihe)}">
-												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-													<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa(r, sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+												<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" script="return tlTekijaValittu();">
+													<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa(r, sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
 												</xp:eventHandler>
 											</xp:button>
 											<xp:panel rendered="#{javascript:r.onKuitattu(sessionScope.tl_vaihe)}" styleClass="tl-done">
@@ -195,7 +220,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 												<xp:text escape="true" value="#{javascript:r.kuittaustieto(sessionScope.tl_vaihe)}" styleClass="tl-done-text"></xp:text>
 												<xp:button value="Peru" id="peru" styleClass="btn btn-default tl-btn">
 													<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-														<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_kuittaus(r, sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+														<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_kuittaus(r, sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
 													</xp:eventHandler>
 												</xp:button>
 											</xp:panel>
@@ -409,8 +434,8 @@ return l;}]]></xp:this.value>
 						<div class="tl-osittain-napit">
 							<button type="button" class="btn btn-default tl-btn tl-btn-big" onclick="tlOsittain(false)">Peruuta</button>
 							<xp:button id="tallennaOsittain" styleClass="btn btn-warning tl-btn tl-btn-big" value="Tallenna">
-								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-									<xp:this.action><![CDATA[#{javascript:if(Tyolappu.kuittaa_osittain_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja, viewScope.tl_osittain_maara, viewScope.tl_osittain_syy)){
+								<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" script="return tlTekijaValittu();">
+									<xp:this.action><![CDATA[#{javascript:if(Tyolappu.kuittaa_osittain_avattu(sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner), viewScope.tl_osittain_maara, viewScope.tl_osittain_syy)){
 	viewScope.tl_osittain_syy = "";
 }}]]></xp:this.action>
 								</xp:eventHandler>
@@ -427,6 +452,12 @@ return l;}]]></xp:this.value>
 							<xp:this.action><![CDATA[#{javascript:Tyolappu.sulje_ovi();}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
+					<!-- Tekijä: kuittaukseen tallentuu valittu työntekijä (tabletilla on yhteinen tai työpistekohtainen tunnus) -->
+					<xp:panel styleClass="#{javascript:''.equals(fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner)) ? 'tl-tekija tl-tekija-puuttuu' : 'tl-tekija'}">
+						<xp:this.attrs><xp:attr name="onclick" value="tlTekija(true)"></xp:attr></xp:this.attrs>
+						<span class="tl-tekija-label">Tekijä</span>
+						<xp:text escape="true" styleClass="tl-tekija-nimi" value="#{javascript:''.equals(fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner)) ? 'Valitse tekijä' : fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner)}"></xp:text>
+					</xp:panel>
 					<!-- Mittakuva: luonnissa tallennettu PDF, avautuu uuteen välilehteen (Mittakuva.xsp, ei laskentaa) -->
 					<xp:link id="mittakuva" styleClass="btn btn-default tl-btn tl-btn-big" target="_blank" text="Mittakuva"
 						rendered="#{javascript:Tyolappu.getAvattu().isMittakuva_pdf() &amp;&amp; !Tyolappu.getAvattu().isMittakuva_svgllinen()}"
@@ -443,7 +474,7 @@ return l;}]]></xp:this.value>
 						<xp:text escape="true" value="#{javascript:'⚠ ' + Tyolappu.getAvattu().getRivi().osittaistieto(sessionScope.tl_vaihe)}"></xp:text>
 						<xp:link id="peruOsittain" text="Peru" styleClass="tl-osittain-peru">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:link>
 					</xp:panel>
@@ -454,8 +485,8 @@ return l;}]]></xp:this.value>
 					<xp:button id="kuittaaOvi" styleClass="btn tl-btn tl-btn-done"
 						rendered="#{javascript:!Tyolappu.getAvattu().getRivi().onKuitattu(sessionScope.tl_vaihe)}">
 						<xp:this.value><![CDATA[✓ Kuittaa valmiiksi]]></xp:this.value>
-						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-							<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto" script="return tlTekijaValittu();">
+							<xp:this.action><![CDATA[#{javascript:Tyolappu.kuittaa_avattu(sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:button>
 
@@ -465,7 +496,7 @@ return l;}]]></xp:this.value>
 						</div>
 						<xp:button value="Peru" id="peruOvi" styleClass="btn btn-default tl-btn tl-btn-big">
 							<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="sisalto">
-								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, viewScope.tl_kayttaja);}]]></xp:this.action>
+								<xp:this.action><![CDATA[#{javascript:Tyolappu.peru_avattu(sessionScope.tl_vaihe, fi.edux.Tyolappu.kuittaaja(sessionScope.tl_tekija, viewScope.tl_kayttaja, sessionAsSigner));}]]></xp:this.action>
 							</xp:eventHandler>
 						</xp:button>
 						<xp:button id="seuraava" styleClass="btn btn-primary tl-btn tl-btn-big">
@@ -487,6 +518,20 @@ return l;}]]></xp:this.value>
 // Kätisyyskuva siistinä SVG:nä ylhäältä katsottuna. Tyyppi luetaan kuvan nimestä (sama valinta kuin PDF:ssä):
 // katisyys / katisyysoikea = yksiosainen vasen/oikea, LPO / LPO2 = levikkeellinen, TJPO / TJPO2 = tasajakoinen pariovi,
 // loppu-U = sisäänaukeava (kuva käännetään 180 astetta, merkinnät pysyvät paikallaan kuten PDF:n kuvissa).
+// Tekijän valinta: paneelin avaus ja tarkistus ennen kuittausta
+function tlTekija(auki){
+	var p = document.querySelector(".tl-tekija-paneeli");
+	if(p){ p.style.display = auki ? "flex" : "none"; }
+}
+function tlTekijaValittu(){
+	if(document.querySelector(".tl-tekija-puuttuu")){
+		tlOsittain(false);
+		tlTekija(true);
+		return false;
+	}
+	return true;
+}
+
 // Osittainen kuittaus: paneelin avaus/sulku ja syyn pikavalinta
 function tlOsittain(auki){
 	var p = document.querySelector(".tl-osittain-paneeli");

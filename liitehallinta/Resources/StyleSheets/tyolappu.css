@@ -161,3 +161,17 @@ body:has(.tl-page) { padding-top: 0 !important; margin-top: 0 !important; }
 .tl-osittain-syyt .btn { min-height: 48px; font-size: 16px; border-radius: 10px; }
 .tl-osittain-syy { font-size: 18px; }
 .tl-osittain-napit { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+
+/* Tekijä */
+.tl-tekija { display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 6px 14px; border: 2px solid #1f5fbf; border-radius: 12px; background: #fff; cursor: pointer; }
+.tl-tekija-label { font-size: 12px; color: #5d6470; text-transform: uppercase; letter-spacing: 0.05em; }
+.tl-tekija-nimi { font-size: 19px; font-weight: 800; color: #16181d; white-space: nowrap; }
+.tl-tekija-puuttuu { border-color: #b45309; background: #fff4cc; }
+.tl-tekija-puuttuu .tl-tekija-nimi { color: #92400e; }
+.tl-tekija-paneeli { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.35); align-items: center; justify-content: center; }
+.tl-tekija-kortti { background: #fff; border-radius: 16px; padding: 22px 24px; width: 900px; max-width: 96vw; max-height: 90vh; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.tl-tekija-otsikko { font-size: 22px; font-weight: 800; }
+.tl-tekija-lista { display: flex; flex-wrap: wrap; gap: 10px; overflow-y: auto; }
+a.tl-tekija-nappi { display: inline-flex; align-items: center; min-height: 60px; min-width: 200px; padding: 0 18px; border: 2px solid #c5cad2; border-radius: 12px; font-size: 19px; font-weight: 700; color: #16181d; text-decoration: none; }
+a.tl-tekija-nappi:hover, a.tl-tekija-nappi:focus { background: #dce8fa; text-decoration: none; }
+a.tl-tekija-valittu { border-color: #1f5fbf; background: #dce8fa; }
