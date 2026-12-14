@@ -14,8 +14,10 @@
 		  Työlappu: yhden oven tiedot (samat kuin kokoonpanoluettelon PDF:ssä), värit,
 		            lisätiedot ja iso kuittauspainike. PDF on varalla napin takana.
 
-		Aluksi työpiste on Kokoonpano. Muita työpisteitä varten lisätään vaihe
-		Tyolappu.TYOVAIHEET-listaan ja avataan sivu osoitteella Tyolappu.xsp?vaihe=...
+		Työpisteet: Tyolappu.xsp?vaihe=Kokoonpano (oletus), ?vaihe=Levynleikkuu, ?vaihe=Katkonta.
+		Levynleikkuulla ja katkonnalla jonon sarakkeet ovat Levyluettelo-Excelin Levyt- ja Runkopuut-välilehdiltä
+		(fi.edux.Tyolappu_tyopisteet), ja jonossa ovat vain ne ovet, joilla on rivejä työpisteelle.
+		Muita työpisteitä varten lisätään vaihe Tyolappu.TYOVAIHEET-listaan.
 	-->
 
 	<xp:this.afterPageLoad><![CDATA[#{javascript:
@@ -191,7 +193,10 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 	if("".equals(Tyolappu.getHaettu_viikko())){
 		return "Valitse tuotantoviikko yläpalkista.";
 	}
-	return "Avoinna " + Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) + " / " + Tyolappu.riveja_sarjassa(viewScope.tl_sarja) + " ovea";}]]></xp:this.value>
+	if(Tyolappu.on_tyopiste(sessionScope.tl_vaihe) && Tyolappu.getRiveja() > 0 && Tyolappu.riveja_vaiheessa(sessionScope.tl_vaihe) == 0){
+		return "Tämän viikon työlapuissa ei ole rivejä työpisteelle " + sessionScope.tl_vaihe + ". Jos työlaput on luotu ennen työpisteen käyttöönottoa, luo ne uudelleen Työlaput-sivulla (Tabletin työlaput).";
+	}
+	return "Avoinna " + Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) + " / " + Tyolappu.riveja_sarjassa(viewScope.tl_sarja, sessionScope.tl_vaihe) + " ovea";}]]></xp:this.value>
 						</xp:text>
 					</div>
 					<div class="tl-table-wrap">
@@ -200,9 +205,10 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 								<tr>
 									<th>Merkki</th>
 									<th>Tilaus / rivi</th>
-									<th>Ovimalli</th>
-									<th>Koko</th>
-									<th>Kätisyys</th>
+									<!-- Kokoonpano: Ovimalli, Koko, Kätisyys; Levynleikkuu ja Katkonta: Levyluettelon sarakkeet -->
+									<xp:repeat id="otsikot" var="tl_otsikko" rows="50" value="#{javascript:Tyolappu.sarakkeet(sessionScope.tl_vaihe)}">
+										<th><xp:text escape="true" value="#{tl_otsikko}"></xp:text></th>
+									</xp:repeat>
 									<th class="num">Kpl</th>
 									<th class="tl-c-action"></th>
 								</tr>
@@ -219,9 +225,10 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 											</xp:link>
 										</td>
 										<td class="tl-nowrap"><xp:text escape="true" value="#{r.tilaus}"></xp:text></td>
-										<td><xp:text escape="true" value="#{r.ovimalli}"></xp:text></td>
-										<td class="tl-nowrap"><xp:text escape="true" value="#{r.koko}"></xp:text></td>
-										<td><xp:text escape="true" value="#{r.katisyys}"></xp:text></td>
+										<!-- solut ovat valmiiksi HTML-suojattuja (pariovien alirivit <br/>:llä, Excelissä lihavoidut <b>:llä) -->
+										<xp:repeat id="solut" var="tl_solu" rows="50" value="#{javascript:r.solut(sessionScope.tl_vaihe)}">
+											<td class="tl-solu"><xp:text escape="false" value="#{tl_solu}"></xp:text></td>
+										</xp:repeat>
 										<td class="num"><xp:text escape="true" value="#{r.kpl}"></xp:text></td>
 										<td class="tl-c-action">
 											<xp:text escape="true" styleClass="tl-osittain-teksti" rendered="#{javascript:r.onOsittain(sessionScope.tl_vaihe)}"
@@ -248,7 +255,7 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 						</table>
 					</div>
 					<xp:panel styleClass="tl-empty"
-						rendered="#{javascript:!''.equals(Tyolappu.getHaettu_viikko()) &amp;&amp; Tyolappu.riveja_sarjassa(viewScope.tl_sarja) > 0 &amp;&amp; Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) == 0 &amp;&amp; !'true'.equals('' + viewScope.tl_kuitatut)}">
+						rendered="#{javascript:!''.equals(Tyolappu.getHaettu_viikko()) &amp;&amp; Tyolappu.riveja_sarjassa(viewScope.tl_sarja, sessionScope.tl_vaihe) > 0 &amp;&amp; Tyolappu.avoimia(sessionScope.tl_vaihe, viewScope.tl_sarja) == 0 &amp;&amp; !'true'.equals('' + viewScope.tl_kuitatut)}">
 						Kaikki ovet on kuitattu valmiiksi.
 					</xp:panel>
 				</div>
@@ -423,6 +430,27 @@ viewScope.tl_viivakoodi = "";}]]></xp:this.action>
 
 					<!-- Oikea sarake: lisätiedot ja työpisteen tiedot -->
 					<div class="tl-details">
+						<!-- Levynleikkuu / Katkonta: oven rivit Levyluettelosta samat kuin jonossa -->
+						<xp:panel styleClass="tl-card tl-section tl-tp-kortti"
+							rendered="#{javascript:Tyolappu.on_tyopiste(sessionScope.tl_vaihe) &amp;&amp; Tyolappu.getAvattu().getRivi().kuuluu(sessionScope.tl_vaihe)}">
+							<h2><xp:text escape="true" value="#{sessionScope.tl_vaihe}"></xp:text></h2>
+							<table class="tl-table tl-tp-taulu">
+								<thead>
+									<tr>
+										<xp:repeat id="tpOtsikot" var="tl_tp_otsikko" rows="50" value="#{javascript:Tyolappu.sarakkeet(sessionScope.tl_vaihe)}">
+											<th><xp:text escape="true" value="#{tl_tp_otsikko}"></xp:text></th>
+										</xp:repeat>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<xp:repeat id="tpSolut" var="tl_tp_solu" rows="50" value="#{javascript:Tyolappu.getAvattu().getRivi().solut(sessionScope.tl_vaihe)}">
+											<td class="tl-solu"><xp:text escape="false" value="#{tl_tp_solu}"></xp:text></td>
+										</xp:repeat>
+									</tr>
+								</tbody>
+							</table>
+						</xp:panel>
 						<xp:repeat id="huomiot" var="tl_huomio" rows="50" value="#{javascript:Tyolappu.getAvattu().getHuomiot()}">
 							<div class="tl-note"><xp:text escape="true" value="#{tl_huomio}"></xp:text></div>
 						</xp:repeat>

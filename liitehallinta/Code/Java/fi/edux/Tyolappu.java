@@ -45,11 +45,21 @@ public class Tyolappu implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Työpisteet, joille sivua käytetään. Aluksi vain Kokoonpano. Uusi työpiste lisätään
+	 * Työpisteet, joille sivua käytetään. Uusi työpiste lisätään
 	 * tähän, ja sivun voi avata sille osoitteella Tyolappu.xsp?vaihe=Heloitus.
 	 * Vaiheen nimi tallentuu kuittausdokumenttiin, joten nimeä ei kannata vaihtaa myöhemmin.
+	 * Levynleikkuulla ja katkonnalla jonossa näytetään Levyluettelon rivit (Tyolappu_tyopisteet)
+	 * ja vain ne ovet, joilla on rivejä kyseiselle työpisteelle.
 	 */
-	public static final String[] TYOVAIHEET = { "Kokoonpano" };
+	public static final String[] TYOVAIHEET = { "Kokoonpano", Tyolappu_tyopisteet.LEVYNLEIKKUU, Tyolappu_tyopisteet.KATKONTA };
+
+	/** Kokoonpanon jonon sarakkeet (muilla työpisteillä Tyolappu_tyopisteet.otsikot). */
+	private static final String[] KOKOONPANON_SARAKKEET = { "Ovimalli", "Koko", "Kätisyys" };
+
+	/** TyolappuSarja-dokumentin kenttä, jossa työpisteen rivit ovat. */
+	static String tyopistekentta(String vaihe) {
+		return "vt_" + vaihe;
+	}
 
 	static final String FORM_HAKEMISTO = "TyolappuHakemisto";
 	static final String FORM_VIIKKO = "TyolappuViikko";
@@ -82,6 +92,8 @@ public class Tyolappu implements Serializable {
 		HashMap<String, String> kuittaukset = new HashMap<String, String>();
 		/** vaihe -> osittainen kuittaus "valmiit\tsyy\tkuittaaja aika"; ovi on yhä avoin */
 		HashMap<String, String> osittaiset = new HashMap<String, String>();
+		/** työpiste (Levynleikkuu, Katkonta) -> Levyluettelon rivit tallennusmuodossa (Tyolappu_tyopisteet) */
+		HashMap<String, String> tyopisteet = new HashMap<String, String>();
 
 		public String getOviid() { return oviid; }
 		public String getTilaussarjaid() { return tilaussarjaid; }
@@ -95,6 +107,23 @@ public class Tyolappu implements Serializable {
 		public String getKatisyys() { return katisyys; }
 		public int getKpl() { return kpl; }
 		public String getViivakoodi() { return viivakoodi; }
+
+		/** true, jos ovi kuuluu työpisteen jonoon (Kokoonpanossa kaikki ovet). */
+		public boolean kuuluu(String vaihe) {
+			return !Tyolappu_tyopisteet.on_tyopiste(vaihe) || tyopisteet.containsKey(vaihe);
+		}
+
+		/** Jonon solut HTML:nä (sama järjestys kuin Tyolappu.sarakkeet). */
+		public List<String> solut(String vaihe) {
+			if(Tyolappu_tyopisteet.on_tyopiste(vaihe)){
+				return Tyolappu_tyopisteet.solut(tyopisteet.get(vaihe), Tyolappu_tyopisteet.otsikot(vaihe).size());
+			}
+			List<String> l = new Vector<String>();
+			l.add(Tyolappu_tyopisteet.html(ovimalli));
+			l.add(Tyolappu_tyopisteet.html(koko));
+			l.add(Tyolappu_tyopisteet.html(katisyys));
+			return l;
+		}
 
 		/** Rivi sarjadokumentin riviksi (sarkaimella erotellut kentät). */
 		String riviksi() {
@@ -447,6 +476,19 @@ public class Tyolappu implements Serializable {
 		avattu = null;
 	}
 
+	/** Jonon sarakeotsikot Merkki- ja Tilaus-sarakkeiden jälkeen. */
+	public List<String> sarakkeet(String vaihe) {
+		if(Tyolappu_tyopisteet.on_tyopiste(vaihe)){
+			return Tyolappu_tyopisteet.otsikot(vaihe);
+		}
+		return java.util.Arrays.asList(KOKOONPANON_SARAKKEET);
+	}
+
+	/** true, jos työpisteellä on omat sarakkeet (Levynleikkuu, Katkonta). */
+	public boolean on_tyopiste(String vaihe) {
+		return Tyolappu_tyopisteet.on_tyopiste(vaihe);
+	}
+
 	/** Palauttaa annetun vaiheen, jos se on sallittu, muuten ensimmäisen vaiheen. */
 	public String tarkista_vaihe(Object vaihe) {
 		String v = vaihe == null ? "" : vaihe.toString().trim();
@@ -520,12 +562,31 @@ public class Tyolappu implements Serializable {
 					continue;
 				}
 				String nimi = sarja.getItemValueString("tilaussarja");
-				sarjat.put(sarjaid, nimi);
+				HashMap<String, String> tp_rivit = new HashMap<String, String>();
+				if(Tyolappu_tyopisteet.on_tyopiste(v)){
+					for(String rivi: lue_lista(sarja, tyopistekentta(v))){
+						int i = rivi.indexOf('\t');
+						if(i > 0){
+							tp_rivit.put(rivi.substring(0, i), rivi.substring(i + 1));
+						}
+					}
+				}
+				boolean sarjassa_riveja = false;
 				for(String rivi: lue_lista(sarja, "rivit")){
 					Rivi r = Rivi.rivilta(rivi, sarjaid, nimi);
 					if(r != null){
+						String tp = tp_rivit.get(r.oviid);
+						if(tp != null){
+							r.tyopisteet.put(v, tp);
+						}
 						rivit.add(r);
+						if(r.kuuluu(v)){
+							sarjassa_riveja = true;
+						}
 					}
+				}
+				if(sarjassa_riveja){
+					sarjat.put(sarjaid, nimi);
 				}
 				kierrata(sarja);
 				lataa_kuittaukset(db, sarjaid, v);
@@ -550,7 +611,7 @@ public class Tyolappu implements Serializable {
 			if(!nayta_kuitatut && r.onKuitattu(vaihe)){
 				continue;
 			}
-			if(!kuuluu_sarjaan(r, sarjaid)){
+			if(!kuuluu_sarjaan(r, sarjaid) || !r.kuuluu(vaihe)){
 				continue;
 			}
 			lista.add(r);
@@ -567,6 +628,9 @@ public class Tyolappu implements Serializable {
 		TreeMap<String, String> nimet = new TreeMap<String, String>(LUONNOLLINEN);
 		HashMap<String, int[]> maarat = new HashMap<String, int[]>();
 		for(Rivi r: rivit){
+			if(!r.kuuluu(vaihe)){
+				continue;
+			}
 			int[] m = maarat.get(r.tilaussarjaid);
 			if(m == null){
 				m = new int[2];
@@ -596,6 +660,17 @@ public class Tyolappu implements Serializable {
 		return rivit.size();
 	}
 
+	/** Haetun viikon ovet, jotka kuuluvat työpisteen jonoon. */
+	public int riveja_vaiheessa(String vaihe) {
+		int n = 0;
+		for(Rivi r: rivit){
+			if(r.kuuluu(vaihe)){
+				++n;
+			}
+		}
+		return n;
+	}
+
 	public boolean isViikkoja() {
 		return viikot.size() > 0;
 	}
@@ -603,7 +678,7 @@ public class Tyolappu implements Serializable {
 	public int avoimia(String vaihe, String sarjaid) {
 		int n = 0;
 		for(Rivi r: rivit){
-			if(kuuluu_sarjaan(r, sarjaid) && !r.onKuitattu(vaihe)){
+			if(kuuluu_sarjaan(r, sarjaid) && r.kuuluu(vaihe) && !r.onKuitattu(vaihe)){
 				++n;
 			}
 		}
@@ -614,6 +689,17 @@ public class Tyolappu implements Serializable {
 		int n = 0;
 		for(Rivi r: rivit){
 			if(kuuluu_sarjaan(r, sarjaid)){
+				++n;
+			}
+		}
+		return n;
+	}
+
+	/** Sarjan ovet, jotka kuuluvat työpisteen jonoon. */
+	public int riveja_sarjassa(String sarjaid, String vaihe) {
+		int n = 0;
+		for(Rivi r: rivit){
+			if(kuuluu_sarjaan(r, sarjaid) && r.kuuluu(vaihe)){
 				++n;
 			}
 		}
@@ -699,7 +785,7 @@ public class Tyolappu implements Serializable {
 					ohitettu = true;
 					continue;
 				}
-				if((ohitettu || kierros == 1) && r.tilaussarjaid.equals(nykyinen.tilaussarjaid) && !r.onKuitattu(v)){
+				if((ohitettu || kierros == 1) && r.tilaussarjaid.equals(nykyinen.tilaussarjaid) && r.kuuluu(v) && !r.onKuitattu(v)){
 					return avaa_ovi(r.oviid, v);
 				}
 			}
@@ -795,7 +881,7 @@ public class Tyolappu implements Serializable {
 		List<Rivi> avoimet = new Vector<Rivi>();
 		for(Rivi r: rivit){
 			// osittain kuitatut jätetään kesken: niiden puuttuvat ovet kuitataan erikseen
-			if(sarjaid.equals(r.tilaussarjaid) && !r.onKuitattu(v) && !r.onOsittain(v)){
+			if(sarjaid.equals(r.tilaussarjaid) && r.kuuluu(v) && !r.onKuitattu(v) && !r.onOsittain(v)){
 				avoimet.add(r);
 			}
 		}
