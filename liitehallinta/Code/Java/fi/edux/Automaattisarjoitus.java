@@ -333,6 +333,14 @@ public class Automaattisarjoitus {
 	 */
 	private static List<Sarjasuunnitelma> suunnittele(Sarjoituksen_hallinta hallinta,
 			List<String[]> viikot, List<String[]> taydennysviikot){
+		return suunnittele(hallinta, viikot, taydennysviikot, null);
+	}
+
+	// poimintaraportti (voi olla null): t‰ydennyksen yhteenveto
+	// k‰ytt‰j‰lle, eli montako seuraavan viikon ovea oli ehdolla, montako
+	// poimittiin ja miksi loput j‰iv‰t pois.
+	private static List<Sarjasuunnitelma> suunnittele(Sarjoituksen_hallinta hallinta,
+			List<String[]> viikot, List<String[]> taydennysviikot, StringBuilder poimintaraportti){
 
 		//1. Ker‰t‰‰n sarjoittamattomat ovet nipuiksi (sarjatyyppi + tilausnumero)
 		HashMap<String, List<Ovi2>> niput = new HashMap<String, List<Ovi2>>();
@@ -495,12 +503,17 @@ public class Automaattisarjoitus {
 				}
 			});
 			String taydennysviikko = taydennysviikot.get(0)[1];
+			double ehdolla = 0, poimittu = 0, ei_tyyppia = 0, ei_varia = 0, ei_mahdu = 0;
 			for(String avain: taydennysavaimet){
 				String sarjatyyppi = avain.substring(0, avain.indexOf("||"));
 				List<Ovi2> nippu = taydennysniput.get(avain);
 				double koko = nipun_koko(nippu);
 				String vari = hae_vari(nippu.get(0));
 				int maksimi = sarjan_maksimikoko(sarjatyyppi);
+				ehdolla += koko;
+				//syy jos ei poimita: pisimm‰lle edennyt tarkistus ratkaisee
+				int pisin = 0; //0 = ei samaa tyyppi‰/luokkaa, 1 = ei samaa v‰ri‰, 2 = ei mahdu
+				boolean lisatty = false;
 				for(Sarjasuunnitelma s: suunnitelmat){
 					if(!s.sarjatyyppi.equals(sarjatyyppi)){
 						continue;
@@ -509,17 +522,46 @@ public class Automaattisarjoitus {
 					if(s.ovet.size() > 0 && !luokkaryhma(s.ovet.get(0)).equals(luokkaryhma(nippu.get(0)))){
 						continue;
 					}
+					pisin = Math.max(pisin, 1);
 					if(!s.varit.contains(vari)){
 						continue;
 					}
+					pisin = 2;
 					if(s.koko + koko > maksimi){
 						continue;
 					}
 					String tilausnumero = nippu.get(0).getDokumentin_kentat().get("tilausnumero").getStringValue();
 					s.lisaa_nippu(nippu, tilausnumero + " (" + (int) koko + ") [vk" + taydennysviikko + "]");
+					lisatty = true;
 					break;
 				}
+				if(lisatty){
+					poimittu += koko;
+				}
+				else if(pisin == 0){
+					ei_tyyppia += koko;
+				}
+				else if(pisin == 1){
+					ei_varia += koko;
+				}
+				else{
+					ei_mahdu += koko;
+				}
 			}
+			if(poimintaraportti != null){
+				poimintaraportti.append("Poiminta vk " + taydennysviikko + "/" + taydennysviikot.get(0)[0] + ": "
+						+ (int) ehdolla + " sarjoittamatonta ovea ehdolla, " + (int) poimittu + " poimittu.");
+				if(ehdolla > poimittu){
+					poimintaraportti.append(" J‰i pois: " + (int) ei_tyyppia + " (ei saman sarjatyypin/oviluokan sarjaa), "
+							+ (int) ei_varia + " (ei saman v‰rin sarjaa), "
+							+ (int) ei_mahdu + " (tilaus ei mahdu kokonaan vajaaseen sarjaan).");
+				}
+			}
+		}
+		if(poimintaraportti != null && taydennysviikot != null && taydennysviikot.size() > 0
+				&& poimintaraportti.length() == 0){
+			poimintaraportti.append("Poiminta vk " + taydennysviikot.get(0)[1] + "/" + taydennysviikot.get(0)[0]
+					+ ": ei sarjoittamattomia ovia.");
 		}
 
 		//6. Loppusiivous: alle PIENEN_SARJAN_RAJA oven sarjat yhdistet‰‰n
@@ -798,6 +840,24 @@ public class Automaattisarjoitus {
 	 * muokata raahaamalla (siirra_esikatselussa) ja siit‰ voi luoda
 	 * sarjat sellaisenaan (luo_alustavat_esikatselusta).
 	 */
+	/**
+	 * Poiminnan yhteenveto k‰yttˆliittym‰‰n (tila "1+"): montako seuraavan
+	 * viikon ovea oli ehdolla, montako poimittiin ja miksi loput j‰iv‰t.
+	 * Palauttaa null muissa tiloissa. EI TALLENNA MITƒƒN.
+	 */
+	public static String poiminnan_yhteenveto(Sarjoituksen_hallinta hallinta,
+			String valittu_vuosi, String valittu_viikko, String viikkoja_str){
+		if(viikkoja_str == null || !"1+".equals(viikkoja_str.trim())
+				|| valittu_vuosi == null || "Kaikki".equals(valittu_vuosi)
+				|| valittu_viikko == null || "Kaikki".equals(valittu_viikko)){
+			return null;
+		}
+		StringBuilder raportti = new StringBuilder();
+		suunnittele(hallinta, paaviikot(valittu_vuosi, valittu_viikko, viikkoja_str),
+				taydennysviikot(valittu_vuosi, valittu_viikko, viikkoja_str), raportti);
+		return raportti.length() > 0 ? raportti.toString() : null;
+	}
+
 	public static List<HashMap<String, Object>> esikatsele_rakenteisena(Sarjoituksen_hallinta hallinta,
 			String valittu_vuosi, String valittu_viikko, String viikkoja_str){
 		List<HashMap<String, Object>> tulos = new Vector<HashMap<String, Object>>();

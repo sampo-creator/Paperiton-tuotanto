@@ -395,7 +395,12 @@ if(sarjat.size() == 0){
 		+ viewScope.get("valittu_viikko") + "/" + viewScope.get("valittu_vuosi"));
 }
 else{
-	viewScope.put("autosarjoitus_viesti", null);
+	//poiminnan yhteenveto näkyviin (null muissa tiloissa)
+	viewScope.put("autosarjoitus_viesti", fi.edux.Automaattisarjoitus.poiminnan_yhteenveto(
+		Sarjoituksen_hallinta,
+		viewScope.get("valittu_vuosi"),
+		viewScope.get("valittu_viikko"),
+		viewScope.get("autosarjoitus_viikot")));
 }
 }]]></xp:this.action>
 					</xp:eventHandler>
