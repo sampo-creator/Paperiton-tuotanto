@@ -226,7 +226,8 @@ public class Automaattisarjoitus {
 	}
 
 	// Viikkolista: [vuosi, viikko] -pareja. Kahden viikon sarjoituksessa
-	// mukaan tulee myˆs seuraava viikko (vuodenvaihde: vk 52 -> vk 1).
+	// mukaan tulee myˆs seuraava viikko. Vuodenvaihde ISO-kalenterin
+	// mukaan: vuodessa on 52 tai 53 viikkoa (2026: vk 52 -> 53 -> 1/2027).
 	private static List<String[]> muodosta_viikkolista(String vuosi, String viikko, int viikkoja){
 		List<String[]> viikot = new Vector<String[]>();
 		viikot.add(new String[]{vuosi, viikko});
@@ -236,7 +237,7 @@ public class Automaattisarjoitus {
 				int vu = Integer.parseInt(vuosi.trim());
 				for(int i = 1; i < viikkoja; ++i){
 					++v;
-					if(v > 52){
+					if(v > viikkoja_vuodessa(vu)){
 						v = 1;
 						++vu;
 					}
@@ -248,6 +249,15 @@ public class Automaattisarjoitus {
 			}
 		}
 		return viikot;
+	}
+
+	// ISO-viikkojen m‰‰r‰ vuodessa (52 tai 53): 28.12. on aina vuoden
+	// viimeisell‰ viikolla.
+	private static int viikkoja_vuodessa(int vuosi){
+		java.util.Calendar k = iso_kalenteri();
+		k.clear();
+		k.set(vuosi, java.util.Calendar.DECEMBER, 28);
+		return k.get(java.util.Calendar.WEEK_OF_YEAR);
 	}
 
 	private static String viikkoteksti(List<String[]> viikot){
@@ -262,10 +272,11 @@ public class Automaattisarjoitus {
 	}
 
 	private static boolean ovi_kuuluu_viikkoihin(Ovi2 ovi, List<String[]> viikot){
-		String vuosi = ovi.getDokumentin_kentat().get("toimitusvuosi").getStringValue();
-		String viikko = ovi.getDokumentin_kentat().get("toimitusviikko").getStringValue();
+		//verrataan normalisoituna: "05" ja "5" ovat sama viikko
+		String vuosi = normalisoi_viikko(ovi.getDokumentin_kentat().get("toimitusvuosi").getStringValue());
+		String viikko = normalisoi_viikko(ovi.getDokumentin_kentat().get("toimitusviikko").getStringValue());
 		for(String[] pari: viikot){
-			if(pari[0].equals(vuosi) && pari[1].equals(viikko)){
+			if(normalisoi_viikko(pari[0]).equals(vuosi) && normalisoi_viikko(pari[1]).equals(viikko)){
 				return true;
 			}
 		}
