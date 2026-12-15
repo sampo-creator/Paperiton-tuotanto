@@ -203,6 +203,9 @@ public class Automaattisarjoitus {
 		if("Paneeliovet".equals(sarjatyyppi)){
 			return "paneeli";
 		}
+		if(Sarjoitussaannot.IKKUNAT.equals(sarjatyyppi)){
+			return "ikkuna";
+		}
 		return sarjatyyppi;
 	}
 
@@ -226,7 +229,8 @@ public class Automaattisarjoitus {
 	}
 
 	// Viikkolista: [vuosi, viikko] -pareja. Kahden viikon sarjoituksessa
-	// mukaan tulee myös seuraava viikko (vuodenvaihde: vk 52 -> vk 1).
+	// mukaan tulee myös seuraava viikko. Vuodenvaihde ISO-kalenterin
+	// mukaan: vuodessa on 52 tai 53 viikkoa (2026: vk 52 -> 53 -> 1/2027).
 	private static List<String[]> muodosta_viikkolista(String vuosi, String viikko, int viikkoja){
 		List<String[]> viikot = new Vector<String[]>();
 		viikot.add(new String[]{vuosi, viikko});
@@ -236,7 +240,7 @@ public class Automaattisarjoitus {
 				int vu = Integer.parseInt(vuosi.trim());
 				for(int i = 1; i < viikkoja; ++i){
 					++v;
-					if(v > 52){
+					if(v > viikkoja_vuodessa(vu)){
 						v = 1;
 						++vu;
 					}
@@ -248,6 +252,15 @@ public class Automaattisarjoitus {
 			}
 		}
 		return viikot;
+	}
+
+	// ISO-viikkojen määrä vuodessa (52 tai 53): 28.12. on aina vuoden
+	// viimeisellä viikolla.
+	private static int viikkoja_vuodessa(int vuosi){
+		java.util.Calendar k = iso_kalenteri();
+		k.clear();
+		k.set(vuosi, java.util.Calendar.DECEMBER, 28);
+		return k.get(java.util.Calendar.WEEK_OF_YEAR);
 	}
 
 	private static String viikkoteksti(List<String[]> viikot){
@@ -262,10 +275,11 @@ public class Automaattisarjoitus {
 	}
 
 	private static boolean ovi_kuuluu_viikkoihin(Ovi2 ovi, List<String[]> viikot){
-		String vuosi = ovi.getDokumentin_kentat().get("toimitusvuosi").getStringValue();
-		String viikko = ovi.getDokumentin_kentat().get("toimitusviikko").getStringValue();
+		//verrataan normalisoituna: "05" ja "5" ovat sama viikko
+		String vuosi = normalisoi_viikko(ovi.getDokumentin_kentat().get("toimitusvuosi").getStringValue());
+		String viikko = normalisoi_viikko(ovi.getDokumentin_kentat().get("toimitusviikko").getStringValue());
 		for(String[] pari: viikot){
-			if(pari[0].equals(vuosi) && pari[1].equals(viikko)){
+			if(normalisoi_viikko(pari[0]).equals(vuosi) && normalisoi_viikko(pari[1]).equals(viikko)){
 				return true;
 			}
 		}
@@ -319,6 +333,14 @@ public class Automaattisarjoitus {
 	 */
 	private static List<Sarjasuunnitelma> suunnittele(Sarjoituksen_hallinta hallinta,
 			List<String[]> viikot, List<String[]> taydennysviikot){
+		return suunnittele(hallinta, viikot, taydennysviikot, null);
+	}
+
+	// poimintaraportti (voi olla null): täydennyksen yhteenveto
+	// käyttäjälle, eli montako seuraavan viikon ovea oli ehdolla, montako
+	// poimittiin ja miksi loput jäivät pois.
+	private static List<Sarjasuunnitelma> suunnittele(Sarjoituksen_hallinta hallinta,
+			List<String[]> viikot, List<String[]> taydennysviikot, StringBuilder poimintaraportti){
 
 		//1. Kerätään sarjoittamattomat ovet nipuiksi (sarjatyyppi + tilausnumero)
 		HashMap<String, List<Ovi2>> niput = new HashMap<String, List<Ovi2>>();
@@ -481,12 +503,17 @@ public class Automaattisarjoitus {
 				}
 			});
 			String taydennysviikko = taydennysviikot.get(0)[1];
+			double ehdolla = 0, poimittu = 0, ei_tyyppia = 0, ei_varia = 0, ei_mahdu = 0;
 			for(String avain: taydennysavaimet){
 				String sarjatyyppi = avain.substring(0, avain.indexOf("||"));
 				List<Ovi2> nippu = taydennysniput.get(avain);
 				double koko = nipun_koko(nippu);
 				String vari = hae_vari(nippu.get(0));
 				int maksimi = sarjan_maksimikoko(sarjatyyppi);
+				ehdolla += koko;
+				//syy jos ei poimita: pisimmälle edennyt tarkistus ratkaisee
+				int pisin = 0; //0 = ei samaa tyyppiä/luokkaa, 1 = ei samaa väriä, 2 = ei mahdu
+				boolean lisatty = false;
 				for(Sarjasuunnitelma s: suunnitelmat){
 					if(!s.sarjatyyppi.equals(sarjatyyppi)){
 						continue;
@@ -495,17 +522,46 @@ public class Automaattisarjoitus {
 					if(s.ovet.size() > 0 && !luokkaryhma(s.ovet.get(0)).equals(luokkaryhma(nippu.get(0)))){
 						continue;
 					}
+					pisin = Math.max(pisin, 1);
 					if(!s.varit.contains(vari)){
 						continue;
 					}
+					pisin = 2;
 					if(s.koko + koko > maksimi){
 						continue;
 					}
 					String tilausnumero = nippu.get(0).getDokumentin_kentat().get("tilausnumero").getStringValue();
 					s.lisaa_nippu(nippu, tilausnumero + " (" + (int) koko + ") [vk" + taydennysviikko + "]");
+					lisatty = true;
 					break;
 				}
+				if(lisatty){
+					poimittu += koko;
+				}
+				else if(pisin == 0){
+					ei_tyyppia += koko;
+				}
+				else if(pisin == 1){
+					ei_varia += koko;
+				}
+				else{
+					ei_mahdu += koko;
+				}
 			}
+			if(poimintaraportti != null){
+				poimintaraportti.append("Poiminta vk " + taydennysviikko + "/" + taydennysviikot.get(0)[0] + ": "
+						+ (int) ehdolla + " sarjoittamatonta ovea ehdolla, " + (int) poimittu + " poimittu.");
+				if(ehdolla > poimittu){
+					poimintaraportti.append(" Jäi pois: " + (int) ei_tyyppia + " (ei saman sarjatyypin/oviluokan sarjaa), "
+							+ (int) ei_varia + " (ei saman värin sarjaa), "
+							+ (int) ei_mahdu + " (tilaus ei mahdu kokonaan vajaaseen sarjaan).");
+				}
+			}
+		}
+		if(poimintaraportti != null && taydennysviikot != null && taydennysviikot.size() > 0
+				&& poimintaraportti.length() == 0){
+			poimintaraportti.append("Poiminta vk " + taydennysviikot.get(0)[1] + "/" + taydennysviikot.get(0)[0]
+					+ ": ei sarjoittamattomia ovia.");
 		}
 
 		//6. Loppusiivous: alle PIENEN_SARJAN_RAJA oven sarjat yhdistetään
@@ -784,6 +840,24 @@ public class Automaattisarjoitus {
 	 * muokata raahaamalla (siirra_esikatselussa) ja siitä voi luoda
 	 * sarjat sellaisenaan (luo_alustavat_esikatselusta).
 	 */
+	/**
+	 * Poiminnan yhteenveto käyttöliittymään (tila "1+"): montako seuraavan
+	 * viikon ovea oli ehdolla, montako poimittiin ja miksi loput jäivät.
+	 * Palauttaa null muissa tiloissa. EI TALLENNA MITÄÄN.
+	 */
+	public static String poiminnan_yhteenveto(Sarjoituksen_hallinta hallinta,
+			String valittu_vuosi, String valittu_viikko, String viikkoja_str){
+		if(viikkoja_str == null || !"1+".equals(viikkoja_str.trim())
+				|| valittu_vuosi == null || "Kaikki".equals(valittu_vuosi)
+				|| valittu_viikko == null || "Kaikki".equals(valittu_viikko)){
+			return null;
+		}
+		StringBuilder raportti = new StringBuilder();
+		suunnittele(hallinta, paaviikot(valittu_vuosi, valittu_viikko, viikkoja_str),
+				taydennysviikot(valittu_vuosi, valittu_viikko, viikkoja_str), raportti);
+		return raportti.length() > 0 ? raportti.toString() : null;
+	}
+
 	public static List<HashMap<String, Object>> esikatsele_rakenteisena(Sarjoituksen_hallinta hallinta,
 			String valittu_vuosi, String valittu_viikko, String viikkoja_str){
 		List<HashMap<String, Object>> tulos = new Vector<HashMap<String, Object>>();
@@ -1082,6 +1156,7 @@ public class Automaattisarjoitus {
 			}
 			++luodut_sarjat;
 		}
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
 
@@ -1293,6 +1368,7 @@ public class Automaattisarjoitus {
 			}
 		}
 
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
 
@@ -1569,8 +1645,10 @@ public class Automaattisarjoitus {
 			}
 		}
 
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
+		kohde_nimi = hae_sarjan_nimi_idlla(hallinta, kohde_id);
 
 		String viesti = "Yhdistetty " + (int) siirretty + " ovea sarjaan "
 				+ kohde_nimi + ", koko nyt " + (int) kohteen_koko + " ovea";
@@ -1812,7 +1890,9 @@ public class Automaattisarjoitus {
 				}
 			}
 
+			numeroi_alustavat_uudelleen(hallinta);
 			hallinta.paivita_tilaussarjalista();
+			kohde_nimi = hae_sarjan_nimi_idlla(hallinta, kohde_id);
 			hallinta.setNaytettavat_ovet(null);
 
 			String kohde_lyhyt = kohde_nimi.trim().substring(ALUSTAVA_ETULIITE.trim().length()).trim();
@@ -1829,6 +1909,149 @@ public class Automaattisarjoitus {
 			t.printStackTrace();
 			return "Siirto epäonnistui (" + t.getClass().getName() + ") — paina Päivitä tiedot";
 		}
+	}
+
+	/////////////////////////////////////////
+	// NUMEROINTI UUDELLEEN JA KÄSIN NIMEÄMINEN
+	/////////////////////////////////////////
+
+	/**
+	 * Numeroi ALUSTAVAT sarjat juoksevasti ilman aukkoja, kun sarjoja on
+	 * yhdistetty, purettu tai raahattu tyhjiksi. Esim. hdf 2 sarja 2, 5, 8
+	 * -> hdf 2 sarja 2, 3, 4. Numerointi alkaa saman tyypin ja viikon
+	 * suurimman VAHVISTETUN sarjan numerosta + 1 (vahvistettuja ei koskaan
+	 * nimetä uudelleen, koska nimi on jo MySQL:ssä ja työlapuilla).
+	 * Järjestys säilyy (pienin numero ensin). Tyhjät ja tyhjennetyt
+	 * sarjat eivät saa numeroa. Palauttaa uudelleennimettyjen määrän.
+	 */
+	public static int numeroi_alustavat_uudelleen(Sarjoituksen_hallinta hallinta){
+		int muutettu = 0;
+		try{
+			HashMap<String, Double> koot = laske_sarjojen_koot(hallinta);
+			HashMap<String, Integer> vahvistetut_max = new HashMap<String, Integer>();
+			HashMap<String, List<Object[]>> alustavat = new HashMap<String, List<Object[]>>();
+			for(Tietokantaolio tilaussarja: hallinta.getSisalto().get(TIETOKANTALUOKKA.TILAUSSARJA)){
+				Double koko = koot.get(tilaussarja.getFormID());
+				if(koko == null || koko.doubleValue() <= 0){
+					continue;
+				}
+				if("Kyllä".equals(lue_kentta_jos_maaritelty(tilaussarja, "tyhjennetty"))){
+					continue;
+				}
+				String nimi = lue_kentta_jos_maaritelty(tilaussarja, "nimi");
+				String[] osat = jasenna_sarjan_nimi(nimi);
+				if(osat == null){
+					continue;
+				}
+				int numero = Integer.parseInt(osat[1]);
+				if(on_alustava_nimi(nimi)){
+					List<Object[]> lista = alustavat.get(osat[0]);
+					if(lista == null){
+						lista = new Vector<Object[]>();
+						alustavat.put(osat[0], lista);
+					}
+					lista.add(new Object[]{ Integer.valueOf(numero), tilaussarja });
+				}
+				else{
+					Integer vanha = vahvistetut_max.get(osat[0]);
+					if(vanha == null || numero > vanha.intValue()){
+						vahvistetut_max.put(osat[0], Integer.valueOf(numero));
+					}
+				}
+			}
+			for(String avain: alustavat.keySet()){
+				List<Object[]> lista = alustavat.get(avain);
+				Collections.sort(lista, new java.util.Comparator<Object[]>(){
+					public int compare(Object[] a, Object[] b){
+						return ((Integer) a[0]).compareTo((Integer) b[0]);
+					}
+				});
+				Integer alku = vahvistetut_max.get(avain);
+				int seuraava = (alku == null ? 0 : alku.intValue()) + 1;
+				for(Object[] pari: lista){
+					int vanha = ((Integer) pari[0]).intValue();
+					if(vanha != seuraava){
+						Tietokantaolio tilaussarja = (Tietokantaolio) pari[1];
+						String nimi = lue_kentta_jos_maaritelty(tilaussarja, "nimi");
+						String uusi = vaihda_sarjanumero(nimi, seuraava);
+						if(uusi != null && !uusi.equals(nimi)){
+							tilaussarja.getDokumentin_kentat().get("nimi").setStringValue(uusi);
+							tilaussarja.tallenna_kaikki_tiedot();
+							++muutettu;
+						}
+					}
+					++seuraava;
+				}
+			}
+		}
+		catch(Throwable t){
+			System.out.println("Automaattisarjoitus.numeroi_alustavat_uudelleen epäonnistui: " + t);
+			t.printStackTrace();
+		}
+		return muutettu;
+	}
+
+	// "ALUSTAVA hdf 2 sarja 8" + 3 -> "ALUSTAVA hdf 2 sarja 3"
+	// (mahdollinen loppuosa kuten " erä 1" säilyy)
+	private static String vaihda_sarjanumero(String nimi, int numero){
+		if(nimi == null){
+			return null;
+		}
+		java.util.regex.Matcher m = java.util.regex.Pattern
+				.compile("^(.*\\s[sS][aA][rR][jJ][aA]\\s+)(\\d+)(\\D.*)?$").matcher(nimi);
+		if(!m.matches()){
+			return null;
+		}
+		return m.group(1) + numero + (m.group(3) == null ? "" : m.group(3));
+	}
+
+	/**
+	 * Nimeää ALUSTAVAN sarjan käsin. ALUSTAVA-etuliite lisätään
+	 * automaattisesti (se poistuu vahvistuksessa). Saman nimistä sarjaa
+	 * ei sallita. Huom: jos nimi on muotoa "hdf 2 sarja 5", se osallistuu
+	 * juoksevaan numerointiin kuten muutkin.
+	 */
+	public static String nimea_alustava_sarja(Sarjoituksen_hallinta hallinta, String tilaussarjaid, String uusi_nimi){
+		if(tilaussarjaid == null || "".equals(tilaussarjaid)){
+			return "Sarja puuttuu";
+		}
+		if(uusi_nimi == null || "".equals(uusi_nimi.trim())){
+			return "Anna sarjalle nimi";
+		}
+		String nimi = uusi_nimi.trim().replaceAll("\\s+", " ");
+		if(on_alustava_nimi(nimi)){
+			nimi = nimi.substring(ALUSTAVA_ETULIITE.trim().length()).trim();
+		}
+		String taysi = ALUSTAVA_ETULIITE + nimi;
+		Tietokantaolio kohde = null;
+		for(Tietokantaolio tilaussarja: hallinta.getSisalto().get(TIETOKANTALUOKKA.TILAUSSARJA)){
+			String olemassa = lue_kentta_jos_maaritelty(tilaussarja, "nimi");
+			if(tilaussarjaid.equals(tilaussarja.getFormID())){
+				kohde = tilaussarja;
+				continue;
+			}
+			if("Kyllä".equals(lue_kentta_jos_maaritelty(tilaussarja, "tyhjennetty"))){
+				continue;
+			}
+			String vertailu = olemassa == null ? "" : olemassa.trim();
+			if(on_alustava_nimi(vertailu)){
+				vertailu = vertailu.substring(ALUSTAVA_ETULIITE.trim().length()).trim();
+			}
+			if(vertailu.equalsIgnoreCase(nimi)){
+				return "Nimi " + nimi + " on jo käytössä toisella sarjalla";
+			}
+		}
+		if(kohde == null){
+			return "Sarjaa ei löytynyt — paina Päivitä tiedot";
+		}
+		if(!on_alustava_nimi(lue_kentta_jos_maaritelty(kohde, "nimi"))){
+			return "Vain ALUSTAVA-sarjan voi nimetä tällä sivulla";
+		}
+		kohde.getDokumentin_kentat().get("nimi").setStringValue(taysi);
+		kohde.tallenna_kaikki_tiedot();
+		hallinta.paivita_tilaussarjalista();
+		hallinta.setNaytettavat_ovet(null);
+		return "Sarja nimetty: " + nimi;
 	}
 
 	/////////////////////////////////////////
@@ -1863,6 +2086,7 @@ public class Automaattisarjoitus {
 				lkm += ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
 			}
 		}
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
 		return lkm;

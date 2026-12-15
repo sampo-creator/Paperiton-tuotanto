@@ -49,7 +49,11 @@ public class Sarjoitussaannot implements Serializable {
 	public static final String OLETUS_SARJATYYPPI = "Levyovet";
 
 	public static final List<String> SARJATYYPIT = java.util.Arrays.asList(
-			"Levyovet", "Levyovet Cimec", "POA-ovet", "Paneeliovet");
+			"Levyovet", "Levyovet Cimec", "POA-ovet", "Paneeliovet", "Ikkunat");
+
+	// Ikkunat (VS-Ikkuna, EK-Sivuikkuna, EK-Yläikkuna ...) sarjoitetaan
+	// aina omiin sarjoihinsa ennen muita sääntöjä: ovimallissa sana "ikkuna".
+	public static final String IKKUNAT = "Ikkunat";
 
 	public static final List<String> KENTAT = java.util.Arrays.asList(
 			"ovityyppi", "ovirakenne", "ovimalli", "oviluokka");
@@ -132,6 +136,9 @@ public class Sarjoitussaannot implements Serializable {
 	 * Kutsutaan Sarjoituksen_hallinta.paattele_sarjatyyppi-metodista.
 	 */
 	public static String paattele_sarjatyyppi(Ovi2 ovi) {
+		if (on_ikkuna(ovi)) {
+			return IKKUNAT;
+		}
 		for (Saanto saanto : hae_saannot()) {
 			String oven_arvo = hae_oven_kentta(ovi, saanto.getKentta());
 			if (saanto_osuu(saanto, oven_arvo)) {
@@ -141,6 +148,10 @@ public class Sarjoitussaannot implements Serializable {
 		return OLETUS_SARJATYYPPI;
 	}
 
+	public static boolean on_ikkuna(Ovi2 ovi) {
+		return hae_oven_kentta(ovi, "ovimalli").toLowerCase().contains("ikkuna");
+	}
+
 	public static int hae_maksimikoko(String sarjatyyppi) {
 		HashMap<String, Integer> koot = hae_maksimikoot();
 		Integer koko = koot.get(sarjatyyppi);
@@ -148,7 +159,7 @@ public class Sarjoitussaannot implements Serializable {
 			return koko;
 		}
 		//oletukset ellei asetusta löydy
-		if ("Paneeliovet".equals(sarjatyyppi)) {
+		if ("Paneeliovet".equals(sarjatyyppi) || IKKUNAT.equals(sarjatyyppi)) {
 			return 20;
 		}
 		return 25;
@@ -331,6 +342,23 @@ public class Sarjoitussaannot implements Serializable {
 			e.printStackTrace();
 		}
 		Basics.incinerate(doc, next_doc, view);
+		//uudet sarjatyypit (esim. Ikkunat) näkyviin oletuskoolla;
+		//dokumentti luodaan kun hallintasivulla tallennetaan
+		for (String sarjatyyppi : SARJATYYPIT) {
+			boolean loytyi = false;
+			for (Kokoasetus a : asetukset) {
+				if (sarjatyyppi.equals(a.getSarjatyyppi())) {
+					loytyi = true;
+					break;
+				}
+			}
+			if (!loytyi) {
+				Kokoasetus uusi = new Kokoasetus();
+				uusi.setSarjatyyppi(sarjatyyppi);
+				uusi.setMaksimikoko(hae_maksimikoko(sarjatyyppi));
+				asetukset.add(uusi);
+			}
+		}
 		return asetukset;
 	}
 
@@ -478,7 +506,7 @@ public class Sarjoitussaannot implements Serializable {
 		for (String sarjatyyppi : SARJATYYPIT) {
 			Kokoasetus asetus = new Kokoasetus();
 			asetus.setSarjatyyppi(sarjatyyppi);
-			if ("Paneeliovet".equals(sarjatyyppi)) {
+			if ("Paneeliovet".equals(sarjatyyppi) || IKKUNAT.equals(sarjatyyppi)) {
 				asetus.setMaksimikoko(20);
 			} else {
 				asetus.setMaksimikoko(25);

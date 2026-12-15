@@ -249,7 +249,7 @@ public class Sarjoituksen_hallinta_uusi extends Kayttoliittymamalli implements S
 				}
 			}
 		}
-		for(int i = 1; i < 53; ++i){
+		for(int i = 1; i <= 53; ++i){
 			viikkolista.add(Integer.toString(i));
 		}
 		int year = Calendar.getInstance().get(Calendar.YEAR);

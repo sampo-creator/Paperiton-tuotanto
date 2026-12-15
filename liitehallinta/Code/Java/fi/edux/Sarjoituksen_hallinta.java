@@ -252,7 +252,7 @@ public class Sarjoituksen_hallinta extends Kayttoliittymamalli implements Serial
 				}
 			}
 		}
-		for(int i = 1; i < 53; ++i){
+		for(int i = 1; i <= 53; ++i){
 			viikkolista.add(Integer.toString(i));
 		}
 		int year = Calendar.getInstance().get(Calendar.YEAR);
