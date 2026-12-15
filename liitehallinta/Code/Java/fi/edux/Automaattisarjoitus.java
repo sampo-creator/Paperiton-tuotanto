@@ -1156,6 +1156,7 @@ public class Automaattisarjoitus {
 			}
 			++luodut_sarjat;
 		}
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
 
@@ -1367,6 +1368,7 @@ public class Automaattisarjoitus {
 			}
 		}
 
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
 
@@ -1643,8 +1645,10 @@ public class Automaattisarjoitus {
 			}
 		}
 
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
+		kohde_nimi = hae_sarjan_nimi_idlla(hallinta, kohde_id);
 
 		String viesti = "Yhdistetty " + (int) siirretty + " ovea sarjaan "
 				+ kohde_nimi + ", koko nyt " + (int) kohteen_koko + " ovea";
@@ -1886,7 +1890,9 @@ public class Automaattisarjoitus {
 				}
 			}
 
+			numeroi_alustavat_uudelleen(hallinta);
 			hallinta.paivita_tilaussarjalista();
+			kohde_nimi = hae_sarjan_nimi_idlla(hallinta, kohde_id);
 			hallinta.setNaytettavat_ovet(null);
 
 			String kohde_lyhyt = kohde_nimi.trim().substring(ALUSTAVA_ETULIITE.trim().length()).trim();
@@ -1903,6 +1909,149 @@ public class Automaattisarjoitus {
 			t.printStackTrace();
 			return "Siirto epäonnistui (" + t.getClass().getName() + ") — paina Päivitä tiedot";
 		}
+	}
+
+	/////////////////////////////////////////
+	// NUMEROINTI UUDELLEEN JA KÄSIN NIMEÄMINEN
+	/////////////////////////////////////////
+
+	/**
+	 * Numeroi ALUSTAVAT sarjat juoksevasti ilman aukkoja, kun sarjoja on
+	 * yhdistetty, purettu tai raahattu tyhjiksi. Esim. hdf 2 sarja 2, 5, 8
+	 * -> hdf 2 sarja 2, 3, 4. Numerointi alkaa saman tyypin ja viikon
+	 * suurimman VAHVISTETUN sarjan numerosta + 1 (vahvistettuja ei koskaan
+	 * nimetä uudelleen, koska nimi on jo MySQL:ssä ja työlapuilla).
+	 * Järjestys säilyy (pienin numero ensin). Tyhjät ja tyhjennetyt
+	 * sarjat eivät saa numeroa. Palauttaa uudelleennimettyjen määrän.
+	 */
+	public static int numeroi_alustavat_uudelleen(Sarjoituksen_hallinta hallinta){
+		int muutettu = 0;
+		try{
+			HashMap<String, Double> koot = laske_sarjojen_koot(hallinta);
+			HashMap<String, Integer> vahvistetut_max = new HashMap<String, Integer>();
+			HashMap<String, List<Object[]>> alustavat = new HashMap<String, List<Object[]>>();
+			for(Tietokantaolio tilaussarja: hallinta.getSisalto().get(TIETOKANTALUOKKA.TILAUSSARJA)){
+				Double koko = koot.get(tilaussarja.getFormID());
+				if(koko == null || koko.doubleValue() <= 0){
+					continue;
+				}
+				if("Kyllä".equals(lue_kentta_jos_maaritelty(tilaussarja, "tyhjennetty"))){
+					continue;
+				}
+				String nimi = lue_kentta_jos_maaritelty(tilaussarja, "nimi");
+				String[] osat = jasenna_sarjan_nimi(nimi);
+				if(osat == null){
+					continue;
+				}
+				int numero = Integer.parseInt(osat[1]);
+				if(on_alustava_nimi(nimi)){
+					List<Object[]> lista = alustavat.get(osat[0]);
+					if(lista == null){
+						lista = new Vector<Object[]>();
+						alustavat.put(osat[0], lista);
+					}
+					lista.add(new Object[]{ Integer.valueOf(numero), tilaussarja });
+				}
+				else{
+					Integer vanha = vahvistetut_max.get(osat[0]);
+					if(vanha == null || numero > vanha.intValue()){
+						vahvistetut_max.put(osat[0], Integer.valueOf(numero));
+					}
+				}
+			}
+			for(String avain: alustavat.keySet()){
+				List<Object[]> lista = alustavat.get(avain);
+				Collections.sort(lista, new java.util.Comparator<Object[]>(){
+					public int compare(Object[] a, Object[] b){
+						return ((Integer) a[0]).compareTo((Integer) b[0]);
+					}
+				});
+				Integer alku = vahvistetut_max.get(avain);
+				int seuraava = (alku == null ? 0 : alku.intValue()) + 1;
+				for(Object[] pari: lista){
+					int vanha = ((Integer) pari[0]).intValue();
+					if(vanha != seuraava){
+						Tietokantaolio tilaussarja = (Tietokantaolio) pari[1];
+						String nimi = lue_kentta_jos_maaritelty(tilaussarja, "nimi");
+						String uusi = vaihda_sarjanumero(nimi, seuraava);
+						if(uusi != null && !uusi.equals(nimi)){
+							tilaussarja.getDokumentin_kentat().get("nimi").setStringValue(uusi);
+							tilaussarja.tallenna_kaikki_tiedot();
+							++muutettu;
+						}
+					}
+					++seuraava;
+				}
+			}
+		}
+		catch(Throwable t){
+			System.out.println("Automaattisarjoitus.numeroi_alustavat_uudelleen epäonnistui: " + t);
+			t.printStackTrace();
+		}
+		return muutettu;
+	}
+
+	// "ALUSTAVA hdf 2 sarja 8" + 3 -> "ALUSTAVA hdf 2 sarja 3"
+	// (mahdollinen loppuosa kuten " erä 1" säilyy)
+	private static String vaihda_sarjanumero(String nimi, int numero){
+		if(nimi == null){
+			return null;
+		}
+		java.util.regex.Matcher m = java.util.regex.Pattern
+				.compile("^(.*\\s[sS][aA][rR][jJ][aA]\\s+)(\\d+)(\\D.*)?$").matcher(nimi);
+		if(!m.matches()){
+			return null;
+		}
+		return m.group(1) + numero + (m.group(3) == null ? "" : m.group(3));
+	}
+
+	/**
+	 * Nimeää ALUSTAVAN sarjan käsin. ALUSTAVA-etuliite lisätään
+	 * automaattisesti (se poistuu vahvistuksessa). Saman nimistä sarjaa
+	 * ei sallita. Huom: jos nimi on muotoa "hdf 2 sarja 5", se osallistuu
+	 * juoksevaan numerointiin kuten muutkin.
+	 */
+	public static String nimea_alustava_sarja(Sarjoituksen_hallinta hallinta, String tilaussarjaid, String uusi_nimi){
+		if(tilaussarjaid == null || "".equals(tilaussarjaid)){
+			return "Sarja puuttuu";
+		}
+		if(uusi_nimi == null || "".equals(uusi_nimi.trim())){
+			return "Anna sarjalle nimi";
+		}
+		String nimi = uusi_nimi.trim().replaceAll("\\s+", " ");
+		if(on_alustava_nimi(nimi)){
+			nimi = nimi.substring(ALUSTAVA_ETULIITE.trim().length()).trim();
+		}
+		String taysi = ALUSTAVA_ETULIITE + nimi;
+		Tietokantaolio kohde = null;
+		for(Tietokantaolio tilaussarja: hallinta.getSisalto().get(TIETOKANTALUOKKA.TILAUSSARJA)){
+			String olemassa = lue_kentta_jos_maaritelty(tilaussarja, "nimi");
+			if(tilaussarjaid.equals(tilaussarja.getFormID())){
+				kohde = tilaussarja;
+				continue;
+			}
+			if("Kyllä".equals(lue_kentta_jos_maaritelty(tilaussarja, "tyhjennetty"))){
+				continue;
+			}
+			String vertailu = olemassa == null ? "" : olemassa.trim();
+			if(on_alustava_nimi(vertailu)){
+				vertailu = vertailu.substring(ALUSTAVA_ETULIITE.trim().length()).trim();
+			}
+			if(vertailu.equalsIgnoreCase(nimi)){
+				return "Nimi " + nimi + " on jo käytössä toisella sarjalla";
+			}
+		}
+		if(kohde == null){
+			return "Sarjaa ei löytynyt — paina Päivitä tiedot";
+		}
+		if(!on_alustava_nimi(lue_kentta_jos_maaritelty(kohde, "nimi"))){
+			return "Vain ALUSTAVA-sarjan voi nimetä tällä sivulla";
+		}
+		kohde.getDokumentin_kentat().get("nimi").setStringValue(taysi);
+		kohde.tallenna_kaikki_tiedot();
+		hallinta.paivita_tilaussarjalista();
+		hallinta.setNaytettavat_ovet(null);
+		return "Sarja nimetty: " + nimi;
 	}
 
 	/////////////////////////////////////////
@@ -1937,6 +2086,7 @@ public class Automaattisarjoitus {
 				lkm += ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
 			}
 		}
+		numeroi_alustavat_uudelleen(hallinta);
 		hallinta.paivita_tilaussarjalista();
 		hallinta.setNaytettavat_ovet(null);
 		return lkm;

@@ -916,10 +916,12 @@ return fi.edux.Automaattisarjoitus.hae_alustavat_sarjat_ovineen(Sarjoituksen_hal
 
 		<!-- ============ YHDISTÄMINEN ============ -->
 		<div class="as-kortti">
-			<h3><span class="as-vaihe">5</span>Yhdistä alustavia sarjoja</h3>
+			<h3><span class="as-vaihe">5</span>Yhdistä ja nimeä alustavia sarjoja</h3>
 			<div class="as-vihje">
 				Esim. jaetun ylisuuren tilauksen osat tai kaksi vajaata sarjaa.
 				Lähdesarjan ovet siirretään kohdesarjaan ja tyhjä lähdesarja poistuu listalta.
+				Alustavat sarjat numeroidaan aina juoksevasti uudelleen (yhdistäminen, purku,
+				raahaus ja luonti), joten numeroihin ei jää aukkoja. Vahvistettujen sarjojen nimet eivät muutu.
 			</div>
 			<div class="as-rivi">
 				<div class="as-kentta">
@@ -974,6 +976,49 @@ viewScope.put("yhdista_kohde", "Ei valittu");
 								</xp:executeScript>
 							</xp:actionGroup>
 						</xp:this.action>
+					</xp:eventHandler>
+				</xp:button>
+			</div>
+			<div class="as-rivi" style="margin-top:14px;">
+				<div class="as-kentta">
+					<label>Nimeä sarja</label>
+					<xp:comboBox id="comboNimea" value="#{viewScope.nimea_sarja}">
+						<xp:selectItem itemLabel="-- Valitse --" itemValue="Ei valittu"></xp:selectItem>
+						<xp:selectItems>
+							<xp:this.value><![CDATA[#{javascript:
+var sarjat = fi.edux.Automaattisarjoitus.hae_alustavat_sarjat(Sarjoituksen_hallinta);
+var valinnat = [];
+for(var i = 0; i < sarjat.size(); ++i){
+	valinnat.push(sarjat.get(i).get("valinta"));
+}
+return valinnat;}]]></xp:this.value>
+						</xp:selectItems>
+					</xp:comboBox>
+				</div>
+				<div class="as-kentta">
+					<label>Uusi nimi (ilman ALUSTAVA-sanaa)</label>
+					<xp:inputText id="inputUusiNimi" value="#{viewScope.nimea_uusi_nimi}">
+						<xp:this.attrs>
+							<xp:attr name="autocomplete" value="off"></xp:attr>
+							<xp:attr name="placeholder" value="esim. hdf 2 sarja 3"></xp:attr>
+						</xp:this.attrs>
+					</xp:inputText>
+				</div>
+				<xp:button value="Nimeä" id="btnNimea"
+					styleClass="as-nappi as-nappi-yhdista">
+					<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+						<xp:this.action><![CDATA[#{javascript:
+var sarja = viewScope.get("nimea_sarja");
+if(sarja == null || "Ei valittu".equals(sarja)){
+	viewScope.put("autosarjoitus_viesti", "Valitse ensin nimettävä sarja");
+}
+else{
+	viewScope.put("autosarjoitus_viesti", fi.edux.Automaattisarjoitus.nimea_alustava_sarja(
+		Sarjoituksen_hallinta, sarja, viewScope.get("nimea_uusi_nimi")));
+	viewScope.put("nimea_sarja", "Ei valittu");
+	viewScope.put("nimea_uusi_nimi", null);
+}
+}]]></xp:this.action>
 					</xp:eventHandler>
 				</xp:button>
 			</div>
