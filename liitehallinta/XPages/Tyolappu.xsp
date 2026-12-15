@@ -72,7 +72,21 @@ Tyolappu.hae_viikko(viewScope.tl_viikko, sessionScope.tl_vaihe);}]]></xp:this.ac
 			<div class="tl-user">
 				<xp:text escape="true" value="#{viewScope.tl_kayttaja}"></xp:text>
 			</div>
+			<button type="button" class="tl-paivita" onclick="tlLataa()" title="Lataa sivu uudelleen">Päivitä</button>
 		</div>
+
+		<!-- Jumiutumisen esto: näytetään, jos palvelin ei vastaa tai päivitys epäonnistuu (tlYhteys*). Odotusikkunan päällä, joten aina painettavissa. -->
+		<div id="tlJumissa" class="tl-jumissa">
+			<div class="tl-jumissa-kortti">
+				<div id="tlJumissaViesti" class="tl-jumissa-viesti">Palvelin ei vastaa.</div>
+				<div class="tl-jumissa-napit">
+					<button type="button" class="btn btn-primary tl-btn tl-btn-big" onclick="tlLataa()">Lataa sivu uudelleen</button>
+					<button type="button" id="tlJumissaKirjaudu" class="btn btn-default tl-btn tl-btn-big" onclick="tlKirjauduUudelleen()">Kirjaudu uudelleen</button>
+				</div>
+			</div>
+		</div>
+		<!-- Pitää istunnon hengissä (tlYhteysPing): tyhjä paneeli, jonka sivu päivittää 8 minuutin välein -->
+		<xp:panel id="tlElossa" style="display:none"></xp:panel>
 
 		<xp:panel id="sisalto" styleClass="tl-content">
 
@@ -554,6 +568,82 @@ return l;}]]></xp:this.value>
 
 	<xp:scriptBlock>
 		<xp:this.value><![CDATA[
+// ---------- Jumiutumisen esto ----------
+// Kaikki painikkeet tekevät osittaisen päivityksen; jos palvelin ei vastaa tai istunto/kirjautuminen on vanhentunut,
+// odotusikkuna jää päälle eikä mikään toimi. Vahti: virheestä tai yli 30 s kestävästä päivityksestä sivu ladataan
+// uudelleen. Jos lataus ei auta (3 kertaa 3 minuutissa), näytetään "Kirjaudu uudelleen" (sama kuin uloskirjautuminen).
+var tlYhteys = { kesken: false, alku: 0, lataamassa: false };
+function tlLataa(){
+	tlYhteys.lataamassa = true;
+	location.replace(location.href.split("#")[0]);
+}
+function tlKirjauduUudelleen(){
+	try { sessionStorage.removeItem("tl_palautus_kerrat"); } catch(e){}
+	location.href = "/names.nsf?logout&redirectto=" + encodeURIComponent(location.pathname + location.search);
+}
+function tlJumissa(viesti, lataa){
+	var kerrat = 1;
+	try {
+		var nyt = Date.now();
+		var edellinen = parseInt(sessionStorage.getItem("tl_palautus") || "0", 10);
+		kerrat = nyt - edellinen < 180000 ? parseInt(sessionStorage.getItem("tl_palautus_kerrat") || "0", 10) + 1 : 1;
+		sessionStorage.setItem("tl_palautus", "" + nyt);
+		sessionStorage.setItem("tl_palautus_kerrat", "" + kerrat);
+	} catch(e){}
+	var ikkuna = document.getElementById("tlJumissa");
+	if(!ikkuna || tlYhteys.lataamassa){
+		return;
+	}
+	var toistuu = kerrat >= 3;
+	document.getElementById("tlJumissaViesti").innerHTML = viesti + (toistuu
+		? "<br/>Uudelleenlataus ei auttanut. Kirjaudu uudelleen."
+		: (lataa ? "<br/>Sivu ladataan uudelleen..." : ""));
+	document.getElementById("tlJumissaKirjaudu").style.display = toistuu ? "" : "none";
+	ikkuna.style.display = "flex";
+	if(lataa && !toistuu){
+		setTimeout(tlLataa, 2500);
+	}
+}
+dojo.addOnLoad(function(){
+	dojo.subscribe("partialrefresh-start", null, function(){
+		tlYhteys.kesken = true;
+		tlYhteys.alku = Date.now();
+	});
+	dojo.subscribe("partialrefresh-complete", null, function(){
+		tlYhteys.kesken = false;
+		// onnistunut päivitys nollaa laskurin
+		try { sessionStorage.removeItem("tl_palautus_kerrat"); } catch(e){}
+	});
+	dojo.subscribe("partialrefresh-error", null, function(){
+		tlYhteys.kesken = false;
+		tlJumissa("Yhteys palvelimeen katkesi tai istunto on vanhentunut.", true);
+	});
+	setInterval(function(){
+		if(!tlYhteys.kesken){
+			return;
+		}
+		var kesto = Date.now() - tlYhteys.alku;
+		if(kesto > 30000){
+			tlYhteys.kesken = false;
+			tlJumissa("Palvelin ei vastannut 30 sekuntiin.", true);
+		}
+		else if(kesto > 10000){
+			var ikkuna = document.getElementById("tlJumissa");
+			if(ikkuna && ikkuna.style.display != "flex"){
+				document.getElementById("tlJumissaViesti").innerHTML = "Palvelin vastaa hitaasti...";
+				document.getElementById("tlJumissaKirjaudu").style.display = "none";
+				ikkuna.style.display = "flex";
+			}
+		}
+	}, 2000);
+	// istunto ja kirjautuminen pysyvät voimassa, vaikka tabletti olisi pitkään käyttämättä
+	setInterval(function(){
+		if(tlYhteys.kesken || document.hidden){
+			return;
+		}
+		try { XSP.partialRefreshGet("#{id:tlElossa}", {}); } catch(e){}
+	}, 8 * 60 * 1000);
+});
 // Kätisyyskuva siistinä SVG:nä ylhäältä katsottuna. Tyyppi luetaan kuvan nimestä (sama valinta kuin PDF:ssä):
 // katisyys / katisyysoikea = yksiosainen vasen/oikea, LPO / LPO2 = levikkeellinen, TJPO / TJPO2 = tasajakoinen pariovi,
 // loppu-U = sisäänaukeava (kuva käännetään 180 astetta, merkinnät pysyvät paikallaan kuten PDF:n kuvissa).
