@@ -900,7 +900,7 @@ public class TietokantaKasittelyCustom {
 									if(lkm == null){
 										lkm = 0;
 									}
-									lkm += koodit;
+									lkm = (int) (lkm + koodit);
 									artikkelimaara_by_varastoartikkeli.put(tuotenimi, lkm);
 								}
 							}

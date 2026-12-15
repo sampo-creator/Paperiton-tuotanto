@@ -340,7 +340,7 @@ public class Liitehallinta_bestglass extends Kayttoliittymamalli implements Seri
 					double kpl = lisavaruste.getDokumentin_kentat().get("kpl").getDoubleValue();
 					Integer valintoja_yhteensa = kplMap.get(valintaid);
 					if(valintoja_yhteensa != null){
-						valintoja_yhteensa += kpl;
+						valintoja_yhteensa = (int) (valintoja_yhteensa + kpl);
 						kplMap.put(valintaid, valintoja_yhteensa);
 					}
 					else{

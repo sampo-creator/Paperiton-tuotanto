@@ -1544,7 +1544,7 @@ public class Liitehallinta_uusi extends Kayttoliittymamalli implements Serializa
 							.getDoubleValue() * ovi.getDokumentin_kentat().get("kpl").getDoubleValue();
 					Integer valintoja_yhteensa = kplMap.get(valintaid);
 					if (valintoja_yhteensa != null) {
-						valintoja_yhteensa += kpl;
+						valintoja_yhteensa = (int) (valintoja_yhteensa + kpl);
 						kplMap.put(valintaid, valintoja_yhteensa);
 					} else {
 						kplMap.put(valintaid, (int) kpl);
