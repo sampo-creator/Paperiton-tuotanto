@@ -203,6 +203,9 @@ public class Automaattisarjoitus {
 		if("Paneeliovet".equals(sarjatyyppi)){
 			return "paneeli";
 		}
+		if(Sarjoitussaannot.IKKUNAT.equals(sarjatyyppi)){
+			return "ikkuna";
+		}
 		return sarjatyyppi;
 	}
 
