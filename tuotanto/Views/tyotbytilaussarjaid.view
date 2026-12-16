@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
  replicaid='C225862C00364D59'>
-<noteinfo noteid='636' unid='6DFBA8C2C5A0838FC225883900375410' sequence='4'>
+<noteinfo noteid='636' unid='6DFBA8C2C5A0838FC225883900375410' sequence='8'>
 <created><datetime dst='true'>20220505T130420,00+03</datetime></created>
-<modified><datetime dst='true'>20260818T150038,58+03</datetime></modified>
-<revised><datetime dst='true'>20220628T141519,06+03</datetime></revised>
-<lastaccessed><datetime dst='true'>20260818T150038,58+03</datetime></lastaccessed>
+<modified><datetime>20261210T092358,70+02</datetime></modified>
+<revised><datetime>20261210T092358,69+02</datetime></revised>
+<lastaccessed><datetime>20261210T092358,70+02</datetime></lastaccessed>
 <addedtofile><datetime dst='true'>20260818T150038,58+03</datetime></addedtofile></noteinfo>
 <updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
 <wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>

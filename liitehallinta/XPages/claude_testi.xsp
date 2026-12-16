@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<!-- Kysy tuotannolta, vaihe 1: testaa yhteyden Clauden rajapintaan. Vain [JOHTO]-roolille. -->
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+	context.redirectToPage("Tyopiste");
+}
+if (viewScope.taso == null) viewScope.taso = "nopea";}]]></xp:this.beforePageLoad>
+	<div style="max-width: 800px; margin: 20px; font-family: sans-serif;">
+		<h2>Claude-yhteyden testi</h2>
+		<p>
+			<xp:text escape="true" id="avain"
+				value="#{javascript:fi.edux.Asetukset.tarkista('claude_api_key')}" />
+			<br />
+			<xp:text escape="true" id="kuukausi" value="#{javascript:fi.edux.Claude.kuukauden_tilanne()}" />
+		</p>
+		<p>
+			Taso:
+			<xp:comboBox id="taso" value="#{viewScope.taso}">
+				<xp:selectItem itemLabel="Nopea (Haiku, n. 0,002 $)" itemValue="nopea" />
+				<xp:selectItem itemLabel="Tarkka (Sonnet, n. 0,03 $)" itemValue="tarkka" />
+				<xp:selectItem itemLabel="Paras (Opus, n. 0,06 $)" itemValue="paras" />
+			</xp:comboBox>
+		</p>
+		<xp:inputTextarea id="kysymys" value="#{viewScope.kysymys}" rows="3"
+			style="width: 100%" defaultValue="Kerro yhdellä lauseella, mikä malli olet." />
+		<p>
+			<xp:button value="Kysy" id="kysy">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:
+viewScope.virhe = null;
+viewScope.vastaus = null;
+viewScope.kuvaus = null;
+try {
+	var v = fi.edux.Claude.kysy(viewScope.taso, viewScope.kysymys);
+	viewScope.vastaus = v.getTeksti();
+	viewScope.kuvaus = v.getKuvaus();
+} catch (e) {
+	viewScope.virhe = "Virhe: " + (e.getCause ? e.getCause() : e);
+}}]]></xp:this.action>
+				</xp:eventHandler>
+			</xp:button>
+		</p>
+		<xp:text escape="true" id="virhe" value="#{viewScope.virhe}" style="color: #b00020; white-space: pre-line" />
+		<xp:text escape="true" id="vastaus" value="#{viewScope.vastaus}" style="white-space: pre-line; display: block; margin: 10px 0" />
+		<xp:text escape="true" id="kuvaus" value="#{viewScope.kuvaus}" style="color: #666; font-size: 90%" />
+	</div>
+</xp:view>

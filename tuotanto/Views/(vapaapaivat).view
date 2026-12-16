@@ -1,15 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
  replicaid='C225862C00364D59'>
-<noteinfo noteid='5a6' unid='BD468BAD65581085C22584D5002E35A6' sequence='2'>
+<noteinfo noteid='5a6' unid='BD468BAD65581085C22584D5002E35A6' sequence='6'>
 <created><datetime>20191219T102443,90+02</datetime></created>
-<modified><datetime dst='true'>20260818T145907,09+03</datetime></modified>
-<revised><datetime dst='true'>20210627T183148,09+03</datetime></revised>
-<lastaccessed><datetime dst='true'>20260818T145907,09+03</datetime></lastaccessed>
+<modified><datetime>20261210T092400,61+02</datetime></modified>
+<revised><datetime>20261210T092400,60+02</datetime></revised>
+<lastaccessed><datetime>20261210T092400,61+02</datetime></lastaccessed>
 <addedtofile><datetime dst='true'>20260818T145907,09+03</datetime></addedtofile></noteinfo>
-<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name
->CN=eduxsrv01/O=Edux</name></updatedby>
-<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
 <item name='$FormulaClass' sign='true'><text>1</text></item>
 <item name='TmpViewDesignCollation' sign='true'><text>fi@UCA</text></item>
 <item name='$TITLE' sign='true'><text>(vapaapaivat)</text></item>

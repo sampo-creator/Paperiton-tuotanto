@@ -1,14 +1,71 @@
 <?xml version='1.0' encoding='utf-8'?>
 <note class='filter' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
  replicaid='C225862C00364D59'>
-<noteinfo noteid='60e' unid='1C89501B581943AFC225883A002B20D6' sequence='9'>
+<noteinfo noteid='60e' unid='1C89501B581943AFC225883A002B20D6' sequence='13'>
 <created><datetime dst='true'>20220506T105104,54+03</datetime></created>
-<modified><datetime dst='true'>20260818T145956,58+03</datetime></modified>
-<revised><datetime dst='true'>20220506T112814,98+03</datetime></revised>
-<lastaccessed><datetime dst='true'>20260818T145956,58+03</datetime></lastaccessed>
+<modified><datetime>20261210T092400,81+02</datetime></modified>
+<revised><datetime>20261210T092400,80+02</datetime></revised>
+<lastaccessed><datetime>20261210T092400,81+02</datetime></lastaccessed>
 <addedtofile><datetime dst='true'>20260818T145956,58+03</datetime></addedtofile></noteinfo>
 <updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
 <wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
+<item name='$JavaCompilerSource'><text>1.3</text></item>
+<item name='$JavaCompilerTarget'><text>1.2</text></item>
+<item name='$AssistVersion'><datetime dst='true'>20220506T112814,96+03</datetime></item>
+<item name='$TITLE' sign='true'><text>poista_poistettavat</text></item>
+<item name='$AssistType' sign='true'><number>65427</number></item>
+<item name='$AssistLastRun' sign='true'>
+<rawitemdata type='400'>
+AAAAAAAAAAA=
+</rawitemdata></item>
+<item name='$AssistDocCount' sign='true'><number>0</number></item>
+<item name='$FlagsExt' sign='true'><text/></item>
+<item name='$AssistFlags' sign='true'><text>Es</text></item>
+<item name='$MachineName' sign='true'><text>CN=eduxsrv01/O=Edux</text></item>
+<item name='$AssistTrigger'><text>1</text></item>
+<item name='$AssistInfo' sign='true'>
+<rawitemdata type='11'>
+AQABAAEAAgABAEB+BQDAV34AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+</rawitemdata></item>
+<item name='$AssistQuery' sign='true'>
+<rawitemdata type='f'>
+gQYAAAAA
+</rawitemdata></item>
+<item name='$AssistAction' sign='true'>
+<rawitemdata type='10'>
+gQKT/2YADwAlAB8AAQAAAAAAAABKYXZhQWdlbnQuY2xhc3NjOlxQcm9ncmFtIEZpbGVzICh4ODYp
+XElCTVxOb3Rlc1xEYXRhJSVzb3VyY2UlJS5qYXIAJSVvYmplY3QlJS5qYXIAAAA=
+</rawitemdata></item>
+<item name='$AssistAction_Ex' sign='true'>
+<rawitemdata type='14'>
+gQI=
+</rawitemdata></item>
+<item name='$Restricted' sign='true'><number>1</number></item>
+<item name='$Flags'><text>fJj3S</text></item>
+<item name='$DesignerVersion'><text>8.5.3</text></item>
+<item name='$AssistRunInfo' summary='true'>
+<rawitemdata type='3'>
+BgAAAgAACADC/gEAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAACwEAAAAAAAAAAAAAAAAAABAAAAAA
+AAAAv+B4AFaOJcIAAAAAkI4uADqIJcJZTTYALIYlwgAAAAAAAAAAAAAAAAAAAAAAAAAAU3RhcnRl
+ZCBydW5uaW5nIGFnZW50ICdwb2lzdGFfcG9pc3RldHRhdmF0JyBvbiAwOC8xOC8yMDI2IDAxOjAw
+OjE4IEFNDQpSdW5uaW5nIG9uIGFsbCBkb2N1bWVudHMgaW4gZGF0YWJhc2U6IDMxMzM0IHRvdGFs
+DQpGb3VuZCAzMTMzNCBkb2N1bWVudChzKSB0aGF0IG1hdGNoIHNlYXJjaCBjcml0ZXJpYQ0KUmFu
+IEphdmEgQWdlbnQgQ2xhc3MNCkRvbmUgcnVubmluZyBhZ2VudCAncG9pc3RhX3BvaXN0ZXR0YXZh
+dCcgb24gMDgvMTgvMjAyNiAwMTowMDoxOCBBTQ0KAA0K01mNdH//DSf4oi4AOoglwq3Ib01ZqAt1
+XKpRLWm7TMukuL2ZELH6/gUPU+2C9quF0KobfzT2A7vSaO6TaFkbQlCbp0UomJNNsTRQ9X8qR7yy
+a5YyQ/ER/+erJ7cdc1wR1VkIvAYTJ7A/WzFHhljgnUMqGoY0UnE1KQOWuC93l7euCD6Dbwi5kLAm
+yCO2mcB1moXHsb/uhFQa+uCOGEAU12adK7uJgGrh9ayaUhoXf4hHuWMoBtgOB0kDNMV7EcjnrLEb
+1MPWMpUD7ywGDEGm4UPmX6BG0tSQ/3IEOZ6b3tJEj75/061d3NLZQkeKK+4nO7CfzEtSZA8TdpOY
+cqgogHOdgdpDM9/M1vZX4aZhKQoE5G+Zh+mVNiZBrnATxQopDSX3Aq07uQQfeZiP2i4tyoCzY4l8
++IvBPZdcHtwXkGiCUaX8zfjdw5G/n29YGYDFiSSXRigCmWSjcxkHoTn/mp1CCL2161SaPT1XbuPB
+xFK8OaDANyLuE6fD7kvXPWgJUf16aP0uTBpdQQGrLyBaECUtcZbWDPG+/ka1TJU0KjZwqCTnoLD2
+EmapUe3F0y/ruvpgpOwodk82AN9y7CeIOqcFzfUHudtTmN9900HTHAYa11TypboQzH1voFT5M+g4
+49XjlNTQtIxR6JWObxwqQuZ/H5ddBZ3WNz8yvFzEvV3H6I4OGPm8Xfv5Rkpp9/AljXW8OVTMFATp
+mpmnPivMrNjTogYhD59juY4J450KgY4JYoiJR9V1p4ZMiL+XfvNoupJsO9Rxe9eTacYx3sJBMC85
+AvrlaKqCS/oH12H2RM2E6s2yaaZXBLjMPUBJ40YyLjWgkEl4yEUPN/cI/0VzrbaSTMoNyMOE1H8d
+/ohPQF/obXuVIhNozHAvgExE
+</rawitemdata></item>
 <item name='$FILE' summary='true' sign='true' seal='true'><object><file hosttype='msdos'
  compression='none' flags='sign' encoding='none' name='%%source%%.jar' size='711'>
 <created><datetime dst='true'>20220506T105105,92+03</datetime></created>
@@ -54,62 +111,5 @@ VOgrQWnzSSNpJNqwjORsG43bGDfi4Q4+C+HiTcaMqI5sUQExvaGGGLE8N/ivf3+v831B31TXl7RQ
 zFcMdxArE8z1fmE3qbDp+yXdDWj4HX8Q/fT7B1BLBwj3qhVl8QMAACAHAABQSwECFAAUAAgACACH
 W6ZU96oVZfEDAAAgBwAADwAAAAAAAAAAAAAAAAAAAAAASmF2YUFnZW50LmNsYXNzUEsFBgAAAAAB
 AAEAPQAAAC4EAAAAAA==
-</filedata></file></object></item>
-<item name='$JavaCompilerSource'><text>1.3</text></item>
-<item name='$JavaCompilerTarget'><text>1.2</text></item>
-<item name='$AssistVersion'><datetime dst='true'>20220506T112814,96+03</datetime></item>
-<item name='$TITLE' sign='true'><text>poista_poistettavat</text></item>
-<item name='$AssistType' sign='true'><number>65427</number></item>
-<item name='$AssistLastRun' sign='true'>
-<rawitemdata type='400'>
-AAAAAAAAAAA=
-</rawitemdata></item>
-<item name='$AssistDocCount' sign='true'><number>0</number></item>
-<item name='$FlagsExt' sign='true'><text/></item>
-<item name='$AssistFlags' sign='true'><text>Es</text></item>
-<item name='$MachineName' sign='true'><text>CN=eduxsrv01/O=Edux</text></item>
-<item name='$AssistTrigger'><text>1</text></item>
-<item name='$AssistInfo' sign='true'>
-<rawitemdata type='11'>
-AQABAAEAAgABAEB+BQDAV34AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-</rawitemdata></item>
-<item name='$AssistQuery' sign='true'>
-<rawitemdata type='f'>
-gQYAAAAA
-</rawitemdata></item>
-<item name='$AssistAction' sign='true'>
-<rawitemdata type='10'>
-gQKT/2YADwAlAB8AAQAAAAAAAABKYXZhQWdlbnQuY2xhc3NjOlxQcm9ncmFtIEZpbGVzICh4ODYp
-XElCTVxOb3Rlc1xEYXRhJSVzb3VyY2UlJS5qYXIAJSVvYmplY3QlJS5qYXIAAAA=
-</rawitemdata></item>
-<item name='$AssistAction_Ex' sign='true'>
-<rawitemdata type='14'>
-gQI=
-</rawitemdata></item>
-<item name='$Restricted' sign='true'><number>1</number></item>
-<item name='$Flags'><text>fJj3S</text></item>
-<item name='$DesignerVersion'><text>8.5.3</text></item>
-<item name='$AssistRunInfo' summary='true'>
-<rawitemdata type='3'>
-BgAAAgAACAAKBgAAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAACwEAAAAAAAAAAAAAAAAAABAAAAAA
-AAAAv+B4AFaOJcIAAAAAkI4uADqIJcJZTTYALIYlwgAAAAAAAAAAAAAAAAAAAAAAAAAAU3RhcnRl
-ZCBydW5uaW5nIGFnZW50ICdwb2lzdGFfcG9pc3RldHRhdmF0JyBvbiAwOC8xOC8yMDI2IDAxOjAw
-OjE4IEFNDQpSdW5uaW5nIG9uIGFsbCBkb2N1bWVudHMgaW4gZGF0YWJhc2U6IDMxMzM0IHRvdGFs
-DQpGb3VuZCAzMTMzNCBkb2N1bWVudChzKSB0aGF0IG1hdGNoIHNlYXJjaCBjcml0ZXJpYQ0KUmFu
-IEphdmEgQWdlbnQgQ2xhc3MNCkRvbmUgcnVubmluZyBhZ2VudCAncG9pc3RhX3BvaXN0ZXR0YXZh
-dCcgb24gMDgvMTgvMjAyNiAwMTowMDoxOCBBTQ0KAA0K01mNdH//DSf4oi4AOoglwq3Ib01ZqAt1
-XKpRLWm7TMukuL2ZELH6/gUPU+2C9quF0KobfzT2A7vSaO6TaFkbQlCbp0UomJNNsTRQ9X8qR7yy
-a5YyQ/ER/+erJ7cdc1wR1VkIvAYTJ7A/WzFHhljgnUMqGoY0UnE1KQOWuC93l7euCD6Dbwi5kLAm
-yCO2mcB1moXHsb/uhFQa+uCOGEAU12adK7uJgGrh9ayaUhoXf4hHuWMoBtgOB0kDNMV7EcjnrLEb
-1MPWMpUD7ywGDEGm4UPmX6BG0tSQ/3IEOZ6b3tJEj75/061d3NLZQkeKK+4nO7CfzEtSZA8TdpOY
-cqgogHOdgdpDM9/M1vZX4aZhKQoE5G+Zh+mVNiZBrnATxQopDSX3Aq07uQQfeZiP2i4tyoCzY4l8
-+IvBPZdcHtwXkGiCUaX8zfjdw5G/n29YGYDFiSSXRigCmWSjcxkHoTn/mp1CCL2161SaPT1XbuPB
-xFK8OaDANyLuE6fD7kvXPWgJUf16aP0uTBpdQQGrLyBaECUtcZbWDPG+/ka1TJU0KjZwqCTnoLD2
-EmapUe3F0y/ruvpgpOwodk82AN9y7CeIOqcFzfUHudtTmN9900HTHAYa11TypboQzH1voFT5M+g4
-49XjlNTQtIxR6JWObxwqQuZ/H5ddBZ3WNz8yvFzEvV3H6I4OGPm8Xfv5Rkpp9/AljXW8OVTMFATp
-mpmnPivMrNjTogYhD59juY4J450KgY4JYoiJR9V1p4ZMiL+XfvNoupJsO9Rxe9eTacYx3sJBMC85
-AvrlaKqCS/oH12H2RM2E6s2yaaZXBLjMPUBJ40YyLjWgkEl4yEUPN/cI/0VzrbaSTMoNyMOE1H8d
-/ohPQF/obXuVIhNozHAvgExE
-</rawitemdata></item></note>
+</filedata></file></object></item></note>
 

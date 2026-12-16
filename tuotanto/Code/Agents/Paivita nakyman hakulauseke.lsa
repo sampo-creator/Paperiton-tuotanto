@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <note class='filter' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
  replicaid='C225862C00364D59'>
-<noteinfo noteid='672' unid='BD0B7CDD17A86A81C2258833003A4400' sequence='31'>
+<noteinfo noteid='672' unid='BD0B7CDD17A86A81C2258833003A4400' sequence='35'>
 <created><datetime dst='true'>20220429T133624,96+03</datetime></created>
-<modified><datetime dst='true'>20260818T150119,95+03</datetime></modified>
-<revised><datetime dst='true'>20220502T150913,81+03</datetime></revised>
-<lastaccessed><datetime dst='true'>20260818T150119,95+03</datetime></lastaccessed>
+<modified><datetime>20261210T092400,89+02</datetime></modified>
+<revised><datetime>20261210T092400,88+02</datetime></revised>
+<lastaccessed><datetime>20261210T092400,89+02</datetime></lastaccessed>
 <addedtofile><datetime dst='true'>20260818T150119,95+03</datetime></addedtofile></noteinfo>
 <updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
 <wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
@@ -34,7 +34,7 @@ gQYAAAAA
 <item name='$DesignerVersion'><text>8.5.3</text></item>
 <item name='$AssistRunInfo' summary='true'>
 <rawitemdata type='3'>
-BgAAAgAACABuBgAAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAAGwEAAAAAAAAAAAAAAAAAABAAAAAA
+BgAAAgAACADK/gEAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAAGwEAAAAAAAAAAAAAAAAAABAAAAAA
 AAAAWOB4AFaOJcIAAAAAKMdCADaIJcJZTTYALIYlwgAAAAAAAAAAAAAAAAAAAAAAAAAAU3RhcnRl
 ZCBydW5uaW5nIGFnZW50ICdQYWl2aXRhIG5ha3ltYW4gaGFrdWxhdXNla2UnIG9uIDA4LzE4LzIw
 MjYgMDE6MDA6MTUgQU0NClJ1bm5pbmcgb24gYWxsIGRvY3VtZW50cyBpbiBkYXRhYmFzZTogMzEz
