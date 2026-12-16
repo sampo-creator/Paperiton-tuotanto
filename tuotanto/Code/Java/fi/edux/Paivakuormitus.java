@@ -1444,6 +1444,8 @@ public class Paivakuormitus implements Serializable {
 			kaikki.add(uusi_indeksi, siirrettava);
 			Paivakuormitus.tallenna(Paivakuormitus.numeroi_sarjat(kaikki,
 					jarjestykset), jarjestykset);
+			Paivakuormitus.paivita_tyolistojen_jarjestys(data, jarjestykset,
+					viikko, tsw);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -1476,6 +1478,8 @@ public class Paivakuormitus implements Serializable {
 		kaikki.add(uusi_indeksi, siirrettava);
 		Paivakuormitus.tallenna(Paivakuormitus.numeroi_sarjat(kaikki,
 				jarjestykset), jarjestykset);
+		Paivakuormitus.paivita_tyolistojen_jarjestys(data, jarjestykset,
+				viikko, tsw);
 	}
 
 	// Raahauksen tallennus: sarja pudotettiin paivalle uusi_paiva sarjan
@@ -1574,6 +1578,8 @@ public class Paivakuormitus implements Serializable {
 			Collections.swap(kaikki, a, b);
 			Paivakuormitus.tallenna(Paivakuormitus.numeroi_sarjat(kaikki,
 					jarjestykset), jarjestykset);
+			Paivakuormitus.paivita_tyolistojen_jarjestys(data, jarjestykset,
+					viikko, tsw);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -2186,6 +2192,119 @@ public class Paivakuormitus implements Serializable {
 	// ---------------------------------------------------------------
 	// 4. Tyolistojen tallennus tyopisteille
 	// ---------------------------------------------------------------
+
+	// Paivan tyolistan pvm-avain (dd.MM.yyyy) samalla laskutavalla kuin
+	// muodosta_tyolistat
+	private static String tyolistan_pvm(int vuosi, int viikko, String paiva) {
+		Calendar pvmcal = Calendar.getInstance();
+		pvmcal.set(Calendar.YEAR, vuosi);
+		pvmcal.set(Calendar.WEEK_OF_YEAR, viikko);
+		pvmcal.set(Calendar.DAY_OF_WEEK, Calendar.WEDNESDAY);
+		if ("ma".equals(paiva)) {
+			pvmcal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+		}
+		if ("ti".equals(paiva)) {
+			pvmcal.set(Calendar.DAY_OF_WEEK, Calendar.TUESDAY);
+		}
+		if ("to".equals(paiva)) {
+			pvmcal.set(Calendar.DAY_OF_WEEK, Calendar.THURSDAY);
+		}
+		if ("pe".equals(paiva)) {
+			pvmcal.set(Calendar.DAY_OF_WEEK, Calendar.FRIDAY);
+		}
+		return new SimpleDateFormat("dd.MM.yyyy").format(pvmcal.getTime());
+	}
+
+	// Kun sarjan paikkaa jonossa muutetaan, jarjestetaan saman paivan jo
+	// tallennetut tyolistat (kaikki tyopisteet) heti uuteen jarjestykseen.
+	// Listojen sisaltoa ei muuteta: sarjoja ei lisata eika poisteta, joten
+	// paivan vaihto ja uudet sarjat tarvitsevat edelleen Tallenna tyolista
+	// -napin. Tyolista merkitaan jarjestetyksi, jolloin tyopistesivu
+	// sailyttaa jarjestyksen (kiireelliset nousevat silti karkeen).
+	// Tyopisteen oma jarjestys (Tyopistejarjestys) ohittaa taman edelleen.
+	private static void paivita_tyolistojen_jarjestys(
+			HashMap<String, Tilaussarja_wrapper> data,
+			HashMap<String, Double> jarjestykset, String viikko,
+			Tilaussarja_wrapper tsw) {
+		if (data == null || viikko == null || tsw == null) {
+			return;
+		}
+		Database db = null;
+		View view = null;
+		DocumentCollection dc = null;
+		Document doc = null;
+		Document next_doc = null;
+		try {
+			String paiva = tsw.getTuotantopaiva();
+			List<Tilaussarja_wrapper> kaikki = Paivakuormitus.viikon_sarjat(
+					data, jarjestykset, viikko, "Kaikki").get(paiva);
+			if (kaikki == null || kaikki.size() == 0) {
+				return;
+			}
+			final HashMap<String, Integer> paikat = new HashMap<String, Integer>();
+			for (int i = 0; i < kaikki.size(); ++i) {
+				paikat.put(kaikki.get(i).getTilaussarjaid(), new Integer(i));
+			}
+			int vuosi = Calendar.getInstance().get(Calendar.YEAR);
+			try {
+				vuosi = Integer.parseInt(tsw.getTuotantovuosi().trim());
+			} catch (Exception e) {
+				// kuluva vuosi
+			}
+			String pvm = Paivakuormitus.tyolistan_pvm(vuosi, Integer
+					.parseInt(viikko.trim()), paiva);
+
+			db = new Basics().getDatabase();
+			view = db.getView("tyolistat");
+			if (view == null) {
+				return;
+			}
+			// avain on muotoa pvm@tyopisteid
+			dc = view.getAllDocumentsByKey(pvm + "@", false);
+			doc = dc.getFirstDocument();
+			while (doc != null) {
+				next_doc = dc.getNextDocument(doc);
+				if (pvm.equals(doc.getItemValueString("pvm"))) {
+					Vector<?> arvot = doc.getItemValue("sarjat");
+					List<String> vanhat = new Vector<String>();
+					for (Object o : arvot) {
+						if (o != null && !"".equals(o.toString())) {
+							vanhat.add(o.toString());
+						}
+					}
+					List<String> uudet = new Vector<String>(vanhat);
+					// vakaa lajittelu: tuntemattomat sarjat pysyvat loppupaassa
+					// keskinaisessa jarjestyksessaan
+					Collections.sort(uudet, new Comparator<String>() {
+						public int compare(String r1, String r2) {
+							Integer p1 = paikat.get(r1.substring(r1
+									.indexOf("|") + 1));
+							Integer p2 = paikat.get(r2.substring(r2
+									.indexOf("|") + 1));
+							int i1 = p1 == null ? Integer.MAX_VALUE : p1
+									.intValue();
+							int i2 = p2 == null ? Integer.MAX_VALUE : p2
+									.intValue();
+							return i1 < i2 ? -1 : (i1 > i2 ? 1 : 0);
+						}
+					});
+					if (!uudet.equals(vanhat)
+							|| !"1".equals(doc
+									.getItemValueString("jarjestetty"))) {
+						doc.replaceItemValue("sarjat", new Vector<String>(
+								uudet));
+						doc.replaceItemValue("jarjestetty", "1");
+						doc.save();
+					}
+				}
+				doc.recycle();
+				doc = next_doc;
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		Basics.incinerate(doc, next_doc, dc, view, db);
+	}
 
 	// Sama toiminto kuin Kuormitus-sivun "Tallenna tyolista"
 	// (Tilauskanta.muodosta_tyolistat), mutta paivan sarjat kirjoitetaan
