@@ -1,15 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <note class='filter' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
  replicaid='C225862C00364D59'>
-<noteinfo noteid='342' unid='A26C90168351FBBCC22584E90045DC3B' sequence='2'>
+<noteinfo noteid='342' unid='A26C90168351FBBCC22584E90045DC3B' sequence='6'>
 <created><datetime>20200108T144303,63+02</datetime></created>
-<modified><datetime dst='true'>20260818T145249,16+03</datetime></modified>
-<revised><datetime dst='true'>20210627T183148,20+03</datetime></revised>
-<lastaccessed><datetime dst='true'>20260818T145249,16+03</datetime></lastaccessed>
+<modified><datetime>20261210T092400,93+02</datetime></modified>
+<revised><datetime>20261210T092400,92+02</datetime></revised>
+<lastaccessed><datetime>20261210T092400,93+02</datetime></lastaccessed>
 <addedtofile><datetime dst='true'>20260818T145249,16+03</datetime></addedtofile></noteinfo>
-<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name
->CN=eduxsrv01/O=Edux</name></updatedby>
-<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
 <item name='$TITLE' sign='true'><text>Kopioi aikatauluketju</text></item>
 <item name='$AssistType' sign='true'><number>65413</number></item>
 <item name='$AssistLastRun' sign='true'>
@@ -34,7 +33,7 @@ gQYAAAAA
 <item name='$DesignerVersion' sign='true'><text>8.5.3</text></item>
 <item name='$AssistRunInfo' summary='true'>
 <rawitemdata type='3'>
-BgAAAgAACAA+AwAAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAA+gAAAAAAAAAAAAAAAAAAABAAAAAA
+BgAAAgAACADO/gEAAAAAAAUAAAAwAAAAAAAAAAAAAAAAAAAA+gAAAAAAAAAAAAAAAAAAABAAAAAA
 AAAAFpM2AHSFJcIAAAAA5dBHAOmEJcJ77CQA1YQlwgAAAAAAAAAAAAAAAAAAAAAAAAAAU3RhcnRl
 ZCBydW5uaW5nIGFnZW50ICdLb3Bpb2kgYWlrYXRhdWx1a2V0anUnIG9uIDI2LjA1LjIwMjAgMTIu
 NTYuMDMNClJ1bm5pbmcgb24gc2VsZWN0ZWQgZG9jdW1lbnRzOiAxIHRvdGFsDQpGb3VuZCAxIGRv

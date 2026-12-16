@@ -1,15 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <note class='view' xmlns='http://www.lotus.com/dxl' version='9.0' maintenanceversion='1.0'
  replicaid='C225862C00364D59'>
-<noteinfo noteid='18e' unid='AAD86066F6EC3211C22583210021AA9D' sequence='6'>
+<noteinfo noteid='18e' unid='AAD86066F6EC3211C22583210021AA9D' sequence='10'>
 <created><datetime dst='true'>20181009T090743,65+03</datetime></created>
-<modified><datetime dst='true'>20260818T145246,91+03</datetime></modified>
-<revised><datetime dst='true'>20210627T183146,18+03</datetime></revised>
-<lastaccessed><datetime>20261201T110305,21+02</datetime></lastaccessed>
+<modified><datetime>20261210T092400,07+02</datetime></modified>
+<revised><datetime>20261210T092400,06+02</datetime></revised>
+<lastaccessed><datetime>20261210T092400,07+02</datetime></lastaccessed>
 <addedtofile><datetime dst='true'>20260818T145246,91+03</datetime></addedtofile></noteinfo>
-<updatedby><name>CN=Olli-Pekka Kämäräinen/O=Suomen Seutukehitys Oy</name><name
->CN=eduxsrv01/O=Edux</name></updatedby>
-<wassignedby><name>CN=eduxsrv01/O=Edux</name></wassignedby>
+<updatedby><name>CN=Sentatel/O=Edux</name></updatedby>
+<wassignedby><name>CN=Sentatel/O=Edux</name></wassignedby>
 <item name='$FormulaClass' sign='true'><text>1</text></item>
 <item name='$TITLE' sign='true'><text>Tuotantopolut</text></item>
 <item name='$Index' sign='true'><text/></item>

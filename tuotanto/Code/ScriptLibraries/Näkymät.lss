@@ -1,0 +1,63 @@
+'++LotusScript Development Environment:2:5:(Options):0:74
+Option Public
+Option Declare
+
+'++LotusScript Development Environment:2:5:(Forward):0:1
+Declare Sub Initialize
+Declare Function kaava_nakymapaivitys() As String
+Declare Sub Run()
+
+'++LotusScript Development Environment:2:5:(Declarations):0:10
+%REM
+	Script library: Näkymät
+	Päivittää TyotbyOviID-näkymän valintakaavan (n. 3 kk aikaraja).
+	Aikarajan vertailussa käytetään PalautettuPvm-kenttää, jos se on asetettu
+	(agentti "Palauta kuitattavaksi"), muuten dokumentin luontiaikaa.
+%END REM
+Dim db As NotesDatabase
+Dim ns As NotesSession
+
+'++LotusScript Development Environment:2:2:Initialize:2:10
+
+Sub Initialize
+	Set ns = New NotesSession
+	Set db = ns.Currentdatabase
+End Sub
+
+'++LotusScript Development Environment:2:1:kaava_nakymapaivitys:3:8
+
+
+Function kaava_nakymapaivitys() As String
+	Dim f As String
+	Dim d As Variant
+	Dim adjusted_date As String
+
+	d = Today - 90
+	' Alueasetuksista riippumaton päivämäärä: @Date(vuosi; kuukausi; päivä)
+	adjusted_date = {@Date(} & Year(d) & {;} & Month(d) & {;} & Day(d) & {)}
+
+	f = {Select Form="Tyo" & OviID!="" & !@IsAvailable($Conflict) & } & _
+	{@If(@IsTime(PalautettuPvm); PalautettuPvm; @Created) > } & adjusted_date
+
+	kaava_nakymapaivitys = f
+End Function
+
+'++LotusScript Development Environment:2:2:Run:3:8
+
+
+Sub Run()
+	Dim view As NotesView
+	Dim selection As String
+
+	Set view = db.getView("TyotbyOviID")
+	If view Is Nothing Then
+		Print "Näkymät.Run: näkymää TyotbyOviID ei löytynyt"
+		Exit Sub
+	End If
+
+	selection = kaava_nakymapaivitys
+	If view.SelectionFormula <> selection Then
+		view.SelectionFormula = selection
+	End If
+	Call view.refresh
+End Sub
