@@ -25,7 +25,6 @@ import lotus.domino.NotesException;
 import com.lowagie.text.DocumentException;
 import com.sun.pdfview.*;
 
-import sun.misc.BASE64Encoder;
 import testipackage.Ovi2;
 import testipackage.Oviluonti;
 import testipackage.ENUMS.PARIOVITIETO;
