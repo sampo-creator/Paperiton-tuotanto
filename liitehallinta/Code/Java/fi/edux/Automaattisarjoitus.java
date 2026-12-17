@@ -90,7 +90,19 @@ public class Automaattisarjoitus {
 		return Sarjoitussaannot.hae_maksimikoko(sarjatyyppi);
 	}
 
+	/** Varustetilaus (myynnin ruksi, arvo "varustetilaus"): ovea ei sarjoiteta eika valmisteta. */
+	public static boolean onko_varustetilaus(Ovi2 ovi){
+		if(ovi == null || ovi.getDokumentin_kentat().get("varustetilaus") == null){
+			return false;
+		}
+		String arvo = ovi.getDokumentin_kentat().get("varustetilaus").getStringValue();
+		return arvo != null && "varustetilaus".equalsIgnoreCase(arvo.trim());
+	}
+
 	private static boolean onko_sarjoittamaton(Ovi2 ovi){
+		if(onko_varustetilaus(ovi)){
+			return false;
+		}
 		String tilaussarjaid = ovi.getDokumentin_kentat().get("tilaussarjaid").getStringValue();
 		if(tilaussarjaid == null){
 			return true;

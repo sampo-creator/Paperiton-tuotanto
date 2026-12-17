@@ -364,6 +364,7 @@ public class Ovi2 extends Tietokantaolio implements Serializable {
 				"varikartta",
 				"varikartta2",
 				"vari2",
+				"varustetilaus",
 				"viilu",
 				"viilu2",
 				"viivakoodi",
