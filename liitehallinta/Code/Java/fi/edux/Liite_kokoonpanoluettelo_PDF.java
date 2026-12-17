@@ -622,7 +622,7 @@ public class Liite_kokoonpanoluettelo_PDF{
 				ovimallikohtaiset_lasikoot.add(valoaukko_asetus);
 			}
 				
-			Liite_kehatilaus_EXCEL2.tayta_kehavalinnat(ovimallikohtaiset_lasikoot, ovi, "");
+			Liite_kehatilaus_EXCEL2.tayta_kehavalinnat(ovimallikohtaiset_lasikoot, ovi, "", kehasaantohaku(lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, lasikootByOvimalliId));
 			ovimallikohtaiset_lasikoot = Liite_lasitilaus_EXCEL.hae_lasirakenteet(lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat,"kayntiovi", ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId);
 //			ovimallikohtaiset_lasikoot = new Vector<Tietokantaolio>();
 			
@@ -715,6 +715,37 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 }
 
 /** Ovimallikohtaiset lasikoot ovimallin mukaan; haetaan kerran, kun käsitellään monta ovea peräkkäin. */
+/**
+ * Kehasaannot (asetukset_kehasaannot.xsp: uudet kehasaannot + vaihtosaannot) myos
+ * kokoonpanoluetteloon ja tabletin tyolappuun (Tyolappu_luonti), samalla haulla kuin
+ * kehatilauksessa (Liite_kehatilaus_EXCEL2). Haku luodaan kerran ajoa kohti: sama
+ * lasirakennelista, enintaan KEHASAANTOHAKU_MS vanha, saikeittain (ThreadLocal), jottei
+ * saantoja lueta joka ovelle erikseen. Virhetilanteessa null = vain vanhat saannot.
+ */
+private static final long KEHASAANTOHAKU_MS = 2 * 60 * 1000;
+private static final ThreadLocal<Object[]> KEHASAANTOHAKU = new ThreadLocal<Object[]>();
+
+static Kehasaannot.Haku kehasaantohaku(List<Tietokantaolio> lasirakennetiedot_kaikki_uudet, List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat, HashMap<String, List<Tietokantaolio>> lasikootByOvimalliId){
+	if(lasirakennetiedot_kaikki_uudet == null || lasirakennetiedot_kaikki_vanhat == null){
+		return null;
+	}
+	try{
+		long nyt = System.currentTimeMillis();
+		Object[] v = KEHASAANTOHAKU.get();
+		if(v != null && v[0] == lasirakennetiedot_kaikki_uudet && v[1] == lasirakennetiedot_kaikki_vanhat
+				&& nyt - ((Long) v[2]).longValue() < KEHASAANTOHAKU_MS){
+			return (Kehasaannot.Haku) v[3];
+		}
+		Kehasaannot.Haku haku = new Kehasaannot.Haku(lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, lasikootByOvimalliId);
+		KEHASAANTOHAKU.set(new Object[]{lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, Long.valueOf(nyt), haku});
+		return haku;
+	}
+	catch(Throwable e){
+		System.out.println("kehasaantohaku: " + e);
+		return null;
+	}
+}
+
 public static HashMap<String, List<Tietokantaolio>> hae_lasikootByOvimalliId(){
 	return TietokantaKasittelyHelper.muodosta_listasta_map_valitulla_kenttanimella(Asetushallinta.hae_kaikki_ovimallikohtaiset_lasikoot(), "ovimalli");
 }
@@ -743,7 +774,7 @@ public static Object[] kokoonpanotiedot_ja_mittakuva(Ovi2 ovi, List<Tietokantaol
 		ovimallikohtaiset_lasikoot.clear();
 		ovimallikohtaiset_lasikoot.add(valoaukko_asetus);
 	}
-	Liite_kehatilaus_EXCEL2.tayta_kehavalinnat(ovimallikohtaiset_lasikoot, ovi, "");
+	Liite_kehatilaus_EXCEL2.tayta_kehavalinnat(ovimallikohtaiset_lasikoot, ovi, "", kehasaantohaku(lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, lasikootByOvimalliId));
 	ovimallikohtaiset_lasikoot = Liite_lasitilaus_EXCEL.hae_lasirakenteet(lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat,"kayntiovi", ovi, ovimallikohtaiset_lasikoot, lasikootByOvimalliId);
 
 	// mittakuva piirretään ennen taulukkoa, samassa järjestyksessä kuin PDF:ssä
@@ -2565,7 +2596,7 @@ public static void lisaa_potkupellin_tiedot_tarvittaessa_paneeliovi(Tietokantaol
 			
 			if(levikkeen_lasiaukko != null){
 				
-				Liite_kehatilaus_EXCEL2.tayta_levikkeen_kehavalinnat(Arrays.asList(levikkeen_lasiaukko), ovi);
+				Liite_kehatilaus_EXCEL2.tayta_levikkeen_kehavalinnat(Arrays.asList(levikkeen_lasiaukko), ovi, kehasaantohaku(lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, lasikootByOvimalliId));
 				levikkeen_lasiaukko = Liite_lasitilaus_EXCEL.hae_lasirakenteet(lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat,"levike", ovi, Arrays.asList(levikkeen_lasiaukko), lasikootByOvimalliId).get(0);
 				levikeoven_lasikoot.add(levikkeen_lasiaukko);
 				kaikki_lasikoot.addAll(levikeoven_lasikoot);
@@ -2716,7 +2747,7 @@ public static void lisaa_potkupellin_tiedot_tarvittaessa_paneeliovi(Tietokantaol
 	
 			
 			if(levikkeen_lasiaukko != null){
-				Liite_kehatilaus_EXCEL2.tayta_levikkeen_kehavalinnat(Arrays.asList(levikkeen_lasiaukko), ovi);
+				Liite_kehatilaus_EXCEL2.tayta_levikkeen_kehavalinnat(Arrays.asList(levikkeen_lasiaukko), ovi, kehasaantohaku(lasirakennetiedot_kaikki_uudet, lasirakennetiedot_kaikki_vanhat, lasikootByOvimalliId));
 				levikkeen_lasiaukko = Liite_lasitilaus_EXCEL.hae_lasirakenteet(lasirakennetiedot_kaikki_uudet,lasirakennetiedot_kaikki_vanhat,"levike", ovi, Arrays.asList(levikkeen_lasiaukko), lasikootByOvimalliId).get(0);
 				levikeoven_lasikoot.add(levikkeen_lasiaukko);
 				kaikki_lasikoot.addAll(levikeoven_lasikoot);
