@@ -9,6 +9,10 @@
 		paikkaan kuin maalauslinjan sivulla tehty raahaus. Yleiseen tyolistaan ei kosketa.
 		Sivu toimii myos puhelimella. Osoitteen parametrilla ?tyopiste=<id> sivu avautuu
 		suoraan halutulle tyopisteelle.
+		12/2026: Maalaus (statiikka / robotti), CNC (SCM / Albert 1 / Albert 2) ja kokoonpano naytetaan
+		linjoittain. Sarjan voi siirtaa linjalta toiselle rivin Siirra-valikolla; linjan jarjestys
+		tallennetaan tyopisteen yhteiseen jarjestykseen. Ks. fi.edux.Tyopistejarjestys ja
+		ohjeet/tyopisteiden-linjat-kuormituksessa.md.
 	-->
 
 	<xp:this.resources>
@@ -25,11 +29,13 @@
 		var eka = "" + viewScope.tj_tyopisteet.get(0);
 		tpid = eka.substring(eka.indexOf("|") + 1);
 	}
+	// linjoihin jaetun tyopisteen vanha id avaa oletuslinjan
+	tpid = fi.edux.Tyopistejarjestys.oletuslinja(tpid);
 	viewScope.tj_tyopisteid = tpid;
 	if(sessionScope.tj_pvm != null){
 		viewScope.pvm = sessionScope.tj_pvm;
 	}
-	viewScope.tyolistat = Toc.hae_tyolista(viewScope.tj_tyopisteid);
+	viewScope.tyolistat = fi.edux.Tyopistejarjestys.hae_tyolista(Toc,viewScope.tj_tyopisteid);
 viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.jarjesta(viewScope.tyolistat,viewScope.tj_tyopisteid);
 viewScope.tj_omat_avain = null;
 	}]]></xp:this.afterPageLoad>
@@ -63,6 +69,12 @@ viewScope.tj_omat_avain = null;
 		.tj-merkki { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 1px 6px; border-radius: 3px; color: #fff; background: #b3261e; margin-right: 6px; vertical-align: 2px; }
 		.tj-kpl { flex: none; font-size: 13px; color: #66736b; margin: 0 10px; white-space: nowrap; }
 		.tj-nappi { flex: none; width: 42px; height: 40px; line-height: 38px; text-align: center; border: 1px solid #c9cfc8; border-radius: 8px; background: #fff; font-weight: 700; margin-left: 4px; cursor: pointer; -webkit-user-select: none; user-select: none; }
+		.tj-linjavalinta { flex: none; width: 92px; height: 40px; margin-left: 4px; border: 1px solid #c9cfc8; border-radius: 8px; background: #f3f5f2; font-size: 13px; font-weight: 700; color: #17221c; padding: 0 4px; cursor: pointer; }
+		@media (max-width: 560px) {
+			.tj-linjavalinta { width: 64px; font-size: 12px; }
+			.tj-kpl { display: none; }
+		}
+		.tj-yhteenveto { margin-top: 12px; font-size: 14px; font-weight: 600; color: #66736b; }
 		.tj-tyhja { text-align: center; color: #66736b; padding: 30px 10px; }
 		.tj-loader { display: none; position: fixed; top: 70px; left: 50%; margin-left: -130px; width: 260px; z-index: 2000; background: #17221c; color: #fff; font-size: 20px; font-weight: 700; text-align: center; padding: 12px; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); border: 2px solid #6fcf97; }
 	</style>
@@ -109,6 +121,15 @@ function tjPudotettu(evt){
 	document.getElementById("#{id:tj_dd_jarjestys}").value = lista.getAttribute("data-pvm") + "|" + idt.join(",");
 	XSP.allowSubmit();
 	document.getElementById("#{id:tj_dd_nappi}").click();
+}
+function tjVaihdaLinja(valinta){
+	if(!valinta.value){
+		return;
+	}
+	// muoto: sarjaid|linjan id
+	document.getElementById("#{id:tj_linja_siirto}").value = valinta.getAttribute("data-id") + "|" + valinta.value;
+	XSP.allowSubmit();
+	document.getElementById("#{id:tj_linja_nappi}").click();
 }
 function tjTyo(paalla){
 	var el = document.getElementById("tj_loader");
@@ -173,7 +194,7 @@ return nimi;}]]></xp:this.value>
 						<xp:this.action><![CDATA[#{javascript:viewScope.tj_tyopisteid = piste.substring(piste.indexOf("|") + 1);
 sessionScope.tj_tyopisteid = viewScope.tj_tyopisteid;
 viewScope.tj_viesti = "";
-viewScope.tyolistat = Toc.hae_tyolista(viewScope.tj_tyopisteid);
+viewScope.tyolistat = fi.edux.Tyopistejarjestys.hae_tyolista(Toc,viewScope.tj_tyopisteid);
 viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.jarjesta(viewScope.tyolistat,viewScope.tj_tyopisteid);
 viewScope.tj_omat_avain = null;}]]></xp:this.action>
 					</xp:eventHandler>
@@ -223,7 +244,7 @@ viewScope.tj_dd_jarjestys = "";
 viewScope.tj_viesti = "";
 if(tieto != null && ("" + tieto).indexOf("|") > 0){
 	var osat = ("" + tieto).split("|");
-	var viesti = fi.edux.Tyopistejarjestys.tallenna(osat[0],viewScope.tj_tyopisteid,osat[1]);
+	var viesti = fi.edux.Tyopistejarjestys.tallenna(Toc,osat[0],viewScope.tj_tyopisteid,osat[1]);
 	if("".equals("" + viesti)){
 		fi.edux.Tyopistejarjestys.jarjesta_paiva(viewScope.tyolistat,osat[0],osat[1]);
 		viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.lisaa_paiva(viewScope.tj_omat_paivat,osat[0]);
@@ -232,6 +253,24 @@ if(tieto != null && ("" + tieto).indexOf("|") > 0){
 	else{
 		viewScope.tj_viesti = viesti;
 	}
+}}]]></xp:this.action>
+			</xp:eventHandler>
+		</xp:button>
+
+		<!-- Linjan vaihto: rivin valikko kirjoittaa sarjan ja linjan piilokenttaan ja painaa piilonappia -->
+		<xp:inputHidden id="tj_linja_siirto" value="#{viewScope.tj_linja_siirto}"></xp:inputHidden>
+		<xp:button id="tj_linja_nappi" value="vaihda linja" style="display:none">
+			<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tj_sivu" onStart="tjTyo(true);" onComplete="tjValmis();" onError="tjVirhe();">
+				<xp:this.action><![CDATA[#{javascript:var tieto = "" + viewScope.tj_linja_siirto;
+viewScope.tj_linja_siirto = "";
+viewScope.tj_viesti = "";
+if(tieto.indexOf("|") > 0){
+	var osat = tieto.split("|");
+	viewScope.tj_viesti = fi.edux.Tyopistejarjestys.siirra_linjalle(Toc,viewScope.tj_pvm,osat[0],osat[1]);
+	viewScope.pvm = viewScope.tj_pvm;
+	viewScope.tyolistat = fi.edux.Tyopistejarjestys.hae_tyolista(Toc,viewScope.tj_tyopisteid);
+	viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.jarjesta(viewScope.tyolistat,viewScope.tj_tyopisteid);
+	viewScope.tj_omat_avain = null;
 }}]]></xp:this.action>
 			</xp:eventHandler>
 		</xp:button>
@@ -245,10 +284,10 @@ if(tieto != null && ("" + tieto).indexOf("|") > 0){
 				<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tj_sivu" onStart="tjTyo(true);" onComplete="tjValmis();" onError="tjVirhe();">
 					<xp:this.action>
 						<xp:actionGroup>
-							<xp:confirm message="Poistetaanko työpisteen oma järjestys tältä päivältä? Lista palaa yleiseen järjestykseen."></xp:confirm>
+							<xp:confirm message="Poistetaanko työpisteen oma järjestys tältä päivältä? Lista palaa yleiseen järjestykseen. Linjoihin jaetuilla työpisteillä (maalaus, CNC, kokoonpano) tämä koskee kaikkia linjoja, mutta sarjojen linjajako säilyy."></xp:confirm>
 							<xp:executeScript>
 								<xp:this.script><![CDATA[#{javascript:viewScope.tj_viesti = fi.edux.Tyopistejarjestys.poista(viewScope.tj_pvm,viewScope.tj_tyopisteid);
-viewScope.tyolistat = Toc.hae_tyolista(viewScope.tj_tyopisteid);
+viewScope.tyolistat = fi.edux.Tyopistejarjestys.hae_tyolista(Toc,viewScope.tj_tyopisteid);
 viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.jarjesta(viewScope.tyolistat,viewScope.tj_tyopisteid);
 viewScope.tj_omat_avain = null;}]]></xp:this.script>
 							</xp:executeScript>
@@ -258,6 +297,21 @@ viewScope.tj_omat_avain = null;}]]></xp:this.script>
 			</xp:link>
 			Työpisteellä on oma järjestys tälle päivälle
 		</xp:div>
+
+		<xp:text escape="true" styleClass="tj-ohje" tagName="div"
+			rendered="#{javascript:return fi.edux.Tyopistejarjestys.on_linja(viewScope.tj_tyopisteid);}">
+			<xp:this.value><![CDATA[#{javascript:var tp = viewScope.tj_tyopisteid;
+if(tp.indexOf(fi.edux.Tyopistejarjestys.MAALAUS) == 0){
+	return "Sarjat kuuluvat statiikalle, kunnes ne siirretään robotille. Siirto koskee valittua päivää. Järjestys tallentuu maalauksen yhteiseen järjestykseen, jonka maalauksen työpistesivut näyttävät.";
+}
+if(tp.indexOf(fi.edux.Tyopistejarjestys.KOKOONPANO) == 0){
+	return "Linja on sarjan kokoonpanotyöpiste (sama kuin viikkokuormituksessa). Siirrä…-valikko vaihtaa sen pysyvästi, ei vain tälle päivälle. Järjestys tallentuu kokoonpanon yhteiseen järjestykseen.";
+}
+return "Sarjat kuuluvat SCM:lle, kunnes ne siirretään Albertille. Siirto koskee valittua päivää. Järjestys tallentuu CNC:n yhteiseen järjestykseen, jonka CNC:n työpistesivu näyttää.";}]]></xp:this.value>
+		</xp:text>
+		<xp:text escape="true" styleClass="tj-yhteenveto" tagName="div"
+			value="#{javascript:return fi.edux.Tyopistejarjestys.yhteenveto(viewScope.tj_lista);}">
+		</xp:text>
 
 		<xp:div styleClass="tj-lista">
 			<xp:this.attrs>
@@ -279,7 +333,7 @@ viewScope.tj_omat_avain = null;}]]></xp:this.script>
 					<xp:div id="tj_t4" styleClass="tj-nappi" title="Aikaisemmaksi">
 						▲
 						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tj_sivu" onStart="tjTyo(true);" onComplete="tjValmis();" onError="tjVirhe();">
-							<xp:this.action><![CDATA[#{javascript:viewScope.tj_viesti = fi.edux.Tyopistejarjestys.siirra(viewScope.tyolistat,viewScope.tj_pvm,viewScope.tj_tyopisteid,st.getSarjan_id(),-1);
+							<xp:this.action><![CDATA[#{javascript:viewScope.tj_viesti = fi.edux.Tyopistejarjestys.siirra(Toc,viewScope.tyolistat,viewScope.tj_pvm,viewScope.tj_tyopisteid,st.getSarjan_id(),-1);
 if("".equals("" + viewScope.tj_viesti)){
 	viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.lisaa_paiva(viewScope.tj_omat_paivat,viewScope.tj_pvm);
 	viewScope.tj_omat_avain = null;
@@ -289,13 +343,24 @@ if("".equals("" + viewScope.tj_viesti)){
 					<xp:div id="tj_t5" styleClass="tj-nappi" title="Myöhemmäksi">
 						▼
 						<xp:eventHandler event="onclick" submit="true" refreshMode="partial" refreshId="tj_sivu" onStart="tjTyo(true);" onComplete="tjValmis();" onError="tjVirhe();">
-							<xp:this.action><![CDATA[#{javascript:viewScope.tj_viesti = fi.edux.Tyopistejarjestys.siirra(viewScope.tyolistat,viewScope.tj_pvm,viewScope.tj_tyopisteid,st.getSarjan_id(),1);
+							<xp:this.action><![CDATA[#{javascript:viewScope.tj_viesti = fi.edux.Tyopistejarjestys.siirra(Toc,viewScope.tyolistat,viewScope.tj_pvm,viewScope.tj_tyopisteid,st.getSarjan_id(),1);
 if("".equals("" + viewScope.tj_viesti)){
 	viewScope.tj_omat_paivat = fi.edux.Tyopistejarjestys.lisaa_paiva(viewScope.tj_omat_paivat,viewScope.tj_pvm);
 	viewScope.tj_omat_avain = null;
 }}]]></xp:this.action>
 						</xp:eventHandler>
 					</xp:div>
+					<xp:text escape="false" id="tj_linjavalinta">
+						<xp:this.rendered><![CDATA[#{javascript:return fi.edux.Tyopistejarjestys.on_linja(viewScope.tj_tyopisteid);}]]></xp:this.rendered>
+						<xp:this.value><![CDATA[#{javascript:var esc = function(t){ return ("" + t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); };
+var html = "<select class=\"tj-linjavalinta\" title=\"Siirrä toiselle linjalle\" data-id=\"" + esc(st.getSarjan_id()) + "\" onchange=\"tjVaihdaLinja(this)\"><option value=\"\">Siirrä…</option>";
+var muut = fi.edux.Tyopistejarjestys.muut_linjat(viewScope.tj_tyopisteid);
+for(var i = 0; i < muut.size(); i++){
+	var o = ("" + muut.get(i)).split("|");
+	html += "<option value=\"" + esc(o[0]) + "\">" + esc(o[1]) + "</option>";
+}
+return html + "</select>";}]]></xp:this.value>
+					</xp:text>
 				</xp:div>
 			</xp:repeat>
 			<xp:text escape="true" styleClass="tj-tyhja" tagName="div">

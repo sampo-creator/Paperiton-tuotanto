@@ -36,8 +36,446 @@ public class Tyopistejarjestys {
 	public static final String NAKYMA = "tyopistejarjestykset";
 	public static final String LOMAKE = "tyopistejarjestys";
 
+	// ---------------------------------------------------------------
+	// Linjoihin jaetut tyopisteet (12/2026)
+	// ---------------------------------------------------------------
+	// Maalaus ja CNC ovat tyolistoissa yksi tyopiste, mutta kuormitussivulla
+	// ne naytetaan linjoittain (maalaus: statiikka / robotti, CNC: SCM /
+	// Albert 1 / Albert 2). Linja on "virtuaalinen tyopiste", jonka id on
+	// tyopisteen id + "-" + paate. Ensimmainen linja on oletus: sarja kuuluu
+	// sille, kunnes se siirretaan muualle. Siirrot tallennetaan
+	// paivakohtaisesti dokumentteihin, joiden avain on pvm@TYOPISTE-jako-paate
+	// (sama lomake ja nakyma kuin jarjestyksilla, kentta jarjestys = linjalle
+	// siirretyt sarjat). Linjan jarjestys tallennetaan tyopisteen omaan
+	// jarjestykseen niin, etta muiden linjojen sarjat pysyvat paikallaan.
+	// Nain tyopistesivut nayttavat saman jarjestyksen kuin kuormitussivu.
+	//
+	// Kokoonpano on poikkeus: sarjan linja on sen kokoonpanotyopiste
+	// (tuotannon_ohjaus.nsf, sama tieto kuin viikkokuormituksen
+	// "Kokoonpanotyopiste"-valinnassa). Linjan vaihto muuttaa sita, joten
+	// se ei ole paivakohtainen. Sarjat ilman ohjausta nakyvat omalla
+	// linjallaan.
+
+	public static final String MAALAUS = "C1904AEA353AC2BCC22584D5002F11EA";
+	public static final String CNC = "14B8E51AA6BE9B79C22584E900436784";
+	public static final String KOKOONPANO = "3E2A79F83412980EC22588590027119C";
+
+	/** Tyopiste -> linjat muodossa {paate, nimi, lyhyt nimi}. */
+	private static final LinkedHashMap<String, String[][]> LINJAT = new LinkedHashMap<String, String[][]>();
+	static {
+		LINJAT.put(MAALAUS, new String[][] {
+				{ "statiikka", "Maalauslinja statiikka", "S" },
+				{ "robotti", "Maalauslinja robotti", "R" } });
+		LINJAT.put(CNC, new String[][] {
+				{ "scm", "SCM", "SCM" },
+				{ "albert1", "Albert 1", "A1" },
+				{ "albert2", "Albert 2", "A2" } });
+		// 4. sarake: kokoonpanotyopisteen arvo
+		LINJAT.put(KOKOONPANO, new String[][] {
+				{ "levyovet", "Kokoonpano Levyovet", "LO", "Kokoonpano levyovet" },
+				{ "cimec", "Kokoonpano Levyovet Cimec", "CIM",
+						"Kokoonpano levyovet CIMEC" },
+				{ "poa", "Kokoonpano POA-ovet", "POA", "Kokoonpano POA-ovet" },
+				{ "paneeli", "Kokoonpano Paneeliovet", "PAN",
+						"Kokoonpano paneeliovet" },
+				{ "eiohjausta", "Kokoonpano, ei ohjausta", "EI", "" } });
+	}
+
+	/** Kokoonpanon linja sarjan kokoonpanotyopisteen mukaan. */
+	private static String kokoonpanon_linja(String kokoonpanotyopiste) {
+		String arvo = kokoonpanotyopiste == null ? "" : kokoonpanotyopiste
+				.trim();
+		String[][] linjat = LINJAT.get(KOKOONPANO);
+		for (String[] l : linjat) {
+			if (l[3].equalsIgnoreCase(arvo)) {
+				return l[0];
+			}
+		}
+		return linjat[linjat.length - 1][0];
+	}
+
 	private static String avain(String pvm, String tyopisteid) {
-		return pvm + "@" + tyopisteid;
+		return pvm + "@" + perustyopiste(tyopisteid);
+	}
+
+	/** Oikea tyopisteid: linjalla sen tyopisteen id. */
+	public static String perustyopiste(String tyopisteid) {
+		if (tyopisteid != null && tyopisteid.indexOf('-') > 0) {
+			String perus = tyopisteid.substring(0, tyopisteid.indexOf('-'));
+			if (LINJAT.containsKey(perus)) {
+				return perus;
+			}
+		}
+		return tyopisteid;
+	}
+
+	/** Linjan paate (esim. "robotti"), tai null, jos id ei ole linja. */
+	private static String paate(String tyopisteid) {
+		String perus = perustyopiste(tyopisteid);
+		if (perus == null || perus.equals(tyopisteid)) {
+			return null;
+		}
+		String p = tyopisteid.substring(perus.length() + 1);
+		for (String[] l : LINJAT.get(perus)) {
+			if (l[0].equals(p)) {
+				return p;
+			}
+		}
+		return null;
+	}
+
+	/** true, jos id on jaetun tyopisteen linja. */
+	public static boolean on_linja(String tyopisteid) {
+		return paate(tyopisteid) != null;
+	}
+
+	/** true, jos tyopiste naytetaan linjoittain. */
+	public static boolean on_jaettu(String tyopisteid) {
+		return tyopisteid != null && LINJAT.containsKey(tyopisteid);
+	}
+
+	/** Jaetun tyopisteen oletuslinja (vanhat osoitteet avaavat sen). */
+	public static String oletuslinja(String tyopisteid) {
+		if (!on_jaettu(tyopisteid)) {
+			return tyopisteid;
+		}
+		return tyopisteid + "-" + LINJAT.get(tyopisteid)[0][0];
+	}
+
+	/**
+	 * Muut saman tyopisteen linjat rivin siirtonappeja varten, muodossa
+	 * "linjan id|nimi|lyhyt nimi".
+	 */
+	public static ArrayList<String> muut_linjat(String tyopisteid) {
+		ArrayList<String> muut = new ArrayList<String>();
+		String p = paate(tyopisteid);
+		if (p == null) {
+			return muut;
+		}
+		String perus = perustyopiste(tyopisteid);
+		for (String[] l : LINJAT.get(perus)) {
+			if (!l[0].equals(p)) {
+				muut.add(perus + "-" + l[0] + "|" + l[1] + "|" + l[2]);
+			}
+		}
+		return muut;
+	}
+
+	private static String jakoavain(String pvm, String perus, String paate) {
+		return pvm + "@" + perus + "-jako-" + paate;
+	}
+
+	/** Paivan siirrot: sarjaid -> linjan paate (oletuslinjan sarjat puuttuvat). */
+	private static HashMap<String, String> lue_jako(View view, String pvm,
+			String perus) throws Exception {
+		HashMap<String, String> jako = new HashMap<String, String>();
+		String[][] linjat = LINJAT.get(perus);
+		for (int i = 1; i < linjat.length; ++i) {
+			Document doc = view.getDocumentByKey(jakoavain(pvm, perus,
+					linjat[i][0]), true);
+			if (doc != null) {
+				for (String id : lue_idt(doc)) {
+					jako.put(id, linjat[i][0]);
+				}
+				doc.recycle();
+			}
+		}
+		return jako;
+	}
+
+	/**
+	 * Tyopisteen tyolistat. Linjalla haetaan tyopisteen tyolistat ja niista
+	 * jatetaan vain linjalle kuuluvat sarjat.
+	 */
+	public static LinkedHashMap<String, List<Sarjatieto>> hae_tyolista(
+			Tuotannonohjaus_cacheton toc, String tyopisteid) {
+		String perus = perustyopiste(tyopisteid);
+		String p = paate(tyopisteid);
+		if (p != null && KOKOONPANO.equals(perus)) {
+			// kokoonpanotyopisteet tuoreina (toisten tekemat muutokset)
+			toc.tayta_tilaussarjat();
+		}
+		LinkedHashMap<String, List<Sarjatieto>> tyolistat = toc
+				.hae_tyolista(perus);
+		if (p == null || tyolistat == null) {
+			return tyolistat;
+		}
+		if (KOKOONPANO.equals(perus)) {
+			for (String pvm : tyolistat.keySet()) {
+				List<Sarjatieto> lista = tyolistat.get(pvm);
+				if (lista == null) {
+					continue;
+				}
+				List<Sarjatieto> suodatettu = new Vector<Sarjatieto>();
+				for (Sarjatieto st : lista) {
+					if (p.equals(kokoonpanon_linja(st.getKokoonpanotyopiste()))) {
+						suodatettu.add(st);
+					}
+				}
+				tyolistat.put(pvm, suodatettu);
+			}
+			return tyolistat;
+		}
+		String oletus = LINJAT.get(perus)[0][0];
+		Database db = null;
+		View view = null;
+		try {
+			db = new Basics().getDatabase();
+			view = db.getView(NAKYMA);
+			for (String pvm : tyolistat.keySet()) {
+				List<Sarjatieto> lista = tyolistat.get(pvm);
+				if (lista == null || lista.size() == 0) {
+					continue;
+				}
+				HashMap<String, String> jako = view == null ? new HashMap<String, String>()
+						: lue_jako(view, pvm, perus);
+				List<Sarjatieto> suodatettu = new Vector<Sarjatieto>();
+				for (Sarjatieto st : lista) {
+					String linja = jako.get(st.getSarjan_id());
+					if (p.equals(linja == null ? oletus : linja)) {
+						suodatettu.add(st);
+					}
+				}
+				tyolistat.put(pvm, suodatettu);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		Basics.incinerate(view, db);
+		return tyolistat;
+	}
+
+	/**
+	 * Siirtaa sarjan annetulle linjalle annettuna paivana. Sarja sailyttaa
+	 * paikkansa tyopisteen yhteisessa jarjestyksessa. Palauttaa tyhjan
+	 * merkkijonon, kun tallennus onnistui.
+	 */
+	public static String siirra_linjalle(Tuotannonohjaus_cacheton toc,
+			String pvm, String sarjaid, String linja) {
+		if (KOKOONPANO.equals(perustyopiste(linja)) && paate(linja) != null) {
+			return aseta_kokoonpanotyopiste(toc, sarjaid, paate(linja));
+		}
+		return siirra_linjalle(pvm, sarjaid, linja);
+	}
+
+	/**
+	 * Vaihtaa sarjan kokoonpanotyopisteen (tuotannon_ohjaus.nsf, nakyma
+	 * TilaussarjatByTilaussarjaID) kuten viikkokuormituksen valinta.
+	 */
+	private static String aseta_kokoonpanotyopiste(
+			Tuotannonohjaus_cacheton toc, String sarjaid, String paate) {
+		String arvo = null;
+		for (String[] l : LINJAT.get(KOKOONPANO)) {
+			if (l[0].equals(paate)) {
+				arvo = l[3];
+			}
+		}
+		if (arvo == null || sarjaid == null || "".equals(sarjaid)) {
+			return "";
+		}
+		String viesti = "";
+		Database db = null;
+		View view = null;
+		Document doc = null;
+		try {
+			db = new Basics().getSession().getDatabase("",
+					"tuotannon_ohjaus.nsf");
+			view = db.getView("TilaussarjatByTilaussarjaID");
+			doc = view.getDocumentByKey(sarjaid, true);
+			if (doc == null) {
+				viesti = "Sarjaa ei l\u00f6ytynyt tuotannon ohjauksesta.";
+			} else {
+				doc.replaceItemValue("kokoonpanotyopiste", arvo);
+				if (!doc.save()) {
+					viesti = "Kokoonpanoty\u00f6pisteen tallennus ei onnistunut.";
+				} else if (toc != null) {
+					Tuotannonohjaus_cacheton.Tilaussarja ts = toc
+							.getTilaussarjatByTilaussarjaid().get(sarjaid);
+					if (ts != null) {
+						ts.setKokoonpanotyopiste(arvo);
+					}
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			viesti = "Kokoonpanoty\u00f6pisteen tallennus ei onnistunut: "
+					+ e.getMessage();
+		}
+		Basics.incinerate(doc, view, db);
+		return viesti;
+	}
+
+	private static String siirra_linjalle(String pvm, String sarjaid,
+			String linja) {
+		String kohde = paate(linja);
+		if (pvm == null || "".equals(pvm) || sarjaid == null
+				|| "".equals(sarjaid) || kohde == null) {
+			return "";
+		}
+		String perus = perustyopiste(linja);
+		String[][] linjat = LINJAT.get(perus);
+		String viesti = "";
+		Database db = null;
+		View view = null;
+		try {
+			db = new Basics().getDatabase();
+			view = db.getView(NAKYMA);
+			if (view == null) {
+				Basics.incinerate(view, db);
+				return "Linjaa ei vaihdettu: kannasta puuttuu n\u00e4kym\u00e4 "
+						+ NAKYMA + ".";
+			}
+			for (int i = 1; i < linjat.length; ++i) {
+				String l = linjat[i][0];
+				List<String> idt = new Vector<String>();
+				Document doc = view.getDocumentByKey(jakoavain(pvm, perus, l),
+						true);
+				if (doc != null) {
+					idt = lue_idt(doc);
+					doc.recycle();
+				}
+				boolean muuttui = false;
+				if (idt.remove(sarjaid)) {
+					muuttui = true;
+				}
+				if (l.equals(kohde)) {
+					idt.add(sarjaid);
+					muuttui = true;
+				}
+				if (!muuttui) {
+					continue;
+				}
+				String tunnus = perus + "-jako-" + l;
+				String v = idt.size() == 0 ? poista_avaimella(pvm, tunnus,
+						true) : tallenna_avaimella(pvm, tunnus, liita(idt), true);
+				if (!"".equals(v)) {
+					viesti = v;
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			viesti = "Linjan vaihto ei onnistunut: " + e.getMessage();
+		}
+		Basics.incinerate(view, db);
+		return viesti;
+	}
+
+	/**
+	 * Tallentaa jarjestyksen. Linjalla annettu lista on vain linjan sarjat:
+	 * ne sijoitetaan tyopisteen yhteisessa jarjestyksessa niille paikoille,
+	 * joilla linjan sarjat jo ovat, jolloin muiden linjojen sarjat pysyvat
+	 * paikallaan.
+	 */
+	public static String tallenna(Tuotannonohjaus_cacheton toc, String pvm,
+			String tyopisteid, String idt_pilkuilla) {
+		if (!on_linja(tyopisteid) || toc == null) {
+			return tallenna(pvm, tyopisteid, idt_pilkuilla);
+		}
+		String perus = perustyopiste(tyopisteid);
+		List<String> linja = pilko(idt_pilkuilla);
+		HashSet<String> linjan = new HashSet<String>(linja);
+		List<String> kaikki = new Vector<String>();
+		LinkedHashMap<String, List<Sarjatieto>> koko = toc.hae_tyolista(perus);
+		jarjesta(koko, perus);
+		List<Sarjatieto> paiva = koko == null ? null : koko.get(pvm);
+		if (paiva != null) {
+			for (Sarjatieto st : paiva) {
+				kaikki.add(st.getSarjan_id());
+			}
+		}
+		List<String> uusi = new Vector<String>();
+		int seuraava = 0;
+		for (String id : kaikki) {
+			if (linjan.contains(id)) {
+				if (seuraava < linja.size()) {
+					uusi.add(linja.get(seuraava++));
+				}
+			} else {
+				uusi.add(id);
+			}
+		}
+		while (seuraava < linja.size()) {
+			uusi.add(linja.get(seuraava++));
+		}
+		return tallenna(pvm, perus, liita(uusi));
+	}
+
+	/** Kuten siirra, mutta linjoilla tallennus yhteiseen jarjestykseen. */
+	public static String siirra(Tuotannonohjaus_cacheton toc,
+			LinkedHashMap<String, List<Sarjatieto>> tyolistat, String pvm,
+			String tyopisteid, String sarjaid, int suunta) {
+		if (!on_linja(tyopisteid)) {
+			return siirra(tyolistat, pvm, tyopisteid, sarjaid, suunta);
+		}
+		if (tyolistat == null || pvm == null || sarjaid == null) {
+			return "";
+		}
+		List<Sarjatieto> lista = tyolistat.get(pvm);
+		if (lista == null) {
+			return "";
+		}
+		List<String> idt = new Vector<String>();
+		for (Sarjatieto st : lista) {
+			idt.add(st.getSarjan_id());
+		}
+		int i = idt.indexOf(sarjaid);
+		int uusi = i + suunta;
+		if (i < 0 || uusi < 0 || uusi >= idt.size()) {
+			return "";
+		}
+		idt.set(i, idt.get(uusi));
+		idt.set(uusi, sarjaid);
+		String viesti = tallenna(toc, pvm, tyopisteid, liita(idt));
+		if ("".equals(viesti)) {
+			jarjesta_paiva(tyolistat, pvm, liita(idt));
+		}
+		return viesti;
+	}
+
+	/** Sarjojen ja ovien maara listalla, esim. "6 sarjaa, 48 kpl". */
+	public static String yhteenveto(List<Sarjatieto> lista) {
+		if (lista == null || lista.size() == 0) {
+			return "";
+		}
+		int kpl = 0;
+		for (Sarjatieto st : lista) {
+			String nimi = st.getSarjan_nimi();
+			if (nimi == null || nimi.indexOf('(') < 0) {
+				continue;
+			}
+			String sulut = nimi.substring(nimi.lastIndexOf('(') + 1);
+			StringBuilder numero = new StringBuilder();
+			for (char c : sulut.toCharArray()) {
+				if (Character.isDigit(c)) {
+					numero.append(c);
+				} else if (numero.length() > 0) {
+					break;
+				}
+			}
+			if (numero.length() > 0) {
+				try {
+					kpl += Integer.parseInt(numero.toString());
+				} catch (Exception e) {
+					// lukumaara on vain lisatieto
+				}
+			}
+		}
+		String teksti = lista.size() + (lista.size() == 1 ? " sarja" : " sarjaa");
+		if (kpl > 0) {
+			teksti += ", " + kpl + " kpl";
+		}
+		return teksti;
+	}
+
+	private static String liita(List<String> idt) {
+		StringBuilder sb = new StringBuilder();
+		for (String id : idt) {
+			if (sb.length() > 0) {
+				sb.append(",");
+			}
+			sb.append(id);
+		}
+		return sb.toString();
 	}
 
 	/**
@@ -116,7 +554,13 @@ public class Tyopistejarjestys {
 		}
 		try {
 			for (Tyopiste tp : toc.tyopistelista()) {
-				if (tp.getTyopisteid() != null
+				if (on_jaettu(tp.getTyopisteid())) {
+					// maalaus ja CNC naytetaan linjoittain
+					for (String[] l : LINJAT.get(tp.getTyopisteid())) {
+						tyopisteet.add(l[1] + "|" + tp.getTyopisteid() + "-"
+								+ l[0]);
+					}
+				} else if (tp.getTyopisteid() != null
 						&& !"".equals(tp.getTyopisteid())) {
 					tyopisteet.add(tp.getNimi() + "|" + tp.getTyopisteid());
 				}
@@ -264,6 +708,11 @@ public class Tyopistejarjestys {
 	 */
 	public static String tallenna(String pvm, String tyopisteid,
 			String idt_pilkuilla) {
+		return tallenna_avaimella(pvm, tyopisteid, idt_pilkuilla, false);
+	}
+
+	private static String tallenna_avaimella(String pvm, String tyopisteid,
+			String idt_pilkuilla, boolean raaka_avain) {
 		if (pvm == null || "".equals(pvm) || tyopisteid == null
 				|| "".equals(tyopisteid)) {
 			return "Järjestystä ei tallennettu: päivä tai työpiste puuttuu.";
@@ -284,14 +733,16 @@ public class Tyopistejarjestys {
 				return "Järjestystä ei tallennettu: kannasta puuttuu näkymä "
 						+ NAKYMA + ".";
 			}
-			String avain = avain(pvm, tyopisteid);
+			String avain = raaka_avain ? pvm + "@" + tyopisteid : avain(pvm,
+					tyopisteid);
 			doc = view.getDocumentByKey(avain, true);
 			if (doc == null) {
 				doc = db.createDocument();
 				doc.replaceItemValue("form", LOMAKE);
 				doc.replaceItemValue("avain", avain);
 				doc.replaceItemValue("pvm", pvm);
-				doc.replaceItemValue("tyopisteid", tyopisteid);
+				doc.replaceItemValue("tyopisteid", raaka_avain ? tyopisteid
+						: perustyopiste(tyopisteid));
 			}
 			doc.replaceItemValue("jarjestys", new Vector<String>(idt));
 			doc.replaceItemValue("muokattu", new SimpleDateFormat(
@@ -320,6 +771,11 @@ public class Tyopistejarjestys {
 	 * tyhjennetaan, jotta poisto-oikeutta ei tarvita.
 	 */
 	public static String poista(String pvm, String tyopisteid) {
+		return poista_avaimella(pvm, tyopisteid, false);
+	}
+
+	private static String poista_avaimella(String pvm, String tyopisteid,
+			boolean raaka_avain) {
 		if (pvm == null || tyopisteid == null) {
 			return "";
 		}
@@ -333,7 +789,8 @@ public class Tyopistejarjestys {
 			if (view == null) {
 				return "";
 			}
-			doc = view.getDocumentByKey(avain(pvm, tyopisteid), true);
+			doc = view.getDocumentByKey(raaka_avain ? pvm + "@" + tyopisteid
+					: avain(pvm, tyopisteid), true);
 			if (doc != null) {
 				doc.replaceItemValue("jarjestys", "");
 				doc.replaceItemValue("muokattu", new SimpleDateFormat(
