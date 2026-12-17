@@ -21,6 +21,7 @@ try {
 		<xp:tr><xp:td>XPagesin allekirjoittaja</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getAllekirjoittaja()}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>iprajaus_-dokumentteja (allekirjoittaja näkee)</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getAsetusdokumentteja()}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Virhe asetusten luvussa</xp:td><xp:td><xp:text style="color:#b00020" value="#{javascript:viewScope.ipr.getVirhe()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Kuuntelija (faces-config.xml)</xp:td><xp:td><xp:text value="#{javascript:fi.edux.IPRajaus.getKuuntelijan_tila()}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Rajaus käytössä</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.isKaytossa() ? 'KYLLÄ' : 'EI (iprajaus_tunnukset tai iprajaus_sallitut puuttuu)'}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Tunnus</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getKayttaja()}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Nimet, ryhmät ja roolit</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getNimet()}" /></xp:td></xp:tr>
