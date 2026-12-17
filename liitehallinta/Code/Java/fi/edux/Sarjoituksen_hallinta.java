@@ -215,6 +215,10 @@ public class Sarjoituksen_hallinta extends Kayttoliittymamalli implements Serial
 			if(!"Kaikki".equals(valittu_ulkovari) && !ovi.getDokumentin_kentat().get("vari").getStringValue().equals(valittu_ulkovari)){
 				voi_lisata = false;
 			}
+			// Varustetilauksia ei sarjoiteta (ovi tulee valmiina, vain varusteet lahetetaan)
+			if(Automaattisarjoitus.onko_varustetilaus((Ovi2) ovi)){
+				voi_lisata = false;
+			}
 			if(voi_lisata){
 				haetut_ovet.add(ovi);
 			}
