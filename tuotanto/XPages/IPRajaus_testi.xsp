@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core">
+	<!--
+		Tuotannon tunnusten IP-rajauksen tarkistus (fi.edux.IPRajaus).
+		Näyttää, minkä IP-osoitteen palvelin näkee ja estettäisiinkö nykyinen tunnus.
+		Avaa ensin omalla tunnuksella Eduxin verkosta ja kännykän 4G-yhteydeltä,
+		niin näet mitkä osoitteet laittaa asetukseen iprajaus_sallitut.
+	-->
+	<xp:this.beforePageLoad><![CDATA[#{javascript:
+try {
+	viewScope.ipr = fi.edux.IPRajaus.tarkista_nyt();
+	viewScope.ipr_virhe = "";
+} catch (e) {
+	viewScope.ipr = null;
+	viewScope.ipr_virhe = e.toString();
+}}]]></xp:this.beforePageLoad>
+	<h2>Tuotannon tunnusten IP-rajaus</h2>
+	<xp:text escape="true" style="color:#b00020" value="#{viewScope.ipr_virhe}" />
+	<xp:table rendered="#{javascript:viewScope.ipr != null}" style="border-collapse:collapse" border="1" cellpadding="6">
+		<xp:tr><xp:td>Rajaus käytössä</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.isKaytossa() ? 'KYLLÄ' : 'EI (iprajaus_tunnukset tai iprajaus_sallitut puuttuu)'}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Tunnus</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getKayttaja()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Nimet, ryhmät ja roolit</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getNimet()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Rajauksen piirissä</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.isRajattu_tunnus() ? 'KYLLÄ (' + viewScope.ipr.getOsuma() + ')' : 'ei'}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>IP-osoite</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getIp()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Yhteyden IP / X-Forwarded-For</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getYhteys_ip() + ' / ' + viewScope.ipr.getX_forwarded_for()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>IP sallittu</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.isSallittu_ip() ? 'kyllä' : 'EI'}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Estettäisiin</xp:td><xp:td><xp:text style="font-weight:bold" value="#{javascript:viewScope.ipr.isEstetty() ? 'KYLLÄ' : 'ei'}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>iprajaus_tunnukset</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getTunnukset_asetus()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>iprajaus_sallitut</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getSallitut_asetus()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>iprajaus_proxy</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getProxy_asetus()}" /></xp:td></xp:tr>
+	</xp:table>
+</xp:view>
