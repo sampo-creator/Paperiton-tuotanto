@@ -59,19 +59,56 @@ public class IPRajaus implements PhaseListener {
 	private static volatile long kuuntelija_ajot = 0;
 	private static volatile String kuuntelija_viimeisin = "ei vielä ajettu";
 
+	private static final String TARKISTETTU_ATTR = "fi.edux.IPRajaus.tarkistettu";
+
+	public IPRajaus() {
+		System.out.println("IPRajaus: kuuntelija rekisteröity (faces-config.xml)");
+		System.setProperty("fi.edux.IPRajaus.luotu", String.valueOf(new java.util.Date()));
+	}
+
+	/**
+	 * Kaikki vaiheet: XPagesin oma elinkaari ei välttämättä ilmoita kaikista
+	 * vaiheista, joten tarkistus tehdään ensimmäisessä tapahtumassa, jonka
+	 * pyyntö saa, ja estetyn pyynnön käsittely lopetetaan jokaisessa vaiheessa.
+	 */
 	public PhaseId getPhaseId() {
-		return PhaseId.RESTORE_VIEW;
+		return PhaseId.ANY_PHASE;
 	}
 
 	public void beforePhase(PhaseEvent event) {
+		kasittele(event);
+	}
+
+	public void afterPhase(PhaseEvent event) {
+		kasittele(event);
+	}
+
+	private void kasittele(PhaseEvent event) {
 		FacesContext ctx = event.getFacesContext();
+		HttpServletRequest req;
+		try {
+			req = (HttpServletRequest) ctx.getExternalContext().getRequest();
+		} catch (Throwable e) {
+			return;
+		}
+		if (req.getAttribute(ESTETTY_ATTR) != null) {
+			ctx.responseComplete();
+			return;
+		}
+		if (req.getAttribute(TARKISTETTU_ATTR) != null) return;
 		try {
 			Tulos t = tarkista(ctx);
+			if (t.asetus_kesken) {
+				// Asetuksia ei saatu luettua tässä vaiheessa: yritetään seuraavassa.
+				kuuntelija_viimeisin = new java.util.Date() + " " + event.getPhaseId() + " asetukset kesken: " + t.virhe;
+				return;
+			}
+			req.setAttribute(TARKISTETTU_ATTR, Boolean.TRUE);
 			kuuntelija_ajot++;
-			kuuntelija_viimeisin = new java.util.Date() + " " + t.kayttaja + " " + t.ip
+			kuuntelija_viimeisin = new java.util.Date() + " " + event.getPhaseId() + " " + t.kayttaja + " " + t.ip
 					+ (t.estetty ? " ESTETTY" : (t.kaytossa ? " sallittu" : " rajaus ei käytössä"));
+			System.setProperty("fi.edux.IPRajaus.viimeisin", kuuntelija_viimeisin);
 			if (t.estetty) {
-				HttpServletRequest req = (HttpServletRequest) ctx.getExternalContext().getRequest();
 				req.setAttribute(ESTETTY_ATTR, Boolean.TRUE);
 				System.out.println("IPRajaus: ESTETTY kayttaja=" + t.kayttaja + " ip=" + t.ip
 						+ " osoite=" + req.getRequestURI());
@@ -79,6 +116,7 @@ public class IPRajaus implements PhaseListener {
 			}
 		} catch (Throwable e) {
 			// Virhe tarkistuksessa ei saa kaataa sivua kaikilta käyttäjiltä.
+			req.setAttribute(TARKISTETTU_ATTR, Boolean.TRUE);
 			System.out.println("IPRajaus: VIRHE tarkistuksessa: " + e);
 			kuuntelija_viimeisin = new java.util.Date() + " VIRHE: " + e;
 		}
@@ -86,21 +124,9 @@ public class IPRajaus implements PhaseListener {
 
 	/** IPRajaus_testi.xsp: onko faces-config.xml:n kuuntelija käynnissä. */
 	public static String getKuuntelijan_tila() {
-		return "ajettu " + kuuntelija_ajot + " kertaa, viimeksi: " + kuuntelija_viimeisin;
-	}
-
-	public void afterPhase(PhaseEvent event) {
-		// Varmistus: estetyn pyynnön käsittely ei jatku sivun koodiin asti.
-		FacesContext ctx = event.getFacesContext();
-		try {
-			Object req = ctx.getExternalContext().getRequest();
-			if (req instanceof HttpServletRequest
-					&& ((HttpServletRequest) req).getAttribute(ESTETTY_ATTR) != null) {
-				ctx.responseComplete();
-			}
-		} catch (Throwable e) {
-			System.out.println("IPRajaus: VIRHE: " + e);
-		}
+		return "ajettu " + kuuntelija_ajot + " kertaa, viimeksi: " + kuuntelija_viimeisin
+				+ " | JVM: luotu " + System.getProperty("fi.edux.IPRajaus.luotu", "ei koskaan")
+				+ ", viimeisin " + System.getProperty("fi.edux.IPRajaus.viimeisin", "-");
 	}
 
 	// ------------------------------------------------------------------
@@ -127,6 +153,7 @@ public class IPRajaus implements PhaseListener {
 		public String allekirjoittaja = "";
 		public String virhe = "";
 		public int asetusdokumentteja = -1;
+		boolean asetus_kesken = false;
 
 		public boolean isKaytossa() { return kaytossa; }
 		public boolean isRajattu_tunnus() { return rajattu_tunnus; }
@@ -176,7 +203,12 @@ public class IPRajaus implements PhaseListener {
 	static Tulos tarkista(FacesContext ctx) throws Exception {
 		Tulos t = new Tulos();
 		HttpServletRequest req = (HttpServletRequest) ctx.getExternalContext().getRequest();
-		Asetus a = hae_asetus();
+		Asetus a = hae_asetus(ctx);
+		if (a == null) {
+			t.asetus_kesken = true;
+			t.virhe = viimeisin_virhe;
+			return t;
+		}
 
 		t.tunnukset_asetus = a.tunnukset_teksti;
 		t.sallitut_asetus = a.sallitut_teksti;
@@ -278,16 +310,17 @@ public class IPRajaus implements PhaseListener {
 		String proxy_teksti = "";
 	}
 
-	private static synchronized Asetus hae_asetus() {
+	/** Palauttaa asetukset tai null, jos niitä ei saatu luettua eikä aiempia ole. */
+	private static synchronized Asetus hae_asetus(FacesContext ctx) {
 		long nyt = System.currentTimeMillis();
 		if (asetus != null && nyt - asetus_luettu < VALIMUISTIN_KESTO_MS) {
 			return asetus;
 		}
 		try {
 			Asetus a = new Asetus();
-			a.tunnukset_teksti = tyhja_jos_null(Asetukset.hae_valinnainen("iprajaus_tunnukset"));
-			a.sallitut_teksti = tyhja_jos_null(Asetukset.hae_valinnainen("iprajaus_sallitut"));
-			a.proxy_teksti = tyhja_jos_null(Asetukset.hae_valinnainen("iprajaus_proxy"));
+			a.tunnukset_teksti = lue(ctx, "iprajaus_tunnukset");
+			a.sallitut_teksti = lue(ctx, "iprajaus_sallitut");
+			a.proxy_teksti = lue(ctx, "iprajaus_proxy");
 			for (String s : pilko(a.tunnukset_teksti)) a.tunnukset.add(s.toLowerCase());
 			a.sallitut = pilko(a.sallitut_teksti);
 			a.proxyt = pilko(a.proxy_teksti);
@@ -297,13 +330,32 @@ public class IPRajaus implements PhaseListener {
 		} catch (Throwable e) {
 			System.out.println("IPRajaus: asetusten luku epäonnistui: " + e);
 			viimeisin_virhe = e.toString();
-			if (asetus == null) {
-				// Ei aiempia asetuksia: rajaus ei käytössä, yritetään uudelleen minuutin päästä.
-				asetus = new Asetus();
-			}
-			asetus_luettu = nyt - VALIMUISTIN_KESTO_MS + 60 * 1000;
+			// Käytetään edellisiä asetuksia, jos niitä on; yritetään uudelleen seuraavalla pyynnöllä.
 		}
 		return asetus;
+	}
+
+	/**
+	 * Lukee asetuksen allekirjoittajan oikeuksilla (Asetukset-luokka). Jos se ei
+	 * onnistu (esim. sivua ei vielä tunneta pyynnön alussa), luetaan käyttäjän omilla
+	 * oikeuksilla: iprajaus_-dokumenteissa ei ole Lukijat-rajausta.
+	 */
+	private static String lue(FacesContext ctx, String avain) throws Exception {
+		try {
+			return tyhja_jos_null(Asetukset.hae_valinnainen(avain));
+		} catch (Throwable e) {
+			Database db = (Database) ctx.getApplication().getVariableResolver().resolveVariable(ctx, "database");
+			DocumentCollection dc = db.search("@LowerCase(@Trim(@Text(Avain))) = \"" + avain + "\"");
+			try {
+				lotus.domino.Document doc = dc.getFirstDocument();
+				if (doc == null) return "";
+				String arvo = doc.getItemValueString("Arvo");
+				doc.recycle();
+				return arvo == null ? "" : arvo.trim();
+			} finally {
+				dc.recycle();
+			}
+		}
 	}
 
 	private static List<String> pilko(String teksti) {
