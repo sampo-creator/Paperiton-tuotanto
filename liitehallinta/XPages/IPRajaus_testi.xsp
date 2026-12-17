@@ -17,6 +17,10 @@ try {
 	<h2>Tuotannon tunnusten IP-rajaus</h2>
 	<xp:text escape="true" style="color:#b00020" value="#{viewScope.ipr_virhe}" />
 	<xp:table rendered="#{javascript:viewScope.ipr != null}" style="border-collapse:collapse" border="1" cellpadding="6">
+		<xp:tr><xp:td>Tietokanta</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getTietokanta()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>XPagesin allekirjoittaja</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getAllekirjoittaja()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>iprajaus_-dokumentteja (allekirjoittaja näkee)</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getAsetusdokumentteja()}" /></xp:td></xp:tr>
+		<xp:tr><xp:td>Virhe asetusten luvussa</xp:td><xp:td><xp:text style="color:#b00020" value="#{javascript:viewScope.ipr.getVirhe()}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Rajaus käytössä</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.isKaytossa() ? 'KYLLÄ' : 'EI (iprajaus_tunnukset tai iprajaus_sallitut puuttuu)'}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Tunnus</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getKayttaja()}" /></xp:td></xp:tr>
 		<xp:tr><xp:td>Nimet, ryhmät ja roolit</xp:td><xp:td><xp:text value="#{javascript:viewScope.ipr.getNimet()}" /></xp:td></xp:tr>

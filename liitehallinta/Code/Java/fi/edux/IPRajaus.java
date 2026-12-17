@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import lotus.domino.Database;
+import lotus.domino.DocumentCollection;
 import lotus.domino.Name;
 import lotus.domino.Session;
 
@@ -53,6 +54,7 @@ public class IPRajaus implements PhaseListener {
 
 	private static Asetus asetus = null;
 	private static long asetus_luettu = 0;
+	private static String viimeisin_virhe = "";
 
 	public PhaseId getPhaseId() {
 		return PhaseId.RESTORE_VIEW;
@@ -109,6 +111,10 @@ public class IPRajaus implements PhaseListener {
 		public String tunnukset_asetus = "";
 		public String sallitut_asetus = "";
 		public String proxy_asetus = "";
+		public String tietokanta = "";
+		public String allekirjoittaja = "";
+		public String virhe = "";
+		public int asetusdokumentteja = -1;
 
 		public boolean isKaytossa() { return kaytossa; }
 		public boolean isRajattu_tunnus() { return rajattu_tunnus; }
@@ -123,6 +129,10 @@ public class IPRajaus implements PhaseListener {
 		public String getTunnukset_asetus() { return tunnukset_asetus; }
 		public String getSallitut_asetus() { return sallitut_asetus; }
 		public String getProxy_asetus() { return proxy_asetus; }
+		public String getTietokanta() { return tietokanta; }
+		public String getAllekirjoittaja() { return allekirjoittaja; }
+		public String getVirhe() { return virhe; }
+		public int getAsetusdokumentteja() { return asetusdokumentteja; }
 	}
 
 	/** Testisivulle: tarkistaa nykyisen käyttäjän ja lukee asetukset uudelleen. */
@@ -131,7 +141,24 @@ public class IPRajaus implements PhaseListener {
 			asetus_luettu = 0;
 		}
 		Asetukset.tyhjenna_valimuisti();
-		return tarkista(FacesContext.getCurrentInstance());
+		FacesContext ctx = FacesContext.getCurrentInstance();
+		Tulos t = tarkista(ctx);
+		t.virhe = viimeisin_virhe;
+		// Vianetsintää varten: missä kannassa ollaan ja mitä allekirjoittaja näkee.
+		try {
+			Database db = (Database) ctx.getApplication().getVariableResolver().resolveVariable(ctx, "database");
+			t.tietokanta = db.getTitle() + " (" + db.getServer() + " !! " + db.getFilePath() + ")";
+			Session signer = (Session) ctx.getApplication().getVariableResolver().resolveVariable(ctx, "sessionAsSigner");
+			t.allekirjoittaja = signer.getEffectiveUserName();
+			Database sdb = signer.getDatabase(db.getServer(), db.getFilePath());
+			DocumentCollection dc = sdb.search("@Begins(@LowerCase(@Trim(@Text(Avain))); \"iprajaus_\")");
+			t.asetusdokumentteja = dc.getCount();
+			dc.recycle();
+			sdb.recycle();
+		} catch (Throwable e) {
+			t.virhe = (t.virhe.length() > 0 ? t.virhe + " / " : "") + "Diagnostiikka: " + e;
+		}
+		return t;
 	}
 
 	static Tulos tarkista(FacesContext ctx) throws Exception {
@@ -254,8 +281,10 @@ public class IPRajaus implements PhaseListener {
 			a.proxyt = pilko(a.proxy_teksti);
 			asetus = a;
 			asetus_luettu = nyt;
+			viimeisin_virhe = "";
 		} catch (Throwable e) {
 			System.out.println("IPRajaus: asetusten luku epäonnistui: " + e);
+			viimeisin_virhe = e.toString();
 			if (asetus == null) {
 				// Ei aiempia asetuksia: rajaus ei käytössä, yritetään uudelleen minuutin päästä.
 				asetus = new Asetus();
