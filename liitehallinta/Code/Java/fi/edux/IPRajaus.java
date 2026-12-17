@@ -94,7 +94,8 @@ public class IPRajaus implements PhaseListener {
 	// ------------------------------------------------------------------
 
 	/** Tarkistuksen tulos, näytetään myös IPRajaus_testi.xsp-sivulla. */
-	public static class Tulos {
+	public static class Tulos implements java.io.Serializable {
+		private static final long serialVersionUID = 1L;
 		public boolean kaytossa;
 		public boolean rajattu_tunnus;
 		public boolean sallittu_ip;
