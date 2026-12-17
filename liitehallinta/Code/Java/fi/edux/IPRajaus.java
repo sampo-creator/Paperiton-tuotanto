@@ -55,6 +55,9 @@ public class IPRajaus implements PhaseListener {
 	private static Asetus asetus = null;
 	private static long asetus_luettu = 0;
 	private static String viimeisin_virhe = "";
+	/** Vianetsintään: montako kertaa kuuntelija on ajettu ja mitä viimeksi tapahtui. */
+	private static volatile long kuuntelija_ajot = 0;
+	private static volatile String kuuntelija_viimeisin = "ei vielä ajettu";
 
 	public PhaseId getPhaseId() {
 		return PhaseId.RESTORE_VIEW;
@@ -64,6 +67,9 @@ public class IPRajaus implements PhaseListener {
 		FacesContext ctx = event.getFacesContext();
 		try {
 			Tulos t = tarkista(ctx);
+			kuuntelija_ajot++;
+			kuuntelija_viimeisin = new java.util.Date() + " " + t.kayttaja + " " + t.ip
+					+ (t.estetty ? " ESTETTY" : (t.kaytossa ? " sallittu" : " rajaus ei käytössä"));
 			if (t.estetty) {
 				HttpServletRequest req = (HttpServletRequest) ctx.getExternalContext().getRequest();
 				req.setAttribute(ESTETTY_ATTR, Boolean.TRUE);
@@ -74,7 +80,13 @@ public class IPRajaus implements PhaseListener {
 		} catch (Throwable e) {
 			// Virhe tarkistuksessa ei saa kaataa sivua kaikilta käyttäjiltä.
 			System.out.println("IPRajaus: VIRHE tarkistuksessa: " + e);
+			kuuntelija_viimeisin = new java.util.Date() + " VIRHE: " + e;
 		}
+	}
+
+	/** IPRajaus_testi.xsp: onko faces-config.xml:n kuuntelija käynnissä. */
+	public static String getKuuntelijan_tila() {
+		return "ajettu " + kuuntelija_ajot + " kertaa, viimeksi: " + kuuntelija_viimeisin;
 	}
 
 	public void afterPhase(PhaseEvent event) {
