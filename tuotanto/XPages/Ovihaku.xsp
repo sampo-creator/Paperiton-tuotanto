@@ -29,6 +29,7 @@
 		.oh-taulu tr.oh-valmis td { background: #f0f9f1; }
 		.oh-taulu tr.oh-kesken td { background: #f2f6fc; }
 		.oh-taulu tr.oh-myoh td { color: #b71c1c; }
+		.oh-taulu tr.oh-ohitettu td { color: #999; }
 		.oh-kentat td:first-child { color: #666; width: 30%; }
 		.oh-harmaa { color: #888; }
 		.oh-virhe { color: #b00020; font-weight: bold; }
