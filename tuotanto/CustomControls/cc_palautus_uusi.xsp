@@ -72,6 +72,19 @@ else{
 	</xp:panel>
 
 
+	<!-- KIELIVALINTA: suomi / englanti / ukraina. Vaihto tapahtuu selaimessa,
+	     valinta muistetaan laitteella (localStorage). Tallennettava arvo on
+	     aina suomenkielinen, joten raportointi ei muutu. -->
+	<xp:panel id="kielivalinta_panel">
+		<xp:this.rendered><![CDATA[#{javascript:return Toc.getReklamoitava_solutyo().size() > 0;}]]></xp:this.rendered>
+		<div class="edux-kielivalinta" style="margin-bottom:10px;">
+			<button type="button" class="btn btn-default edux-kieli-nappi" data-kieli="fi" onclick="eduxPalautusKieli('fi')">Suomi</button>
+			<button type="button" class="btn btn-default edux-kieli-nappi" data-kieli="en" onclick="eduxPalautusKieli('en')">English</button>
+			<button type="button" class="btn btn-default edux-kieli-nappi" data-kieli="uk" onclick="eduxPalautusKieli('uk')">Українська</button>
+		</div>
+	</xp:panel>
+
+	<div class="edux-palautus">
 				<xp:repeat id="repeat2_u" rows="30" var="tyoera"
 					value="#{javascript:return Toc.getReklamoitava_solutyo();}">
 
@@ -209,7 +222,7 @@ return unioni;}]]></xp:this.value>
 																	</xp:selectItems>
 																</xp:comboBox>
 																<xp:inputText
-																	id="pal_syy_u">
+																	id="pal_syy_u" styleClass="edux-k">
 																	<xp:this.attrs>
 																		<xp:attr
 																			name="placeholder" value="Tarkenne / muu syy">
@@ -245,7 +258,7 @@ return unioni;}]]></xp:this.value>
 																styleClass="input-group input-group-sm">
 																<xp:button
 																	value="Palauta valittuun vaiheeseen" id="button13_u"
-																	styleClass="btn-primary">
+																	styleClass="btn-primary edux-k">
 																	<xp:eventHandler
 																		event="onclick" submit="true"
 																		refreshMode="complete">
@@ -350,15 +363,15 @@ var vapaa = XSP.getElementById('#{id:pal_syy_u}').value;
 var vaihe = XSP.getElementById('#{id:pal_vaiheid_u}').value;
 
 if(pikasyy == null || pikasyy == ""){
-	alert("Valitse palautuksen syy valikosta! Jos sopivaa ei löydy, valitse \"Muu syy\" ja kirjoita selite.");
+	alert(eduxT("alert_syy"));
 	return false;
 }
 if(pikasyy == "muu syy" && (vapaa == null || vapaa.trim() == "")){
-	alert("Muu syy vaatii selitteen Tarkenne / muu syy -kenttään!");
+	alert(eduxT("alert_muusyy"));
 	return false;
 }
 if(vaihe == "Valitse" || vaihe == null || vaihe == ""){
-	alert("Valitse palautusvaihe!");
+	alert(eduxT("alert_vaihe"));
 	return false;
 }
 return true;]]></xp:this.script>
@@ -373,6 +386,7 @@ return true;]]></xp:this.script>
 												</xp:panel>
 
 				</xp:repeat>
+	</div>
 
 	<!-- Tarkenne-valikon data ladataan kerran sivun mukana; vaihto on puhdasta selain-JS:aa -->
 	<xp:scriptBlock id="scriptSyy2Map">
@@ -419,16 +433,180 @@ js += " var sel = XSP.getElementById(selId);\n";
 js += " if(!sel){ return; }\n";
 js += " var lista = (EDUX_SYY2MAP && EDUX_SYY2MAP[syy]) ? EDUX_SYY2MAP[syy] : [];\n";
 js += " sel.options.length = 0;\n";
-js += " var o = document.createElement('option'); o.value=''; o.text='Valitse tarkentava syy'; sel.add(o);\n";
+js += " var o = document.createElement('option'); o.value=''; o.setAttribute('data-fi', 'Valitse tarkentava syy'); o.text = eduxT('Valitse tarkentava syy'); sel.add(o);\n";
 js += " for(var i = 0; i < lista.length; i++){\n";
 js += "  var raw = lista[i] + ''; var lbl = raw; var val = raw;\n";
 js += "  var p = raw.indexOf('|'); if(p > -1){ lbl = raw.substring(0, p); val = raw.substring(p + 1); }\n";
-js += "  var oo = document.createElement('option'); oo.value = val; oo.text = lbl; sel.add(oo);\n";
+js += "  var oo = document.createElement('option'); oo.value = val; oo.setAttribute('data-fi', lbl); oo.text = eduxT(lbl); sel.add(oo);\n";
 js += " }\n";
 js += " sel.value = '';\n";
 js += " var nayta = (syy && syy != '' && syy != 'muu syy' && lista.length > 0);\n";
 js += " sel.style.display = nayta ? '' : 'none';\n";
 js += "}";
 return js;}]]></xp:this.value>
+	</xp:scriptBlock>
+
+	<!-- KAANNOKSET Asetus-dokumenteista (Juurisyyt ja tarkenteet ovat dataa, joten
+	     niiden kaannokset tulevat Asetuksista):
+	       Avain = kaannos_en  Arvo = Hionta=Grinding
+	       Avain = kaannos_uk  Arvo = Hionta=Шліфування
+	     Vasemmalla suomenkielinen teksti tasan niin kuin se nakyy valikossa.
+	     Valimuisti 10 min. Puuttuva kaannos -> naytetaan suomeksi. -->
+	<xp:scriptBlock id="scriptKaannosData">
+		<xp:this.value><![CDATA[#{javascript:var nyt = new Date().getTime();
+var json = applicationScope.get("edux_kaannos_json");
+var ts = applicationScope.get("edux_kaannos_ts");
+if(json == null || ts == null || (nyt - ts) > 600000){
+	var esc = function(x){
+		x = x + "";
+		x = x.replace(/\\/g, "\\\\");
+		x = x.replace(/"/g, "\\\"");
+		x = x.replace(/[\r\n]/g, " ");
+		x = x.replace(/</g, "\\u003c");
+		return x;
+	};
+	var kielet = ["en", "uk"];
+	var osat = [];
+	for(var k = 0; k < kielet.length; k++){
+		var lista = null;
+		try{ lista = @DbLookup(@DbName(), "AsetuksetByAvain", "kaannos_" + kielet[k], 2); }catch(e){ lista = null; }
+		if(lista == null){ lista = []; }
+		if(typeof lista == "string"){ lista = [lista]; }
+		var parit = [];
+		for(var i = 0; i < lista.length; i++){
+			var s = lista[i] + "";
+			var p = s.indexOf("=");
+			if(p > 0){
+				var fi = s.substring(0, p).trim();
+				var kaannos = s.substring(p + 1).trim();
+				if(fi != "" && kaannos != ""){
+					parit.push('"' + esc(fi) + '":"' + esc(kaannos) + '"');
+				}
+			}
+		}
+		osat.push('"' + kielet[k] + '":{' + parit.join(",") + '}');
+	}
+	json = "{" + osat.join(",") + "}";
+	applicationScope.put("edux_kaannos_json", json);
+	applicationScope.put("edux_kaannos_ts", nyt);
+}
+return "var EDUX_KAANNOS_ASETUS = " + json + ";";}]]></xp:this.value>
+	</xp:scriptBlock>
+
+	<!-- Kiintean tekstin kaannokset ja kielenvaihto (selain-JS) -->
+	<xp:scriptBlock id="scriptKaannokset">
+		<xp:this.value><![CDATA[var EDUX_KAANNOS_STAT = {
+	fi: {
+		"alert_syy": "Valitse palautuksen syy valikosta! Jos sopivaa ei löydy, valitse \"Muu syy\" ja kirjoita selite.",
+		"alert_muusyy": "Muu syy vaatii selitteen Tarkenne / muu syy -kenttään!",
+		"alert_vaihe": "Valitse palautusvaihe!"
+	},
+	en: {
+		"Valitse syy": "Select reason",
+		"Muu syy (kirjoita palautuksen syy- kenttään)": "Other reason (write it in the reason field)",
+		"Valitse tarkentava syy": "Select detailed reason",
+		"Tarkenne / muu syy": "Detail / other reason",
+		"Valitse työvaihe": "Select work phase",
+		"Uusi aihio": "New blank",
+		"CNC- korjaus": "CNC repair",
+		"Uusintamaalaus": "Repainting",
+		"Tapitus": "Dowelling",
+		"Ovilehti: Käyntiovi": "Door leaf: Active leaf",
+		"Ovilehti: Vasikka": "Door leaf: Passive leaf",
+		"Palauta valittuun vaiheeseen": "Return to selected phase",
+		"alert_syy": "Select a return reason from the list! If none fits, choose \"Other reason\" and write an explanation.",
+		"alert_muusyy": "Other reason requires an explanation in the Detail / other reason field!",
+		"alert_vaihe": "Select the work phase to return to!"
+	},
+	uk: {
+		"Valitse syy": "Виберіть причину",
+		"Muu syy (kirjoita palautuksen syy- kenttään)": "Інша причина (напишіть її в полі причини)",
+		"Valitse tarkentava syy": "Виберіть уточнення причини",
+		"Tarkenne / muu syy": "Уточнення / інша причина",
+		"Valitse työvaihe": "Виберіть етап роботи",
+		"Uusi aihio": "Нова заготовка",
+		"CNC- korjaus": "Виправлення на ЧПК",
+		"Uusintamaalaus": "Повторне фарбування",
+		"Tapitus": "Шкантування",
+		"Ovilehti: Käyntiovi": "Стулка: робоча",
+		"Ovilehti: Vasikka": "Стулка: пасивна",
+		"Palauta valittuun vaiheeseen": "Повернути на вибраний етап",
+		"alert_syy": "Виберіть причину повернення зі списку! Якщо потрібної немає, виберіть «Інша причина» і напишіть пояснення.",
+		"alert_muusyy": "Для «Інша причина» потрібне пояснення в полі «Уточнення / інша причина»!",
+		"alert_vaihe": "Виберіть етап, на який повернути!"
+	}
+};
+
+function eduxKieliNyt(){
+	try{ return localStorage.getItem("edux_palautus_kieli") || "fi"; }catch(e){ return "fi"; }
+}
+
+function eduxT(fi, k){
+	if(fi == null){ return fi; }
+	k = k || eduxKieliNyt();
+	var avain = (fi + "").replace(/^\s+|\s+$/g, "");
+	if(k != "fi"){
+		var a = (typeof EDUX_KAANNOS_ASETUS != "undefined") ? EDUX_KAANNOS_ASETUS[k] : null;
+		if(a && a.hasOwnProperty(avain)){ return a[avain]; }
+	}
+	var s = EDUX_KAANNOS_STAT[k];
+	if(s && s.hasOwnProperty(avain)){ return s[avain]; }
+	if(k != "fi"){
+		var m = /^(\d+) kpl$/.exec(avain);
+		if(m){ return m[1] + (k == "uk" ? " шт." : " pcs"); }
+	}
+	if(k != "fi" && EDUX_KAANNOS_STAT.fi.hasOwnProperty(avain)){ return EDUX_KAANNOS_STAT.fi[avain]; }
+	return fi;
+}
+
+function eduxPalautusKieli(k){
+	if(k){
+		try{ localStorage.setItem("edux_palautus_kieli", k); }catch(e){}
+	}
+	else{
+		k = eduxKieliNyt();
+	}
+	var juuret = document.querySelectorAll(".edux-palautus");
+	for(var r = 0; r < juuret.length; r++){
+		var optiot = juuret[r].getElementsByTagName("option");
+		for(var i = 0; i < optiot.length; i++){
+			var o = optiot[i];
+			var fi = o.getAttribute("data-fi");
+			if(fi == null){ fi = o.text; o.setAttribute("data-fi", fi); }
+			o.text = eduxT(fi, k);
+		}
+		var muut = juuret[r].querySelectorAll(".edux-k");
+		for(var j = 0; j < muut.length; j++){
+			var el = muut[j];
+			if(el.tagName == "INPUT" && el.type != "button" && el.type != "submit"){
+				var ph = el.getAttribute("data-fi-ph");
+				if(ph == null){ ph = el.getAttribute("placeholder") || ""; el.setAttribute("data-fi-ph", ph); }
+				el.setAttribute("placeholder", eduxT(ph, k));
+			}
+			else if(el.tagName == "INPUT"){
+				var v = el.getAttribute("data-fi");
+				if(v == null){ v = el.value; el.setAttribute("data-fi", v); }
+				el.value = eduxT(v, k);
+			}
+			else{
+				var t = el.getAttribute("data-fi");
+				if(t == null){ t = el.textContent; el.setAttribute("data-fi", t); }
+				el.textContent = eduxT(t, k);
+			}
+		}
+	}
+	var napit = document.querySelectorAll(".edux-kieli-nappi");
+	for(var n = 0; n < napit.length; n++){
+		var aktiivinen = napit[n].getAttribute("data-kieli") == k;
+		napit[n].className = "btn " + (aktiivinen ? "btn-primary" : "btn-default") + " edux-kieli-nappi";
+	}
+}
+
+if(typeof XSP != "undefined" && XSP.addOnLoad){
+	XSP.addOnLoad(function(){ eduxPalautusKieli(); });
+}
+if(typeof dojo != "undefined" && dojo.subscribe){
+	dojo.subscribe("partialrefresh-complete", null, function(){ eduxPalautusKieli(); });
+}]]></xp:this.value>
 	</xp:scriptBlock>
 </xp:view>
