@@ -24,7 +24,7 @@ import testipackage.ENUMS.KATISYYS;
  * Alumiinimitat tulevat Alumiinlaskurin KAKSILEHTINEN_POA-haarasta:
  *   KARMIN_PYSTYPELTI      = ovikorkeus - 18          -> Karmialumvasen/oikea
  *   KARMIN_VAAKAPELTI_YLA  = ovileveys + 2            -> POA2KarmialumiiniYla
- *   RUNGON_PYSTYPELTI      = ovilehden_korkeus - 1    -> POA2Ovilpysty (siirtotiedostoon viel‰ OVILEHDEN_PYSTY_SAATO, -2 mm)
+ *   RUNGON_PYSTYPELTI      = ovilehden_korkeus - 1    -> POA2Ovilpysty (siirtotiedostoon viel‰ OVILEHDEN_PYSTY_SAATO, -2 mm, samoin lasin korkeuteen)
  *   RUNGON_VAAKAPELTI      = ovilehden_leveys + 16    -> POA2OvilVaaka
  *   JAKOPUUN_PELTI         = ovilehden_leveys - 115   -> POA2runkoJP
  *
@@ -33,7 +33,7 @@ import testipackage.ENUMS.KATISYYS;
  *   -> Piirrettava_muoto.getLasileveys()/getLasikorkeus() - hae_lasikokovahennys_leveys/_korkeus (2LPOA: 4 / 21 mm)
  *
  * Alutecin esimerkki (karmi 990x2300): 2282 / 992 / 2262 / 940 / tyhj‰, lasi 806x2128.
- * (2026-12-18 alkaen POA2Ovilpysty tulostuu 2 mm lyhyemp‰n‰, esimerkiss‰ 2260.)
+ * (2026-12-18 alkaen ulkolehti 2 mm matalampi: POA2Ovilpysty 2260, lasi 806x2126, lasilista pysty 2129.)
  */
 public class Alutec_rivi_2LPOA extends Alutec_rivi {
 
@@ -43,9 +43,10 @@ public class Alutec_rivi_2LPOA extends Alutec_rivi {
 	private static final double LASILISTA_PYSTY_LISAYS = 3;
 	private static final String LASILISTA_NIMIKE = "Lasilista 10x14";
 	/**
-	 * Ulkolehden (ovilehden puitealumiinin) pystymitan korjaus vain Alutecin siirtotiedostoon:
-	 * POA2Ovilpysty = ovilehden_korkeus - 1 + t‰m‰. Ei vaikuta muihin sarakkeisiin
-	 * eik‰ kokoonpanoluetteloon, koska Alumiinlaskurin arvo pysyy ennallaan.
+	 * Ulkolehden korkeuden korjaus vain Alutecin siirtotiedostoon. Lis‰t‰‰n:
+	 *  - POA2Ovilpysty = ovilehden_korkeus - 1 + t‰m‰
+	 *  - POA2Lasi1kork / POA2Lasi2kork (ja siit‰ johdettu lasilistan pystymitta, lasin korkeus + 3)
+	 * Ei vaikuta karmialumiiniin, vaakamittoihin, lasin leveyteen eik‰ kokoonpanoluetteloon/lasitilaukseen.
 	 */
 	private static final double OVILEHDEN_PYSTY_SAATO = -2;
 
@@ -207,7 +208,7 @@ public class Alutec_rivi_2LPOA extends Alutec_rivi {
 			int nimike_col, int lev_col, int kork_col,
 			int lista_vaaka_mm, int lista_vaaka_kpl, int lista_pysty_mm, int lista_pysty_kpl){
 		double leveys = lasi[0];
-		double korkeus = lasi[1];
+		double korkeus = lasi[1] + OVILEHDEN_PYSTY_SAATO;
 		if(leveys <= 0 || korkeus <= 0){
 			return;
 		}
