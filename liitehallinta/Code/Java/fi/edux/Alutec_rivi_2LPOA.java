@@ -24,7 +24,7 @@ import testipackage.ENUMS.KATISYYS;
  * Alumiinimitat tulevat Alumiinlaskurin KAKSILEHTINEN_POA-haarasta:
  *   KARMIN_PYSTYPELTI      = ovikorkeus - 18          -> Karmialumvasen/oikea
  *   KARMIN_VAAKAPELTI_YLA  = ovileveys + 2            -> POA2KarmialumiiniYla
- *   RUNGON_PYSTYPELTI      = ovilehden_korkeus - 1    -> POA2Ovilpysty
+ *   RUNGON_PYSTYPELTI      = ovilehden_korkeus - 1    -> POA2Ovilpysty (siirtotiedostoon vielä OVILEHDEN_PYSTY_SAATO, -2 mm)
  *   RUNGON_VAAKAPELTI      = ovilehden_leveys + 16    -> POA2OvilVaaka
  *   JAKOPUUN_PELTI         = ovilehden_leveys - 115   -> POA2runkoJP
  *
@@ -33,6 +33,7 @@ import testipackage.ENUMS.KATISYYS;
  *   -> Piirrettava_muoto.getLasileveys()/getLasikorkeus() - hae_lasikokovahennys_leveys/_korkeus (2LPOA: 4 / 21 mm)
  *
  * Alutecin esimerkki (karmi 990x2300): 2282 / 992 / 2262 / 940 / tyhjä, lasi 806x2128.
+ * (2026-12-18 alkaen POA2Ovilpysty tulostuu 2 mm lyhyempänä, esimerkissä 2260.)
  */
 public class Alutec_rivi_2LPOA extends Alutec_rivi {
 
@@ -41,6 +42,12 @@ public class Alutec_rivi_2LPOA extends Alutec_rivi {
 	/** Lasilistan pystymitta = lasin korkeus + tämä (Alutecin esimerkki: 2128 -> 2131). */
 	private static final double LASILISTA_PYSTY_LISAYS = 3;
 	private static final String LASILISTA_NIMIKE = "Lasilista 10x14";
+	/**
+	 * Ulkolehden (ovilehden puitealumiinin) pystymitan korjaus vain Alutecin siirtotiedostoon:
+	 * POA2Ovilpysty = ovilehden_korkeus - 1 + tämä. Ei vaikuta muihin sarakkeisiin
+	 * eikä kokoonpanoluetteloon, koska Alumiinlaskurin arvo pysyy ennallaan.
+	 */
+	private static final double OVILEHDEN_PYSTY_SAATO = -2;
 
 	private final List<Tietokantaolio> lasirakennetiedot_kaikki_uudet;
 	private final List<Tietokantaolio> lasirakennetiedot_kaikki_vanhat;
@@ -87,7 +94,7 @@ public class Alutec_rivi_2LPOA extends Alutec_rivi {
 		rivi[KARMIALUM_OIKEA_KPL] = Formatointi.format4(OVIKPLKERROIN);
 
 		// --- Ovilehden puitealumiinit ---
-		rivi[POA2_OVIL_PYSTY_MM] = hae_alumiinimitta(lehti, Alumiinilevy.RUNGON_PYSTYPELTI, true);
+		rivi[POA2_OVIL_PYSTY_MM] = hae_ovilehden_pystymitta(lehti);
 		rivi[POA2_OVIL_PYSTY_KPL] = Formatointi.format4(OVIKPLKERROIN * 2);
 		rivi[POA2_OVIL_VAAKA_MM] = hae_alumiinimitta(lehti, Alumiinilevy.RUNGON_VAAKAPELTI, false);
 		rivi[POA2_OVIL_VAAKA_KPL] = Formatointi.format4(OVIKPLKERROIN * 2);
@@ -211,6 +218,20 @@ public class Alutec_rivi_2LPOA extends Alutec_rivi {
 		rivi[lista_vaaka_kpl] = Formatointi.format4(OVIKPLKERROIN * 2);
 		rivi[lista_pysty_mm] = Integer.toString((int) (korkeus + LASILISTA_PYSTY_LISAYS));
 		rivi[lista_pysty_kpl] = Formatointi.format4(OVIKPLKERROIN * 2);
+	}
+
+	/** Ovilehden pystyalumiinin mitta + OVILEHDEN_PYSTY_SAATO, tai "" jos levyä ei ole. */
+	private static String hae_ovilehden_pystymitta(List<Alumiinilevy> lehti){
+		String arvo = "";
+		if(lehti == null){
+			return arvo;
+		}
+		for(Alumiinilevy muoto: lehti){
+			if(Alumiinilevy.RUNGON_PYSTYPELTI.equals(muoto.getTyyppi())){
+				arvo = Formatointi.format4(muoto.getKorkeus() + OVILEHDEN_PYSTY_SAATO);
+			}
+		}
+		return arvo;
 	}
 
 	/** Alutecin tuulijarrukoodi: 2-lehtisessä POA:ssa aina mukana. */
