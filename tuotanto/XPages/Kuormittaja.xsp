@@ -56,7 +56,7 @@
 	<div class="ko">
 		<div class="ko-yla">
 			<div class="ko-otsikko">
-				<a href="./?logout">Kirjaudu ulos</a>
+				<a href="/names.nsf?logout&amp;redirectto=/">Kirjaudu ulos</a>
 				Kuormittaja
 			</div>
 			<div class="ko-pvm" id="ko-pvm"></div>
@@ -159,7 +159,7 @@ return html + "</select>";}]]></xp:this.value>
 
 		<div class="ko-ala">
 			<a href="Kuormittaja.xsp">Päivitä</a>
-			<a href="./?logout">Kirjaudu ulos</a>
+			<a href="/names.nsf?logout&amp;redirectto=/">Kirjaudu ulos</a>
 		</div>
 	</div>
 
