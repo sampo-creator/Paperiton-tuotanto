@@ -28,7 +28,7 @@
 	<div class="kon">
 		<div class="kon-yla">
 			<a class="kon-koti" href="Kuormittaja.xsp"><span>&#8249;</span>Kuormittaja</a>
-			<a class="kon-ulos" href="./?logout">Kirjaudu ulos</a>
+			<a class="kon-ulos" href="/names.nsf?logout&amp;redirectto=/">Kirjaudu ulos</a>
 		</div>
 		<div class="kon-tabit">
 			<a class="kon-tab" href="Paivakuormitus_mobiili.xsp" data-sivu="paivakuormitus_mobiili">Päiväkuormitus</a>

@@ -263,9 +263,7 @@ return  false;
 			  
 			  </li>
 			<li>
-			 <xp:link text="Kirjaudu ulos" value="./?logout">
-			 <i class="fa fa-sign-out-alt fa-lg" />
-			 </xp:link>
+			 <a href="/names.nsf?logout&amp;redirectto=/">Kirjaudu ulos <i class="fa fa-sign-out-alt fa-lg" /></a>
 			
 			 </li>
 		
