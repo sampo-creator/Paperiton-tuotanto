@@ -311,6 +311,8 @@ public class Tyolappu_luonti {
 				}
 			}
 			HashMap<String, String> varikoodit = new HashMap<String, String>();
+			// levynleikkuun ja katkonnan rivit (Levyluettelon laskenta muistissa olevaan Exceliin)
+			Tyolappu_tyopisteet.Laskin tyopisteet = new Tyolappu_tyopisteet.Laskin();
 			long loppu = System.currentTimeMillis() + ERAN_KESTO_MS;
 			String aika = tila.aika;
 
@@ -349,6 +351,7 @@ public class Tyolappu_luonti {
 					t.luotu = aika;
 					long oven_alku = System.currentTimeMillis();
 					byte[][] kuvat = tayta_ovitiedot(ovi, t, lasirakenteet_uudet, lasirakenteet_vanhat, lasikoot, varikoodit, mittakuva);
+					rivi.tyopisteet = tyopisteet.laske(ovi);
 
 					doc = Tyolappu.hae_tai_luo(db, "ovi|" + rivi.oviid, Tyolappu.FORM_OVI);
 					String vanha_sarja = doc.getItemValueString("tilaussarjaid");
@@ -456,6 +459,27 @@ public class Tyolappu_luonti {
 			for(Rivi r: uudet){
 				rivit.put(r.oviid, r.riviksi());
 			}
+			// työpisteiden rivit omissa kentissään (vt_Levynleikkuu, vt_Katkonta); ovi, jolla ei ole rivejä, poistuu
+			for(String vaihe: Tyolappu_tyopisteet.tyopisteet()){
+				String kentta = Tyolappu.tyopistekentta(vaihe);
+				LinkedHashMap<String, String> vrivit = new LinkedHashMap<String, String>();
+				for(String rivi: Tyolappu.lue_lista(doc, kentta)){
+					int i = rivi.indexOf('\t');
+					if(i > 0){
+						vrivit.put(rivi.substring(0, i), rivi);
+					}
+				}
+				for(Rivi r: uudet){
+					String teksti = r.tyopisteet.get(vaihe);
+					if(teksti == null || "".equals(teksti)){
+						vrivit.remove(r.oviid);
+					}
+					else {
+						vrivit.put(r.oviid, r.oviid + "\t" + teksti);
+					}
+				}
+				Tyolappu.kirjoita_lista(doc, kentta, new Vector<String>(vrivit.values()));
+			}
 			doc.replaceItemValue("tilaussarjaid", sarjaid);
 			doc.replaceItemValue("tilaussarja", nimi);
 			doc.replaceItemValue("viikko", viikko);
@@ -484,6 +508,17 @@ public class Tyolappu_luonti {
 			}
 			String viikko = doc.getItemValueString("viikko");
 			Tyolappu.kirjoita_lista(doc, "rivit", jaavat);
+			for(String vaihe: Tyolappu_tyopisteet.tyopisteet()){
+				String kentta = Tyolappu.tyopistekentta(vaihe);
+				List<String> vjaavat = new Vector<String>();
+				for(String rivi: Tyolappu.lue_lista(doc, kentta)){
+					int i = rivi.indexOf('\t');
+					if(i > 0 && !oviidt.contains(rivi.substring(0, i))){
+						vjaavat.add(rivi);
+					}
+				}
+				Tyolappu.kirjoita_lista(doc, kentta, vjaavat);
+			}
 			doc.save(true, false);
 			if(jaavat.size() == 0 && viikko != null && !"".equals(viikko)){
 				poista_sarja_viikolta(db, viikko, sarjaid);
