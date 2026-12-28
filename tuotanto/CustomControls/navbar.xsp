@@ -77,6 +77,18 @@ return  false;
 }}]]></xp:this.rendered>
 			 </xp:link>
 			  </li>
+			         <li>
+			 <xp:link value="/Viikkomaarat.xsp" text="Viikkomäärät">
+			 	<i class="fa fa-chart-bar fa-lg"
+					style="margin-right: 3px;" />
+			 	<xp:this.rendered><![CDATA[#{javascript:
+if (context.getUser().getRoles().contains('[JOHTO]')) {
+	return true;
+} else {
+return  false;
+}}]]></xp:this.rendered>
+			 </xp:link>
+			  </li>
 			    <li>
 			 <xp:link value="/Reklamaatiot.xsp" text="Reklamaatiot">
 			 	<i class="fa fa-band-aid fa-lg"

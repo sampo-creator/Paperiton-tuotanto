@@ -283,6 +283,13 @@ public class Tyopisteseuranta3 implements Serializable {
 		return ret;
 	}
 
+	/** Kuittausloki säilyy noin kuukauden (Tuotannonohjaus_cacheton.tyhjenna_kuittausloki). */
+	public boolean onko_loki_poistettu() {
+		Calendar raja = Calendar.getInstance();
+		raja.add(Calendar.MONTH, -1);
+		return alku != null && alku.before(raja);
+	}
+
 	public Tyopisteseuranta3() {
 		this.tayta_tyopisteet();
 		this.alusta();

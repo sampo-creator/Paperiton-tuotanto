@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xp:view xmlns:xp="http://www.ibm.com/xsp/core" xmlns:xc="http://www.ibm.com/xsp/custom"
+	pageTitle="Valmistumismäärät viikoittain">
+	<!--
+		Valmistumismäärät viikoittain koko vuodelta. Vain luku.
+		Viikkomaarat.xsp?vuosi=2026, paivita=1 laskee uudelleen heti.
+		Logiikka ja laskentasäännöt: fi.edux.Viikkomaarat
+	-->
+	<xp:this.beforePageLoad><![CDATA[#{javascript:if (!database.queryAccessRoles(session.getEffectiveUserName()).contains('[JOHTO]')) {
+		context.redirectToPage("Tyopiste");
+	} else {
+		viewScope.vm_sallittu = true;
+		viewScope.vm_vuosi = String(fi.edux.Viikkomaarat.vuosi(context.getUrlParameter("vuosi")));
+	}}]]></xp:this.beforePageLoad>
+
+	<style type="text/css">
+		.vm { max-width: 1100px; margin: 0 auto; padding: 0 10px 30px 10px; }
+		.vm-palkki { display: flex; align-items: center; gap: 14px; margin: 10px 0 14px 0; }
+		.vm-palkki h3 { margin: 0; flex: 1; }
+		.vm-taulu { border-collapse: collapse; width: 100%; background: #fff; }
+		.vm-taulu th, .vm-taulu td { border-bottom: 1px solid #e5e5e5; padding: 6px 10px; text-align: left; }
+		.vm-taulu th { background: #f5f5f5; }
+		.vm-taulu .vm-luku { text-align: right; }
+		.vm-taulu .vm-yht, .vm-taulu tfoot td { font-weight: bold; }
+		.vm-taulu tbody tr:hover td { background: #f2f6fc; }
+		.vm-taulu tr.vm-kesken td { color: #777; font-style: italic; }
+		.vm-ohje { color: #555; margin-top: 10px; }
+		.vm-virhe { color: #b00020; font-weight: bold; }
+	</style>
+
+	<xc:navbar title="Viikkomäärät"></xc:navbar>
+
+	<xp:panel styleClass="vm" rendered="#{javascript:viewScope.vm_sallittu == true}">
+		<div class="vm-palkki">
+			<h3>Kokoonpanossa valmistuneet ovet viikoittain</h3>
+			<xp:link escape="true" id="vmEdellinen"
+				text="#{javascript:'‹ ' + (parseInt(viewScope.vm_vuosi, 10) - 1)}"
+				value="#{javascript:'/Viikkomaarat.xsp?vuosi=' + (parseInt(viewScope.vm_vuosi, 10) - 1)}">
+			</xp:link>
+			<xp:text escape="true" id="vmVuosi" value="#{viewScope.vm_vuosi}"
+				style="font-weight:bold;font-size:16pt">
+			</xp:text>
+			<xp:link escape="true" id="vmSeuraava"
+				text="#{javascript:(parseInt(viewScope.vm_vuosi, 10) + 1) + ' ›'}"
+				value="#{javascript:'/Viikkomaarat.xsp?vuosi=' + (parseInt(viewScope.vm_vuosi, 10) + 1)}"
+				rendered="#{javascript:parseInt(viewScope.vm_vuosi, 10) &lt; fi.edux.Viikkomaarat.vuosi('')}">
+			</xp:link>
+			<xp:link escape="true" id="vmPaivita" text="Laske uudelleen"
+				value="#{javascript:'/Viikkomaarat.xsp?paivita=1&amp;vuosi=' + viewScope.vm_vuosi}">
+			</xp:link>
+			<xp:button value="Excel" id="vmExcel" styleClass="btn btn-primary">
+				<xp:eventHandler event="onclick" submit="true" refreshMode="complete">
+					<xp:this.action><![CDATA[#{javascript:fi.edux.Viikkomaarat.excel(viewScope.vm_vuosi);}]]></xp:this.action>
+					<xp:this.script><![CDATA[XSP.allowSubmit()]]></xp:this.script>
+				</xp:eventHandler>
+			</xp:button>
+		</div>
+
+		<xp:text escape="false" id="vmTaulu">
+			<xp:this.value><![CDATA[#{javascript:fi.edux.Viikkomaarat.html(viewScope.vm_vuosi, "1".equals(context.getUrlParameter("paivita")))}]]></xp:this.value>
+		</xp:text>
+
+		<p class="vm-ohje">
+			Ovi lasketaan sille viikolle, jolla se on kuitattu kokoonpanossa. Pariovi lasketaan kahtena kuten
+			Päivittäisraportoinnissa. Kaksilehtiset ovat käsin syötettyjä määriä ja mukana summassa.
+			Kuluvan vuoden luvut päivittyvät 10 minuutin välein.
+		</p>
+	</xp:panel>
+</xp:view>

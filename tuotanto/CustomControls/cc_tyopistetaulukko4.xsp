@@ -106,6 +106,11 @@ return "Ei ryhmänimeä";}]]></xp:this.value>
 
 				</div>
 				<div class="panel-body">
+					<xp:panel styleClass="alert alert-warning">
+						<xp:this.rendered><![CDATA[#{javascript:return Tyopisteseuranta3.onko_loki_poistettu();}]]></xp:this.rendered>
+						Yli kuukauden vanhat kuittauslokit on poistettu, joten tämän viikon määrät eivät välttämättä ole oikein. Katso määrät sivulta
+						<xp:link escape="true" id="linkViikkomaarat" text="Viikkomäärät" value="/Viikkomaarat.xsp"></xp:link>.
+					</xp:panel>
 
 					<table class="table table-striped table-condensed">
 						<tr>
