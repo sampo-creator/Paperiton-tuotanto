@@ -307,6 +307,7 @@ public class Ovi2 extends Tietokantaolio implements Serializable {
 				"karmivari",
 				"karmivari2",
 				"karmivari3",
+				"karmitulppa",
 				"kuultosavy",
 				"kuultosavy2",
 				"lasiaukko",

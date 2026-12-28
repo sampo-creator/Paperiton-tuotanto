@@ -1296,6 +1296,9 @@ private static PdfPTable ikkunan_tiedot(Image checklist, Ovi2 ovi, List<Tietokan
 	if(!"".equals(ovi.getDokumentin_kentat().get("huom").getStringValue())){
 		table2.addCell(Apufunktiot.txt("Lisätiedot: " + ovi.getDokumentin_kentat().get("huom").getStringValue(), font_normal_bold));
 	}
+	if(!"".equals(ovi.getDokumentin_kentat().get("karmitulppa").getStringValue())){
+		table2.addCell(Apufunktiot.txt("Karmitulpat: " + ovi.getDokumentin_kentat().get("karmitulppa").getStringValue(), font_normal_bold));
+	}
 	if(!"".equals(ovi.getDokumentin_kentat().get("omatieto").getStringValue())){
 		table2.addCell(Apufunktiot.txt(ovi.getDokumentin_kentat().get("omatieto").getStringValue(), font_normal_bold));
 	}
@@ -1744,6 +1747,9 @@ public static void lisaa_potkupellin_tiedot_tarvittaessa_paneeliovi(Tietokantaol
 		if(!"".equals(ovi.getDokumentin_kentat().get("huom").getStringValue())){
 			table2.addCell(Apufunktiot.txt("Lisätiedot: " + ovi.getDokumentin_kentat().get("huom").getStringValue(), font_normal_bold));
 		}
+		if(!"".equals(ovi.getDokumentin_kentat().get("karmitulppa").getStringValue())){
+			table2.addCell(Apufunktiot.txt("Karmitulpat: " + ovi.getDokumentin_kentat().get("karmitulppa").getStringValue(), font_normal_bold));
+		}
 		if(!"".equals(ovi.getDokumentin_kentat().get("omatieto").getStringValue())){
 			table2.addCell(Apufunktiot.txt(ovi.getDokumentin_kentat().get("omatieto").getStringValue(), font_normal_bold));
 		}
@@ -1896,6 +1902,9 @@ public static void lisaa_potkupellin_tiedot_tarvittaessa_paneeliovi(Tietokantaol
 		if(!"".equals(ovi.getDokumentin_kentat().get("huom").getStringValue())){
 			table2.addCell(Apufunktiot.txt("Lisätiedot: " + ovi.getDokumentin_kentat().get("huom").getStringValue(), font_normal_bold));
 		}
+		if(!"".equals(ovi.getDokumentin_kentat().get("karmitulppa").getStringValue())){
+			table2.addCell(Apufunktiot.txt("Karmitulpat: " + ovi.getDokumentin_kentat().get("karmitulppa").getStringValue(), font_normal_bold));
+		}
 		if(!"".equals(ovi.getDokumentin_kentat().get("omatieto").getStringValue())){
 			table2.addCell(Apufunktiot.txt(ovi.getDokumentin_kentat().get("omatieto").getStringValue(), font_normal_bold));
 		}
@@ -2022,6 +2031,9 @@ public static void lisaa_potkupellin_tiedot_tarvittaessa_paneeliovi(Tietokantaol
 		}
 		if(!"".equals(ovi.getDokumentin_kentat().get("huom").getStringValue())){
 			table2.addCell(Apufunktiot.txt("Lisätiedot: " + ovi.getDokumentin_kentat().get("huom").getStringValue(), font_normal_bold));
+		}
+		if(!"".equals(ovi.getDokumentin_kentat().get("karmitulppa").getStringValue())){
+			table2.addCell(Apufunktiot.txt("Karmitulpat: " + ovi.getDokumentin_kentat().get("karmitulppa").getStringValue(), font_normal_bold));
 		}
 		if(!"".equals(ovi.getDokumentin_kentat().get("omatieto").getStringValue())){
 			table2.addCell(Apufunktiot.txt(ovi.getDokumentin_kentat().get("omatieto").getStringValue(), font_normal_bold));
@@ -2248,6 +2260,9 @@ public static void lisaa_potkupellin_tiedot_tarvittaessa_paneeliovi(Tietokantaol
 		}
 		if(!"".equals(ovi.getDokumentin_kentat().get("huom").getStringValue())){
 			table2.addCell(Apufunktiot.txt("Lisätiedot: " + ovi.getDokumentin_kentat().get("huom").getStringValue(), font_normal_bold));
+		}
+		if(!"".equals(ovi.getDokumentin_kentat().get("karmitulppa").getStringValue())){
+			table2.addCell(Apufunktiot.txt("Karmitulpat: " + ovi.getDokumentin_kentat().get("karmitulppa").getStringValue(), font_normal_bold));
 		}
 		if(!"".equals(ovi.getDokumentin_kentat().get("omatieto").getStringValue())){
 			table2.addCell(Apufunktiot.txt(ovi.getDokumentin_kentat().get("omatieto").getStringValue(), font_normal_bold));
